@@ -91,7 +91,7 @@
   title <- if (what == "assistant") {
     .t("Assistenz: Analyse planen (Webseite, \u00f6ffnet im Browser)")
   } else {
-    .t("Converter: MAXQDA-Projekt (.qdpx) \u00fcbernehmen (Webseite, \u00f6ffnet im Browser)")
+    .t("Converter: Projekt aus anderer QDA-Software (.qdpx) \u00fcbernehmen (Webseite, \u00f6ffnet im Browser)")
   }
   shiny::tags$a(class = "symbtn weblink", href = paste0(base, if (lang == "de") "de/" else ""),
                 target = "_blank", rel = "noopener noreferrer", title = title, `aria-label` = title,
