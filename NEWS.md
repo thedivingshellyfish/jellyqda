@@ -52,6 +52,15 @@
 
 ## Website and documentation
 
+  * **How jellyqda came about** (README EN + DE, landing page): motivation,
+    the AI assistance (Claude, Mistral Vibe) and how it is traceable in the
+    commits – honestly, including what is not marked yet –, and a thank-you.
+    CONTRIBUTING: every AI-assisted commit names the tool from now on.
+  * **Licence shown on GitHub:** `LICENSE` now holds the full MIT text
+    (GitHub showed no licence because of the two-line CRAN stub). The stub
+    moved to `dev/cran/LICENSE`; `dev/cran-build.sh` builds the CRAN tarball
+    with it. README licence badge.
+
   * **The jellyqda family.** Assistant, Converter and drift & play each have
     their own jellyfish logo in their own colours; the landing page shows
     them next to the tools. App icons for the home screen (iOS / Android)

@@ -2,6 +2,10 @@
 
 [![R-CMD-check](https://github.com/thedivingshellyfish/jellyqda/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/thedivingshellyfish/jellyqda/actions/workflows/R-CMD-check.yaml) 
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+> 🤖 **Developed with AI assistance** (Claude, Mistral Vibe) – how and why: [How jellyqda came about](#how-jellyqda-came-about)
+
 > Contact: jellyqda {@} systemli.org or in github | Later, maybe: a community space on Matrix or Discord
 
 - **Demo:** [thedivingshellyfish.shinyapps.io/jellyqda-demo](https://thedivingshellyfish.shinyapps.io/jellyqda-demo/) (fictitious sample data)
@@ -313,8 +317,50 @@ ASCII (umlauts as `ä` etc.); code comments are in English. See
 
 ---
 
+## How jellyqda came about
+
+I am writing my master's thesis and could not find a QDA tool that fits my
+needs. The idea of an R-based tool, inspired by [RQDA](https://cran.r-project.org/package=RQDA), stayed with me –
+and became jellyqda. What matters to me:
+
+- **Digital self-determination and data sovereignty:** interviews are sensitive.
+  jellyqda runs entirely on your own computer – no cloud, no account, no licence
+  fees.
+- **Real platform independence:** built on R, jellyqda runs on Linux, BSD and
+  other Unix systems, macOS and Windows.
+- **Teaching and learning:** qualitative research deserves tools that are open
+  and transparent and help people learn – from the coding guideline to a record
+  of every step.
+- **Learning to code myself:** with jellyqda I am learning to program and want
+  to really understand the code. That is also how
+  [jellyqda drift & play](https://thedivingshellyfish.github.io/jellyqda-drift-and-play/) came about.
+
+### Developed with AI assistance – openly
+
+jellyqda is developed with AI assistance: with **Claude** (Anthropic) and
+**Mistral Vibe**. Ideas, requirements from research practice and the decisions
+are mine; I read and test the changes before I merge them, and more than 160
+automated tests run on every change.
+
+**Traceable in the commits:** commits that Claude co-wrote carry "Claude" as
+author or a `Co-Authored-By` line. So far this is not complete: earlier versions
+(up to 0.9.2), the first versions of the converter, the assistant and drift &
+play, and the work with Mistral Vibe are not marked one by one. From now on,
+every AI contribution is named in its commit (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+### Thank you
+
+A big thank you to my co-developers of the month: **Claude** – affectionately
+*Klaus* – and **Vibe** – *Vibi* for short. Klaus thought along tirelessly, wrote
+tests, tracked down bugs (his own included) and never lost patience when I asked
+for the fifth time how a branch gets into `main`. Vibi jumped in with speed and
+fresh ideas when things got tricky. Without you, jellyqda would not be where it
+is today – and I would have learned a lot less. 🪼
+
+---
+
 ## Licence & citation
 
-MIT licence, see [LICENSE.md](LICENSE.md). Free to use, change and share.
+MIT licence, see [LICENSE](LICENSE). Free to use, change and share.
 If you use jellyqda in academic work, please cite it:
 `citation("jellyqda")` (see [CITATION](inst/CITATION)).

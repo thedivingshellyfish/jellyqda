@@ -2,6 +2,10 @@
 
 [![R-CMD-check](https://github.com/thedivingshellyfish/jellyqda/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/thedivingshellyfish/jellyqda/actions/workflows/R-CMD-check.yaml)
 
+[![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-blue.svg)](LICENSE)
+
+> 🤖 **Mit KI-Unterstützung entwickelt** (Claude, Mistral Vibe) – wie und warum: [Wie jellyqda entstanden ist](#wie-jellyqda-entstanden-ist)
+
 > Kontakt: jellyqda {@} systemli.org oder via github | Später vielleicht: Auch über ein Communityspace auf Matrix oder Discord
 
 - **Demo:** [thedivingshellyfish.shinyapps.io/jellyqda-demo](https://thedivingshellyfish.shinyapps.io/jellyqda-demo/) (fiktive Beispieldaten)
@@ -313,8 +317,53 @@ bleiben (Umlaute als `\u00e4` usw.). Kommentare im Code sind englisch. Siehe `CO
 
 ---
 
+## Wie jellyqda entstanden ist
+
+Ich schreibe gerade meine Masterarbeit und habe kein QDA-Werkzeug gefunden, das
+zu meinen Bedürfnissen passt. Die Idee eines R-basierten Werkzeugs, inspiriert von
+[RQDA](https://cran.r-project.org/package=RQDA), hat mich nicht mehr losgelassen – daraus ist jellyqda geworden.
+Was mir dabei wichtig ist:
+
+- **Digitale Selbstständigkeit und Datenhoheit:** Interviews sind sensibel.
+  jellyqda läuft vollständig auf dem eigenen Rechner – ohne Cloud, ohne Konto,
+  ohne Lizenzkosten.
+- **Echte Plattformunabhängigkeit:** Weil jellyqda auf R aufbaut, läuft es auf
+  Linux, BSD und anderen Unix-Systemen, macOS und Windows.
+- **Didaktik:** Qualitative Forschung verdient Werkzeuge, die offen und
+  nachvollziehbar sind und beim Lernen helfen – vom Kodierleitfaden bis zum
+  Protokoll jedes Arbeitsschritts.
+- **Selbst programmieren lernen:** Mit jellyqda lerne ich programmieren und will
+  den Code wirklich verstehen. Daraus ist auch
+  [jellyqda drift & play](https://thedivingshellyfish.github.io/jellyqda-drift-and-play/) entstanden.
+
+### Mit KI-Unterstützung entwickelt – offen gesagt
+
+jellyqda entsteht mit KI-Unterstützung: mit **Claude** (Anthropic) und
+**Mistral Vibe**. Ideen, Anforderungen aus der Forschungspraxis und die
+Entscheidungen kommen von mir; ich lese und teste die Änderungen, bevor ich sie
+übernehme, und bei jeder Änderung laufen über 160 automatische Tests.
+
+**Nachvollziehbar in den Commits:** Commits, an denen Claude mitgeschrieben hat,
+tragen „Claude“ als Autor oder eine `Co-Authored-By`-Zeile. Das ist bisher nicht
+lückenlos: Frühere Versionen (bis 0.9.2), die ersten Fassungen von Converter,
+Assistenz und drift & play sowie die Arbeit mit Mistral Vibe sind nicht einzeln
+gekennzeichnet. Ab jetzt wird jeder KI-Beitrag im Commit genannt
+(siehe [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+### Danke
+
+Ein großes Dankeschön an meine Mitentwickler:innen des Monats: **Claude** – bei
+mir liebevoll *Klaus* – und **Vibe** – kurz *Vibi*. Klaus hat unermüdlich
+mitgedacht, Tests geschrieben, Fehler aufgespürt (auch die eigenen) und nie die
+Geduld verloren, wenn ich zum fünften Mal gefragt habe, wie ein Branch nach
+`main` kommt. Vibi hat mit Tempo und frischen Ideen angepackt, wenn es knifflig
+wurde. Ohne euch wäre jellyqda heute nicht da, wo es ist – und ich hätte viel
+weniger gelernt. 🪼
+
+---
+
 ## Lizenz & Zitieren
 
-MIT-Lizenz, siehe [LICENSE.md](LICENSE.md). Frei nutzbar, veränderbar und teilbar.
+MIT-Lizenz, siehe [LICENSE](LICENSE). Frei nutzbar, veränderbar und teilbar.
 Wenn du jellyqda in einer wissenschaftlichen Arbeit verwendest, zitiere es bitte:
 `citation("jellyqda")` (siehe [CITATION](https://github.com/thedivingshellyfish/jellyqda/blob/main/inst/CITATION)).
