@@ -8,7 +8,7 @@
 
 > Kontakt: jellyqda {@} systemli.org oder via github | Später vielleicht: Auch über ein Communityspace auf Matrix oder Discord
 
-- **Demo:** [thedivingshellyfish.shinyapps.io/jellyqda-demo](https://thedivingshellyfish.shinyapps.io/jellyqda-demo/) (fiktive Beispieldaten)
+- **Demo:** [thedivingshellyfish.github.io/jellyqda-demo](https://thedivingshellyfish.github.io/jellyqda-demo/?lang=de) (fiktive Beispieldaten; läuft komplett im Browser, der erste Start dauert ein, zwei Minuten)
 - **Webseite & Installationsanleitung** für Linux, macOS, Windows und FreeBSD: [thedivingshellyfish.github.io/jellyqda/de](https://thedivingshellyfish.github.io/jellyqda/de/#install)
 - **Converter:** Projekte aus anderer QDA-Software (REFI-QDA, z. B. QualCoder; MAXQDA & Co. noch nicht mit echten Dateien getestet) → jellyqda, direkt im Browser: [jellyqda-converter](https://thedivingshellyfish.github.io/jellyqda-converter/de/)
 - **Assistenz:** qualitativ forschen, Schritt für Schritt: [jellyqda-assistant](https://thedivingshellyfish.github.io/jellyqda-assistant/de/)
@@ -75,9 +75,13 @@ eine konkrete Anleitung aus, z. B. welcher Befehl unter Linux fehlende
 Systembibliotheken für den PDF-Import nachinstalliert.
 
 <details>
-<summary><b>Andere Wege</b> (ZIP-Datei, bestimmte Version, ohne Skript)</summary>
+<summary><b>Andere Wege</b> (r-universe, ZIP-Datei, bestimmte Version, ohne Skript)</summary>
 
 ```r
+# von r-universe: fertige Pakete für Windows und macOS, die übrigen Pakete
+# von CRAN (https://thedivingshellyfish.r-universe.dev):
+install.packages("jellyqda", repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
+
 # aus einer heruntergeladenen ZIP-Datei (z. B. von der Releases-Seite):
 options(jellyqda.install.path = "~/Downloads/jellyqda.zip")
 source("https://raw.githubusercontent.com/thedivingshellyfish/jellyqda/main/install_jellyqda.R")

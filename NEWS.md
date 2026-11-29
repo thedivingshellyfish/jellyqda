@@ -54,7 +54,19 @@
 
   * **Privacy note** on the landing page (footer, linked under Help): no
     cookies, no tracking, nothing loaded from other servers; GitHub Pages logs
-    visitors' IP addresses for security; the live demo runs on shinyapps.io.
+    visitors' IP addresses for security.
+
+  * **New live demo in the browser**
+    (https://thedivingshellyfish.github.io/jellyqda-demo/): the real app with
+    a fictional sample project, running completely in the browser with
+    Shinylive / webR, no server. It replaces the demo on shinyapps.io; its
+    source is the separate repository jellyqda-demo.
+
+  * **Install from r-universe**: jellyqda is built automatically on
+    https://thedivingshellyfish.r-universe.dev, with ready-made packages for
+    Windows and macOS: `install.packages("jellyqda", repos =
+    c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))`.
+    README and website name it next to the installation script.
 
   * **How jellyqda came about** (README EN + DE, landing page): motivation,
     the AI assistance (Claude, Mistral Vibe) and how it is traceable in the

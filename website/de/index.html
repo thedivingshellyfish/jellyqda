@@ -28,7 +28,7 @@
       <a href="#features">Funktionen</a>
       <a href="#install">Installation</a>
       <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/de/">Assistenz</a>
-      <a href="https://thedivingshellyfish.shinyapps.io/jellyqda-demo/">Demo</a>
+      <a href="https://thedivingshellyfish.github.io/jellyqda-demo/?lang=de">Demo</a>
       <a href="https://thedivingshellyfish.github.io/jellyqda-converter/de/">Converter</a>
       <a href="../dev/reference/">R-Funktionen</a>
       <a href="../wiki/de/">Wiki</a>
@@ -68,10 +68,10 @@
         <p class="small">Eine Zeile in der R-Konsole installiert jellyqda mit allen Abhängigkeiten und sagt dir am Ende, wie es weitergeht.</p>
         <div class="ctas">
           <a class="btn primary" href="#install">Jetzt starten</a>
-          <a class="btn" href="https://thedivingshellyfish.shinyapps.io/jellyqda-demo/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Live-Demo ausprobieren</a>
+          <a class="btn" href="https://thedivingshellyfish.github.io/jellyqda-demo/?lang=de"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Live-Demo ausprobieren</a>
           <a class="btn" href="../wiki/de/">Zur Anleitung</a>
         </div>
-        <p class="small demo-note">Die Live-Demo läuft online (shinyapps.io) mit fiktiven Beispiel-Interviews – lade dort bitte keine echten Interviewdaten hoch. jellyqda selbst arbeitet komplett offline.</p>
+        <p class="small demo-note">Die Live-Demo läuft komplett in deinem Browser (R als WebAssembly) mit fiktiven Beispiel-Interviews; nichts, was du dort tust, verlässt deinen Browser. Der erste Start dauert ein, zwei Minuten. jellyqda selbst arbeitet komplett offline.</p>
       </div>
       <div class="window" aria-label="Screenshot der jellyqda-App">
         <div class="bar"><i></i><i></i><i></i><span>qda_app()  ·  127.0.0.1</span></div>
@@ -309,6 +309,8 @@ sudo apt install r-base r-base-dev libpoppler-cpp-dev libxml2-dev \
         <li><h4>jellyqda installieren</h4>
           <p>Öffne RStudio (oder tippe <code>R</code> im Terminal) und kopier diese Zeile in die Konsole. Das Skript installiert alle R-Pakete, prüft die Installation und nennt dir den passenden Befehl, falls eine Systembibliothek fehlt.</p>
           <pre class="cmd">source("https://raw.githubusercontent.com/thedivingshellyfish/jellyqda/main/install_jellyqda.R")</pre>
+          <p>Oder ohne Skript, mit fertigen Paketen für Windows und macOS von <a href="https://thedivingshellyfish.r-universe.dev">r-universe</a>:</p>
+          <pre class="cmd">install.packages("jellyqda", repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))</pre>
         </li>
         <li><h4>Projekt anlegen und App starten</h4>
           <p>Das Projekt ist eine Datei. Die App öffnet sich im Browser; mit <kbd>Esc</kbd> in der Konsole beendest du sie – alles ist sofort gespeichert.</p>
@@ -317,7 +319,7 @@ qda_open("meine-analyse.jellyqda")
 qda_app()</pre>
         </li>
       </ol>
-      <p class="hint">Erst mal umschauen? Probier die <a href="https://thedivingshellyfish.shinyapps.io/jellyqda-demo/">Live-Demo</a>, ganz ohne Installation. Noch kein Material? <code>qda_import(system.file("extdata", "interview_01.txt", package = "jellyqda"))</code>. Rechner ohne Internet? Das <a href="https://github.com/thedivingshellyfish/jellyqda/releases">Release-ZIP</a> installiert auch offline. Hängt es irgendwo? <a href="../wiki/de/Hilfe-bei-Problemen.html">Problemlösungen</a> oder <a href="https://github.com/thedivingshellyfish/jellyqda/issues">schreib ein Issue</a>.</p>
+      <p class="hint">Erst mal umschauen? Probier die <a href="https://thedivingshellyfish.github.io/jellyqda-demo/?lang=de">Live-Demo</a>, ganz ohne Installation (sie läuft in deinem Browser; der erste Start dauert ein, zwei Minuten). Noch kein Material? <code>qda_import(system.file("extdata", "interview_01.txt", package = "jellyqda"))</code>. Rechner ohne Internet? Das <a href="https://github.com/thedivingshellyfish/jellyqda/releases">Release-ZIP</a> installiert auch offline. Hängt es irgendwo? <a href="../wiki/de/Hilfe-bei-Problemen.html">Problemlösungen</a> oder <a href="https://github.com/thedivingshellyfish/jellyqda/issues">schreib ein Issue</a>.</p>
     </div>
   </section>
 
@@ -696,12 +698,12 @@ qda_app()</pre>
       <a class="brand" href="#top">jellyqda</a>
       <p>Kostenlose, offline laufende qualitative Datenanalyse für R. Zitieren mit <code>citation("jellyqda")</code>.</p>
     </div>
-    <div><h4>Projekt</h4><ul><li><a href="#about">Warum jellyqda</a></li><li><a href="https://thedivingshellyfish.shinyapps.io/jellyqda-demo/">Live-Demo</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/releases">Releases</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/blob/main/CONTRIBUTING.md">Mitmachen</a></li><li><a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/de/">drift &amp; play</a></li></ul></div>
+    <div><h4>Projekt</h4><ul><li><a href="#about">Warum jellyqda</a></li><li><a href="https://thedivingshellyfish.github.io/jellyqda-demo/?lang=de">Live-Demo</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/releases">Releases</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/blob/main/CONTRIBUTING.md">Mitmachen</a></li><li><a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/de/">drift &amp; play</a></li></ul></div>
     <div><h4>Doku</h4><ul><li><a href="https://thedivingshellyfish.github.io/jellyqda-converter/de/">Converter</a></li><li><a href="../wiki/de/">Wiki</a></li><li><a href="../dev/reference/">R-Funktionen</a></li><li><a href="https://thedivingshellyfish.github.io/jellyqda-assistant/de/">Assistenz</a></li><li><a href="../dev/news/index.html">Änderungen</a></li></ul></div>
     <div><h4>Hilfe</h4><ul><li><a href="#privacy">Datenschutz</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/issues">Problem melden</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/blob/main/LICENSE">MIT-Lizenz</a></li></ul></div>
   </div>
-  <!-- privacy note: hosting (GitHub Pages logs), no cookies/tracking, demo on shinyapps.io -->
-  <div class="wrap privfoot" id="privacy"><p><b>Datenschutz:</b> Diese Seite setzt keine Cookies und nutzt kein Tracking; sie lädt nichts von anderen Servern nach. Im Browser gespeichert wird nur deine Hell/Dunkel-Wahl. Die Seite liegt bei <a href="https://docs.github.com/de/pages/getting-started-with-github-pages/about-github-pages#data-collection">GitHub Pages</a> (GitHub, Inc., USA): GitHub speichert beim Aufruf aus Sicherheitsgründen deine IP-Adresse – darauf haben wir keinen Einfluss (<a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>). Die <b>Live-Demo</b> läuft bei shinyapps.io (Posit); dort gelten deren Datenschutzbestimmungen. jellyqda selbst, das R-Paket, baut keine Verbindung ins Internet auf. Fragen: jellyqda {@} systemli.org</p></div>
+  <!-- privacy note: hosting (GitHub Pages logs), no cookies/tracking, demo in the browser (also on GitHub Pages) -->
+  <div class="wrap privfoot" id="privacy"><p><b>Datenschutz:</b> Diese Seite setzt keine Cookies und nutzt kein Tracking; sie lädt nichts von anderen Servern nach. Im Browser gespeichert wird nur deine Hell/Dunkel-Wahl. Die Seite liegt bei <a href="https://docs.github.com/de/pages/getting-started-with-github-pages/about-github-pages#data-collection">GitHub Pages</a> (GitHub, Inc., USA): GitHub speichert beim Aufruf aus Sicherheitsgründen deine IP-Adresse – darauf haben wir keinen Einfluss (<a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>). Die <b>Live-Demo</b> liegt ebenfalls bei GitHub Pages und läuft vollständig in deinem Browser; was du dort eingibst, wird nirgendwohin geschickt. jellyqda selbst, das R-Paket, baut keine Verbindung ins Internet auf. Fragen: jellyqda {@} systemli.org</p></div>
 </footer>
 
 <script src="../assets/main.js"></script>

@@ -28,7 +28,7 @@
       <a href="#features">Features</a>
       <a href="#install">Install</a>
       <a href="https://thedivingshellyfish.github.io/jellyqda-assistant">Assistant</a>
-      <a href="https://thedivingshellyfish.shinyapps.io/jellyqda-demo/">Demo</a>
+      <a href="https://thedivingshellyfish.github.io/jellyqda-demo/?lang=en">Demo</a>
       <a href="https://thedivingshellyfish.github.io/jellyqda-converter">Converter</a>
       <a href="dev/reference/">R functions</a>
       <a href="wiki/">Wiki</a>
@@ -68,10 +68,10 @@
         <p class="small">One line in the R console installs jellyqda with all dependencies and tells you what to do next.</p>
         <div class="ctas">
           <a class="btn primary" href="#install">Get started</a>
-          <a class="btn" href="https://thedivingshellyfish.shinyapps.io/jellyqda-demo/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Try the live demo</a>
+          <a class="btn" href="https://thedivingshellyfish.github.io/jellyqda-demo/?lang=en"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Try the live demo</a>
           <a class="btn" href="wiki/">Read the guide</a>
         </div>
-        <p class="small demo-note">The live demo runs online (shinyapps.io) with fictitious sample interviews – please don’t upload real interview data there. jellyqda itself works fully offline.</p>
+        <p class="small demo-note">The live demo runs completely in your browser (R as WebAssembly) with fictitious sample interviews; nothing you do there leaves your browser. The first start takes a minute or two. jellyqda itself works fully offline.</p>
       </div>
       <div class="window" aria-label="Screenshot of the jellyqda app">
         <div class="bar"><i></i><i></i><i></i><span>qda_app()  ·  127.0.0.1</span></div>
@@ -290,6 +290,8 @@ sudo apt install r-base r-base-dev libpoppler-cpp-dev libxml2-dev \
         <li><h4>Install jellyqda</h4>
           <p>Open RStudio (or type <code>R</code> in a terminal) and paste this line into the console. The script installs all R packages, checks the installation and names the exact command if a system library is missing.</p>
           <pre class="cmd">source("https://raw.githubusercontent.com/thedivingshellyfish/jellyqda/main/install_jellyqda.R")</pre>
+          <p>Or without the script, with ready-made packages for Windows and macOS from <a href="https://thedivingshellyfish.r-universe.dev">r-universe</a>:</p>
+          <pre class="cmd">install.packages("jellyqda", repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))</pre>
         </li>
         <li><h4>Create a project and start the app</h4>
           <p>The project is one file. The app opens in your browser; quit with <kbd>Esc</kbd> in the console – everything is saved immediately.</p>
@@ -298,7 +300,7 @@ qda_open("my-analysis.jellyqda")
 qda_app()</pre>
         </li>
       </ol>
-      <p class="hint">Want to look around first? Try the <a href="https://thedivingshellyfish.shinyapps.io/jellyqda-demo/">live demo</a>, no installation needed. No material yet? <code>qda_import(system.file("extdata", "interview_01.txt", package = "jellyqda"))</code>. Offline machine? The <a href="https://github.com/thedivingshellyfish/jellyqda/releases">release ZIP</a> installs without internet. Stuck? <a href="wiki/Troubleshooting.html">Troubleshooting</a> or <a href="https://github.com/thedivingshellyfish/jellyqda/issues">open an issue</a>.</p>
+      <p class="hint">Want to look around first? Try the <a href="https://thedivingshellyfish.github.io/jellyqda-demo/?lang=en">live demo</a>, no installation needed (it runs in your browser; the first start takes a minute or two). No material yet? <code>qda_import(system.file("extdata", "interview_01.txt", package = "jellyqda"))</code>. Offline machine? The <a href="https://github.com/thedivingshellyfish/jellyqda/releases">release ZIP</a> installs without internet. Stuck? <a href="wiki/Troubleshooting.html">Troubleshooting</a> or <a href="https://github.com/thedivingshellyfish/jellyqda/issues">open an issue</a>.</p>
     </div>
   </section>
 
@@ -645,12 +647,12 @@ qda_app()</pre>
       <a class="brand" href="#top">jellyqda</a>
       <p>Free, offline qualitative data analysis for R. Cite it with <code>citation("jellyqda")</code>.</p>
     </div>
-    <div><h4>Project</h4><ul><li><a href="#about">Why jellyqda</a></li><li><a href="https://thedivingshellyfish.shinyapps.io/jellyqda-demo/">Live demo</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/releases">Releases</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/blob/main/CONTRIBUTING.md">Contributing</a></li><li><a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">drift &amp; play</a></li></ul></div>
+    <div><h4>Project</h4><ul><li><a href="#about">Why jellyqda</a></li><li><a href="https://thedivingshellyfish.github.io/jellyqda-demo/?lang=en">Live demo</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/releases">Releases</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/blob/main/CONTRIBUTING.md">Contributing</a></li><li><a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">drift &amp; play</a></li></ul></div>
     <div><h4>Docs</h4><ul><li><a href="https://thedivingshellyfish.github.io/jellyqda-converter">Converter</a></li><li><a href="wiki/">Wiki</a></li><li><a href="dev/reference/">R functions</a></li><li><a href="https://thedivingshellyfish.github.io/jellyqda-assistant">Assistant</a></li><li><a href="dev/news/index.html">Changelog</a></li></ul></div>
     <div><h4>Help</h4><ul><li><a href="#privacy">Privacy</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/issues">Report an issue</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/blob/main/LICENSE">MIT licence</a></li></ul></div>
   </div>
-  <!-- privacy note: hosting (GitHub Pages logs), no cookies/tracking, demo on shinyapps.io -->
-  <div class="wrap privfoot" id="privacy"><p><b>Privacy:</b> this page sets no cookies and uses no tracking; it loads nothing from other servers. Only your light/dark choice is stored in your browser. The page is served by <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages#data-collection">GitHub Pages</a> (GitHub, Inc., USA): GitHub logs your IP address for security purposes when you open it – we have no influence on this (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>). The <b>live demo</b> runs on shinyapps.io (Posit); their privacy policy applies there. jellyqda itself, the R package, never connects to the internet. Questions: jellyqda {@} systemli.org</p></div>
+  <!-- privacy note: hosting (GitHub Pages logs), no cookies/tracking, demo in the browser (also on GitHub Pages) -->
+  <div class="wrap privfoot" id="privacy"><p><b>Privacy:</b> this page sets no cookies and uses no tracking; it loads nothing from other servers. Only your light/dark choice is stored in your browser. The page is served by <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages#data-collection">GitHub Pages</a> (GitHub, Inc., USA): GitHub logs your IP address for security purposes when you open it – we have no influence on this (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>). The <b>live demo</b> is also on GitHub Pages and runs entirely in your browser; what you enter there is not sent anywhere. jellyqda itself, the R package, never connects to the internet. Questions: jellyqda {@} systemli.org</p></div>
 </footer>
 
 <script src="assets/main.js"></script>
