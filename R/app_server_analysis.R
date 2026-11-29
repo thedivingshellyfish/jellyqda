@@ -184,7 +184,11 @@
   })
   shiny::observeEvent(input$export_qdpx_btn, {   # R/export_qdpx.R
     f <- tryCatch(qda_export_qdpx(), error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
-    if (!is.null(f)) { bump(); shiny::showNotification(paste(.t("REFI-QDA-Datei gespeichert:"), basename(f)), type = "message") }
+    # hint: document / code / project memos are also in the description
+    # fields, so QualCoder shows them in its memos (R/export_qdpx.R)
+    if (!is.null(f)) { bump(); shiny::showNotification(shiny::tagList(paste(.t("REFI-QDA-Datei gespeichert:"), basename(f)), shiny::tags$br(),
+      shiny::tags$small(.t("Dokument-, Code- und Projekt-Memos stehen zus\u00e4tzlich im Beschreibungsfeld, damit QualCoder sie liest."))),
+      type = "message", duration = 8) }
   })
   # exports that contain the report show its progress (R/export.R)
   with_report_progress <- function(expr) {

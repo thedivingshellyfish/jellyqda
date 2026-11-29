@@ -14,7 +14,12 @@
 #                                      comment/paraphrase -> Description
 #   passage memos                   -> PlainTextSelection with Description
 #                                      only (read as annotation by QualCoder)
-#   document / code / project memos -> Notes/Note + NoteRef
+#   document / code / project memos -> Notes/Note + NoteRef, and (since
+#                                      0.10.1) also at the end of the
+#                                      Description of the document, code or
+#                                      project: QualCoder (and other programs)
+#                                      only read memos there. jellyqda-converter
+#                                      recognises the copies and drops them.
 #   document variables              -> Variables + VariableValue (text)
 #   cases (cases.R)                 -> Cases/Case with SourceRef (whole
 #                                      documents) or SelectionRef to a
@@ -29,6 +34,10 @@
 #' Deterministic GUID (UUID version 4 layout) from a key.
 #' @noRd
 .qdpx_guid <- function(...) {
+  # no ids -> no GUIDs: paste() would turn an empty vector into one key and
+  # write a reference to nothing (e.g. <SelectionRef> of a case without
+  # passages)
+  if (any(lengths(list(...)) == 0L)) return(character())
   h <- vapply(paste("jellyqda", ..., sep = "|"), digest::digest, character(1),
               algo = "md5", serialize = FALSE, USE.NAMES = FALSE)
   sprintf("%s-%s-4%s-%s%s-%s", substr(h, 1, 8), substr(h, 9, 12), substr(h, 14, 16),
@@ -61,6 +70,13 @@
 #' NVivo, QualCoder and other programs can import it, so a jellyqda project
 #' can be continued elsewhere, shared with colleagues who use other software,
 #' or archived in an open format.
+#'
+#' Document, code and project memos are written twice: as notes linked to
+#' the document, code or project (the standard way, read by MAXQDA, ATLAS.ti
+#' and NVivo) and as text at the end of its description, because QualCoder
+#' only reads memos there. In QualCoder they appear in the memo of the file,
+#' code or project; jellyqda-converter recognises the copies and does not
+#' import them twice.
 #'
 #' Not part of the format and therefore not exported: segments, the summary
 #' grid and the audit trail. Mayring paraphrases and generalisations are
@@ -109,14 +125,22 @@ qda_export_qdpx <- function(path = NULL, user = NULL) {
 
   # --- code book (nested) -------------------------------------------------------
   memo_note <- function(m) g("memo", m)
+  # memos as text for a <Description>: "title: text" (or just the text),
+  # separated by a blank line -- the same form jellyqda-converter recognises
+  memo_text <- function(ids) {
+    m <- memos[match(ids, memos$id), , drop = FALSE]
+    if (!nrow(m)) return(character())
+    paste(ifelse(nz(m$title), paste0(m$title, ": ", m$text_), m$text_), collapse = "\n\n")
+  }
   code_xml <- function(id, indent) {
     r <- codes[codes$id == id, ]
     desc <- c(if (nz(r$description)) r$description,
               if (nz(r$anchor)) paste0(.t("Ankerbeispiele: "), r$anchor),
               if (nz(r$coding_rule)) paste0(.t("Kodierregel: "), r$coding_rule))
+    notes <- memos$id[memos$kind == "code" & !is.na(memos$code_id) & memos$code_id == id]
+    desc <- c(desc, memo_text(notes))    # code memos also after the guideline
     col <- if (grepl("^#[0-9A-Fa-f]{6}$", r$color %||% "")) sprintf(' color="%s"', toupper(r$color)) else ""
     kids <- codes$id[!is.na(codes$parent_id) & codes$parent_id == id]
-    notes <- memos$id[memos$kind == "code" & !is.na(memos$code_id) & memos$code_id == id]
     pad <- strrep("  ", indent)
     paste0(pad, sprintf('<Code guid="%s" name="%s" isCodable="true"%s>', g("code", id), e(r$label), col),
            if (length(desc)) sprintf("<Description>%s</Description>", e(paste(desc, collapse = "\n\n"))) else "",
@@ -183,8 +207,10 @@ qda_export_qdpx <- function(path = NULL, user = NULL) {
     v <- vars_of[[i]]
     vv <- if (length(v)) paste(sprintf('  <VariableValue><VariableRef targetGUID="%s"/><TextValue>%s</TextValue></VariableValue>',
                                        g("var", names(v)), e(v)), collapse = "\n") else ""
+    dtext <- memo_text(dm)                # document memos also as Description
     paste0(sprintf('<TextSource guid="%s" name="%s" plainTextPath="internal://%s.txt" %s creationDateTime="%s">\n',
                    sg, e(src$name[i]), sg, attr_user, now),
+           if (length(dtext)) sprintf("  <Description>%s</Description>\n", e(dtext)) else "",
            paste(c(sel, ann), collapse = "\n"), if (length(c(sel, ann))) "\n" else "",
            paste(sprintf('  <NoteRef targetGUID="%s"/>\n', vapply(dm, memo_note, character(1))), collapse = ""),
            if (nzchar(vv)) paste0(vv, "\n") else "",
@@ -223,7 +249,9 @@ qda_export_qdpx <- function(path = NULL, user = NULL) {
             e(proj), as.character(utils::packageVersion("jellyqda")), ug, now),
     sprintf('<Users><User guid="%s" name="%s"/></Users>\n', ug, e(user)),
     codebook, variables, cases_xml, sources, notes,
-    sprintf("<Description>%s</Description>\n", e(sprintf(.t("Exportiert aus jellyqda (%s) am %s."), basename(project_path()), now))),
+    # project memos also after the export line of the project description
+    sprintf("<Description>%s</Description>\n", e(paste(c(sprintf(.t("Exportiert aus jellyqda (%s) am %s."), basename(project_path()), now),
+                                                         memo_text(proj_notes)), collapse = "\n\n"))),
     paste(sprintf('<NoteRef targetGUID="%s"/>\n', vapply(proj_notes, memo_note, character(1))), collapse = ""),
     "</Project>\n")
   writeBin(charToRaw(enc2utf8(xml)), file.path(tmp, "project.qde"))

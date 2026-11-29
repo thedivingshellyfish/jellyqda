@@ -66,6 +66,15 @@ test_that("qdpx: zip layout, valid structure, positions hit the coded text", {
   expect_equal(length(xml2::xml_find_all(x, "//q:Notes/q:Note", ns)), 4)
   expect_equal(xml2::xml_text(xml2::xml_find_first(x, "//q:VariableValue/q:TextValue", ns)), "project lead")
   expect_equal(length(xml2::xml_find_all(x, "/q:Project/q:NoteRef", ns)), 1)
+  # document / code / project memos also at the end of the description
+  # (QualCoder reads memos only there), the guideline stays in front
+  expect_equal(xml2::xml_text(xml2::xml_find_first(x, "//q:TextSource[1]/q:Description", ns)), "doc memo")
+  expect_true(is.na(xml2::xml_find_first(x, "//q:TextSource[2]/q:Description", ns)))
+  expect_match(xml2::xml_text(xml2::xml_find_first(x, "//q:Code[@name='Career path']/q:Description", ns)), "^code memo$")
+  expect_match(xml2::xml_text(xml2::xml_find_first(x, "//q:Code[@name='Small company']/q:Description", ns)), "^Def")
+  expect_match(xml2::xml_text(xml2::xml_find_first(x, "/q:Project/q:Description", ns)), "jellyqda.*\n\nproject memo$")
+  # Description is the first child of a TextSource (schema order)
+  expect_equal(xml2::xml_name(xml2::xml_child(xml2::xml_find_first(x, "//q:TextSource[1]", ns), 1)), "Description")
   # same GUIDs when exporting again
   f2 <- qda_export_qdpx(file.path(tempdir(), "t2.qdpx"))
   expect_equal(xml2::xml_attr(xml2::xml_find_all(read_qdpx(f2)$xml, "//q:*[@guid]", ns), "guid"), guids)

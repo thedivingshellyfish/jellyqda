@@ -132,6 +132,14 @@ or to archive the project in an open format.
 |---|---|
 | documents (text), code system with colours, coding guideline (in the code description), codings with comments and Mayring fields, all memos, document variables | segments, summary grid, audit trail |
 
+**Memos in the description fields:** document, code and project memos are
+written twice – as notes linked to the document, code or project (the
+standard way, read by MAXQDA, ATLAS.ti and NVivo) and as text at the end of
+its description, because **QualCoder** only reads memos there. In QualCoder
+you find them in the memo of the file, the code or the project (code memos
+after the coding guideline). The jellyqda converter recognises these copies
+and does not import them twice.
+
 In R: `qda_export_qdpx()` or `qda_export("qdpx")`. The file ends up in
 `exports/`. The export is checked against the official REFI-QDA project
 schema (QDA-XML 1.0).
