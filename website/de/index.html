@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>jellyqda</title>
 <link rel="icon" href="../jellyqda-logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f141c" media="(prefers-color-scheme: dark)">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="jellyqda: kostenlose, komplett offline laufende qualitative Inhaltsanalyse von Interviews in R und RStudio. Ein Projekt ist eine Datei, jede Aktion landet im Audit-Trail.">
 <link rel="stylesheet" href="../assets/style.css">
@@ -92,9 +96,7 @@
       </div>
       <div class="tools">
         <div class="tool">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>
-          </svg>
+          <img class="toollogo" src="../assets/family/assistant.svg" alt="" width="34" height="34">
           <div
             ><b>Assistenz: Auswertung planen</b>
             <span>Ein kleiner Ratgeber zum qualitativen Forschen: Interviewform, Offenheit und Auswertungslogik wählen, Fahrplan als A4-PDF und eine Schritt-für-Schritt-Tour durch jellyqda.</span>
@@ -105,9 +107,7 @@
           </div>
         </div>
         <div class="tool">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 7h13l-3-3M20 17H7l3 3"/>
-          </svg>
+          <img class="toollogo" src="../assets/family/converter.svg" alt="" width="34" height="34">
           <div>
             <b>Converter: Projekt aus anderer QDA-Software mitnehmen</b>
             <span>Wandelt einen REFI-QDA-Export (.qdpx), z. B. aus QualCoder oder MAXQDA, in eine jellyqda-Projektdatei um – mit Transkripten, Codebaum, Codings, Memos und Fällen.</span>
@@ -566,7 +566,7 @@ qda_app()</pre>
   <section id="assistant">
     <div class="wrap assist">
       <div>
-        <p class="eyebrow">Neu · jellyqda Assistenz</p>
+        <p class="eyebrow withlogo"><img src="../assets/family/assistant.svg" alt="" width="22" height="22">Neu · jellyqda Assistenz</p>
         <h2>Neu in der qualitativen Analyse? Starte mit der Assistenz.</h2>
         <p>Ein kleiner Ratgeber zum qualitativen Forschen plus eine Schritt-für-Schritt-Tour durch jellyqda. Wähle Interviewform, Offenheit und Auswertungslogik und bekomme einen passenden Fahrplan – mit dem, was das in der App bedeutet.</p>
         <ul class="pts"><li>
@@ -627,7 +627,7 @@ qda_app()</pre>
         <ul><li>Transkripte</li><li>Codebaum</li><li>Codings</li><li>Memos</li><li>Variablen</li><li>Fälle</li></ul>
       </div>
       <div>
-        <p class="eyebrow">Neu · jellyqda Converter</p>
+        <p class="eyebrow withlogo"><img src="../assets/family/converter.svg" alt="" width="22" height="22">Neu · jellyqda Converter</p>
         <h2>Du kommst von einer anderen QDA-Software? Nimm dein Projekt mit.</h2>
         <p>Exportiere dein Projekt als REFI-QDA-Datei (<code>.qdpx</code>) – das Austauschformat, das u. a. QualCoder, MAXQDA, ATLAS.ti und NVivo anbieten – und wandle es in eine jellyqda-Projektdatei um: Transkripte, Codebaum mit Farben, kodierte Segmente, Memos, Dokumentvariablen und Fälle. Was sich nicht übertragen lässt, nennt der Converter beim Namen.</p>
         <p class="small"><b>Bisher getestet:</b> Exporte aus jellyqda und QualCoder, automatisch bei jeder Änderung. <b>Noch nicht mit echten Dateien getestet:</b> MAXQDA, ATLAS.ti und NVivo – sie nutzen denselben Standard und sollten funktionieren; der Converter zeigt eine Stichprobe und alle Hinweise zum Prüfen. <a href="https://github.com/thedivingshellyfish/jellyqda-converter/issues">Rückmeldungen</a> helfen sehr.</p>
@@ -663,7 +663,7 @@ qda_app()</pre>
         <ul><li><b>Für Entwickler*innen</b><span>Code-Atlas mit jeder Datei, jeder Funktion und der Brücke zwischen JavaScript und R; Bug-Jagd in echtem jellyqda-Code.</span></li><li><b>Für Quallen-Fans</b><span>Jede der über 240 R-Funktionen ist eine Qualle: Eier ausbrüten, im Brutkasten aufziehen und im Aquarium mit Code füttern.</span></li><li><b>Für Spielfreund*innen</b><span>Tägliche Strömung, Reise des Klicks, Git-Simulator, SQL-Labor und ein Skill-Riff, das mit deinen XP wächst.</span></li></ul>
       </div>
       <div>
-        <p class="eyebrow">Für Neugierige · jellyqda drift &amp; play</p>
+        <p class="eyebrow withlogo"><img src="../assets/family/drift-and-play.svg" alt="" width="22" height="22">Für Neugierige · jellyqda drift &amp; play</p>
         <h2>Tauch in den Code ein – spielerisch.</h2>
         <p>jellyqda drift &amp; play ist ein Lernspiel über jellyqda selbst: 46 Lektionen in einfacher Sprache führen dich von Git, R, SQL und Shiny bis zu jeder einzelnen Datei von jellyqda – mit Quiz, Laboren und einer echten R-Konsole im Browser.</p>
         <div class="ctas"><a class="btn primary" href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">Abtauchen</a><a class="btn" href="https://github.com/thedivingshellyfish/jellyqda-drift-and-play">Quellcode auf GitHub</a></div>

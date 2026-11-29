@@ -24,6 +24,8 @@
                  : (de ? "Abtauchen: dunkles Design" : "Dive: dark theme");
     toggle.title = t; toggle.setAttribute("aria-label", t);
     toggle.setAttribute("aria-pressed", dark ? "true" : "false");
+    // browser bar follows the chosen theme (index.html sets it by system setting)
+    [].forEach.call(document.querySelectorAll('meta[name="theme-color"]'), function (m) { m.setAttribute("content", dark ? "#0f141c" : "#f6f8fb"); });
   }
   toggle.addEventListener("click", function () {
     var next = current() === "dark" ? "light" : "dark";
