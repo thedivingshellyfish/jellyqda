@@ -52,6 +52,11 @@
 
 ## Website and documentation
 
+  * **The jellyqda family.** Assistant, Converter and drift & play each have
+    their own jellyfish logo in their own colours; the landing page shows
+    them next to the tools. App icons for the home screen (iOS / Android)
+    and a browser bar in the page colour.
+
   * **Honest about what is tested.** The converter is described as a tool
     for projects from other QDA software (REFI-QDA), not only MAXQDA, and
     website, README, wiki and the export help say what is tested: exports
