@@ -21,7 +21,19 @@ $(document).on('click', '[data-dark]', function(e) {
   var dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
   document.documentElement.setAttribute('data-bs-theme', dark ? 'light' : 'dark');
   try { localStorage.setItem('jellyqda_dark', dark ? '0' : '1'); } catch (err) {}
+  jqDiveLabel();
 });
+
+// The dark mode button is a little jellyfish (since 0.10.1, same as in
+// jellyqda drift & play): it dives in dark mode and surfaces in light mode.
+// The animation is pure CSS (css/05-toolbar.css, css/07-dark-mode.css);
+// here only the tooltip, the screen reader label and aria-pressed follow
+// the current theme. Also called on page load (js/11-page-load.js).
+function jqDiveLabel() {
+  var dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+  var t = dark ? jqT('Auftauchen: Dark Mode ausschalten') : jqT('Abtauchen: Dark Mode einschalten');
+  $('[data-dark]').attr({ title: t, 'aria-label': t, 'aria-pressed': dark ? 'true' : 'false' });
+}
 
 // Font size in the document browser (A-/A+): via the CSS variable --jqzoom,
 // so it survives every re-rendering of the document.

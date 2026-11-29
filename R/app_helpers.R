@@ -40,6 +40,53 @@
   shiny::tags$link(rel = "icon", type = "image/svg+xml", href = uri)
 }
 
+# --- Dark mode button: the diving jellyfish (since 0.10.1) -----------------------
+# Same little jellyfish as the theme button of jellyqda drift & play
+# (css/16-logo-und-tauchknopf.css there) and of the landing page: in light
+# mode it floats near the surface, in dark mode it turns upside down and dives
+# into deep blue water, while three bubbles rise. Pure inline SVG (no
+# request, works offline); the classes are styled in css/05-toolbar.css
+# (light) and css/07-dark-mode.css (dark, keyed on data-bs-theme="dark"), so
+# the icon follows the theme without any extra JavaScript.
+#' @noRd
+.jq_dive_icon <- function() {
+  shiny::HTML(paste0(
+    '<svg class="jq-dive" viewBox="0 0 64 64" aria-hidden="true" focusable="false">',
+    '<rect class="tw" x="2" y="2" width="60" height="60" rx="16"/>',
+    '<g class="tbubs"><circle cx="14" cy="50" r="2.4"/><circle cx="50" cy="44" r="1.8"/>',
+    '<circle cx="46" cy="56" r="1.5"/></g>',
+    '<g class="tj"><g class="tj-in">',
+    '<path class="tbell" d="M16 30c0-9 7-16 16-16s16 7 16 16c0 2-1.5 3-3 3H19c-1.5 0-3-1-3-3z"/>',
+    '<path class="ttent" d="M22 35c0 6-3 8-3 12M28 35c0 6 2 8 0 13M36 35c0 6-2 8 0 13M42 35c0 6 3 8 3 12"/>',
+    '<circle class="teye" cx="27" cy="25" r="2.3"/><circle class="teye" cx="37" cy="25" r="2.3"/>',
+    '</g></g></svg>'))
+}
+
+# --- Links to the web extras: assistant and converter (since 0.10.1) ----------
+# Two free companion tools on the project website. The app itself still makes
+# NO network connection: these are plain links (<a target="_blank">) that the
+# user clicks on purpose; they open in the normal browser (from the RStudio
+# Viewer, too). Both tools run completely in the browser, nothing is uploaded.
+# The addresses are the only URLs outside comments in R/ -- test-offline.R
+# allows exactly these two constants (name .JQ_WEB_*, project website only).
+.JQ_WEB_ASSISTANT <- "https://thedivingshellyfish.github.io/jellyqda-assistant/"
+.JQ_WEB_CONVERTER <- "https://thedivingshellyfish.github.io/jellyqda-converter/"
+
+#' Toolbar link to a web extra; German interface -> German page ("de/").
+#' @noRd
+.jq_weblink <- function(what = c("assistant", "converter"), lang = .lang()) {
+  what <- match.arg(what)
+  base <- if (what == "assistant") .JQ_WEB_ASSISTANT else .JQ_WEB_CONVERTER
+  title <- if (what == "assistant") {
+    .t("Assistenz: Analyse planen (Webseite, \u00f6ffnet im Browser)")
+  } else {
+    .t("Converter: MAXQDA-Projekt (.qdpx) \u00fcbernehmen (Webseite, \u00f6ffnet im Browser)")
+  }
+  shiny::tags$a(class = "symbtn weblink", href = paste0(base, if (lang == "de") "de/" else ""),
+                target = "_blank", rel = "noopener noreferrer", title = title, `aria-label` = title,
+                fontawesome::fa(if (what == "assistant") "compass" else "right-left"))
+}
+
 # --- Report as HTTP response (report tab, see report_url in the server) -----
 #' @noRd
 .report_response <- function() {
