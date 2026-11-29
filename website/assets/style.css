@@ -1,6 +1,8 @@
 /* Layout: one 1120px column. Hero = text left, app window right.
-   Below: fact strip, workflow tabs with screenshots, three feature lists,
-   script example, three install steps, footer.
+   Below: fact strip, more tools, install guide per operating system
+   (install.css / install.js), feature gallery (gallery.css / gallery.js),
+   three feature lists, script example, assistant, converter,
+   jellyqda drift & play, footer.
    Fonts: system fonts only, so the page loads nothing from third parties
    (fits an offline, privacy-first tool; Google Fonts would contact Google). */
 :root {
@@ -60,6 +62,30 @@ header.scrolled { border-bottom-color: var(--line); }
 .pillbtn svg { width: 16px; height: 16px; }
 .pillbtn:hover { border-color: var(--blue); }
 
+/* theme button = the diving jellyfish, taken from jellyqda drift & play
+   (css/16-logo-und-tauchknopf.css there; the app has the same one).
+   Light: the jellyfish floats near the surface of light water.
+   Dark (.down, set by main.js): it turns upside down and dives into deep
+   blue water. Bubbles rise all the time, the bell squashes a little to swim. */
+.divebtn { padding: 0; overflow: hidden; }
+.divebtn svg { width: 32px; height: 32px; }
+.divebtn .tw { fill: #bfeaf7; transition: fill .6s; }
+.divebtn .tbell { fill: #fff; stroke: #4c3fb0; stroke-width: 2; }
+.divebtn .ttent { stroke: #7a6ee0; stroke-width: 3; fill: none; stroke-linecap: round; }
+.divebtn .teye { fill: #4c3fb0; }
+.divebtn .tbubs circle { fill: none; stroke: #2a9ac6; stroke-width: 1.4; animation: tbub 2.6s linear infinite; }
+.divebtn .tbubs circle:nth-child(2) { animation-delay: -.9s; }
+.divebtn .tbubs circle:nth-child(3) { animation-delay: -1.7s; }
+@keyframes tbub { from { transform: translateY(8px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-46px); opacity: 0; } }
+.divebtn .tj { transform-box: view-box; transform-origin: 32px 32px; transition: transform .8s cubic-bezier(.5,-0.3,.4,1.4); transform: translateY(-3px); }
+.divebtn .tj-in { animation: tjswim 1.6s ease-in-out infinite; transform-box: view-box; transform-origin: 32px 32px; }
+@keyframes tjswim { 50% { transform: translateY(-2.5px) scale(1.04, .96); } }
+.divebtn.down .tj { transform: translateY(4px) rotate(180deg); }
+.divebtn.down .tw { fill: #0b2a4a; }
+.divebtn.down .tbubs circle { stroke: #6fc6ef; }
+.divebtn.down .tbell { fill: #e8e4ff; }
+@media (prefers-reduced-motion: reduce) { .divebtn .tbubs circle, .divebtn .tj-in { animation: none; } }
+
 /* ---------- hero ---------- */
 .hero { padding-block: 64px 40px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: center; }
 .eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 18px; }
@@ -105,19 +131,6 @@ section { padding-block: 84px 0; }
 h2 { font-size: clamp(1.6rem, 3vw, 2.15rem); line-height: 1.18; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
 .sechead p { margin: 0; color: var(--ink-2); }
 
-/* workflow tabs */
-.flow { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 40px; align-items: start; }
-.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; counter-reset: s; }
-.steps button { width: 100%; text-align: left; border: 1px solid transparent; background: none; color: var(--ink); border-radius: 10px; padding: 14px 16px; cursor: pointer; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; font: inherit; }
-.steps button::before { counter-increment: s; content: counter(s); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 700 .8rem var(--font); border: 1px solid var(--line); color: var(--ink-2); }
-.steps b { display: block; font-size: 1rem; grid-column: 2; }
-.steps span { grid-column: 2; display: block; font-size: .9rem; color: var(--ink-2); margin-top: 2px; }
-.steps button[aria-selected="true"] { background: var(--surface); border-color: var(--line); box-shadow: 0 6px 20px -14px rgba(0,0,0,.4); }
-.steps button[aria-selected="true"]::before { background: var(--blue); border-color: var(--blue); color: var(--blue-ink); }
-.stage { position: sticky; top: 84px; margin: 0; }
-.stage .window img { max-height: 520px; object-fit: contain; background: var(--surface-2); }
-.stage figcaption { font-size: .86rem; color: var(--ink-2); margin-top: 10px; }
-
 /* feature lists */
 .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
 .cols h3 { font-size: 1rem; margin: 0 0 14px; display: flex; align-items: center; gap: 9px; }
@@ -132,13 +145,7 @@ h2 { font-size: clamp(1.6rem, 3vw, 2.15rem); line-height: 1.18; letter-spacing: 
 .code { border-radius: var(--r); background: #121925; color: #dfe6f1; padding: 20px 22px; overflow-x: auto; font-size: .86rem; line-height: 1.7; margin: 0; border: 1px solid var(--line); }
 .code .c { color: #7d8aa2; } .code .f { color: #82b4ff; } .code .s { color: #a6dba0; } .code .n { color: #f5b971; }
 
-/* install */
-.install-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; counter-reset: i; }
-.istep { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; min-width: 0; }
-.istep h3 { margin: 0 0 6px; font-size: 1rem; display: flex; align-items: center; gap: 10px; }
-.istep h3::before { counter-increment: i; content: counter(i); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: var(--blue-ink); font-size: .8rem; }
-.istep p { margin: 0 0 12px; font-size: .9rem; color: var(--ink-2); }
-.istep pre { margin: 0; background: var(--surface-2); border-radius: 8px; padding: 10px 12px; overflow-x: auto; font-size: .8rem; }
+/* hint line (install section) */
 .hint { margin-top: 18px; font-size: .9rem; color: var(--ink-2); border-left: 3px solid var(--gold); padding: 2px 0 2px 14px; }
 
 /* assistant teaser */
@@ -179,6 +186,24 @@ h2 { font-size: clamp(1.6rem, 3vw, 2.15rem); line-height: 1.18; letter-spacing: 
 .flowcard .arrow { font-size: 1.6rem; color: var(--blue); }
 .flowcard ul { grid-column: 1 / -1; list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .flowcard li { font-size: .8rem; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--ink-2); }
+/* jellyqda drift & play teaser: the learning game, for developers,
+   jellyfish fans and people who like games. Left: an aquarium card with the
+   big diving jellyfish (same SVG and classes as the theme button, .divebtn
+   rules above) and the three audiences; right: text and link. */
+.drift { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: center; }
+.drift p { color: var(--ink-2); margin: 14px 0 0; }
+.drift .ctas { margin-top: 22px; }
+.aquarium { background: linear-gradient(180deg, #d9f3fb, #a9dcf0); border-radius: 18px; padding: 26px 22px 22px; box-shadow: var(--shadow);
+  display: grid; justify-items: center; gap: 18px; border: 1px solid var(--line); }
+:root[data-theme="dark"] .aquarium { background: linear-gradient(180deg, #123a5e, #0b2a4a); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .aquarium { background: linear-gradient(180deg, #123a5e, #0b2a4a); } }
+.aquarium .divebtn { width: 132px; height: 132px; border-radius: 30px; border: 0; background: none; cursor: default; display: block; }
+.aquarium .divebtn svg { width: 132px; height: 132px; }
+.aquarium .divebtn .tw { fill: transparent; }
+.aquarium ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; width: 100%; }
+.aquarium li { background: color-mix(in srgb, var(--surface) 88%, transparent); border-radius: 12px; padding: 10px 14px; font-size: .9rem; color: var(--ink); }
+.aquarium li b { display: block; font-size: .95rem; }
+.aquarium li span { color: var(--ink-2); font-size: .86rem; }
 /* more tools strip */
 #tools { padding-block: 64px 0; }
 #tools .sechead { margin-bottom: 22px; }
@@ -201,16 +226,15 @@ footer { margin-top: 96px; border-top: 1px solid var(--line); padding-block: 40p
 .foot p { font-size: .88rem; color: var(--ink-2); margin: 10px 0 0; max-width: 30em; }
 
 @media (max-width: 900px) {
-  .hero, .sechead, .flow, .script, .assist, .conv { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .hero, .sechead, .script, .assist, .conv, .drift { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .hero { padding-top: 40px; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fact:nth-child(3) { border-left: 0; padding-left: 0; }
   .fact:nth-child(n+3) { border-top: 1px solid var(--line); }
   .tools { grid-template-columns: minmax(0, 1fr); }
   .tool + .tool { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
-  .cols, .install-steps { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .cols { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .foot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stage { position: static; }
   .nav nav { display: none; }
 }
 @media (max-width: 520px) {
