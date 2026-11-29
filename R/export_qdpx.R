@@ -34,6 +34,10 @@
 #' Deterministic GUID (UUID version 4 layout) from a key.
 #' @noRd
 .qdpx_guid <- function(...) {
+  # no ids -> no GUIDs: paste() would turn an empty vector into one key and
+  # write a reference to nothing (e.g. <SelectionRef> of a case without
+  # passages)
+  if (any(lengths(list(...)) == 0L)) return(character())
   h <- vapply(paste("jellyqda", ..., sep = "|"), digest::digest, character(1),
               algo = "md5", serialize = FALSE, USE.NAMES = FALSE)
   sprintf("%s-%s-4%s-%s%s-%s", substr(h, 1, 8), substr(h, 9, 12), substr(h, 14, 16),

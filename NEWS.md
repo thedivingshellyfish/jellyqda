@@ -44,6 +44,11 @@
     standard notes stay as they were for MAXQDA, ATLAS.ti and NVivo.
     jellyqda-converter recognises the copies. The app says so after the
     export, the wiki explains it.
+  * Fix: a case with whole documents only got a `<SelectionRef>` to a
+    selection that does not exist (and a case with passages only a
+    `<SourceRef>` to nothing). Other programs may reject such references.
+    A test now checks that every reference of the export points to
+    something.
 
 ## Website and documentation
 
