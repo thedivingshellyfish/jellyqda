@@ -179,9 +179,19 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
 }
 
 #' Read a txt/md file as raw bytes, detect the encoding, convert to UTF-8.
+#' A byte order mark is not part of the text: UTF-16 files (LE/BE) are
+#' decoded by their BOM, a UTF-8 BOM is dropped -- otherwise it would become
+#' character 1 of the frozen text and shift every exported position.
 #' @noRd
 .read_text_file <- function(path) {
   raw <- readBin(path, what = "raw", n = file.info(path)$size)
+  if (length(raw) == 0) return(list(text = "", encoding = "UTF-8", pages = NA_integer_))
+  if (length(raw) >= 2 && (identical(raw[1:2], as.raw(c(0xff, 0xfe))) || identical(raw[1:2], as.raw(c(0xfe, 0xff))))) {
+    enc <- if (raw[1] == as.raw(0xff)) "UTF-16LE" else "UTF-16BE"
+    txt <- iconv(list(raw[-(1:2)]), from = enc, to = "UTF-8")
+    if (!is.na(txt)) return(list(text = txt, encoding = enc, pages = NA_integer_))
+  }
+  if (length(raw) >= 3 && identical(raw[1:3], as.raw(c(0xef, 0xbb, 0xbf)))) raw <- raw[-(1:3)]
   if (length(raw) == 0) return(list(text = "", encoding = "UTF-8", pages = NA_integer_))
   if (stringi::stri_enc_isutf8(raw)) {
     return(list(text = rawToChar(raw), encoding = "UTF-8", pages = NA_integer_))
@@ -218,10 +228,11 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
        warn = nchar(trimws(text), type = "chars") < 10)
 }
 
-#' Normalize extracted text: line endings, Unicode NFC, no trailing blanks.
-#' Offsets always refer to this normalized, frozen text.
+#' Normalize extracted text: line endings, Unicode NFC, no leading byte order
+#' mark, no trailing blanks. Offsets always refer to this normalized, frozen text.
 #' @noRd
 .normalize_text <- function(text) {
+  text <- sub("^\uFEFF", "", text)
   text <- gsub("\r\n?", "\n", text)
   text <- stringi::stri_trans_nfc(text)
   text <- sub("[ \t\n]+$", "", text)

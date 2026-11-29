@@ -147,7 +147,13 @@ qda_export_qdpx <- function(path = NULL, user = NULL) {
   on.exit(unlink(tmp, recursive = TRUE), add = TRUE)
   src_xml <- vapply(seq_len(nrow(src)), function(i) {
     sid <- src$id[i]; sg <- g("source", sid)
-    writeBin(charToRaw(enc2utf8(src$frozen_text[i])), file.path(tmp, "sources", paste0(sg, ".txt")))
+    # Texts frozen by older versions may start with a byte order mark
+    # (U+FEFF). Readers drop it, so write the text without it and count
+    # positions from the character after it.
+    bom <- as.integer(startsWith(src$frozen_text[i], "\uFEFF"))
+    s0 <- function(x) pmax(0L, as.integer(x) - 1L - bom)   # jellyqda start -> REFI start
+    e0 <- function(x) pmax(0L, as.integer(x) - bom)        # jellyqda end   -> REFI end
+    writeBin(charToRaw(enc2utf8(substring(src$frozen_text[i], 1L + bom))), file.path(tmp, "sources", paste0(sg, ".txt")))
     cd <- cods[cods$source_id == sid, , drop = FALSE]
     sel <- vapply(seq_len(nrow(cd)), function(j) {
       r <- cd[j, ]
@@ -155,7 +161,7 @@ qda_export_qdpx <- function(path = NULL, user = NULL) {
                 if (nz(r$paraphrase)) paste0(.t("Paraphrase: "), r$paraphrase),
                 if (nz(r$generalization)) paste0(.t("Generalisierung: "), r$generalization))
       sprintf('  <PlainTextSelection guid="%s" startPosition="%d" endPosition="%d" %s creationDateTime="%s">%s<Coding guid="%s" %s creationDateTime="%s"><CodeRef targetGUID="%s"/></Coding></PlainTextSelection>',
-              g("selection", r$id), r$start - 1L, r$end, attr_user, now,
+              g("selection", r$id), s0(r$start), e0(r$end), attr_user, now,
               if (length(desc)) sprintf("<Description>%s</Description>", e(paste(desc, collapse = "\n"))) else "",
               g("coding", r$id), attr_user, now, g("code", r$code_id))
     }, character(1))
@@ -164,13 +170,13 @@ qda_export_qdpx <- function(path = NULL, user = NULL) {
     ann <- vapply(seq_len(nrow(pm)), function(j) {
       txt <- if (nz(pm$title[j])) paste0(pm$title[j], ": ", pm$text_[j]) else pm$text_[j]
       sprintf('  <PlainTextSelection guid="%s" startPosition="%d" endPosition="%d" %s creationDateTime="%s"><Description>%s</Description><NoteRef targetGUID="%s"/></PlainTextSelection>',
-              g("passage", pm$id[j]), pm$start[j] - 1L, pm$end[j], attr_user, .qdpx_time(pm$created_at[j]),
+              g("passage", pm$id[j]), s0(pm$start[j]), e0(pm$end[j]), attr_user, .qdpx_time(pm$created_at[j]),
               e(txt), memo_note(pm$id[j]))
     }, character(1))
     cm <- members[members$source_id == sid & !is.na(members$start), , drop = FALSE]
     csel <- vapply(seq_len(nrow(cm)), function(j) {
       sprintf('  <PlainTextSelection guid="%s" startPosition="%d" endPosition="%d" %s creationDateTime="%s"/>',
-              g("casepart", cm$id[j]), cm$start[j] - 1L, cm$end[j], attr_user, now)
+              g("casepart", cm$id[j]), s0(cm$start[j]), e0(cm$end[j]), attr_user, now)
     }, character(1))
     ann <- c(ann, csel)
     dm <- memos$id[memos$kind == "document" & !is.na(memos$source_id) & memos$source_id == sid]
