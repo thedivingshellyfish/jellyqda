@@ -56,8 +56,8 @@
   # toolbar links to the web extras (since 0.10.1, R/app_helpers.R)
   "Assistenz: Analyse planen (Webseite, \u00f6ffnet im Browser)",
     "Assistant: plan your analysis (website, opens in your browser)",
-  "Converter: MAXQDA-Projekt (.qdpx) \u00fcbernehmen (Webseite, \u00f6ffnet im Browser)",
-    "Converter: bring your MAXQDA project (.qdpx) (website, opens in your browser)",
+  "Converter: Projekt aus anderer QDA-Software (.qdpx) \u00fcbernehmen (Webseite, \u00f6ffnet im Browser)",
+    "Converter: bring your project from other QDA software (.qdpx) (website, opens in your browser)",
   "Hilfe: Symbole, Tastenk\u00fcrzel",
     "Help: icons, keyboard shortcuts",
   "App beenden (speichert + stoppt)",

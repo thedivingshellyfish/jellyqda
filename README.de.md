@@ -6,7 +6,7 @@
 
 - **Demo:** [thedivingshellyfish.shinyapps.io/jellyqda-demo](https://thedivingshellyfish.shinyapps.io/jellyqda-demo/) (fiktive Beispieldaten)
 - **Webseite & Installationsanleitung** für Linux, macOS, Windows und FreeBSD: [thedivingshellyfish.github.io/jellyqda/de](https://thedivingshellyfish.github.io/jellyqda/de/#install)
-- **Converter:** MAXQDA & Co. → jellyqda, direkt im Browser: [jellyqda-converter](https://thedivingshellyfish.github.io/jellyqda-converter/de/)
+- **Converter:** Projekte aus anderer QDA-Software (REFI-QDA, z. B. QualCoder; MAXQDA & Co. noch nicht mit echten Dateien getestet) → jellyqda, direkt im Browser: [jellyqda-converter](https://thedivingshellyfish.github.io/jellyqda-converter/de/)
 - **Assistenz:** qualitativ forschen, Schritt für Schritt: [jellyqda-assistant](https://thedivingshellyfish.github.io/jellyqda-assistant/de/)
 - **drift & play:** spielerisch lernen, wie jellyqda funktioniert: [jellyqda-drift-and-play](https://thedivingshellyfish.github.io/jellyqda-drift-and-play/)
 

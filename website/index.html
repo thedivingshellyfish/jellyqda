@@ -92,7 +92,7 @@
       </div>
       <div class="tools">
         <div class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><div><b>Assistant: plan your analysis</b><span>A small guide to qualitative research: choose interview type, openness and analysis logic, get a roadmap as A4 PDF and a step-by-step tour of jellyqda.</span><a class="btn" href="#assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Discover the assistant</a></div></div>
-        <div class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg><div><b>Converter: bring your MAXQDA project</b><span>Turn a REFI-QDA export (.qdpx) from MAXQDA, ATLAS.ti or NVivo into a jellyqda project file – transcripts, code tree, codings and memos included.</span><a class="btn" href="#converter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Discover the converter</a></div></div>
+        <div class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg><div><b>Converter: bring your project from other QDA software</b><span>Turn a REFI-QDA export (.qdpx), e.g. from QualCoder or MAXQDA, into a jellyqda project file – transcripts, code tree, codings, memos and cases included.</span><a class="btn" href="#converter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Discover the converter</a></div></div>
       </div>
     </div>
   </section>
@@ -560,7 +560,7 @@ qda_app()</pre>
   <section id="converter">
     <div class="wrap conv">
       <div class="flowcard" aria-hidden="true">
-        <div class="file"><b>.qdpx</b><span>MAXQDA, ATLAS.ti, NVivo</span></div>
+        <div class="file"><b>.qdpx</b><span>REFI-QDA, e.g. QualCoder, MAXQDA</span></div>
         <div class="arrow">→</div>
         <div class="file">
           <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
@@ -570,12 +570,13 @@ qda_app()</pre>
           <b>.jellyqda</b>
           <span>ready for qda_open()</span>
         </div>
-        <ul><li>Transcripts</li><li>Code tree</li><li>Codings</li><li>Memos</li><li>Variables</li></ul>
+        <ul><li>Transcripts</li><li>Code tree</li><li>Codings</li><li>Memos</li><li>Variables</li><li>Cases</li></ul>
       </div>
       <div>
         <p class="eyebrow">New · jellyqda Converter</p>
-        <h2>Coming from MAXQDA? Bring your project along.</h2>
-        <p>Export your project from MAXQDA as a REFI-QDA file (<code>.qdpx</code>) and turn it into a jellyqda project file: transcripts, code tree with colours, coded segments, memos and document variables. Works with ATLAS.ti and NVivo exports, too.</p>
+        <h2>Coming from other QDA software? Bring your project along.</h2>
+        <p>Export your project as a REFI-QDA file (<code>.qdpx</code>) – the exchange format offered by QualCoder, MAXQDA, ATLAS.ti, NVivo and others – and turn it into a jellyqda project file: transcripts, code tree with colours, coded segments, memos, document variables and cases. Whatever can’t be carried over, the converter names.</p>
+        <p class="small"><b>Tested so far:</b> exports from jellyqda and QualCoder, automatically with every change. <b>Not yet tested with real files:</b> MAXQDA, ATLAS.ti and NVivo – they use the same standard and should work; the converter shows a sample and every note to check. <a href="https://github.com/thedivingshellyfish/jellyqda-converter/issues">Feedback</a> helps a lot.</p>
         <div class="ctas"><a class="btn primary" href="https://thedivingshellyfish.github.io/jellyqda-converter">Open the converter</a></div>
         <p class="privacy-note">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">

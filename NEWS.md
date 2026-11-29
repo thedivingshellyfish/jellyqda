@@ -41,7 +41,7 @@
   * **Memos for QualCoder.** `qda_export_qdpx()` writes document, code and
     project memos also at the end of the description of the document, code
     or project. QualCoder only reads memos there and used to lose them; the
-    standard notes stay as they were for MAXQDA, ATLAS.ti and NVivo.
+    standard REFI-QDA notes stay as they were.
     jellyqda-converter recognises the copies. The app says so after the
     export, the wiki explains it.
   * Fix: a case with whole documents only got a `<SelectionRef>` to a
@@ -51,6 +51,12 @@
     something.
 
 ## Website and documentation
+
+  * **Honest about what is tested.** The converter is described as a tool
+    for projects from other QDA software (REFI-QDA), not only MAXQDA, and
+    website, README, wiki and the export help say what is tested: exports
+    from jellyqda and QualCoder, automatically; real files from MAXQDA,
+    ATLAS.ti and NVivo not yet. The converter now also carries cases over.
 
   * New **install guide** on the landing page, step by step for Debian,
     Ubuntu, Pop!_OS, openSUSE, Fedora, Arch Linux, NixOS, macOS, Windows and

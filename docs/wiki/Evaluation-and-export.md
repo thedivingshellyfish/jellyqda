@@ -125,6 +125,9 @@ need to be switched on.
 *New in version 0.9.0.* **Export → REFI-QDA (.qdpx)** writes the whole project
 into one `.qdpx` file in the open exchange format of qualitative data
 analysis. **MAXQDA, ATLAS.ti, NVivo, QualCoder** and other programs import it.
+*Tested so far with QualCoder* (an automatic round trip checks every
+change); imports into MAXQDA, ATLAS.ti and NVivo are not yet tested with real
+files – feedback is very welcome.
 Use it to continue elsewhere, to work with colleagues who use other software,
 or to archive the project in an open format.
 
@@ -134,7 +137,7 @@ or to archive the project in an open format.
 
 **Memos in the description fields:** document, code and project memos are
 written twice – as notes linked to the document, code or project (the
-standard way, read by MAXQDA, ATLAS.ti and NVivo) and as text at the end of
+standard way of REFI-QDA) and as text at the end of
 its description, because **QualCoder** only reads memos there. In QualCoder
 you find them in the memo of the file, the code or the project (code memos
 after the coding guideline). The jellyqda converter recognises these copies

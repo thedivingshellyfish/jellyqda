@@ -125,6 +125,9 @@ Datenanalyse. **MAXQDA, ATLAS.ti, NVivo, QualCoder** und andere Programme
 können sie importieren. So können Sie woanders weiterarbeiten, mit Kolleg*innen
 mit anderer Software zusammenarbeiten oder das Projekt in einem offenen
 Format archivieren.
+*Bisher getestet mit QualCoder* (ein automatischer Hin-und-zurück-Test prüft
+jede Änderung); den Import in MAXQDA, ATLAS.ti und NVivo haben wir noch nicht
+mit echten Dateien getestet – Rückmeldungen sind sehr willkommen.
 
 | Enthalten | Nicht enthalten (im Format nicht vorgesehen) |
 |---|---|
@@ -132,8 +135,7 @@ Format archivieren.
 
 **Memos im Beschreibungsfeld:** Dokument-, Code- und Projekt-Memos werden
 doppelt geschrieben – als Notiz, die mit dem Dokument, dem Code oder dem
-Projekt verknüpft ist (der Standardweg, den MAXQDA, ATLAS.ti und NVivo
-lesen), und als Text am Ende der jeweiligen Beschreibung, weil **QualCoder**
+Projekt verknüpft ist (der Standardweg von REFI-QDA), und als Text am Ende der jeweiligen Beschreibung, weil **QualCoder**
 Memos nur dort liest. In QualCoder findest du sie im Memo der Datei, des
 Codes oder des Projekts (Code-Memos nach dem Kodierleitfaden). Der
 jellyqda-Converter erkennt diese Kopien und übernimmt sie nicht doppelt.

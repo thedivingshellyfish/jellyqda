@@ -69,11 +69,12 @@
 #' into one `.qdpx` file in the REFI-QDA exchange format. MAXQDA, ATLAS.ti,
 #' NVivo, QualCoder and other programs can import it, so a jellyqda project
 #' can be continued elsewhere, shared with colleagues who use other software,
-#' or archived in an open format.
+#' or archived in an open format. Tested so far with QualCoder (automatic
+#' round trip in jellyqda-converter); not yet with real imports into MAXQDA,
+#' ATLAS.ti or NVivo.
 #'
 #' Document, code and project memos are written twice: as notes linked to
-#' the document, code or project (the standard way, read by MAXQDA, ATLAS.ti
-#' and NVivo) and as text at the end of its description, because QualCoder
+#' the document, code or project (the standard way of REFI-QDA) and as text at the end of its description, because QualCoder
 #' only reads memos there. In QualCoder they appear in the memo of the file,
 #' code or project; jellyqda-converter recognises the copies and does not
 #' import them twice.
