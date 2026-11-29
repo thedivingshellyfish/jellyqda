@@ -268,3 +268,8 @@ html[lang="de"] h1 { font-size: clamp(1.9rem, 3.6vw, 2.55rem); hyphens: manual; 
 .aboutcard.thanks { background: linear-gradient(135deg, color-mix(in srgb, #a78bfa 14%, var(--surface)), color-mix(in srgb, #38bdf8 12%, var(--surface))); }
 @media (max-width: 900px) { .about { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
 @media (max-width: 520px) { .values { grid-template-columns: minmax(0, 1fr); } }
+
+/* privacy note at the bottom of the footer (#privacy) */
+.privfoot { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
+.privfoot p { margin: 0; font-size: .84rem; color: var(--ink-2); max-width: 62em; }
+#privacy { scroll-margin-top: 80px; }

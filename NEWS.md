@@ -52,6 +52,10 @@
 
 ## Website and documentation
 
+  * **Privacy note** on the landing page (footer, linked under Help): no
+    cookies, no tracking, nothing loaded from other servers; GitHub Pages logs
+    visitors' IP addresses for security; the live demo runs on shinyapps.io.
+
   * **How jellyqda came about** (README EN + DE, landing page): motivation,
     the AI assistance (Claude, Mistral Vibe) and how it is traceable in the
     commits – honestly, including what is not marked yet –, and a thank-you.
