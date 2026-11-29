@@ -12,7 +12,7 @@
 - **Webseite & Installationsanleitung** für Linux, macOS, Windows und FreeBSD: [thedivingshellyfish.github.io/jellyqda/de](https://thedivingshellyfish.github.io/jellyqda/de/#install)
 - **Converter:** Projekte aus anderer QDA-Software (REFI-QDA, z. B. QualCoder; MAXQDA & Co. noch nicht mit echten Dateien getestet) → jellyqda, direkt im Browser: [jellyqda-converter](https://thedivingshellyfish.github.io/jellyqda-converter/de/)
 - **Assistenz:** qualitativ forschen, Schritt für Schritt: [jellyqda-assistant](https://thedivingshellyfish.github.io/jellyqda-assistant/de/)
-- **drift & play:** spielerisch lernen, wie jellyqda funktioniert: [jellyqda-drift-and-play](https://thedivingshellyfish.github.io/jellyqda-drift-and-play/)
+- **drift & play:** spielerisch lernen, wie jellyqda funktioniert: [jellyqda-drift-and-play](https://thedivingshellyfish.github.io/jellyqda-drift-and-play/de/)
 
 
 # jellyqda
@@ -334,7 +334,7 @@ Was mir dabei wichtig ist:
   Protokoll jedes Arbeitsschritts.
 - **Selbst programmieren lernen:** Mit jellyqda lerne ich programmieren und will
   den Code wirklich verstehen. Daraus ist auch
-  [jellyqda drift & play](https://thedivingshellyfish.github.io/jellyqda-drift-and-play/) entstanden.
+  [jellyqda drift & play](https://thedivingshellyfish.github.io/jellyqda-drift-and-play/de/) entstanden.
 
 ### Mit KI-Unterstützung entwickelt – offen gesagt
 
