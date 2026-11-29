@@ -113,8 +113,7 @@ function jqAddInput(container, parent, placeholder) {
 }
 $(document).on('click', '[data-addroot]', function(e) {
   e.preventDefault(); e.stopPropagation();
-  var p = document.getElementById('panel-codes');
-  if (p && p.classList.contains('collapsed')) p.classList.remove('collapsed');
+  jqOpenPanel('panel-codes');   // js/08-display.js
   var ul = document.querySelector('.ctree');
   if (!ul) return;
   var empty = document.querySelector('.ctree-empty'); if (empty) empty.hidden = true;

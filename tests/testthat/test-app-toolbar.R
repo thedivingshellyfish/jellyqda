@@ -31,3 +31,29 @@ test_that("the app's toolbar has both web links and the jellyfish dark mode butt
   expect_match(html, 'class="jq-dive"', fixed = TRUE)   # the jellyfish SVG
   expect_match(html, 'aria-pressed="false"', fixed = TRUE)
 })
+
+test_that("default layout: memos right, collapsed tables below the browser, togglers are buttons", {
+  skip_if_not_installed("shiny")
+  new_project(); on.exit(qda_close(), add = TRUE)
+  html <- htmltools::renderTags(jellyqda:::.jellyqda_ui())$html
+  # panel ids in document order per column
+  col <- function(name) {
+    a <- regexpr(sprintf('data-pane="%s"', name), html, fixed = TRUE)
+    rest <- substring(html, a)
+    nxt <- regexpr('class="(colhandle|pane )', substring(rest, 2))
+    part <- if (nxt > 0) substring(rest, 1, nxt) else rest
+    regmatches(part, gregexpr('id="panel-[a-z]+"', part))[[1]]
+  }
+  expect_equal(col("left"), c('id="panel-docs"', 'id="panel-codes"'))
+  expect_equal(col("center"), c('id="panel-browser"', 'id="panel-segs"', 'id="panel-summary"', 'id="panel-matrix"'))
+  expect_equal(col("right"), 'id="panel-memos"')
+  for (p in c("segs", "summary", "matrix")) {
+    expect_match(html, sprintf('class="panel %s collapsed" id="panel-%s"', p, p), fixed = TRUE)
+  }
+  expect_match(html, 'class="panel browser" id="panel-browser"', fixed = TRUE)
+  # every chevron is a keyboard-reachable button
+  n_tog <- lengths(regmatches(html, gregexpr('class="toggler"', html, fixed = TRUE)))
+  n_btn <- lengths(regmatches(html, gregexpr('class="toggler" data-toggle="panel-[a-z]+" role="button" tabindex="0"', html)))
+  expect_equal(n_tog, 7L)
+  expect_equal(n_btn, 7L)
+})

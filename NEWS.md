@@ -12,6 +12,20 @@
     website in a new browser tab, in the language of the interface. They are
     plain links: the app itself still makes no network connection.
 
+  * **New default layout:** documents and code system on the left, the
+    document browser in the middle with *All Codings*, summary grid and code
+    matrix collapsed below it, memos on the right. *All Codings* opens by
+    itself when you click a code. A layout you arranged yourself is kept;
+    **Export → Reset layout** switches to the new default.
+  * **Click a panel header to collapse or expand it** (before: only the
+    small arrow). Buttons in the header keep their function, dragging the
+    header still moves the panel. The arrow is now a real button (Tab,
+    Enter / Space) and points right when the panel is collapsed.
+  * **Adjustable panel heights:** a handle between two open panels of a
+    column changes their heights, like the handles between the columns do
+    for the width (arrow keys work too, double click = equal heights).
+    Heights are saved with the layout.
+
 ## Website and documentation
 
   * New **install guide** on the landing page, step by step for Debian,

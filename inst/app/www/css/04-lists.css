@@ -48,8 +48,9 @@
    collapsed (an empty area would remain otherwise) */
 .panel.memos { flex:2; }
 /* the code system with its tree (codes + subcodes) needs more height than documents/matrix */
-.panel.codes { flex:1.7; }
-.panel.codes.collapsed { flex:0 0 auto; }
+/* the code system gets a bit more height by default (share 1.7); the
+   height handles override it via --jqgrow (css/01-layout.css) */
+.panel.codes:not(.collapsed) { flex:var(--jqgrow, 1.7) 1 0; }
 .panel.memos.collapsed { flex:0 0 auto; }
 .memotoolbar { display:flex; flex-wrap:wrap; gap:.25rem; }
 .newmemo { border:1px solid #c9d1da; background:#fff; color:#2c6fbb; border-radius:.4rem;

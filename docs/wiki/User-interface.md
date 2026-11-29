@@ -9,10 +9,10 @@
 | Area | Content |
 |---|---|
 | **Top** | statistics (sources, codes, codings, % coded), "All saved · …", **Save**, undo, redo, **Report** (new tab), **Analysis**, **Export** menu and the toolbar |
-| **Left** | **Documents** (list, import, variables, segments), **Code system**, **Code matrix** |
+| **Left** | **Documents** (list, import, variables, segments) and **Code system** |
 | **Middle top** | **Document browser**: the text with segments, codings and memos |
-| **Middle bottom** | **Codings**: all passages of the selected code, project search, variable filter |
-| **Right** | **Memos** and **Summary grid** |
+| **Middle bottom** | collapsed at first: **All Codings** (all passages of the selected code, project search, variable filter; opens by itself when you click a code), **Summary grid**, **Code matrix** |
+| **Right** | **Memos** |
 
 ## Toolbar (top right)
 
@@ -46,11 +46,15 @@
 - **Move panels:** drag them by their header into another column. (Document
   browser and codings always stay in the middle.)
 - **Column width:** drag the grey handles between the columns.
-- **Show/hide:** arrow on the right of the header, or the toolbar.
+- **Height:** drag the small bar between two open panels of a column (or
+  focus it with Tab and use the arrow keys); a double click makes both
+  panels equally high.
+- **Show/hide:** click the header of a panel (anywhere except its buttons),
+  the arrow on the right of the header, or the toolbar.
 - **Font size in the text:** **A-** / **A+** in the header of the document browser.
 - **Export ▾ → Reset layout** restores the default arrangement.
 
-The browser remembers layout, font size, dark mode, language and the last
+The browser remembers layout (including heights), font size, dark mode, language and the last
 opened document for the next start.
 
 ## Dark mode
