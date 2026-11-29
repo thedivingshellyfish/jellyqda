@@ -1,16 +1,39 @@
-// jellyqda landing page: theme toggle, sticky header, copy button, workflow tabs.
-// Shared by /index.html and /de/index.html
+// jellyqda landing page: theme toggle (the diving jellyfish), sticky header,
+// copy button of the hero install line.
+// Shared by /index.html and /de/index.html. Install guide: install.js,
+// feature gallery: gallery.js.
 (function () {
   var root = document.documentElement, KEY = "jellyqda_landing_theme";
+  var de = (root.lang || "").indexOf("de") === 0;
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
-  var s = stored(); if (s) root.setAttribute("data-theme", s);
-  document.getElementById("themeToggle").addEventListener("click", function () {
-    var cur = root.getAttribute("data-theme") ||
+  function current() {
+    return root.getAttribute("data-theme") ||
       (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    var next = cur === "dark" ? "light" : "dark";
+  }
+  var s = stored(); if (s) root.setAttribute("data-theme", s);
+
+  // Theme button = jellyfish (as in jellyqda drift & play and in the app):
+  // class "down" lets it dive (dark), without it the jellyfish surfaces
+  // (light); the animation itself is CSS (.divebtn in style.css). Every
+  // .divebtn on the page follows, also the big one in the drift & play teaser.
+  var toggle = document.getElementById("themeToggle");
+  function showTheme() {
+    var dark = current() === "dark";
+    [].forEach.call(document.querySelectorAll(".divebtn"), function (b) { b.classList.toggle("down", dark); });
+    var t = dark ? (de ? "Auftauchen: helles Design" : "Surface: light theme")
+                 : (de ? "Abtauchen: dunkles Design" : "Dive: dark theme");
+    toggle.title = t; toggle.setAttribute("aria-label", t);
+    toggle.setAttribute("aria-pressed", dark ? "true" : "false");
+  }
+  toggle.addEventListener("click", function () {
+    var next = current() === "dark" ? "light" : "dark";
     root.setAttribute("data-theme", next);
     try { localStorage.setItem(KEY, next); } catch (e) {}
+    showTheme();
   });
+  // follow the system setting while the visitor has not chosen one here
+  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", showTheme); } catch (e) {}
+  showTheme();
 
   var hdr = document.getElementById("hdr");
   addEventListener("scroll", function () { hdr.classList.toggle("scrolled", scrollY > 8); }, { passive: true });
@@ -23,19 +46,4 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
   });
 
-  var tabs = [].slice.call(document.querySelectorAll(".steps button"));
-  var img = document.getElementById("stageImg"), cap = document.getElementById("stageCap");
-  function select(t) {
-    tabs.forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); x.tabIndex = x === t ? 0 : -1; });
-    img.src = t.getAttribute("data-img"); img.alt = t.querySelector("b").textContent;
-    cap.textContent = t.getAttribute("data-cap");
-  }
-  tabs.forEach(function (t, i) {
-    t.tabIndex = i === 0 ? 0 : -1;
-    t.addEventListener("click", function () { select(t); });
-    t.addEventListener("keydown", function (e) {
-      var d = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
-      if (d) { e.preventDefault(); var n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); select(n); }
-    });
-  });
 })();

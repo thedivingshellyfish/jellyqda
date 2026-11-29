@@ -4,9 +4,11 @@
 
 > Kontakt: jellyqda {@} systemli.org oder via github | Später vielleicht: Auch über ein Communityspace auf Matrix oder Discord
 
-- **DEMO:** [https://thedivingshellyfish.shinyapps.io/jellyqda-demo/](https://thedivingshellyfish.shinyapps.io/jellyqda-demo/)
-- **Converter:** MAXQDA & Co. → jellyqda, direkt im Browser > [https://thedivingshellyfish.github.io/jellyqda/converter/](https://thedivingshellyfish.github.io/jellyqda/converter/)
-- **Assistant:** Qualitativ forschen – Schritt für Schritt > [https://thedivingshellyfish.github.io/jellyqda/assistant/](https://thedivingshellyfish.github.io/jellyqda/assistant/)
+- **Demo:** [thedivingshellyfish.shinyapps.io/jellyqda-demo](https://thedivingshellyfish.shinyapps.io/jellyqda-demo/) (fiktive Beispieldaten)
+- **Webseite & Installationsanleitung** für Linux, macOS, Windows und FreeBSD: [thedivingshellyfish.github.io/jellyqda/de](https://thedivingshellyfish.github.io/jellyqda/de/#install)
+- **Converter:** MAXQDA & Co. → jellyqda, direkt im Browser: [jellyqda-converter](https://thedivingshellyfish.github.io/jellyqda-converter/de/)
+- **Assistenz:** qualitativ forschen, Schritt für Schritt: [jellyqda-assistant](https://thedivingshellyfish.github.io/jellyqda-assistant/de/)
+- **drift & play:** spielerisch lernen, wie jellyqda funktioniert: [jellyqda-drift-and-play](https://thedivingshellyfish.github.io/jellyqda-drift-and-play/)
 
 
 # jellyqda
@@ -36,33 +38,13 @@ Browser.
 - 📊 **Auswerten:** Codings je Code, Volltextsuche, Code-Matrix mit **Fallvergleich**, Worthäufigkeiten, Stichwort im Kontext, Summary Grid, Export (CSV, Excel, Word).
 - 🖨️ **Bericht** im eigenen Browser-Tab, druckfertig auf **A4** (ohne Hintergrundfarben), mit Häufigkeiten in Prozent und einer **Randspalte** neben jedem Interview: welche Codings, Kommentare und Memos an welcher Stelle stehen.
 - ↩️ **Rückgängig/Wiederholen** für alles (Strg+Z / Strg+Y) und ein lückenloses **Protokoll** für den Methodenteil.
-- 🌙 **Dark Mode**, gut lesbar (geprüfter Kontrast).
+- 🪼 **Dark Mode**, gut lesbar (geprüfter Kontrast): Die kleine Qualle oben rechts taucht ab.
 - 🌐 **Deutsch und Englisch:** Oberfläche und Bericht in beiden Sprachen, umschaltbar per Klick (**DE/EN**).
 
 > 🆕 **Neu in Version 0.10.0:** **Fälle** unabhängig von Dokumenten (mehrere
 > Interviews je Person, die Teilnehmenden eines Gruppeninterviews,
 > Fallvariablen, Fälle vergleichen), **Projekte zusammenführen** für die
-> Teamarbeit und **Pseudonymisieren beim Import**.
-> **0.9.3:** **Abfragen** (Codes kombiniert mit UND / ODER / NICHT, nach Gruppen) und
-> **Fragebogen-Import** (offene Antworten aus CSV / Excel, ein Dokument je Person).
-> **0.9.2:** das [Wiki online](https://thedivingshellyfish.github.io/jellyqda/wiki/de/),
-> jellyqda-Logo im Browser-Tab, aktualisierte Website.
-> **0.9.1:** Bericht-Dialog (**Übersicht** in Sekunden oder **vollständig**)
-> mit **Fortschrittsbalken**, Hinweis bei Stillstand und „Wird verarbeitet …“ bei längeren Schritten.
-> **0.9.0:** **Grafiken** (Heatmap der Code-Überschneidungen, Code-Netzwerk,
-> Dokument-Portraits), **REFI-QDA-Export (.qdpx)** für MAXQDA, ATLAS.ti, NVivo und QualCoder
-> und ein Stresstest mit bis zu 150 Interviews.
-> **0.8.0:** **Intercoder-Übereinstimmung** (Cohens Kappa, Krippendorffs
-> Alpha): Blind-Kopie für eine zweite Person, Vergleich je Code, Abweichungen mit
-> „Zeigen“ und „Übernehmen“ für die Konsens-Kodierung, Abschnitt im Bericht.
-> **0.7.0:** Oberfläche und Bericht auf **Deutsch und Englisch**
-> (Umschalter **DE/EN**), Paket bereit für CRAN (lauffähige Beispiele, Vignette).
-> **0.6.0:** Bericht mit Randspalte (Codings und Memos neben dem
-> Interview), Kommentarfeld in der Coding-Leiste, In-vivo-Codes, Codes zusammenführen,
-> Suchtreffer codieren, Kodierleitfaden, Fallvergleich, Worthäufigkeiten,
-> Stichwort im Kontext und Zusammenfassung nach Mayring.
-> **0.5.0:** Codebaum mit Subcodes, zweistufige Kodier-Leiste, Umkodieren, Speichern (Strg+S),
-> Bericht im neuen Tab. Alle Änderungen: [NEWS.md](NEWS.md).
+> Teamarbeit und **Pseudonymisieren beim Import**. Alle früheren Versionen: [NEWS.md](NEWS.md).
 
 **Ausführliche Anleitung mit Screenshots zu allen Funktionen:**
 [📖 Wiki online](https://thedivingshellyfish.github.io/jellyqda/wiki/de/) · [im Repository](docs/wiki/de/Home.md) (Ordner `docs/wiki/de/`)
@@ -73,6 +55,9 @@ Browser.
 
 **Voraussetzung:** [R](https://cran.r-project.org) ab Version 4.0, am besten
 mit [RStudio](https://posit.co/download/rstudio-desktop/). Beides ist kostenlos.
+**Schritt für Schritt für dein System** (Debian, Ubuntu, Pop!_OS, openSUSE,
+Fedora, Arch, NixOS, macOS, Windows, FreeBSD) mit allen Befehlen:
+[Installationsanleitung auf der Webseite](https://thedivingshellyfish.github.io/jellyqda/de/#install).
 
 Öffne R oder RStudio und kopiere diese **eine Zeile** in die Konsole:
 
@@ -141,139 +126,28 @@ R-Konsole. Gespeichert wird ohnehin **sofort bei jeder Aktion**.
 
 ---
 
-## So sieht die Arbeit aus
+## Kurzer Rundgang
 
-**Codebaum:** Ein Code (oberste Ebene) ist voll gefärbt, seine Subcodes tragen
-nur einen Rahmen in derselben Farbe und hängen an einer Linie, dem „Faden“.
-Pfeil = ein-/ausklappen, **„+ Subcode“** an jeder Zeile, **Doppelklick** =
-umbenennen, Papierkorb = löschen (mit Rückfrage), Farbpunkt = Farbe der ganzen
-Code-Familie. „Σ“ zählt die Codings inklusive aller Subcodes.
+Screenshots zu jeder Funktion: [jellyqda auf einen Blick](https://thedivingshellyfish.github.io/jellyqda/de/#ueberblick) auf der
+Webseite und im [Wiki](docs/wiki/de/Home.md).
 
-<table>
-<tr>
-<td width="33%" valign="top"><img src="docs/screenshots/de/05-codesystem.png" alt="Codebaum mit Codes und Subcodes" width="290"></td>
-<td width="33%" valign="top"><img src="docs/screenshots/de/22-code-umbenennen.png" alt="Umbenennen per Doppelklick" width="290"></td>
-<td width="33%" valign="top"><img src="docs/screenshots/de/21-code-loeschen.png" alt="Löschen mit Rückfrage" width="290"></td>
-</tr>
-</table>
+| Bereich | Was du tust | Anleitung |
+|---|---|---|
+| **Codebaum** | Codes und Subcodes an einem farbigen „Faden“; Doppelklick benennt um, Σ zählt mit Subcodes | [Kodieren](docs/wiki/de/Kodieren.md) |
+| **Kodieren** | Text markieren, die Kodier-Leiste erscheint; **Strg+1…9**, dann **1…9** für den Subcode; umkodieren, kommentieren, Ankerbeispiel | [Kodieren](docs/wiki/de/Kodieren.md) |
+| **Überlappungen** | Stellen mit mehreren Codings sind grau mit Zahl; Maus darüber zeigt alle | [Kodieren](docs/wiki/de/Kodieren.md) |
+| **Segmente** | Nach Absatz oder Sprecherwechsel; teilen und zusammenführen per Klick | [Segmente](docs/wiki/de/Segmente.md) |
+| **Memos & Summary Grid** | Vier Arten von Memos; eine Zusammenfassung je Code und Dokument | [Memos](docs/wiki/de/Memos.md) |
+| **Analysieren** | Kodierleitfaden, In-vivo, Codes zusammenführen, Suchtreffer codieren, Abfragen, Fallvergleich, Worthäufigkeiten, Stichwort im Kontext, Mayring | [Analysieren](docs/wiki/de/Analysieren.md) |
+| **Fälle & Teamarbeit** | Fälle über Dokumente hinweg, Projekte im Team zusammenführen | [Fälle](docs/wiki/de/Faelle.md) · [Teamarbeit](docs/wiki/de/Teamarbeit.md) |
+| **Intercoder-Übereinstimmung** | Blind-Kopie für eine zweite Person; Kappa, Alpha, Abweichungen mit *Zeigen* und *Übernehmen* | [Intercoder](docs/wiki/de/Intercoder-Uebereinstimmung.md) |
+| **Grafiken** | Heatmap der Überschneidungen, Code-Netzwerk, Dokument-Portraits; als SVG speichern | [Grafiken](docs/wiki/de/Grafiken.md) |
+| **Bericht & Export** | A4-Bericht mit Randspalte; CSV, Excel, Word, REFI-QDA (.qdpx) | [Auswerten & Export](docs/wiki/de/Auswerten-und-Export.md) |
+| **Symbolleiste** | Speichern, Rückgängig, Bericht, Analyse, Export; Links zu Assistenz und Converter; Qualle = Dark Mode; DE/EN | [Die Oberfläche](docs/wiki/de/Die-Oberflaeche.md) |
 
-**Kodieren:** Text markieren, dann erscheint die Kodier-Leiste. Ein Klick auf
-einen Code mit Subcodes klappt diese am Faden aus; **„(nur Code)“** vergibt den
-Code selbst. Per Tastatur: **Strg+1…9** wählt den Code, danach **1…9** den
-Subcode (**0** = nur der Code). Das Suchfeld findet jeden Code über seinen Pfad,
-**Enter** ohne Treffer legt einen neuen Code an. Beim Überfahren erscheint die
-Definition aus dem Code-Memo. Solange Text markiert ist, kodiert auch ein Klick
-in den Codebaum.
-
-<img src="docs/screenshots/de/06-markieren-aktionsleiste.png" alt="Markierter Text mit Kodier-Leiste" width="798">
-
-**Coding anklicken:** Die Leiste zeigt alle Codes derselben Familie zum
-**Umkodieren** (aus „Berufsweg“ wird mit einem Klick „Berufsweg › KMU“), ein
-Feld für den **Kommentar**, die Mayring-Felder **Paraphrase** und
-**Generalisierung** und „**Als Ankerbeispiel**“ für den Kodierleitfaden.
-Subcode-Codings sind im Text hell getönt, unterstrichen und tragen ein kleines
-Etikett.
-
-<img src="docs/screenshots/de/08-coding-leiste.png" alt="Coding-Leiste mit Umkodieren" width="798">
-
-**Überlappungen:** Stellen mit mehreren Codings sind grau mit einer Zahl.
-Fährst du mit der Maus darüber, siehst du alle Codings dieser Stelle.
-
-<img src="docs/screenshots/de/07-ueberlappung-popover.png" alt="Popover bei überlappenden Codings" width="1199">
-
-<table>
-<tr>
-<td width="50%" valign="top"><b>Memos</b> in vier Arten, mit Filter und Suche<br><img src="docs/screenshots/de/10-memos.png" alt="Memo-Panel" width="298"></td>
-<td width="50%" valign="top"><b>Summary Grid</b>: Zusammenfassung je Code und Dokument<br><img src="docs/screenshots/de/16-summary-grid.png" alt="Summary Grid" width="298"></td>
-</tr>
-</table>
-
-**Segmente** nach Sprecherwechseln; teilen und zusammenführen mit einem Klick in den Text:
-
-<img src="docs/screenshots/de/09-segmentleiste.png" alt="Segment-Leiste" width="798">
-
-**Analysieren** (deduktiv und induktiv): Kodierleitfaden (Buch-Symbol am
-Code), **In vivo** in der Kodier-Leiste, Codes **zusammenführen**
-(Pfeil-Symbol), **alle Suchtreffer codieren**, **Fallvergleich** in der
-Code-Matrix und das Fenster **Analyse** mit Worthäufigkeiten, Stichwort im
-Kontext und der Mayring-Tabelle. Anleitung: [Wiki: Analysieren](docs/wiki/de/Analysieren.md).
-
-**Intercoder-Übereinstimmung** (Reiter **Intercoder** im Analyse-Fenster):
-eine **Blind-Kopie** des Projekts an eine zweite Person geben, unabhängig
-kodieren lassen, dann deren Datei laden. jellyqda zeigt **Cohens Kappa**,
-**Krippendorffs Alpha**, Brennan & Prediger und die prozentuale
-Übereinstimmung, insgesamt und je Code, und listet jede Abweichung auf:
-**Zeigen** springt zur Stelle, **Übernehmen** kopiert das andere Coding in Ihr
-Projekt (Strg+Z macht es rückgängig). Die andere Datei wird nur gelesen.
-Anleitung: [Wiki: Intercoder-Übereinstimmung](docs/wiki/de/Intercoder-Uebereinstimmung.md).
-
-<img src="docs/screenshots/de/34-intercoder.png" alt="Intercoder-Übereinstimmung: Kappa je Code und Abweichungen" width="900">
-
-**Grafiken** (Knopf **Grafiken** in der Symbolleiste): **Code-Überschneidungen**
-als Heatmap (welche Codes kommen gemeinsam vor, wie oft), ein
-**Code-Netzwerk** und **Dokument-Portraits** (ein Streifen je Interview: wo
-tauchen die Themen auf?). Zelle oder Linie anklicken listet die Textstellen,
-ein Portrait-Block springt in den Text; **Als SVG speichern** für die Arbeit.
-Anleitung: [Wiki: Grafiken](docs/wiki/de/Grafiken.md).
-
-<table>
-<tr>
-<td width="55%" valign="top"><img src="docs/screenshots/de/38-grafiken-heatmap.png" alt="Heatmap der Code-Überschneidungen" width="480"></td>
-<td width="45%" valign="top"><img src="docs/screenshots/de/39-grafiken-netzwerk.png" alt="Code-Netzwerk" width="400"></td>
-</tr>
-</table>
-<img src="docs/screenshots/de/40-grafiken-portraits.png" alt="Dokument-Portraits" width="900">
-
-<table>
-<tr>
-<td width="50%" valign="top"><img src="docs/screenshots/de/26-kodierleitfaden.png" alt="Kodierleitfaden" width="420"></td>
-<td width="50%" valign="top"><img src="docs/screenshots/de/32-mayring.png" alt="Zusammenfassung nach Mayring" width="420"></td>
-</tr>
-<tr>
-<td valign="top"><img src="docs/screenshots/de/31-stichwort-im-kontext.png" alt="Stichwort im Kontext" width="420"></td>
-<td valign="top"><img src="docs/screenshots/de/29-fallvergleich.png" alt="Fallvergleich" width="250"></td>
-</tr>
-</table>
-
-**Symbolleiste:** **Speichern** (Strg+S, legt zusätzlich einen Sicherungspunkt
-an), Rückgängig/Wiederholen, **Bericht** (öffnet einen neuen Tab), **Analyse** und das
-**Export**-Menü (alles exportieren, Codebuch, Bericht als Datei, Backup,
-Layout zurücksetzen).
-
-<img src="docs/screenshots/de/23-symbolleiste-export.png" alt="Symbolleiste mit Export-Menü" width="920">
-
-**Bericht:** ein Dialog bietet **Übersicht** (Sekunden, ohne Dokumente) oder
-**vollständig**, zeigt die erwartete Dauer und einen **Fortschrittsbalken**; der Bericht öffnet sich in einem neuen Tab und ist für den Druck auf A4
-gemacht (Strg+P, auch als PDF): Codesystem mit Häufigkeiten je Dokument und
-**Anteil in Prozent**, Codebuch, Memos, codierte Textstellen und alle Dokumente
-mit Markierungen. Neben jedem Interview steht eine **Randspalte**: Jedes Coding
-trägt im Text eine Nummer, am Rand hängt unter derselben Nummer an einem
-farbigen Faden ein Kärtchen mit Code, Kommentar und Paraphrase (Memos als
-M1, M2 …). Farben stehen nur in Linien und Rahmen, deshalb braucht der
-Druck keine Hintergrundgrafiken.
-
-<table>
-<tr>
-<td width="55%" valign="top"><img src="docs/screenshots/de/19-html-bericht.png" alt="Bericht im Browser" width="520"></td>
-<td width="45%" valign="top"><img src="docs/screenshots/de/33-bericht-randspalte-a4.png" alt="Bericht mit Randspalte als A4-PDF" width="400"></td>
-</tr>
-</table>
-
-**Dark Mode** (Mond-Symbol oben rechts):
-
-<img src="docs/screenshots/de/02-uebersicht-dark.png" alt="Dark Mode" width="1440">
-
-Alle Funktionen Schritt für Schritt im **[Wiki](docs/wiki/de/Home.md)**:
-[Erste Schritte](docs/wiki/de/Erste-Schritte.md) ·
-[Dokumente](docs/wiki/de/Dokumente-importieren.md) ·
-[Kodieren](docs/wiki/de/Kodieren.md) ·
-[Segmente](docs/wiki/de/Segmente.md) ·
-[Memos](docs/wiki/de/Memos.md) ·
-[Analysieren](docs/wiki/de/Analysieren.md) ·
-[Auswerten & Export](docs/wiki/de/Auswerten-und-Export.md) ·
+Mehr: [Erste Schritte](docs/wiki/de/Erste-Schritte.md) ·
 [Rückgängig & Sicherheit](docs/wiki/de/Rueckgaengig-und-Datensicherheit.md) ·
 [R-Funktionen](docs/wiki/de/R-Funktionen.md) ·
-[Tastenkürzel](docs/wiki/de/Tastenkuerzel.md) ·
 [Hilfe bei Problemen](docs/wiki/de/Hilfe-bei-Problemen.md)
 
 ---
@@ -412,8 +286,8 @@ falscher Stelle gespeichert.
 
 | Was | Wo |
 |---|---|
-| Farben, Schriften, Abstände, Dark Mode | `inst/app/www/css/` (Dateien 01–09; Dark-Mode-Farbpalette als CSS-Variablen in `07-dark-mode.css`) |
-| Verhalten im Browser (Markieren, Klicks, Tastenkürzel, Popover, Layout) | `inst/app/www/js/` (Dateien 01–17, Übersicht in `inst/app/www/README.md`) |
+| Farben, Schriften, Abstände, Dark Mode | `inst/app/www/css/` (Dateien 01–12; Dark-Mode-Farbpalette als CSS-Variablen in `07-dark-mode.css`) |
+| Verhalten im Browser (Markieren, Klicks, Tastenkürzel, Popover, Layout) | `inst/app/www/js/` (Dateien 01–19, Übersicht in `inst/app/www/README.md`) |
 | Hauptfarbe + Schriftgröße | `bslib::bs_theme(primary = "#2c6fbb", font_scale = 0.82)` in `.jellyqda_ui()` (`R/app_ui.R`) |
 | Beschriftungen | deutsch im Code als `.t("…")` (`R/app_*.R`, `R/export.R`), englisch in `R/i18n_catalog_*.R` (ein Test prüft, dass jede Beschriftung übersetzt ist) |
 | Icons im vom Server erzeugten HTML | `<i class="fa-solid fa-NAME">`, Name in `.jq_icon_names()` eintragen (ein Test prüft das) |

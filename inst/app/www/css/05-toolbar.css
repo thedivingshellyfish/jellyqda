@@ -15,3 +15,35 @@
 .symbolbar .symbtn:hover { background:#eef4fb; }
 .symbolbar .symbtn.active { background:#2c6fbb; color:#fff; border-color:#2c6fbb; }
 .symbolbar .closeapp { color:#b03a2e; border-color:#e0b4ae; }
+
+/* Web extras (since 0.10.1): assistant + converter, plain links that open
+   the project website in a new browser tab (R/app_helpers.R .jq_weblink()) */
+.symbolbar a.weblink { display:inline-flex; align-items:center; text-decoration:none; }
+
+/* Dark mode button = the diving jellyfish (since 0.10.1), taken from
+   jellyqda drift & play (css/16-logo-und-tauchknopf.css there).
+   Light mode: the jellyfish floats near the surface of light water.
+   Dark mode (css/07-dark-mode.css): it turns upside down and dives into
+   deep blue water. Bubbles rise all the time; the jellyfish "swims" by
+   squashing its bell a little. SVG: .jq_dive_icon() in R/app_helpers.R. */
+.symbolbar .divebtn { padding:0; overflow:hidden; line-height:0; width:1.55rem; height:1.55rem;
+                      display:inline-grid; place-items:center; }
+.divebtn svg.jq-dive { width:100%; height:100%; display:block; }
+.divebtn .tw { fill:#bfeaf7; transition:fill .6s; }
+.divebtn .tbell { fill:#fff; stroke:#4c3fb0; stroke-width:2; }
+.divebtn .ttent { stroke:#7a6ee0; stroke-width:3; fill:none; stroke-linecap:round; }
+.divebtn .teye { fill:#4c3fb0; }
+.divebtn .tbubs circle { fill:none; stroke:#2a9ac6; stroke-width:1.4; animation:jqbub 2.6s linear infinite; }
+.divebtn .tbubs circle:nth-child(2) { animation-delay:-.9s; }
+.divebtn .tbubs circle:nth-child(3) { animation-delay:-1.7s; }
+@keyframes jqbub { from { transform:translateY(8px); opacity:0; } 30% { opacity:1; } to { transform:translateY(-46px); opacity:0; } }
+/* the whole jellyfish turns over with a small "overshoot" (cubic-bezier) */
+.divebtn .tj { transform-box:view-box; transform-origin:32px 32px; transform:translateY(-3px);
+               transition:transform .8s cubic-bezier(.5,-0.3,.4,1.4); }
+.divebtn .tj-in { animation:jqswim 1.6s ease-in-out infinite; transform-box:view-box; transform-origin:32px 32px; }
+@keyframes jqswim { 50% { transform:translateY(-2.5px) scale(1.04, .96); } }
+/* calm version for people who switched off animations in their system */
+@media (prefers-reduced-motion: reduce) {
+  .divebtn .tbubs circle, .divebtn .tj-in { animation:none; }
+  .divebtn .tj, .divebtn .tw { transition:none; }
+}

@@ -9,6 +9,7 @@
 <meta name="description" content="jellyqda: kostenlose, komplett offline laufende qualitative Inhaltsanalyse von Interviews in R und RStudio. Ein Projekt ist eine Datei, jede Aktion landet im Audit-Trail.">
 <link rel="stylesheet" href="../assets/style.css">
 <link rel="stylesheet" href="../assets/gallery.css">
+<link rel="stylesheet" href="../assets/install.css">
 </head>
 <body>
 
@@ -19,7 +20,6 @@
       jellyqda
     </a>
     <nav aria-label="Hauptnavigation">
-      <a href="#workflow">So funktioniert’s</a>
       <a href="#ueberblick">Überblick</a>
       <a href="#features">Funktionen</a>
       <a href="#install">Installation</a>
@@ -31,8 +31,17 @@
     </nav>
     <div class="tools">
       <a class="pillbtn" href="../index.html" title="English version" lang="en">EN</a>
-      <button class="pillbtn" id="themeToggle" type="button" aria-label="Hell oder dunkel umschalten">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      <!-- theme button: the diving jellyfish from jellyqda drift & play (.divebtn in style.css, main.js) -->
+      <button class="pillbtn divebtn" id="themeToggle" type="button" aria-pressed="false" aria-label="Abtauchen: dunkles Design" title="Abtauchen: dunkles Design">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect class="tw" x="2" y="2" width="60" height="60" rx="16"/>
+          <g class="tbubs"><circle cx="14" cy="50" r="2.4"/><circle cx="50" cy="44" r="1.8"/><circle cx="46" cy="56" r="1.5"/></g>
+          <g class="tj"><g class="tj-in">
+            <path class="tbell" d="M16 30c0-9 7-16 16-16s16 7 16 16c0 2-1.5 3-3 3H19c-1.5 0-3-1-3-3z"/>
+            <path class="ttent" d="M22 35c0 6-3 8-3 12M28 35c0 6 2 8 0 13M36 35c0 6-2 8 0 13M42 35c0 6 3 8 3 12"/>
+            <circle class="teye" cx="27" cy="25" r="2.3"/><circle class="teye" cx="37" cy="25" r="2.3"/>
+          </g></g>
+        </svg>
       </button>
       <a class="pillbtn" href="https://github.com/thedivingshellyfish/jellyqda" aria-label="GitHub-Repository">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5Z"/></svg>
@@ -111,25 +120,204 @@
     </div>
   </section>
 
-  <section id="workflow">
+  <!-- Install guide per operating system (replaces the former workflow tabs).
+       English and German page show the same commands: change both together.
+       Behaviour: assets/install.js (tabs, preselects the visitor's system,
+       copy buttons); look: assets/install.css. Without JavaScript all systems
+       are shown one below the other. -->
+  <section id="install" class="installer" data-copy="Kopieren" data-copied="Kopiert">
     <div class="wrap">
       <div class="sechead">
-        <h2>Vom Transkript zum Bericht in fünf Schritten</h2>
-        <p>Die App zeigt Dokumente, Codesystem, Transkript und Memos nebeneinander. Wähle einen Schritt, um den passenden Teil der Oberfläche zu sehen.</p>
+        <h2>jellyqda installieren – Schritt für Schritt</h2>
+        <p>Drei kostenlose Programme: R, RStudio (empfohlen) und jellyqda. Wähl dein System – alle Befehle haben einen Kopier-Knopf.</p>
       </div>
-      <div class="flow">
-        <ol class="steps" role="tablist" aria-label="Arbeitsschritte">
-          <li><button role="tab" aria-selected="true" data-img="../img/de/03-dokumente-import.png" data-cap="Dokumente: Import per Dialog oder Drag &amp; Drop. Der Text wird beim Import eingefroren, damit Codings nie verrutschen."><b>Transkripte importieren</b><span><code>.txt</code>, <code>.md</code>, <code>.docx</code> und <code>.pdf</code>, per Dialog oder Drag &amp; Drop.</span></button></li>
-          <li><button role="tab" aria-selected="false" data-img="../img/de/05-codesystem.png" data-cap="Codebaum: Jede Code-Familie behält ihre Farbe; umbenennen kannst du per Doppelklick."><b>Codesystem aufbauen</b><span>Codes und Subcodes, jede Familie in ihrer eigenen, für Farbenblinde gut unterscheidbaren Farbe.</span></button></li>
-          <li><button role="tab" aria-selected="false" data-img="../img/de/06-markieren-aktionsleiste.png" data-cap="Markier Text – schon erscheint darüber die Kodier-Leiste. Mit Strg+1 bis 9 wählst du einen Code."><b>Markieren und kodieren</b><span>Markier eine Stelle und klick einen Code an. Segmente nach Absatz oder Sprecherwechsel.</span></button></li>
-          <li><button role="tab" aria-selected="false" data-img="../img/de/29-fallvergleich.png" data-cap="Fallvergleich: Codings je Code über die Ausprägungen einer Dokumentvariable."><b>Auswerten</b><span>Code-Matrix, Fallvergleich, Fälle, Abfragen, Grafiken, Worthäufigkeiten, Mayring.</span></button></li>
-          <li><button role="tab" aria-selected="false" data-img="../img/de/33-bericht-randspalte-a4.png" data-cap="HTML-Bericht auf A4: jedes Interview mit Codings, Kommentaren und Memos in der Randspalte."><b>Bericht und Export</b><span>A4-Bericht mit Randspalte, Codebuch als Word, Daten als CSV oder Excel.</span></button></li>
+      <div class="ostabs" role="tablist" aria-label="Betriebssystem">
+        <button type="button" role="tab" id="tab-linux" aria-controls="os-linux" data-os="linux">Linux</button>
+        <button type="button" role="tab" id="tab-macos" aria-controls="os-macos" data-os="macos">macOS</button>
+        <button type="button" role="tab" id="tab-windows" aria-controls="os-windows" data-os="windows">Windows</button>
+        <button type="button" role="tab" id="tab-freebsd" aria-controls="os-freebsd" data-os="freebsd">FreeBSD</button>
+      </div>
+      <div class="ospanel" id="os-linux" role="tabpanel" aria-labelledby="tab-linux" data-os="linux">
+        <div class="distrotabs" role="tablist" aria-label="Linux-Distribution">
+          <button type="button" role="tab" id="tab-debian" aria-controls="d-debian" data-distro="debian">Debian</button>
+          <button type="button" role="tab" id="tab-ubuntu" aria-controls="d-ubuntu" data-distro="ubuntu">Ubuntu</button>
+          <button type="button" role="tab" id="tab-popos" aria-controls="d-popos" data-distro="popos">Pop!_OS</button>
+          <button type="button" role="tab" id="tab-opensuse" aria-controls="d-opensuse" data-distro="opensuse">openSUSE</button>
+          <button type="button" role="tab" id="tab-fedora" aria-controls="d-fedora" data-distro="fedora">Fedora</button>
+          <button type="button" role="tab" id="tab-arch" aria-controls="d-arch" data-distro="arch">Arch Linux</button>
+          <button type="button" role="tab" id="tab-nixos" aria-controls="d-nixos" data-distro="nixos">NixOS</button>
+        </div>
+        <div class="distro" id="d-debian" role="tabpanel" aria-labelledby="tab-debian" data-distro="debian">
+          <h3 class="nojs-title">Debian</h3>
+          <ol class="osteps">
+            <li><h4>R und die Systembibliotheken installieren</h4>
+              <p>Im Terminal. Die Bibliotheken braucht R einmalig für den PDF- und Word-Import.</p>
+              <pre class="cmd">sudo apt update
+sudo apt install r-base r-base-dev libpoppler-cpp-dev libxml2-dev \
+  libssl-dev libcurl4-openssl-dev libfontconfig1-dev</pre>
+              <p>Debian 12 bringt R 4.2 mit – das reicht. Neuestes R: <a href="https://cloud.r-project.org/bin/linux/debian/">CRAN für Debian</a>.</p>
+            </li>
+            <li><h4>RStudio installieren (empfohlen)</h4>
+              <p>Lade die <code>.deb</code>-Datei von <a href="https://posit.co/download/rstudio-desktop/">posit.co</a> herunter, dann im Ordner mit dem Download:</p>
+              <pre class="cmd">sudo apt install ./rstudio-*-amd64.deb</pre>
+            </li>
+          </ol>
+        </div>
+        <div class="distro" id="d-ubuntu" role="tabpanel" aria-labelledby="tab-ubuntu" data-distro="ubuntu">
+          <h3 class="nojs-title">Ubuntu</h3>
+          <ol class="osteps">
+            <li><h4>R und die Systembibliotheken installieren</h4>
+              <p>Im Terminal. Die Bibliotheken braucht R einmalig für den PDF- und Word-Import.</p>
+              <pre class="cmd">sudo apt update
+sudo apt install r-base r-base-dev libpoppler-cpp-dev libxml2-dev \
+  libssl-dev libcurl4-openssl-dev libfontconfig1-dev</pre>
+              <p>Ab Ubuntu 22.04 ist R 4.1 oder neuer dabei. Neuestes R: das <a href="https://cloud.r-project.org/bin/linux/ubuntu/">CRAN-Repository für Ubuntu</a> einbinden.</p>
+            </li>
+            <li><h4>RStudio installieren (empfohlen)</h4>
+              <p>Lade die <code>.deb</code>-Datei von <a href="https://posit.co/download/rstudio-desktop/">posit.co</a> herunter, dann im Ordner mit dem Download:</p>
+              <pre class="cmd">sudo apt install ./rstudio-*-amd64.deb</pre>
+            </li>
+          </ol>
+        </div>
+        <div class="distro" id="d-popos" role="tabpanel" aria-labelledby="tab-popos" data-distro="popos">
+          <h3 class="nojs-title">Pop!_OS</h3>
+          <ol class="osteps">
+            <li><h4>R und die Systembibliotheken installieren</h4>
+              <p>Pop!_OS basiert auf Ubuntu, die Ubuntu-Pakete passen also. Im Terminal:</p>
+              <pre class="cmd">sudo apt update
+sudo apt install r-base r-base-dev libpoppler-cpp-dev libxml2-dev \
+  libssl-dev libcurl4-openssl-dev libfontconfig1-dev</pre>
+            </li>
+            <li><h4>RStudio installieren (empfohlen)</h4>
+              <p>Lade die <code>.deb</code>-Datei für Ubuntu von <a href="https://posit.co/download/rstudio-desktop/">posit.co</a> herunter, dann im Ordner mit dem Download:</p>
+              <pre class="cmd">sudo apt install ./rstudio-*-amd64.deb</pre>
+            </li>
+          </ol>
+        </div>
+        <div class="distro" id="d-opensuse" role="tabpanel" aria-labelledby="tab-opensuse" data-distro="opensuse">
+          <h3 class="nojs-title">openSUSE</h3>
+          <ol class="osteps">
+            <li><h4>R und die Systembibliotheken installieren</h4>
+              <p>Im Terminal. Die Bibliotheken braucht R einmalig für den PDF- und Word-Import.</p>
+              <pre class="cmd">sudo zypper install R-base R-base-devel poppler-devel libxml2-devel \
+  libopenssl-devel libcurl-devel fontconfig-devel</pre>
+              <p>Neuestes R: <a href="https://cloud.r-project.org/bin/linux/suse/">CRAN für openSUSE</a>.</p>
+            </li>
+            <li><h4>RStudio installieren (empfohlen)</h4>
+              <p>Lade die <code>.rpm</code>-Datei von <a href="https://posit.co/download/rstudio-desktop/">posit.co</a> herunter, dann:</p>
+              <pre class="cmd">sudo zypper install ./rstudio-*.rpm</pre>
+              <p>Optional: jellyqda läuft auch mit R im Terminal – <code>qda_app()</code> öffnet sich im Browser.</p>
+            </li>
+          </ol>
+        </div>
+        <div class="distro" id="d-fedora" role="tabpanel" aria-labelledby="tab-fedora" data-distro="fedora">
+          <h3 class="nojs-title">Fedora</h3>
+          <ol class="osteps">
+            <li><h4>R und die Systembibliotheken installieren</h4>
+              <p>Im Terminal. Die Bibliotheken braucht R einmalig für den PDF- und Word-Import.</p>
+              <pre class="cmd">sudo dnf install R poppler-cpp-devel libxml2-devel openssl-devel \
+  libcurl-devel fontconfig-devel</pre>
+            </li>
+            <li><h4>RStudio installieren (empfohlen)</h4>
+              <p>RStudio ist in den Fedora-Paketquellen:</p>
+              <pre class="cmd">sudo dnf install rstudio-desktop</pre>
+            </li>
+          </ol>
+        </div>
+        <div class="distro" id="d-arch" role="tabpanel" aria-labelledby="tab-arch" data-distro="arch">
+          <h3 class="nojs-title">Arch Linux</h3>
+          <ol class="osteps">
+            <li><h4>R und die Systembibliotheken installieren</h4>
+              <p>Im Terminal. Die Bibliotheken braucht R einmalig für den PDF- und Word-Import.</p>
+              <pre class="cmd">sudo pacman -S --needed base-devel r gcc-fortran poppler libxml2 \
+  openssl curl fontconfig</pre>
+              <p>Unter Arch werden R-Pakete aus dem Quellcode gebaut: Die erste Installation von jellyqda dauert eine Weile (etwa 15–30 Minuten).</p>
+            </li>
+            <li><h4>RStudio installieren (empfohlen)</h4>
+              <p>Aus dem AUR, z. B. mit dem AUR-Helfer <code>yay</code>:</p>
+              <pre class="cmd">yay -S rstudio-desktop-bin</pre>
+              <p>Optional: jellyqda läuft auch mit R im Terminal – <code>qda_app()</code> öffnet sich im Browser.</p>
+            </li>
+          </ol>
+        </div>
+        <div class="distro" id="d-nixos" role="tabpanel" aria-labelledby="tab-nixos" data-distro="nixos">
+          <h3 class="nojs-title">NixOS</h3>
+          <ol class="osteps">
+            <li><h4>R und RStudio in die Konfiguration eintragen</h4>
+              <p>Unter NixOS kommen die R-Pakete fertig aus nixpkgs – nichts zu kompilieren, keine fehlenden Bibliotheken. Trag RStudio mit den Paketen von jellyqda in <code>/etc/nixos/configuration.nix</code> ein:</p>
+              <pre class="cmd">environment.systemPackages = with pkgs; [
+  (rstudioWrapper.override {
+    packages = with rPackages; [
+      DBI RSQLite digest htmltools jsonlite
+      officer pdftools readr stringi tibble
+      zip shiny bslib fontawesome writexl readxl
+    ];
+  })
+];</pre>
+              <p>Ohne RStudio: <code>rWrapper</code> statt <code>rstudioWrapper</code>, gleiche Liste.</p>
+            </li>
+            <li><h4>Aktivieren</h4>
+              <p>Konfiguration anwenden; danach ist RStudio im App-Menü:</p>
+              <pre class="cmd">sudo nixos-rebuild switch</pre>
+            </li>
+          </ol>
+        </div>
+      </div>
+      <div class="ospanel" id="os-macos" role="tabpanel" aria-labelledby="tab-macos" data-os="macos">
+        <h3 class="nojs-title">macOS</h3>
+        <ol class="osteps">
+          <li><h4>R installieren</h4>
+            <p>Lade R von <a href="https://cloud.r-project.org/bin/macosx/">CRAN</a>: das <b>arm64</b>-Paket für Apple Silicon (M1 und neuer), das <b>x86_64</b>-Paket für Intel-Macs. Doppelklick auf die <code>.pkg</code>. Oder mit <a href="https://brew.sh">Homebrew</a>:</p>
+            <pre class="cmd">brew install --cask r</pre>
+            <p>Kein Xcode nötig: CRAN hat fertige Pakete für macOS, PDF-Import inklusive.</p>
+          </li>
+          <li><h4>RStudio installieren (empfohlen)</h4>
+            <p>Lade die <code>.dmg</code> von <a href="https://posit.co/download/rstudio-desktop/">posit.co</a> und zieh RStudio in <i>Programme</i>. Oder:</p>
+            <pre class="cmd">brew install --cask rstudio</pre>
+          </li>
         </ol>
-        <figure class="stage">
-          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img id="stageImg" src="../img/de/03-dokumente-import.png" alt="Dokumente-Panel mit importierten Transkripten"></div>
-          <figcaption id="stageCap">Dokumente: Import per Dialog oder Drag &amp; Drop. Der Text wird beim Import eingefroren, damit Codings nie verrutschen.</figcaption>
-        </figure>
       </div>
+      <div class="ospanel" id="os-windows" role="tabpanel" aria-labelledby="tab-windows" data-os="windows">
+        <h3 class="nojs-title">Windows</h3>
+        <ol class="osteps">
+          <li><h4>R installieren</h4>
+            <p>Lade den Installer von <a href="https://cloud.r-project.org/bin/windows/base/">CRAN (R for Windows)</a> und führ ihn mit den Standard-Einstellungen aus. Oder in der PowerShell:</p>
+            <pre class="cmd">winget install --id RProject.R -e</pre>
+            <p>Rtools brauchst du nicht: CRAN hat fertige Pakete für Windows.</p>
+          </li>
+          <li><h4>RStudio installieren (empfohlen)</h4>
+            <p>Installer von <a href="https://posit.co/download/rstudio-desktop/">posit.co</a>, oder in der PowerShell:</p>
+            <pre class="cmd">winget install --id Posit.RStudio -e</pre>
+          </li>
+        </ol>
+      </div>
+      <div class="ospanel" id="os-freebsd" role="tabpanel" aria-labelledby="tab-freebsd" data-os="freebsd">
+        <h3 class="nojs-title">FreeBSD</h3>
+        <ol class="osteps">
+          <li><h4>R und die Systembibliotheken installieren</h4>
+            <p>Im Terminal. Die Bibliotheken braucht R einmalig für den PDF- und Word-Import.</p>
+            <pre class="cmd">sudo pkg install R poppler libxml2 curl fontconfig pkgconf gmake</pre>
+            <p>Unter FreeBSD werden R-Pakete aus dem Quellcode gebaut; die erste Installation dauert eine Weile.</p>
+          </li>
+          <li><h4>R im Terminal nutzen</h4>
+            <p>RStudio Desktop gibt es für FreeBSD nicht – kein Problem: Starte <code>R</code> im Terminal, die App von jellyqda öffnet sich im Browser.</p>
+            <pre class="cmd">R</pre>
+          </li>
+        </ol>
+      </div>
+      <ol class="osteps common">
+        <li><h4>jellyqda installieren</h4>
+          <p>Öffne RStudio (oder tippe <code>R</code> im Terminal) und kopier diese Zeile in die Konsole. Das Skript installiert alle R-Pakete, prüft die Installation und nennt dir den passenden Befehl, falls eine Systembibliothek fehlt.</p>
+          <pre class="cmd">source("https://raw.githubusercontent.com/thedivingshellyfish/jellyqda/main/install_jellyqda.R")</pre>
+        </li>
+        <li><h4>Projekt anlegen und App starten</h4>
+          <p>Das Projekt ist eine Datei. Die App öffnet sich im Browser; mit <kbd>Esc</kbd> in der Konsole beendest du sie – alles ist sofort gespeichert.</p>
+          <pre class="cmd">library(jellyqda)
+qda_open("meine-analyse.jellyqda")
+qda_app()</pre>
+        </li>
+      </ol>
+      <p class="hint">Erst mal umschauen? Probier die <a href="https://thedivingshellyfish.shinyapps.io/jellyqda-demo/">Live-Demo</a>, ganz ohne Installation. Noch kein Material? <code>qda_import(system.file("extdata", "interview_01.txt", package = "jellyqda"))</code>. Rechner ohne Internet? Das <a href="https://github.com/thedivingshellyfish/jellyqda/releases">Release-ZIP</a> installiert auch offline. Hängt es irgendwo? <a href="../wiki/de/Hilfe-bei-Problemen.html">Problemlösungen</a> oder <a href="https://github.com/thedivingshellyfish/jellyqda/issues">schreib ein Issue</a>.</p>
     </div>
   </section>
 
@@ -454,21 +642,35 @@
     </div>
   </section>
 
-  <section id="install">
-    <div class="wrap">
-      <div class="sechead">
-        <h2>In drei Schritten loslegen</h2>
-        <p>Du brauchst R ab Version 4.0, am besten mit RStudio. Beides ist kostenlos.</p>
+  <!-- jellyqda drift & play: the learning game about jellyqda, for developers,
+       jellyfish fans and game friends (separate repository). Styles: .drift /
+       .aquarium in style.css; the big jellyfish dives with the theme (main.js). -->
+  <section id="driftplay">
+    <div class="wrap drift">
+      <div class="aquarium">
+        <div class="divebtn" role="img" aria-label="Die Qualle von jellyqda drift &amp; play">
+        <svg viewBox="0 0 64 64">
+          <rect class="tw" x="2" y="2" width="60" height="60" rx="16"/>
+          <g class="tbubs"><circle cx="14" cy="50" r="2.4"/><circle cx="50" cy="44" r="1.8"/><circle cx="46" cy="56" r="1.5"/></g>
+          <g class="tj"><g class="tj-in">
+            <path class="tbell" d="M16 30c0-9 7-16 16-16s16 7 16 16c0 2-1.5 3-3 3H19c-1.5 0-3-1-3-3z"/>
+            <path class="ttent" d="M22 35c0 6-3 8-3 12M28 35c0 6 2 8 0 13M36 35c0 6-2 8 0 13M42 35c0 6 3 8 3 12"/>
+            <circle class="teye" cx="27" cy="25" r="2.3"/><circle class="teye" cx="37" cy="25" r="2.3"/>
+          </g></g>
+        </svg>
+        </div>
+        <ul><li><b>Für Entwickler*innen</b><span>Code-Atlas mit jeder Datei, jeder Funktion und der Brücke zwischen JavaScript und R; Bug-Jagd in echtem jellyqda-Code.</span></li><li><b>Für Quallen-Fans</b><span>Jede der 240 R-Funktionen ist eine Qualle: Eier ausbrüten, im Brutkasten aufziehen und im Aquarium mit Code füttern.</span></li><li><b>Für Spielfreund*innen</b><span>Tägliche Strömung, Reise des Klicks, Git-Simulator, SQL-Labor und ein Skill-Riff, das mit deinen XP wächst.</span></li></ul>
       </div>
-      <div class="install-steps">
-        <div class="istep"><h3>Einmal installieren</h3><p>Etwa fünf Minuten. Das Skript prüft am Ende, ob alles geklappt hat.</p><pre>source("https://raw.githubusercontent.com/thedivingshellyfish/jellyqda/main/install_jellyqda.R")</pre></div>
-        <div class="istep"><h3>Projekt anlegen</h3><p>Legt die Projektdatei an oder öffnet sie beim nächsten Mal wieder.</p><pre>library(jellyqda)
-qda_open("meine-analyse.jellyqda")</pre></div>
-        <div class="istep"><h3>App starten</h3><p>Öffnet sich im Browser. Mit Esc beendest du sie; alles ist sofort gespeichert.</p><pre>qda_app()</pre></div>
+      <div>
+        <p class="eyebrow">Für Neugierige · jellyqda drift &amp; play</p>
+        <h2>Tauch in den Code ein – spielerisch.</h2>
+        <p>jellyqda drift &amp; play ist ein Lernspiel über jellyqda selbst: 46 Lektionen in einfacher Sprache führen dich von Git, R, SQL und Shiny bis zu jeder einzelnen Datei von jellyqda – mit Quiz, Laboren und einer echten R-Konsole im Browser.</p>
+        <div class="ctas"><a class="btn primary" href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">Abtauchen</a><a class="btn" href="https://github.com/thedivingshellyfish/jellyqda-drift-and-play">Quellcode auf GitHub</a></div>
+        <p class="privacy-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Kein Konto, nichts zu installieren; dein Spielstand bleibt in deinem Browser. PS: Die kleine Qualle, die beim Dark Mode abtaucht, wohnt auch dort.</span></p>
       </div>
-      <p class="hint">Erst mal umschauen? Probier die <a href="https://thedivingshellyfish.shinyapps.io/jellyqda-demo/">Live-Demo</a> im Browser, ganz ohne Installation. Noch kein eigenes Material? Nimm <code>qda_import(system.file("extdata", "interview_01.txt", package = "jellyqda"))</code>. Rechner ohne Internet? Das <a href="https://github.com/thedivingshellyfish/jellyqda/releases">Release-ZIP</a> installiert auch offline.</p>
     </div>
   </section>
+
 </main>
 
 <footer>
@@ -477,7 +679,7 @@ qda_open("meine-analyse.jellyqda")</pre></div>
       <a class="brand" href="#top">jellyqda</a>
       <p>Kostenlose, offline laufende qualitative Datenanalyse für R. Zitieren mit <code>citation("jellyqda")</code>.</p>
     </div>
-    <div><h4>Projekt</h4><ul><li><a href="https://thedivingshellyfish.shinyapps.io/jellyqda-demo/">Live-Demo</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/releases">Releases</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/blob/main/CONTRIBUTING.md">Mitmachen</a></li></ul></div>
+    <div><h4>Projekt</h4><ul><li><a href="https://thedivingshellyfish.shinyapps.io/jellyqda-demo/">Live-Demo</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/releases">Releases</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/blob/main/CONTRIBUTING.md">Mitmachen</a></li><li><a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">drift &amp; play</a></li></ul></div>
     <div><h4>Doku</h4><ul><li><a href="https://thedivingshellyfish.github.io/jellyqda-converter/de/">Converter</a></li><li><a href="../wiki/de/">Wiki</a></li><li><a href="../dev/reference/">R-Funktionen</a></li><li><a href="https://thedivingshellyfish.github.io/jellyqda-assistant/de/">Assistenz</a></li><li><a href="../dev/news/index.html">Änderungen</a></li></ul></div>
     <div><h4>Hilfe</h4><ul><li><a href="https://github.com/thedivingshellyfish/jellyqda/issues">Problem melden</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/blob/main/LICENSE">MIT-Lizenz</a></li></ul></div>
   </div>
@@ -485,5 +687,6 @@ qda_open("meine-analyse.jellyqda")</pre></div>
 
 <script src="../assets/main.js"></script>
 <script src="../assets/gallery.js"></script>
+<script src="../assets/install.js"></script>
 </body>
 </html>

@@ -56,6 +56,7 @@ $(function() {
     if (localStorage.getItem('jellyqda_dark') === '1') {
       document.documentElement.setAttribute('data-bs-theme', 'dark');
     }
+    jqDiveLabel();   // jellyfish button: title for the restored theme (js/08-display.js)
     var last = parseInt(localStorage.getItem('jellyqda_last_src'), 10);
     if (last) Shiny.setInputValue('open_source', last);
   } catch (e2) {}

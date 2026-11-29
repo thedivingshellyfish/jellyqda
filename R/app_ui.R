@@ -93,7 +93,19 @@
           shiny::tags$button(class = "symbtn", `data-toggle` = "panel-memos", title = .t("Memos ein-/ausklappen"), fa("note-sticky")),
           shiny::tags$button(class = "symbtn", `data-toggle` = "panel-summary", title = .t("Summary Grid ein-/ausklappen"), fa("table-list"))),
         shiny::span(class = "symsep"),
-        shiny::tags$button(class = "symbtn", `data-dark` = "1", title = .t("Dark Mode umschalten"), fa("moon")),
+        # web extras (since 0.10.1): assistant + converter on the project
+        # website, open in a new browser tab (plain links, R/app_helpers.R)
+        shiny::span(class = "symgroup",
+          .jq_weblink("assistant", lang),
+          .jq_weblink("converter", lang)),
+        shiny::span(class = "symsep"),
+        # dark mode: the diving jellyfish (R/app_helpers.R); js/08-display.js
+        # switches the theme and keeps title + aria-pressed up to date
+        shiny::tags$button(class = "symbtn divebtn", type = "button", `data-dark` = "1",
+                           `aria-pressed` = "false",
+                           title = .t("Abtauchen: Dark Mode einschalten"),
+                           `aria-label` = .t("Abtauchen: Dark Mode einschalten"),
+                           .jq_dive_icon()),
         shiny::tags$button(class = "symbtn", `data-help` = "1", title = .t("Hilfe: Symbole, Tastenk\u00fcrzel"), fa("circle-question")),
         # language switch: link to the other language (remembered by js/17-language.js)
         shiny::tags$a(class = "symbtn langbtn", href = if (lang == "en") "?lang=de" else "?lang=en",

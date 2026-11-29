@@ -41,8 +41,16 @@
     "Show/hide memos",
   "Summary Grid ein-/ausklappen",
     "Show/hide summary grid",
-  "Dark Mode umschalten",
-    "Toggle dark mode",
+  # dark mode button = diving jellyfish (since 0.10.1); titles set by js/08-display.js
+  "Abtauchen: Dark Mode einschalten",
+    "Dive: switch dark mode on",
+  "Auftauchen: Dark Mode ausschalten",
+    "Surface: switch dark mode off",
+  # toolbar links to the web extras (since 0.10.1, R/app_helpers.R)
+  "Assistenz: Analyse planen (Webseite, \u00f6ffnet im Browser)",
+    "Assistant: plan your analysis (website, opens in your browser)",
+  "Converter: MAXQDA-Projekt (.qdpx) \u00fcbernehmen (Webseite, \u00f6ffnet im Browser)",
+    "Converter: bring your MAXQDA project (.qdpx) (website, opens in your browser)",
   "Hilfe: Symbole, Tastenk\u00fcrzel",
     "Help: icons, keyboard shortcuts",
   "App beenden (speichert + stoppt)",

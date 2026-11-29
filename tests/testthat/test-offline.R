@@ -19,6 +19,10 @@ test_that("package source contains no network calls (100% offline guarantee)", {
       m <- m[!grepl("^\\s*#", m)]  # allow URLs inside comments/docs
       # XML namespace identifiers (e.g. SVG) are names, never fetched
       m <- m[!grepl("^\\s*\\.[A-Z_]+_NS <- \"http://www\\.w3\\.org/[0-9]{4}/[a-z]+\"$", m)]
+      # links to the web extras (assistant, converter) on the project website:
+      # href targets the user clicks on purpose, never fetched by R
+      # (R/app_helpers.R, checked in test-app-toolbar.R)
+      m <- m[!grepl("^\\.JQ_WEB_[A-Z]+ <- \"https://thedivingshellyfish\\.github\\.io/[a-z-]+/\"$", m)]
       if (length(m)) hits <- c(hits, sprintf("%s: %s", basename(f), m))
     }
   }

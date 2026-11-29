@@ -165,7 +165,8 @@
         shiny::tags$li(shiny::strong(.t("Strg+Z / Strg+Y")), .t(" - letzte Aktion r\u00fcckg\u00e4ngig machen / wiederholen (auch Code l\u00f6schen, Variablen, Summaries, Segmente)")),
         shiny::tags$li(shiny::strong(.t("Seg-Badge")), .t(" anklicken - ganzen Absatz markieren")),
         shiny::tags$li(shiny::strong(.t("Symbolleiste / Chevron")), .t(" - jeweiliges Fenster (Panel) ein-/ausklappen")),
-        shiny::tags$li(shiny::strong(.t("Mond")), .t(" - Dark Mode; "), shiny::strong("?"), .t(" - diese Hilfe; "), shiny::strong("X"), .t(" - App beenden (speichert + Backup)")),
+        shiny::tags$li(shiny::strong(.t("Kompass / Pfeile")), .t(" - Assistenz und Converter auf der jellyqda-Webseite (neuer Browser-Tab); "),
+                       shiny::strong(.t("Qualle")), .t(" - Dark Mode (die Qualle taucht ab und wieder auf); "), shiny::strong("?"), .t(" - diese Hilfe; "), shiny::strong("X"), .t(" - App beenden (speichert + Backup)")),
         shiny::tags$li(shiny::strong(.t("Umh\u00e4ngen")), .t(" - Code auf einen anderen Code ziehen = wird dessen Subcode")),
         shiny::tags$li(shiny::strong(.t("Dokumente-Panel")), .t(" - Dateien per Drag & Drop importieren")),
         shiny::tags$li(shiny::strong(.t("Doppel-Codierung")), .t(" - derselbe Text mehrfach codiert: gestrichelter pinker Rahmen"))

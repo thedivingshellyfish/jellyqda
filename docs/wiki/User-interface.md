@@ -21,7 +21,8 @@
 | folder, tags, grid | show/hide documents, code system, code matrix |
 | document, highlighter | show/hide document browser, codings |
 | sticky note, list | show/hide memos, summary grid |
-| 🌙 moon | dark mode on/off |
+| compass, arrows | open the **assistant** (plan your analysis) and the **converter** (bring a MAXQDA project along) on the jellyqda website, in a new browser tab; the app itself stays offline |
+| 🪼 jellyfish | dark mode on/off: the jellyfish dives (dark) and surfaces again (light) |
 | ? | help: all icons and keyboard shortcuts |
 | **DE / EN** | switch the language (German/English); remembered by the browser |
 | ✕ (red) | quit the app; an export and a backup are created first |

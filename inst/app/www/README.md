@@ -27,7 +27,7 @@ changing CSS or JS: reinstall the package (`devtools::install()`) or run
 | `css/02-document.css` | Document browser |
 | `css/03-action-bar.css` | Action bar and coding bar |
 | `css/04-lists.css` | Lists: codes, documents, segments, memos |
-| `css/05-toolbar.css` | Toolbar (show/hide panels, dark mode, help, language, quit) |
+| `css/05-toolbar.css` | Toolbar (show/hide panels, web links, dark mode jellyfish, help, language, quit) |
 | `css/06-tables.css` | Tables: code matrix (.mxcell) and summary grid (.sumcell) |
 | `css/07-dark-mode.css` | Dark mode |
 | `css/08-code-tree.css` | Code tree with subcodes, coding bar, save / report / export |

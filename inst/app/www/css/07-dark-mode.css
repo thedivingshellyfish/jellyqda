@@ -78,6 +78,11 @@
 [data-bs-theme="dark"] .symbolbar .symbtn.active { background:#2c6fbb; color:#fff; }
 [data-bs-theme="dark"] .symbolbar .symsep { background:var(--jq-border); }
 [data-bs-theme="dark"] .symbolbar .closeapp { color:var(--jq-red); border-color:#7a3a33; }
+/* the jellyfish button dives (since 0.10.1; light version in css/05-toolbar.css) */
+[data-bs-theme="dark"] .divebtn .tj { transform:translateY(4px) rotate(180deg); }
+[data-bs-theme="dark"] .divebtn .tw { fill:#0b2a4a; }
+[data-bs-theme="dark"] .divebtn .tbubs circle { stroke:#6fc6ef; }
+[data-bs-theme="dark"] .divebtn .tbell { fill:#e8e4ff; }
 [data-bs-theme="dark"] .mini { background:var(--jq-raised); border-color:var(--jq-border); color:var(--jq-red); }
 [data-bs-theme="dark"] .mini:hover { background:var(--jq-hover); }
 [data-bs-theme="dark"] .mini.ok, [data-bs-theme="dark"] .memocard .mc-btns .mini.ok { color:var(--jq-green); }
