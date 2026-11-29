@@ -21,7 +21,8 @@
 | Ordner, Etiketten, Raster | Dokumente, Code System, Code-Matrix ein-/ausklappen |
 | Dokument, Textmarker | Dokument-Browser, Codings ein-/ausklappen |
 | Notizzettel, Liste | Memos, Summary Grid ein-/ausklappen |
-| 🌙 Mond | Dark Mode an/aus |
+| Kompass, Pfeile | öffnen die **Assistenz** (Auswertung planen) und den **Converter** (MAXQDA-Projekt mitnehmen) auf der jellyqda-Webseite, in einem neuen Browser-Tab; die App selbst bleibt offline |
+| 🪼 Qualle | Dark Mode an/aus: Die Qualle taucht ab (dunkel) und wieder auf (hell) |
 | ? | Hilfe: alle Symbole und Tastenkürzel |
 | **DE / EN** | Sprache umschalten (Deutsch/Englisch); der Browser merkt sie sich |
 | ✕ (rot) | App beenden; vorher werden Export und Backup erstellt |

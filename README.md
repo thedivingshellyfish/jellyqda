@@ -4,9 +4,11 @@
 
 > Contact: jellyqda {@} systemli.org or in github | Later, maybe: a community space on Matrix or Discord
 
-- **DEMO:** [https://thedivingshellyfish.shinyapps.io/jellyqda-demo/](https://thedivingshellyfish.shinyapps.io/jellyqda-demo/)
-- **Converter:** MAXQDA & co. → jellyqda, right in your browser > [https://thedivingshellyfish.github.io/jellyqda/converter/](https://thedivingshellyfish.github.io/jellyqda/converter/)
-- **Assistant:** Qualitative research – step by step > [https://thedivingshellyfish.github.io/jellyqda/assistant/](https://thedivingshellyfish.github.io/jellyqda/assistant/)
+- **Demo:** [thedivingshellyfish.shinyapps.io/jellyqda-demo](https://thedivingshellyfish.shinyapps.io/jellyqda-demo/) (fictitious sample data)
+- **Website & install guide** for Linux, macOS, Windows and FreeBSD: [thedivingshellyfish.github.io/jellyqda](https://thedivingshellyfish.github.io/jellyqda/#install)
+- **Converter:** MAXQDA & co. → jellyqda, right in your browser: [jellyqda-converter](https://thedivingshellyfish.github.io/jellyqda-converter/)
+- **Assistant:** qualitative research, step by step: [jellyqda-assistant](https://thedivingshellyfish.github.io/jellyqda-assistant/)
+- **drift & play:** learn how jellyqda works, as a game (German): [jellyqda-drift-and-play](https://thedivingshellyfish.github.io/jellyqda-drift-and-play/)
 
 # jellyqda
 
@@ -36,30 +38,12 @@ browser, with an **English and a German** user interface.
 - 🖨️ **Report** in its own browser tab, print-ready on **A4** (no background colours), with frequencies in percent and a **margin column** next to every interview showing which codings, comments and memos are where.
 - ↩️ **Undo/redo** for everything (Ctrl+Z / Ctrl+Y) and a complete **audit trail** for your methods section.
 - 🌐 **English and German:** user interface and report in both languages, switchable with one click (**DE/EN**).
-- 🌙 **Dark mode**, easy to read (checked contrast).
+- 🪼 **Dark mode**, easy to read (checked contrast): the little jellyfish at the top right dives in.
 
 > 🆕 **New in version 0.10.0:** **cases** independent of documents (several
 > interviews per person, the participants of a group interview, case
 > variables, comparing cases), **merging projects** for team work and
-> **pseudonymising while importing**.
-> **0.9.3:** **queries** (codes combined with AND / OR / NOT, by group) and
-> **survey import** (open answers from CSV / Excel, one document per respondent).
-> **0.9.2:** the [wiki online](https://thedivingshellyfish.github.io/jellyqda/wiki/),
-> jellyqda logo in the browser tab, updated website.
-> **0.9.1:** report dialog (**overview** in seconds or **complete**) with a
-> **progress bar**, a hint if nothing moves, and "Working …" for longer steps.
-> **0.9.0:** **graphics** (code co-occurrence heatmap, code network,
-> document portraits), **REFI-QDA export (.qdpx)** for MAXQDA, ATLAS.ti, NVivo and QualCoder,
-> and a stress test with up to 150 interviews.
-> **0.8.0:** **intercoder agreement** (Cohen's kappa, Krippendorff's
-> alpha): blind copy for a second coder, comparison per code, disagreements with
-> "show" and "take over" for consensus coding, section in the report.
-> **0.7.0:** user interface and report in **English and German**
-> (switch **DE/EN**), package ready for CRAN (runnable examples, vignette).
-> **0.6.0:** report with margin column, comment field, in-vivo codes, merging codes,
-> coding search hits, coding guideline, case comparison, word frequencies, keyword in
-> context and Mayring summary. **0.5.0:** code tree with subcodes, two-step coding bar,
-> re-coding, save button, report in a new tab. All changes: [NEWS.md](NEWS.md).
+> **pseudonymising while importing**. All earlier versions: [NEWS.md](NEWS.md).
 
 **Detailed guide with screenshots for every function:**
 [📖 Wiki online](https://thedivingshellyfish.github.io/jellyqda/wiki/) · [in the repository](docs/wiki/Home.md) (folder `docs/wiki/`; German: [`docs/wiki/de/`](docs/wiki/de/Home.md))
@@ -70,6 +54,9 @@ browser, with an **English and a German** user interface.
 
 **Requirement:** [R](https://cran.r-project.org) version 4.0 or newer, ideally
 with [RStudio](https://posit.co/download/rstudio-desktop/). Both are free.
+**Step by step for your system** (Debian, Ubuntu, Pop!_OS, openSUSE, Fedora,
+Arch, NixOS, macOS, Windows, FreeBSD) with every command:
+[install guide on the website](https://thedivingshellyfish.github.io/jellyqda/#install).
 
 Open R or RStudio and copy this **one line** into the console:
 
@@ -138,136 +125,28 @@ R console. Every action is saved **immediately** anyway.
 
 ---
 
-## What working with it looks like
+## A quick tour
 
-**Code tree:** a code (top level) is shown in full colour, its subcodes only
-carry a border in the same colour and hang on a line, the "thread". Arrow =
-expand/collapse, **"+ Subcode"** on every row, **double click** = rename, bin =
-delete (with confirmation), colour dot = colour of the whole code family. "Σ"
-counts the codings including all subcodes.
+Screenshots of every function: [jellyqda at a glance](https://thedivingshellyfish.github.io/jellyqda/#overview) on the
+website and the [wiki](docs/wiki/Home.md).
 
-<table>
-<tr>
-<td width="33%" valign="top"><img src="docs/screenshots/05-codesystem.png" alt="Code tree with codes and subcodes" width="290"></td>
-<td width="33%" valign="top"><img src="docs/screenshots/22-code-umbenennen.png" alt="Rename by double click" width="290"></td>
-<td width="33%" valign="top"><img src="docs/screenshots/21-code-loeschen.png" alt="Delete with confirmation" width="290"></td>
-</tr>
-</table>
+| Area | What you do | Guide |
+|---|---|---|
+| **Code tree** | Codes and subcodes on a coloured "thread"; double click renames, Σ counts including subcodes | [Coding](docs/wiki/Coding.md) |
+| **Coding** | Mark text, the coding bar appears; **Ctrl+1…9**, then **1…9** for a subcode; re-code, comment, anchor example | [Coding](docs/wiki/Coding.md) |
+| **Overlaps** | Passages with several codings are grey with a number; hover to see them all | [Coding](docs/wiki/Coding.md) |
+| **Segments** | By paragraph or speaker turn; split and merge with a click | [Segments](docs/wiki/Segments.md) |
+| **Memos & summary grid** | Four kinds of memos; one summary per code and document | [Memos](docs/wiki/Memos.md) |
+| **Analysis** | Coding guideline, in vivo, merging codes, auto-coding, queries, case comparison, word frequencies, keyword in context, Mayring | [Analysis](docs/wiki/Analysis.md) |
+| **Cases & team work** | Cases across documents, merging the projects of a team | [Cases](docs/wiki/Cases.md) · [Team work](docs/wiki/Team-work.md) |
+| **Intercoder agreement** | Blind copy for a second coder; kappa, alpha, disagreements with *Show* and *Take over* | [Intercoder](docs/wiki/Intercoder-agreement.md) |
+| **Graphics** | Co-occurrence heatmap, code network, document portraits; save as SVG | [Graphics](docs/wiki/Graphics.md) |
+| **Report & export** | A4 report with a margin column; CSV, Excel, Word, REFI-QDA (.qdpx) | [Evaluation & export](docs/wiki/Evaluation-and-export.md) |
+| **Toolbar** | Save, undo/redo, report, analysis, export; links to assistant and converter; jellyfish = dark mode; DE/EN | [User interface](docs/wiki/User-interface.md) |
 
-**Coding:** mark text and the coding bar appears. A click on a code with
-subcodes unfolds them on the thread; **"(code only)"** assigns the code itself.
-With the keyboard: **Ctrl+1…9** chooses the code, then **1…9** the subcode
-(**0** = code only). The search field finds every code by its path, **Enter**
-without a hit creates a new code. Hovering shows the definition and coding
-rule. While text is marked, a click in the code tree codes it as well.
-
-<img src="docs/screenshots/06-markieren-aktionsleiste.png" alt="Marked text with the coding bar" width="798">
-
-**Click a coding:** the bar shows all codes of the same family for
-**re-coding** (from "Career path" to "Career path › SME" with one click), a
-**comment** field, the Mayring fields **paraphrase** and **generalisation**,
-and "**As anchor example**" for the coding guideline. Subcode codings are
-lightly tinted in the text, underlined and carry a small label.
-
-<img src="docs/screenshots/08-coding-leiste.png" alt="Coding bar with re-coding" width="798">
-
-**Overlaps:** places with several codings are grey with a number. Hovering
-shows all codings of this place.
-
-<img src="docs/screenshots/07-ueberlappung-popover.png" alt="Popover for overlapping codings" width="1199">
-
-<table>
-<tr>
-<td width="50%" valign="top"><b>Memos</b> of four kinds, with filter and search<br><img src="docs/screenshots/10-memos.png" alt="Memo panel" width="298"></td>
-<td width="50%" valign="top"><b>Summary grid</b>: summary per code and document<br><img src="docs/screenshots/16-summary-grid.png" alt="Summary grid" width="298"></td>
-</tr>
-</table>
-
-**Segments** by speaker turns; split and merge with a click into the text:
-
-<img src="docs/screenshots/09-segmentleiste.png" alt="Segment bar" width="798">
-
-**Analysis** (deductive and inductive): coding guideline (book icon on a
-code), **In vivo** in the coding bar, **merging** codes (arrow icon), **coding
-all search hits**, **case comparison** in the code matrix and the **Analysis**
-window with word frequencies, keyword in context and the Mayring table.
-Guide: [Wiki: Analysis](docs/wiki/Analysis.md).
-
-**Intercoder agreement** (tab **Intercoder** in the analysis window): hand a
-**blind copy** of the project to a second person, let them code
-independently, then load their file. jellyqda shows **Cohen's kappa**,
-**Krippendorff's alpha**, Brennan & Prediger and percent agreement, overall and
-per code, and lists every disagreement: **Show** jumps to the passage, **Take
-over** copies the other coding into your project (Ctrl+Z undoes it). The other
-file is only read. Guide: [Wiki: Intercoder agreement](docs/wiki/Intercoder-agreement.md).
-
-<img src="docs/screenshots/34-intercoder.png" alt="Intercoder agreement: kappa per code and disagreements" width="900">
-
-**Graphics** (toolbar button **Graphics**): **code co-occurrence** as a heatmap
-(which codes occur together, and how often), a **code network** and
-**document portraits** (one strip per interview: where do the themes come
-up?). Click a cell or a line to list the passages, click a portrait block to
-jump to the text; **Save as SVG** for your thesis. Guide:
-[Wiki: Graphics](docs/wiki/Graphics.md).
-
-<table>
-<tr>
-<td width="55%" valign="top"><img src="docs/screenshots/38-grafiken-heatmap.png" alt="Code co-occurrence heatmap" width="480"></td>
-<td width="45%" valign="top"><img src="docs/screenshots/39-grafiken-netzwerk.png" alt="Code network" width="400"></td>
-</tr>
-</table>
-<img src="docs/screenshots/40-grafiken-portraits.png" alt="Document portraits" width="900">
-
-<table>
-<tr>
-<td width="50%" valign="top"><img src="docs/screenshots/26-kodierleitfaden.png" alt="Coding guideline" width="420"></td>
-<td width="50%" valign="top"><img src="docs/screenshots/32-mayring.png" alt="Summary after Mayring" width="420"></td>
-</tr>
-<tr>
-<td valign="top"><img src="docs/screenshots/31-stichwort-im-kontext.png" alt="Keyword in context" width="420"></td>
-<td valign="top"><img src="docs/screenshots/29-fallvergleich.png" alt="Case comparison" width="250"></td>
-</tr>
-</table>
-
-**Toolbar:** **Save** (Ctrl+S, additionally creates a restore point),
-undo/redo, **Report** (opens a new tab), **Analysis**, the **Export** menu
-(export everything, codebook, report as a file, backup, reset layout) and
-**DE/EN** to switch the language.
-
-<img src="docs/screenshots/23-symbolleiste-export.png" alt="Toolbar with the export menu" width="920">
-
-**Report:** a dialog lets you choose **overview** (seconds, without the documents) or
-**complete**, shows a **progress bar** and the expected time; the report opens in a new tab and is made for printing on A4 (Ctrl+P, also
-as PDF): code system with frequencies per document and **share in percent**,
-case comparison, codebook with coding guideline, memos, coded passages,
-Mayring table and all documents with marks. Next to every interview there is
-a **margin column**: every coding carries a number in the text, and in the
-margin a card with the same number hangs on a coloured thread, showing code,
-comment and paraphrase (memos as M1, M2 …). Colours only appear as lines and
-borders, so printing needs no background graphics.
-
-<table>
-<tr>
-<td width="55%" valign="top"><img src="docs/screenshots/19-html-bericht.png" alt="Report in the browser" width="520"></td>
-<td width="45%" valign="top"><img src="docs/screenshots/33-bericht-randspalte-a4.png" alt="Report with margin column as A4 PDF" width="400"></td>
-</tr>
-</table>
-
-**Dark mode** (moon icon at the top right):
-
-<img src="docs/screenshots/02-uebersicht-dark.png" alt="Dark mode" width="1440">
-
-Every function step by step in the **[wiki](docs/wiki/Home.md)**:
-[First steps](docs/wiki/First-steps.md) ·
-[Documents](docs/wiki/Importing-documents.md) ·
-[Coding](docs/wiki/Coding.md) ·
-[Segments](docs/wiki/Segments.md) ·
-[Memos](docs/wiki/Memos.md) ·
-[Analysis](docs/wiki/Analysis.md) ·
-[Evaluation & export](docs/wiki/Evaluation-and-export.md) ·
+More: [First steps](docs/wiki/First-steps.md) ·
 [Undo & data safety](docs/wiki/Undo-and-data-safety.md) ·
 [R functions](docs/wiki/R-functions.md) ·
-[Keyboard shortcuts](docs/wiki/Keyboard-shortcuts.md) ·
 [Troubleshooting](docs/wiki/Troubleshooting.md)
 
 ---
@@ -406,8 +285,8 @@ otherwise marks would be stored at the wrong place.
 
 | What | Where |
 |---|---|
-| colours, fonts, spacing, dark mode | `inst/app/www/css/` (files 01–09; dark mode palette as CSS variables in `07-dark-mode.css`) |
-| behaviour in the browser (marking, clicks, shortcuts, popover, layout) | `inst/app/www/js/` (files 01–17, overview in `inst/app/www/README.md`) |
+| colours, fonts, spacing, dark mode | `inst/app/www/css/` (files 01–12; dark mode palette as CSS variables in `07-dark-mode.css`) |
+| behaviour in the browser (marking, clicks, shortcuts, popover, layout) | `inst/app/www/js/` (files 01–19, overview in `inst/app/www/README.md`) |
 | main colour + font size | `bslib::bs_theme(primary = "#2c6fbb", font_scale = 0.82)` in `.jellyqda_ui()` (`R/app_ui.R`) |
 | labels | German in the code as `.t("…")` (`R/app_*.R`, `R/export.R`), English in `R/i18n_catalog_*.R`; a test checks that every label is translated |
 | icons in server-generated HTML | `<i class="fa-solid fa-NAME">`, add the name to `.jq_icon_names()` (a test checks this) |

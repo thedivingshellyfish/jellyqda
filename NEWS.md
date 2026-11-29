@@ -1,3 +1,28 @@
+# jellyqda (development version)
+
+## Look and feel
+
+  * **Dark mode button = a diving jellyfish.** The moon in the toolbar is
+    now the little jellyfish from *jellyqda drift & play*: in dark mode it
+    turns over and dives into deep blue water, in light mode it surfaces
+    again. Pure CSS animation, calm when the system asks for reduced motion;
+    the tooltip says what a click will do. Same button on the website.
+  * **Assistant and converter in the toolbar.** Two new buttons (compass,
+    arrows) open the jellyqda assistant and the converter on the project
+    website in a new browser tab, in the language of the interface. They are
+    plain links: the app itself still makes no network connection.
+
+## Website and documentation
+
+  * New **install guide** on the landing page, step by step for Debian,
+    Ubuntu, Pop!_OS, openSUSE, Fedora, Arch Linux, NixOS, macOS, Windows and
+    FreeBSD, with copy buttons; it replaces the five workflow steps.
+  * New section introducing **jellyqda drift & play**, the learning game for
+    developers, jellyfish fans and game friends.
+  * Slimmer README (one screenshot, a feature table with links to the wiki,
+    only the latest release notes); fixed the links to converter and
+    assistant.
+
 # jellyqda 0.10.0
 
 ## New features
