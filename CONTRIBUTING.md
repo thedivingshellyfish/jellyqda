@@ -28,6 +28,19 @@ R CMD build . && R CMD check --as-cran jellyqda_*.tar.gz   # package check
 - Examples must run in a temporary folder (`file.path(tempfile(), "x.jellyqda")`)
   so that `R CMD check --as-cran` stays clean.
 
+## AI-assisted changes
+
+jellyqda is developed with AI assistance (see "How jellyqda came about" in the
+README). Every commit with AI contributions names it: `Co-Authored-By:` with the
+tool (e.g. `Claude <noreply@anthropic.com>`, `Mistral Vibe`), or the tool as
+author. Changes are read, tested (`testthat::test_local(".")`) and decided by a
+human before they are merged.
+
+## Licence
+
+`LICENSE` holds the full MIT text (GitHub shows it); for a CRAN submission build
+with `bash dev/cran-build.sh` -- it uses the CRAN stub from `dev/cran/LICENSE`.
+
 ## Reporting bugs / ideas
 
 Open an issue on GitHub. Please include your R version (`R.version.string`),

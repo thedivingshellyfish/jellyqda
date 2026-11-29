@@ -2,6 +2,13 @@
 
 First submission of jellyqda to CRAN.
 
+## Licence file
+
+The repository keeps the full MIT text in `LICENSE` (so that GitHub shows the
+licence); the tarball for CRAN is built with `dev/cran-build.sh`, which puts the
+two-line stub from `dev/cran/LICENSE` in its place. Check that tarball, not the
+source folder.
+
 ## Test environments
 
 * local: Linux (Ubuntu), R 4.x -- `R CMD check --as-cran`
