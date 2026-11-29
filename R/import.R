@@ -232,7 +232,9 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
 #' mark, no trailing blanks. Offsets always refer to this normalized, frozen text.
 #' @noRd
 .normalize_text <- function(text) {
-  text <- sub("^\uFEFF", "", text)
+  # stringi works in UTF-8 whatever the locale; base sub() with a non-ASCII
+  # pattern fails in a C/POSIX locale ("input string 1 is invalid")
+  text <- stringi::stri_replace_first_regex(text, "^\\x{FEFF}", "")
   text <- gsub("\r\n?", "\n", text)
   text <- stringi::stri_trans_nfc(text)
   text <- sub("[ \t\n]+$", "", text)
