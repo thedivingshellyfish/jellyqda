@@ -34,8 +34,12 @@ body { background:#f4f6f8; }
 .pane.droptarget { outline:2px dashed #2c6fbb; outline-offset:-2px; border-radius:.6rem; }
 
 /* Panel = tile with a header (.panelhead) and content (.panelbody) */
+/* Height: open panels share the column; --jqgrow is each panel's share
+   (default 1 = equal), set by the height handles (js/11-page-load.js 11g) */
 .panel { background:#fff; border-radius:.6rem; box-shadow:0 1px 3px rgba(0,0,0,.08);
-         display:flex; flex-direction:column; min-height:0; flex:1; }
+         display:flex; flex-direction:column; min-height:0; flex:var(--jqgrow, 1) 1 0; }
+/* the document browser is the main view: twice the share of the others */
+.panel.browser:not(.collapsed) { flex:var(--jqgrow, 2) 1 0; }
 .panel.dragging { opacity:.45; }
 .panelhead { padding:.35rem .7rem; border-bottom:1px solid #e3e8ee; font-weight:700;
              display:flex; gap:.45rem; align-items:center; color:#2c6fbb; flex:none;
@@ -46,6 +50,26 @@ body { background:#f4f6f8; }
 .panel.collapsed { flex:0 0 auto; }
 .panel.collapsed .panelbody { display:none; }
 .toggler { cursor:pointer; color:#8a94a0; }
-.panel.collapsed .toggler i { transform:rotate(-90deg); }
+/* chevron points right when collapsed (the icon is an <svg>, older
+   versions used <i>) */
+.toggler svg, .toggler i { transition:transform .15s; }
+.panel.collapsed .toggler svg, .panel.collapsed .toggler i { transform:rotate(-90deg); }
 .panelhead:active { cursor:grabbing; }
+/* the whole header is clickable (collapse / expand, js/08-display.js) */
+.panelhead:hover { background:#f5f8fc; }
+.panel .panelhead { border-radius:.6rem .6rem 0 0; }
+.panel.collapsed .panelhead { border-radius:.6rem; border-bottom-color:transparent; }
+.toggler { display:inline-grid; place-items:center; border-radius:.3rem; padding:.05rem .15rem; }
+.toggler:focus-visible { outline:2px solid #2c6fbb; outline-offset:1px; }
+
+/* Height handle between two open panels of a column (since 0.10.1). It
+   sits in the gap between the panels (negative margins), so the spacing
+   stays as before; a thin line shows up on hover, blue while dragging. */
+.rowhandle { flex:none; height:10px; margin:-.55rem 0; position:relative; z-index:2;
+             cursor:row-resize; touch-action:none; }
+.rowhandle::before { content:""; position:absolute; left:35%; right:35%; top:3px; height:4px;
+                     border-radius:2px; background:#d6dde5; transition:background .15s, left .15s, right .15s; }
+.rowhandle:hover::before, .rowhandle:focus-visible::before { background:#2c6fbb; left:20%; right:20%; }
+.rowhandle.active::before { background:#2c6fbb; left:0; right:0; }
+.rowhandle:focus-visible { outline:none; }
 .panelbody { padding:.5rem .7rem; overflow:auto; flex:1; min-height:0; }

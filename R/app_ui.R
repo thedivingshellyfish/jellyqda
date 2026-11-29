@@ -3,6 +3,10 @@
 # behaviour in the browser: inst/app/www/js/.
 
 # --- UI: four-pane layout (MAXQDA workflow logic, jellyqda look) -------------
+# Every panel: a click on its header (or the chevron) collapses / expands it,
+# dragging the header moves it into another column, the handles between two
+# open panels of a column change their heights (js/08-display.js,
+# js/11-page-load.js).
 #' @noRd
 .jellyqda_ui <- function(req = NULL) {
   # language for this page: ?lang=xx in the address, else the current one
@@ -120,7 +124,7 @@
       # left column: document tree (top) + code system (bottom)
       shiny::div(class = "pane left", `data-pane` = "left",
         shiny::div(class = "panel docs", id = "panel-docs",
-shiny::div(class = "panelhead", draggable = "true", fa("folder-tree"), shiny::span(class = "hlabel", .t("Dokumente")), shiny::span(class = "toggler", `data-toggle` = "panel-docs", fontawesome::fa("chevron-down"))),
+shiny::div(class = "panelhead", draggable = "true", fa("folder-tree"), shiny::span(class = "hlabel", .t("Dokumente")), .jq_toggler("panel-docs")),
           shiny::div(class = "panelbody",
             shiny::uiOutput("doc_tree"),
             shiny::hr(),
@@ -165,7 +169,7 @@ shiny::div(class = "panelhead", draggable = "true", fa("tags"), shiny::span(clas
                      # "+ Code": new top-level code, directly in the tree (js/15-code-tree.js)
                      shiny::tags$button(class = "addroot", `data-addroot` = "1",
                                         title = .t("Neuen Code anlegen"), "+ Code"),
-                     shiny::span(class = "toggler", `data-toggle` = "panel-codes", fontawesome::fa("chevron-down"))),
+                     .jq_toggler("panel-codes")),
           shiny::div(class = "panelbody",
             # tools: filter, expand/collapse all (all in the browser, js/15-code-tree.js)
             shiny::div(class = "treetools",
@@ -180,22 +184,19 @@ shiny::div(class = "panelhead", draggable = "true", fa("tags"), shiny::span(clas
               shiny::span(.t("Doppelklick = umbenennen \u00b7 Zahl = eigene Codings \u00b7 \u03a3 = mit Subcodes")),
               shiny::span(.t("Auf anderen Code ziehen = umh\u00e4ngen \u00b7 Farbpunkt = Farbe der Code-Familie")))
           )
-        ),
-        shiny::div(class = "panel matrix", id = "panel-matrix",
-          shiny::div(class = "panelhead", draggable = "true", fa("table-cells"), shiny::span(class = "hlabel", .t("Code-Matrix")),
-                     shiny::span(class = "toggler", `data-toggle` = "panel-matrix", fontawesome::fa("chevron-down"))),
-          shiny::div(class = "panelbody", shiny::uiOutput("matrix_panel"))
         )
       ),
       shiny::div(class = "colhandle", `data-a` = "0", `data-b` = "2"),
-      # center: document browser (top) + retrieved segments (bottom)
+      # center: document browser (top); below it, collapsed at first: retrieved
+      # segments ("All Codings"), summary grid, code matrix. Default layout since
+      # 0.10.1; a layout the user arranged is kept (js/11-page-load.js)
       shiny::div(class = "pane center", `data-pane` = "center",
         shiny::div(class = "panel browser", id = "panel-browser",
           shiny::div(class = "panelhead", draggable = "true", fa("file-lines"), shiny::span(class = "hlabel", shiny::textOutput("doc_title", inline = TRUE)),
                      shiny::span(class = "zoombtns",
                                  shiny::tags$button(`data-zoom` = "-0.1", title = .t("Schrift kleiner"), "A-"),
                                  shiny::tags$button(`data-zoom` = "0.1", title = .t("Schrift gr\u00f6\u00dfer"), "A+")),
-                     shiny::span(class = "toggler", `data-toggle` = "panel-browser", fontawesome::fa("chevron-down"))),
+                     .jq_toggler("panel-browser")),
           shiny::div(class = "panelbody",
             shiny::uiOutput("clicked_bar"),
             shiny::uiOutput("actionbar"),
@@ -204,8 +205,8 @@ shiny::div(class = "panelhead", draggable = "true", fa("tags"), shiny::span(clas
             shiny::div(class = "docarea", shiny::uiOutput("doc"))
           )
         ),
-        shiny::div(class = "panel segs", id = "panel-segs",
-shiny::div(class = "panelhead", draggable = "true", fa("highlighter"), shiny::span(class = "hlabel", shiny::uiOutput("seg_head", inline = TRUE)), shiny::span(class = "toggler", `data-toggle` = "panel-segs", fontawesome::fa("chevron-down"))),
+        shiny::div(class = "panel segs collapsed", id = "panel-segs",
+shiny::div(class = "panelhead", draggable = "true", fa("highlighter"), shiny::span(class = "hlabel", shiny::uiOutput("seg_head", inline = TRUE)), .jq_toggler("panel-segs")),
           shiny::div(class = "panelbody",
             shiny::div(style = "display:flex; gap:.3rem; margin-bottom:.3rem;",
               shiny::textInput("search_q", NULL, placeholder = .t("Im ganzen Projekt suchen ...")),
@@ -214,13 +215,32 @@ shiny::div(class = "panelhead", draggable = "true", fa("highlighter"), shiny::sp
             shiny::uiOutput("search_results"),
             shiny::uiOutput("seg_panel")
           )
+        ),
+        # summary grid and code matrix start collapsed below the document
+        # browser (click the header to open them); both are wide tables, so
+        # the middle column suits them best
+        shiny::div(class = "panel summary collapsed", id = "panel-summary",
+          shiny::div(class = "panelhead", draggable = "true", fa("table-list"), shiny::span(class = "hlabel", "Summary Grid"),
+                     .jq_toggler("panel-summary")),
+          shiny::div(class = "panelbody",
+            shiny::p(class = "jq-sub",
+                     .t("Zelle anklicken = Segmente + Summary bearbeiten.")),
+            shiny::uiOutput("sum_matrix"),
+            shiny::hr(),
+            shiny::uiOutput("sum_detail")
+          )
+        ),
+        shiny::div(class = "panel matrix collapsed", id = "panel-matrix",
+          shiny::div(class = "panelhead", draggable = "true", fa("table-cells"), shiny::span(class = "hlabel", .t("Code-Matrix")),
+                     .jq_toggler("panel-matrix")),
+          shiny::div(class = "panelbody", shiny::uiOutput("matrix_panel"))
         )
       ),
       shiny::div(class = "colhandle", `data-a` = "2", `data-b` = "4"),
       # right column: memos
       shiny::div(class = "pane right", `data-pane` = "right",
         shiny::div(class = "panel memos", id = "panel-memos",
-shiny::div(class = "panelhead", draggable = "true", fa("note-sticky"), shiny::span(class = "hlabel", "Memos"), shiny::span(class = "toggler", `data-toggle` = "panel-memos", fontawesome::fa("chevron-down"))),
+shiny::div(class = "panelhead", draggable = "true", fa("note-sticky"), shiny::span(class = "hlabel", "Memos"), .jq_toggler("panel-memos")),
           shiny::div(class = "panelbody memopanel",
             # new memos: one button per kind, active only with a matching reference
             shiny::uiOutput("memo_toolbar"),
@@ -233,17 +253,6 @@ shiny::div(class = "panelhead", draggable = "true", fa("note-sticky"), shiny::sp
               shiny::checkboxInput("memo_only_doc", .t("nur offenes Dokument"), value = FALSE)),
             # the memo cards
             shiny::uiOutput("memos_list")
-          )
-        ),
-        shiny::div(class = "panel summary", id = "panel-summary",
-          shiny::div(class = "panelhead", draggable = "true", fa("table-list"), shiny::span(class = "hlabel", "Summary Grid"),
-                     shiny::span(class = "toggler", `data-toggle` = "panel-summary", fontawesome::fa("chevron-down"))),
-          shiny::div(class = "panelbody",
-            shiny::p(class = "jq-sub",
-                     .t("Zelle anklicken = Segmente + Summary bearbeiten.")),
-            shiny::uiOutput("sum_matrix"),
-            shiny::hr(),
-            shiny::uiOutput("sum_detail")
           )
         )
       )

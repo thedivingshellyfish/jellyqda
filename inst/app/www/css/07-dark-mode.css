@@ -41,6 +41,10 @@
 [data-bs-theme="dark"] .topbar .savedline { color:var(--jq-muted); }
 [data-bs-theme="dark"] .panelhead { background:var(--jq-raised); color:var(--jq-text); border-color:var(--jq-border); }
 [data-bs-theme="dark"] .toggler { color:var(--jq-muted); }
+[data-bs-theme="dark"] .panelhead:hover { background:var(--jq-hover); }
+[data-bs-theme="dark"] .rowhandle::before { background:var(--jq-border); }
+[data-bs-theme="dark"] .rowhandle:hover::before, [data-bs-theme="dark"] .rowhandle:focus-visible::before,
+[data-bs-theme="dark"] .rowhandle.active::before { background:var(--jq-blue); }
 [data-bs-theme="dark"] .panelbody { color:var(--jq-text); }
 [data-bs-theme="dark"] .colhandle { background:var(--jq-border); }
 [data-bs-theme="dark"] hr { border-color:var(--jq-border); opacity:1; }

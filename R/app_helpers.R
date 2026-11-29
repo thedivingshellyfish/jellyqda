@@ -9,6 +9,17 @@
 #' @noRd
 .jq_ico <- function(name) shiny::tags$i(class = "jq-btnico", fontawesome::fa(name))
 
+# --- Chevron in a panel header: collapse / expand (since 0.10.1 a button) -------
+# Keyboard: Tab to it, Enter or Space toggles. The whole header toggles on a
+# click as well (js/08-display.js), which keeps aria-expanded up to date.
+#' @noRd
+.jq_toggler <- function(panel_id) {
+  shiny::span(class = "toggler", `data-toggle` = panel_id, role = "button", tabindex = "0",
+              `aria-controls` = panel_id, `aria-expanded` = "true",
+              title = .t("Ein-/ausklappen"), `aria-label` = .t("Ein-/ausklappen"),
+              fontawesome::fa("chevron-down"))
+}
+
 # --- In-vivo code: turn the marked text into a code name ---------------------
 # Collapse white space, drop punctuation/quotes at the edges, shorten to at
 # most `max` characters at a word boundary.

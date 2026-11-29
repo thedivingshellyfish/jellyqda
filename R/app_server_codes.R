@@ -22,6 +22,8 @@
       assign_sel(input$sel_code)
     } else {
       rv$sel_code <- input$sel_code
+      # show the codings: "All Codings" starts collapsed (js/08-display.js)
+      session$sendCustomMessage("jellyqdaOpenPanel", "panel-segs")
     }
   })
   # Code tree: top-level code in full colour, subcodes only with a border in

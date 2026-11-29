@@ -7,13 +7,49 @@
    Settings are remembered in the browser's localStorage.
    -------------------------------------------------------------------------- */
 
-// show/hide a panel (toolbar or chevron in the panel header)
+// ---- Collapse / expand panels ----------------------------------------------
+// Three ways (since 0.10.1): the toolbar buttons, the chevron in the panel
+// header (also with Enter / Space) and a click anywhere on the header itself.
+// Buttons inside a header ("+ Code", A- / A+) keep their own function, and
+// dragging the header still moves the panel (a drag fires no click).
+
+// keep aria-expanded of the chevrons in line with the panels (screen readers)
+function jqSyncTogglers() {
+  document.querySelectorAll('.toggler[data-toggle]').forEach(function(t) {
+    var p = document.getElementById(t.getAttribute('data-toggle'));
+    if (p) t.setAttribute('aria-expanded', p.classList.contains('collapsed') ? 'false' : 'true');
+  });
+}
+// collapsed = true / false, or undefined to toggle
+function jqSetPanel(id, collapsed) {
+  var p = document.getElementById(id);
+  if (!p) return;
+  p.classList.toggle('collapsed', collapsed);
+  jqSyncTogglers();
+  if (window.jellyqdaSaveLayout) window.jellyqdaSaveLayout();   // also redraws the height handles
+}
+// open a panel if it is collapsed (e.g. "All Codings" after a click on a code)
+function jqOpenPanel(id) {
+  var p = document.getElementById(id);
+  if (p && p.classList.contains('collapsed')) jqSetPanel(id, false);
+}
+
+// toolbar button or chevron
 $(document).on('click', '[data-toggle]', function(e) {
   e.stopPropagation();
-  var p = document.getElementById($(this).attr('data-toggle'));
-  if (p) p.classList.toggle('collapsed');
-  if (window.jellyqdaSaveLayout) window.jellyqdaSaveLayout();
+  jqSetPanel($(this).attr('data-toggle'));
 });
+$(document).on('keydown', '.toggler[data-toggle]', function(e) {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jqSetPanel($(this).attr('data-toggle')); }
+});
+// click on the header itself
+$(document).on('click', '.panelhead', function(e) {
+  if (e.target.closest('[data-toggle], button, a, input, select, textarea, label, .zoombtns')) return;
+  var p = this.closest('.panel');
+  if (p && p.id) jqSetPanel(p.id);
+});
+// the server opens a panel (R/app_server_codes.R: click on a code)
+Shiny.addCustomMessageHandler('jellyqdaOpenPanel', function(id) { jqOpenPanel(id); });
 
 // Toggle dark mode (Bootstrap 5.3 color mode + overrides in css/07-dark-mode.css)
 $(document).on('click', '[data-dark]', function(e) {

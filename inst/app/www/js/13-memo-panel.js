@@ -53,11 +53,7 @@ $(document).on('click', '[data-docmemo]', function(e) {
   Shiny.setInputValue('doc_memo', parseInt(this.getAttribute('data-docmemo'), 10), {priority: 'event'});
 });
 Shiny.addCustomMessageHandler('jellyqdaMemoFocus', function(msg) {
-  var panel = document.getElementById('panel-memos');
-  if (panel && panel.classList.contains('collapsed')) {
-    panel.classList.remove('collapsed');
-    if (window.jellyqdaSaveLayout) window.jellyqdaSaveLayout();
-  }
+  jqOpenPanel('panel-memos');   // js/08-display.js (saves the layout)
   // wait until the server has re-rendered the panel
   setTimeout(function() {
     if (msg.key === 'new') {

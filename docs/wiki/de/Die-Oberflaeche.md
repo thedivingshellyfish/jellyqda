@@ -9,10 +9,10 @@
 | Bereich | Inhalt |
 |---|---|
 | **Oben** | Statistik (Quellen, Codes, Codings, % codiert), „Alles gespeichert · …“, **Speichern**, Rückgängig, Wiederholen, **Bericht** (neuer Tab), **Export**-Menü und die Symbolleiste |
-| **Links** | **Dokumente** (Liste, Import, Variablen, Segmente), **Code System**, **Code-Matrix** |
+| **Links** | **Dokumente** (Liste, Import, Variablen, Segmente) und **Code System** |
 | **Mitte oben** | **Dokument-Browser**: der Text mit Segmenten, Codings und Memos |
-| **Mitte unten** | **Codings**: alle Stellen des gewählten Codes, Projektsuche, Variablen-Filter |
-| **Rechts** | **Memos** und **Summary Grid** |
+| **Mitte unten** | zunächst eingeklappt: **All Codings** (alle Stellen des gewählten Codes, Projektsuche, Variablen-Filter; klappt beim Klick auf einen Code von selbst auf), **Summary Grid**, **Code-Matrix** |
+| **Rechts** | **Memos** |
 
 ## Symbolleiste (oben rechts)
 
@@ -45,11 +45,15 @@
 - **Panels verschieben:** an der Kopfzeile in eine andere Spalte ziehen.
   (Dokument-Browser und Codings bleiben immer in der Mitte.)
 - **Spaltenbreite:** die grauen Griffe zwischen den Spalten ziehen.
-- **Ein-/ausklappen:** Pfeil rechts in der Kopfzeile oder Symbolleiste.
+- **Höhe:** den kleinen Balken zwischen zwei offenen Panels einer Spalte
+  ziehen (oder mit Tab anwählen und die Pfeiltasten nutzen); Doppelklick
+  macht beide gleich hoch.
+- **Ein-/ausklappen:** auf die Kopfzeile eines Panels klicken (überall außer
+  auf ihre Knöpfe), auf den Pfeil rechts darin oder in der Symbolleiste.
 - **Schriftgröße im Text:** **A-** / **A+** in der Kopfzeile des Dokument-Browsers.
 - **Export ▾ → Layout zurücksetzen** stellt die Standardanordnung wieder her.
 
-Layout, Schriftgröße, Dark Mode und das zuletzt geöffnete Dokument merkt sich
+Layout (samt Höhen), Schriftgröße, Dark Mode und das zuletzt geöffnete Dokument merkt sich
 der Browser für den nächsten Start.
 
 ## Dark Mode
