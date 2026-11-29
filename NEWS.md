@@ -26,6 +26,16 @@
     for the width (arrow keys work too, double click = equal heights).
     Heights are saved with the layout.
 
+## Bug fixes
+
+  * **Byte order marks and UTF-16.** A UTF-8 byte order mark at the start
+    of a `.txt` / `.md` file was kept as the first character of the frozen
+    text, so every REFI-QDA export of that document was off by one character
+    in other programs. UTF-16 files with a byte order mark could not be
+    imported. Both are fixed; `qda_export_qdpx()` also leaves out the mark
+    for documents frozen by older versions and shifts the positions
+    accordingly. Found by the round-trip test of jellyqda-converter.
+
 ## Website and documentation
 
   * New **install guide** on the landing page, step by step for Debian,
