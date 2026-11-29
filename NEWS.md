@@ -36,6 +36,15 @@
     for documents frozen by older versions and shifts the positions
     accordingly. Found by the round-trip test of jellyqda-converter.
 
+## REFI-QDA export
+
+  * **Memos for QualCoder.** `qda_export_qdpx()` writes document, code and
+    project memos also at the end of the description of the document, code
+    or project. QualCoder only reads memos there and used to lose them; the
+    standard notes stay as they were for MAXQDA, ATLAS.ti and NVivo.
+    jellyqda-converter recognises the copies. The app says so after the
+    export, the wiki explains it.
+
 ## Website and documentation
 
   * New **install guide** on the landing page, step by step for Debian,

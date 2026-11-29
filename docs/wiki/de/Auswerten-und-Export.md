@@ -130,6 +130,14 @@ Format archivieren.
 |---|---|
 | Dokumente (Text), Codesystem mit Farben, Kodierleitfaden (in der Code-Beschreibung), Codings mit Kommentar und Mayring-Feldern, alle Memos, Dokument-Variablen | Segmente, Summary Grid, Audit-Trail |
 
+**Memos im Beschreibungsfeld:** Dokument-, Code- und Projekt-Memos werden
+doppelt geschrieben – als Notiz, die mit dem Dokument, dem Code oder dem
+Projekt verknüpft ist (der Standardweg, den MAXQDA, ATLAS.ti und NVivo
+lesen), und als Text am Ende der jeweiligen Beschreibung, weil **QualCoder**
+Memos nur dort liest. In QualCoder findest du sie im Memo der Datei, des
+Codes oder des Projekts (Code-Memos nach dem Kodierleitfaden). Der
+jellyqda-Converter erkennt diese Kopien und übernimmt sie nicht doppelt.
+
 In R: `qda_export_qdpx()` oder `qda_export("qdpx")`. Die Datei landet in
 `exports/`. Der Export ist gegen das offizielle REFI-QDA-Projektschema
 (QDA-XML 1.0) geprüft.

@@ -213,6 +213,8 @@
   # --- REFI-QDA export (R/export_qdpx.R, export menu) ------------------------------
   "REFI-QDA-Datei gespeichert:",
     "REFI-QDA file saved:",
+  "Dokument-, Code- und Projekt-Memos stehen zus\u00e4tzlich im Beschreibungsfeld, damit QualCoder sie liest.",
+    "Document, code and project memos are also in the description fields, so that QualCoder reads them.",
   "REFI-QDA (.qdpx) f\u00fcr MAXQDA, ATLAS.ti, NVivo, QualCoder",
     "REFI-QDA (.qdpx) for MAXQDA, ATLAS.ti, NVivo, QualCoder",
   "Ankerbeispiele: ",
