@@ -40,7 +40,7 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Shelly \email{jellyqda@systemli.org}
+\strong{Maintainer}: Shelly Pröhl \email{jellyqda@systemli.org}
 
 }
 \keyword{internal}

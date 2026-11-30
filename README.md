@@ -2,11 +2,11 @@
 
 [![R-CMD-check](https://github.com/thedivingshellyfish/jellyqda/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/thedivingshellyfish/jellyqda/actions/workflows/R-CMD-check.yaml) 
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24657122.svg)](https://doi.org/10.5281/zenodo.24657122)
 
 > 🤖 **Developed with AI assistance** (Claude, Mistral Vibe) – how and why: [How jellyqda came about](#how-jellyqda-came-about)
 
-> Contact: jellyqda {@} systemli.org or in github | Later, maybe: a community space on Matrix or Discord
+> Contact: jellyqda {@} systemli.org · Questions & ideas: [Discussions](https://github.com/thedivingshellyfish/jellyqda/discussions) · 🪼 [Join the bloom](https://thedivingshellyfish.github.io/jellyqda/join/) – all ways to help, with or without code
 
 - **Demo:** [thedivingshellyfish.github.io/jellyqda-demo](https://thedivingshellyfish.github.io/jellyqda-demo/?lang=en) (fictitious sample data; runs completely in your browser, the first start takes a minute or two)
 - **Website & install guide** for Linux, macOS, Windows and FreeBSD: [thedivingshellyfish.github.io/jellyqda](https://thedivingshellyfish.github.io/jellyqda/#install)
@@ -367,4 +367,12 @@ is today – and I would have learned a lot less. 🪼
 
 MIT licence, see [LICENSE](LICENSE). Free to use, change and share.
 If you use jellyqda in academic work, please cite it:
-`citation("jellyqda")` (see [CITATION](inst/CITATION)).
+`citation("jellyqda")` (see [CITATION](inst/CITATION)), or use the DOI
+[10.5281/zenodo.24657122](https://doi.org/10.5281/zenodo.24657122), which always
+points to the latest version (each version also has its own DOI on Zenodo).
+GitHub shows a ready-made reference under "Cite this repository" (from
+[CITATION.cff](CITATION.cff)).
+
+> Pröhl, S. (2026). *jellyqda: RStudio-Native, Fully Offline Coding of Interview
+> Transcripts* (Version 0.10.0) [R package]. Zenodo.
+> https://doi.org/10.5281/zenodo.24657122

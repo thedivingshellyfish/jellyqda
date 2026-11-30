@@ -1,0 +1,41 @@
+# Citation metadata for GitHub ("Cite this repository") and Zenodo.
+# Keep version and date-released in sync with DESCRIPTION / NEWS.md;
+# the DOI below is the concept DOI that always resolves to the latest version.
+cff-version: 1.2.0
+message: "If you use jellyqda in your research, please cite it as below."
+type: software
+title: "jellyqda: RStudio-Native, Fully Offline Coding of Interview Transcripts"
+abstract: >-
+  jellyqda is an R package for the qualitative content analysis of interview
+  transcripts, field notes and open survey answers, fully offline in R and
+  RStudio: code systems with coding guidelines, coding, memos, Mayring's
+  summarising analysis, queries, case comparisons, intercoder agreement,
+  pseudonymisation at import and an audit trail of every step.
+  Developed with AI assistance (Claude, Mistral Vibe); see the README.
+authors:
+  - family-names: "Pröhl"
+    given-names: "Shelly"
+    alias: "TheDivingShellyfish"
+    email: "jellyqda@systemli.org"
+version: "0.10.0"
+date-released: "2026-11-29"
+doi: "10.5281/zenodo.24657122"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24657122"
+    description: "Concept DOI: all versions, resolves to the latest"
+  - type: doi
+    value: "10.5281/zenodo.24657123"
+    description: "Version 0.10.0"
+license: MIT
+repository-code: "https://github.com/thedivingshellyfish/jellyqda"
+url: "https://thedivingshellyfish.github.io/jellyqda/"
+keywords:
+  - qualitative data analysis
+  - QDA
+  - qualitative content analysis
+  - interviews
+  - R
+  - RStudio
+  - Mayring
+  - privacy

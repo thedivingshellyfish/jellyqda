@@ -2,8 +2,9 @@ bibentry(
   bibtype = "Manual",
   header = "To cite jellyqda in publications, please use:",
   title = "jellyqda: RStudio-Native, Fully Offline Coding of Interview Transcripts",
-  author = person("Shelly"),
+  author = person("Shelly", "Pröhl"),
   year = "2026",
   note = paste("R package version", meta$Version),
+  doi = "10.5281/zenodo.24657122",
   url = "https://github.com/thedivingshellyfish/jellyqda"
 )

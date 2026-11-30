@@ -11,6 +11,7 @@
 ^_pkgdown\.yml$
 ^CONTRIBUTING\.md$
 ^CODE_OF_CONDUCT\.md$
+^CITATION\.cff$
 ^README\.de\.md$
 ^design$
 ^.*\.Rproj$

@@ -2,11 +2,11 @@
 
 [![R-CMD-check](https://github.com/thedivingshellyfish/jellyqda/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/thedivingshellyfish/jellyqda/actions/workflows/R-CMD-check.yaml)
 
-[![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-blue.svg)](LICENSE)
+[![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-blue.svg)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24657122.svg)](https://doi.org/10.5281/zenodo.24657122)
 
 > 🤖 **Mit KI-Unterstützung entwickelt** (Claude, Mistral Vibe) – wie und warum: [Wie jellyqda entstanden ist](#wie-jellyqda-entstanden-ist)
 
-> Kontakt: jellyqda {@} systemli.org oder via github | Später vielleicht: Auch über ein Communityspace auf Matrix oder Discord
+> Kontakt: jellyqda {@} systemli.org · Fragen & Ideen: [Discussions](https://github.com/thedivingshellyfish/jellyqda/discussions) · 🪼 [Tauch mit ein](https://thedivingshellyfish.github.io/jellyqda/de/mitmachen/) – alle Wege mitzumachen, mit oder ohne Code
 
 - **Demo:** [thedivingshellyfish.github.io/jellyqda-demo](https://thedivingshellyfish.github.io/jellyqda-demo/?lang=de) (fiktive Beispieldaten; läuft komplett im Browser, der erste Start dauert ein, zwei Minuten)
 - **Webseite & Installationsanleitung** für Linux, macOS, Windows und FreeBSD: [thedivingshellyfish.github.io/jellyqda/de](https://thedivingshellyfish.github.io/jellyqda/de/#install)
@@ -370,4 +370,11 @@ weniger gelernt. 🪼
 
 MIT-Lizenz, siehe [LICENSE](LICENSE). Frei nutzbar, veränderbar und teilbar.
 Wenn du jellyqda in einer wissenschaftlichen Arbeit verwendest, zitiere es bitte:
-`citation("jellyqda")` (siehe [CITATION](https://github.com/thedivingshellyfish/jellyqda/blob/main/inst/CITATION)).
+`citation("jellyqda")` (siehe [CITATION](https://github.com/thedivingshellyfish/jellyqda/blob/main/inst/CITATION)) oder über die DOI
+[10.5281/zenodo.24657122](https://doi.org/10.5281/zenodo.24657122), die immer auf die neueste Version zeigt
+(jede Version hat auf Zenodo zusätzlich eine eigene DOI). GitHub zeigt unter
+„Cite this repository“ eine fertige Angabe (aus [CITATION.cff](CITATION.cff)).
+
+> Pröhl, S. (2026). *jellyqda: RStudio-Native, Fully Offline Coding of Interview
+> Transcripts* (Version 0.10.0) [R-Paket]. Zenodo.
+> https://doi.org/10.5281/zenodo.24657122
