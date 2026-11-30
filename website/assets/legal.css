@@ -4,7 +4,7 @@
 .legal h1 { margin-bottom: 10px; }
 .legal section { padding-block: 0; margin-top: 44px; scroll-margin-top: 80px; }
 .legal h2 { font-size: clamp(1.4rem, 2.6vw, 1.75rem); margin-bottom: 6px; }
-.legal h3 { font-size: 1.05rem; margin: 28px 0 6px; }
+.legal h3 { font-size: 1.05rem; margin: 28px 0 6px; scroll-margin-top: 80px; }
 .legal p, .legal li { color: var(--ink-2); }
 .legal p { margin: 8px 0 0; }
 .legal b { color: var(--ink); }

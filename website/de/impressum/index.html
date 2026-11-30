@@ -90,7 +90,7 @@
         <h3>Kurz gesagt</h3>
         <ul class="facts-list">
           <li>Keine Cookies, kein Tracking, keine Analyse-Tools, keine Werbung.</li>
-          <li>Die Seiten laden nichts von fremden Servern nach (keine Schriften, keine Skripte, keine Videos).</li>
+          <li>Die Seiten laden nichts von fremden Servern nach (keine Schriften, keine Skripte, keine Videos) – mit einer Ausnahme bei jellyqda drift &amp; play, siehe <a href="#fremde-server">unten</a>.</li>
           <li>Das R-Paket jellyqda baut keine Verbindung ins Internet auf – deine Interviews bleiben auf deinem Rechner.</li>
         </ul>
 
@@ -115,7 +115,20 @@
           löschen. Live-Demo, Converter und Assistenz arbeiten ebenfalls vollständig in
           deinem Browser: Was du dort eingibst oder öffnest, wird nicht hochgeladen. Die
           Assistenz und drift &amp; play speichern deinen Fortschritt nur lokal in deinem
-          Browser.</p>
+          Browser. Die Live-Demo lädt beim ersten Start R und die nötigen Pakete (etwa
+          40–60 MB) herunter – von GitHub Pages, wie die übrigen Seiten auch.</p>
+
+        <h3 id="fremde-server">Ausnahme: drift &amp; play lädt zwei Bibliotheken von fremden Servern</h3>
+        <!-- update this section when webR and sql.js are served by drift & play itself -->
+        <p>In jellyqda drift &amp; play laden die <b>R-Konsole</b> und das <b>SQL-Labor</b>
+          beim Öffnen je eine Programmbibliothek nach: webR (R im Browser) von
+          <b>jsDelivr</b> (cdn.jsdelivr.net) und sql.js (SQLite im Browser) von <b>cdnjs</b>
+          (cdnjs.cloudflare.com, betrieben von Cloudflare, Inc., USA) bzw. ersatzweise von
+          jsDelivr. Dabei wird deine IP-Adresse an diese Dienste übermittelt, auch in die
+          USA. Das passiert nur, wenn du die Konsole oder das Labor öffnest, nicht beim
+          Besuch der übrigen Seiten. Rechtsgrundlage ist mein berechtigtes Interesse, diese
+          Lernwerkzeuge anzubieten (Art. 6 Abs. 1 lit. f DSGVO). Ich arbeite daran, beide
+          Bibliotheken künftig direkt mit drift &amp; play auszuliefern.</p>
 
         <h3>Teilen, GitHub und andere Dienste</h3>
         <p>Die Knöpfe zum Teilen (Mastodon, Bluesky, LinkedIn) sind einfache Links. Erst wenn
