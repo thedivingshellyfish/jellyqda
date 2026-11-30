@@ -31,7 +31,7 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-US
 URL: https://github.com/thedivingshellyfish/jellyqda,
-    https://thedivingshellyfish.github.io/jellyqda/dev
+    https://thedivingshellyfish.github.io/jellyqda/dev/
 BugReports: https://github.com/thedivingshellyfish/jellyqda/issues
 Depends: R (>= 4.0.0)
 Imports:

@@ -56,7 +56,7 @@ Browser.
 ## Installation (einmalig, ca. 5 Minuten)
 
 **Voraussetzung:** [R](https://cran.r-project.org) ab Version 4.0, am besten
-mit [RStudio](https://posit.co/download/rstudio-desktop/). Beides ist kostenlos.
+mit [RStudio](https://docs.posit.co/ide/user/?ref=rstudio-legacy#rstudio-ide-oss-downloads). Beides ist kostenlos.
 **Schritt für Schritt für dein System** (Debian, Ubuntu, Pop!_OS, openSUSE,
 Fedora, Arch, NixOS, macOS, Windows, FreeBSD) mit allen Befehlen:
 [Installationsanleitung auf der Webseite](https://thedivingshellyfish.github.io/jellyqda/de/#install).
