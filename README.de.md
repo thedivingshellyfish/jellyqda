@@ -1,8 +1,6 @@
 > 🌐 [English](README.md) · **Deutsch**
 
-[![R-CMD-check](https://github.com/thedivingshellyfish/jellyqda/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/thedivingshellyfish/jellyqda/actions/workflows/R-CMD-check.yaml)
-
-[![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-blue.svg)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24657122.svg)](https://doi.org/10.5281/zenodo.24657122)
+[![R-CMD-check](https://github.com/thedivingshellyfish/jellyqda/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/thedivingshellyfish/jellyqda/actions/workflows/R-CMD-check.yaml) [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-blue.svg)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24657122.svg)](https://doi.org/10.5281/zenodo.24657122)
 
 > 🤖 **Mit KI-Unterstützung entwickelt** (Claude, Mistral Vibe) – wie und warum: [Wie jellyqda entstanden ist](#wie-jellyqda-entstanden-ist)
 
