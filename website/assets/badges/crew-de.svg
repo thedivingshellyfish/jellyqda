@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="jellyqda Abzeichen: Mitgestaltet">
+  <title>jellyqda – Mitgestaltet</title>
+  <defs>
+    <linearGradient id="bg-crew" x1="0" y1="0" x2="1" y2="1"><stop offset="0.00" stop-color="#34d399"/><stop offset="0.50" stop-color="#a78bfa"/><stop offset="1.00" stop-color="#f78fb3"/></linearGradient>
+    <linearGradient id="gloss-crew" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect x="4" y="4" width="232" height="292" rx="40" fill="#fff"/>
+  <rect x="4" y="4" width="232" height="292" rx="40" fill="none" stroke="#e3e8f0" stroke-width="2"/>
+  <rect x="20" y="20" width="200" height="200" rx="48" fill="url(#bg-crew)"/>
+  <rect x="20" y="20" width="200" height="200" rx="48" fill="url(#gloss-crew)"/>
+  <g>
+    <path d="M70 92c0-27.6 22.4-50 50-50s50 22.4 50 50c0 6-4.5 9-9 9H79c-4.5 0-9-3-9-9z" fill="#fff"/>
+    <path d="M88 108c0 18-9 24-9 36M106 108c0 18 6 24 0 39M134 108c0 18-6 24 0 39M152 108c0 18 9 24 9 36"
+          stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <circle cx="105" cy="80" r="6.5" fill="#4c3fb0"/><circle cx="135" cy="80" r="6.5" fill="#4c3fb0"/>
+    <path d="M112 90q8 6 16 0" stroke="#4c3fb0" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </g>
+  <circle cx="184" cy="184" r="23" fill="#17202c" fill-opacity=".28"/>
+  <g transform="translate(172 172)"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" fill="#fff"/></g>
+  <text x="120" y="256" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="24" font-weight="800" fill="#17202c">Mitgestaltet</text>
+  <text x="120" y="280" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#5b6678">JELLYQDA</text>
+</svg>
