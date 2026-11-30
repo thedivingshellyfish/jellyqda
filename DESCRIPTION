@@ -1,7 +1,7 @@
 Package: jellyqda
 Type: Package
 Title: 'RStudio'-Native, Fully Offline Coding of Interview Transcripts
-Version: 0.10.0
+Version: 0.11.0
 Authors@R: person("Shelly", "Pr\u00f6hl", email = "jellyqda@systemli.org", role = c("aut", "cre"))
 Description: Qualitative data analysis ('QDA') of interview transcripts, field notes
     and open survey answers on your own computer, completely offline.

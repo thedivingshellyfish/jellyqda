@@ -1,6 +1,6 @@
 ## Submission
 
-First submission of jellyqda to CRAN.
+First submission of jellyqda (version 0.11.0) to CRAN.
 
 ## Licence file
 
@@ -11,7 +11,11 @@ source folder.
 
 ## Test environments
 
-* local: Linux (Ubuntu), R 4.x -- `R CMD check --as-cran`
+* GitHub Actions (`R CMD check --as-cran` on every push): ubuntu-latest
+  (R-release, with the PDF manual; R-devel), macos-latest (R-release),
+  windows-latest (R-release)
+* local: Linux (Ubuntu), R 4.x -- `R CMD check --as-cran` on the tarball from
+  `dev/cran-build.sh`   <!-- fill in: R version -->
 * win-builder: R-devel and R-release   <!-- fill in after devtools::check_win_devel() / check_win_release() -->
 * R-hub v2 (GitHub Actions): linux, macos, macos-arm64, windows   <!-- fill in after rhub::rhub_check() -->
 
