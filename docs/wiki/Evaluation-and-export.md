@@ -122,7 +122,7 @@ need to be switched on.
 
 ## Exchange with other QDA software (REFI-QDA, .qdpx)
 
-*New in version 0.9.0.* **Export → REFI-QDA (.qdpx)** writes the whole project
+*New in version 0.9.0.* **Export → REFI-QDA Project (.qdpx)** writes the whole project
 into one `.qdpx` file in the open exchange format of qualitative data
 analysis. **MAXQDA, ATLAS.ti, NVivo, QualCoder** and other programs import it.
 *Tested so far with QualCoder* (an automatic round trip checks every
@@ -144,8 +144,20 @@ after the coding guideline). The jellyqda converter recognises these copies
 and does not import them twice.
 
 In R: `qda_export_qdpx()` or `qda_export("qdpx")`. The file ends up in
-`exports/`. The export is checked against the official REFI-QDA project
-schema (QDA-XML 1.0).
+`exports/`.
+
+**What jellyqda supports of the REFI-QDA Standard:**
+
+- **Export: REFI-QDA Project** (`.qdpx`). Every test run checks the export
+  against the official schema of the standard (QDA-XML 1.0, `Project.xsd`
+  from [qdasoftware.org](https://www.qdasoftware.org/)).
+- **Import: REFI-QDA Project** (`.qdpx`) and **REFI-QDA Codebook** (`.qdc`)
+  from other software, with the
+  [jellyqda Converter](https://thedivingshellyfish.github.io/jellyqda-converter/)
+  – linked in the app's toolbar, runs entirely in the browser, writes a
+  `.jellyqda` file and lists everything it could not carry over.
+- Not (yet) supported: exporting a REFI-QDA Codebook (`.qdc`) on its own;
+  importing `.qdpx` directly from R.
 
 ## Figures and tables in R
 

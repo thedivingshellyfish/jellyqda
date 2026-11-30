@@ -35,7 +35,7 @@ browser, with an **English and a German** user interface.
 - 👥 **Intercoder agreement:** a blind copy for a second coder, then **Cohen's kappa**, **Krippendorff's alpha**, Brennan & Prediger and percent agreement per code, plus the list of disagreements for the consensus discussion.
 - 🔎 **Queries:** passages with codes combined (AND / OR / NOT), optionally by group (e.g. only nurses); save the hits as a new code.
 - 🕸️ **Graphics:** code co-occurrence (heatmap), code network and document portraits; click a cell, line or block to read the passages. Plain SVG: in the app, the RStudio Viewer, the report, or saved for your thesis.
-- 🔁 **REFI-QDA export (.qdpx)** for MAXQDA, ATLAS.ti, NVivo, QualCoder: your project is never locked in.
+- 🔁 **REFI-QDA Project export (.qdpx)** for MAXQDA, ATLAS.ti, NVivo, QualCoder, checked against the official schema of the standard; importing from other software works with the [converter](https://thedivingshellyfish.github.io/jellyqda-converter/). Your project is never locked in.
 - 📊 **Analysis:** codings per code, full-text search, code matrix with **case comparison**, word frequencies, keyword in context, summary grid, export (CSV, Excel, Word).
 - 🖨️ **Report** in its own browser tab, print-ready on **A4** (no background colours), with frequencies in percent and a **margin column** next to every interview showing which codings, comments and memos are where.
 - ↩️ **Undo/redo** for everything (Ctrl+Z / Ctrl+Y) and a complete **audit trail** for your methods section.

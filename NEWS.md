@@ -2,6 +2,18 @@
 
 First release on CRAN.
 
+## REFI-QDA
+
+  * **Exports are checked against the official REFI-QDA Project schema**
+    (QDA-XML 1.0) in every test run: the schema from qdasoftware.org (MIT
+    licence) now ships with the tests, before the test was skipped unless a
+    copy was set with `JELLYQDA_REFI_XSD`. An empty project is checked, too.
+  * The export button follows REFI's naming convention:
+    **REFI-QDA Project (.qdpx)** / **REFI-QDA-Projekt (.qdpx)**.
+  * The wiki ("Evaluation & export") states which parts of the REFI-QDA
+    Standard jellyqda supports: export of REFI-QDA Projects; import of
+    projects and codebooks with the jellyqda Converter.
+
 ## Community, citation and participation
 
   * **Cite jellyqda with a DOI:** every release is archived on Zenodo

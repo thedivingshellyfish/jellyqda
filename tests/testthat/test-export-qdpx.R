@@ -80,13 +80,28 @@ test_that("qdpx: zip layout, valid structure, positions hit the coded text", {
   expect_equal(xml2::xml_attr(xml2::xml_find_all(read_qdpx(f2)$xml, "//q:*[@guid]", ns), "guid"), guids)
 })
 
-test_that("qdpx validates against the REFI-QDA schema (if a copy is available)", {
+# The official schema of the REFI-QDA Project (QDA-XML 1.0, MIT licence, from
+# https://www.qdasoftware.org/project-implementation-files) ships with the
+# tests: REFI-QDA compliance requires that exports validate against it.
+# JELLYQDA_REFI_XSD can point to another copy (e.g. a newer version).
+test_that("qdpx validates against the REFI-QDA Project schema", {
   skip_if_not_installed("xml2")
-  xsd <- Sys.getenv("JELLYQDA_REFI_XSD")
-  skip_if(!nzchar(xsd) || !file.exists(xsd), "set JELLYQDA_REFI_XSD to the REFI-QDA Project.xsd")
+  xsd <- Sys.getenv("JELLYQDA_REFI_XSD", test_path("refi-qda-project.xsd"))
+  skip_if(!file.exists(xsd), "REFI-QDA Project.xsd not found")
   qdpx_project(); on.exit(qda_close(), add = TRUE)
   q <- read_qdpx(qda_export_qdpx(file.path(tempdir(), "v.qdpx")))
-  expect_true(xml2::xml_validate(q$xml, xml2::read_xml(xsd)))
+  ok <- xml2::xml_validate(q$xml, xml2::read_xml(xsd))
+  expect_true(ok, info = paste(attr(ok, "errors"), collapse = "\n"))
+})
+
+test_that("an empty project validates against the REFI-QDA Project schema, too", {
+  skip_if_not_installed("xml2")
+  xsd <- Sys.getenv("JELLYQDA_REFI_XSD", test_path("refi-qda-project.xsd"))
+  skip_if(!file.exists(xsd), "REFI-QDA Project.xsd not found")
+  new_project(); on.exit(qda_close(), add = TRUE)
+  q <- read_qdpx(qda_export_qdpx(file.path(tempdir(), "v-empty.qdpx")))
+  ok <- xml2::xml_validate(q$xml, xml2::read_xml(xsd))
+  expect_true(ok, info = paste(attr(ok, "errors"), collapse = "\n"))
 })
 
 test_that("qda_export('qdpx') and empty projects", {
