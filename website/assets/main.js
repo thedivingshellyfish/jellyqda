@@ -1,5 +1,5 @@
 // jellyqda landing page: theme toggle (the diving jellyfish), sticky header,
-// copy button of the hero install line.
+// copy buttons of single command lines (hero, demo card).
 // Shared by /index.html and /de/index.html. Install guide: install.js,
 // feature gallery: gallery.js.
 (function () {
@@ -15,7 +15,7 @@
   // Theme button = jellyfish (as in jellyqda drift & play and in the app):
   // class "down" lets it dive (dark), without it the jellyfish surfaces
   // (light); the animation itself is CSS (.divebtn in style.css). Every
-  // .divebtn on the page follows, also the big one in the drift & play teaser.
+  // .divebtn on the page follows.
   var toggle = document.getElementById("themeToggle");
   function showTheme() {
     var dark = current() === "dark";
@@ -40,12 +40,17 @@
   var hdr = document.getElementById("hdr");
   addEventListener("scroll", function () { hdr.classList.toggle("scrolled", scrollY > 8); }, { passive: true });
 
-  var btn = document.getElementById("copyBtn"), label = btn.querySelector("span");
-  btn.addEventListener("click", function () {
-    var text = document.getElementById("installline").textContent.replace(/^>\s*/, "");
-    function ok() { btn.classList.add("ok"); label.textContent = btn.dataset.copied; setTimeout(function () { btn.classList.remove("ok"); label.textContent = btn.dataset.copy; }, 1800); }
-    function fallback() { var r = document.createRange(); r.selectNodeContents(document.getElementById("installline")); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
+  // copy buttons next to a single command line: the hero install line and
+  // the r-universe line on the demo card (data-target = id of the <pre>)
+  [].forEach.call(document.querySelectorAll("button.copy[data-target]"), function (btn) {
+    var label = btn.querySelector("span"), pre = document.getElementById(btn.dataset.target);
+    if (!pre) return;
+    btn.addEventListener("click", function () {
+      var text = pre.textContent.replace(/^>\s*/, "");
+      function ok() { btn.classList.add("ok"); label.textContent = btn.dataset.copied; setTimeout(function () { btn.classList.remove("ok"); label.textContent = btn.dataset.copy; }, 1800); }
+      function fallback() { var r = document.createRange(); r.selectNodeContents(pre); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
+    });
   });
 
 })();

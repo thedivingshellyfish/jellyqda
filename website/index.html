@@ -25,13 +25,10 @@
     </a>
     <nav aria-label="Main">
       <a href="#overview">Overview</a>
-      <a href="#features">Features</a>
+      <a href="#tools">Tools</a>
       <a href="#install">Install</a>
-      <a href="https://thedivingshellyfish.github.io/jellyqda-assistant">Assistant</a>
-      <a href="https://thedivingshellyfish.github.io/jellyqda-demo/?lang=en">Demo</a>
-      <a href="https://thedivingshellyfish.github.io/jellyqda-converter">Converter</a>
-      <a href="dev/reference/">R functions</a>
       <a href="wiki/">Wiki</a>
+      <a href="dev/reference/">R functions</a>
     </nav>
     <div class="tools">
       <a class="pillbtn" href="de/" title="Deutsche Version" lang="de">DE</a>
@@ -63,15 +60,13 @@
         <p class="lede">jellyqda is qualitative content analysis inside RStudio: import transcripts, build a code system, mark text and write memos. A project is one file on your computer, and every action can be undone.</p>
         <div class="install">
           <pre id="installline"><span class="p">&gt; </span>source("https://raw.githubusercontent.com/thedivingshellyfish/jellyqda/main/install_jellyqda.R")</pre>
-          <button class="copy" id="copyBtn" type="button" data-copy="Copy" data-copied="Copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copy</span></button>
+          <button class="copy" id="copyBtn" type="button" data-target="installline" data-copy="Copy" data-copied="Copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copy</span></button>
         </div>
         <p class="small">One line in the R console installs jellyqda with all dependencies and tells you what to do next.</p>
         <div class="ctas">
           <a class="btn primary" href="#install">Get started</a>
           <a class="btn" href="https://thedivingshellyfish.github.io/jellyqda-demo/?lang=en"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Try the live demo</a>
-          <a class="btn" href="wiki/">Read the guide</a>
         </div>
-        <p class="small demo-note">The live demo runs completely in your browser (R as WebAssembly) with fictitious sample interviews; nothing you do there leaves your browser. The first start takes a minute or two. jellyqda itself works fully offline.</p>
       </div>
       <div class="window" aria-label="Screenshot of the jellyqda app">
         <div class="bar"><i></i><i></i><i></i><span>qda_app()  ·  127.0.0.1</span></div>
@@ -88,15 +83,259 @@
     </div>
   </div>
 
+  <section id="overview">
+    <span id="features" class="anchor" aria-hidden="true"></span>
+    <span id="new" class="anchor" aria-hidden="true"></span>
+    <div class="wrap">
+      <div class="sechead">
+        <h2>jellyqda at a glance</h2>
+        <p>Every feature to browse through: pick one above or page through with the arrows. Each card shows the feature in the app and leads to its guide in the wiki. Every R function is documented in the <a href="dev/reference/">reference</a>.</p>
+      </div>
+      <nav class="gnav" aria-label="Feature gallery">
+        <div class="ggroup"><span>Material</span><button type="button" data-go="g-import" aria-controls="g-import">Import</button><button type="button" data-go="g-survey" aria-controls="g-survey">Survey answers</button><button type="button" data-go="g-pseudo" aria-controls="g-pseudo">Pseudonymising<i class="gnew">new</i></button></div>
+        <div class="ggroup"><span>Coding</span><button type="button" data-go="g-codes" aria-controls="g-codes">Code system &amp; guideline</button><button type="button" data-go="g-coding" aria-controls="g-coding">Coding</button><button type="button" data-go="g-segments" aria-controls="g-segments">Segments</button><button type="button" data-go="g-memos" aria-controls="g-memos">Memos</button></div>
+        <div class="ggroup"><span>Analysis</span><button type="button" data-go="g-mayring" aria-controls="g-mayring">Mayring</button><button type="button" data-go="g-words" aria-controls="g-words">Word frequencies &amp; KWIC</button><button type="button" data-go="g-query" aria-controls="g-query">Queries</button><button type="button" data-go="g-matrix" aria-controls="g-matrix">Code matrix</button><button type="button" data-go="g-cases" aria-controls="g-cases">Cases <i class="gnew">new</i></button><button type="button" data-go="g-graphics" aria-controls="g-graphics">Graphics</button></div>
+        <div class="ggroup"><span>Together &amp; safe</span><button type="button" data-go="g-intercoder" aria-controls="g-intercoder">Intercoder</button><button type="button" data-go="g-team" aria-controls="g-team">Team work <i class="gnew">new</i></button><button type="button" data-go="g-report" aria-controls="g-report">Report</button><button type="button" data-go="g-exchange" aria-controls="g-exchange">REFI-QDA exchange</button><button type="button" data-go="g-undo" aria-controls="g-undo">Undo &amp; backups</button></div>
+      </nav>
+      <div class="gallery" role="region" aria-roledescription="carousel" aria-label="Feature gallery">
+        <button type="button" class="garrow gprev" aria-label="Previous feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+        <div class="gtrack" tabindex="0">
+        <article class="gcard" id="g-import" aria-roledescription="slide" aria-label="1 of 18: Import transcripts">
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/03-dokumente-import.png" alt="Import transcripts" loading="lazy"></div>
+          <div class="gtext">
+            <p class="gnum">01 / 18 </p>
+            <h3>Import transcripts</h3>
+            <p>Load <code>.txt</code>, <code>.md</code>, <code>.docx</code> and <code>.pdf</code> by dialog or drag and drop. The text is frozen at import – your markings never drift, not even years later.</p>
+            <a href="wiki/Importing-documents.html">Guide in the wiki →</a>
+          </div>
+        </article>
+        <article class="gcard" id="g-survey" aria-roledescription="slide" aria-label="2 of 18: Open survey answers">
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/45-fragebogen-import.png" alt="Open survey answers" loading="lazy"></div>
+          <div class="gtext">
+            <p class="gnum">02 / 18 <span class="gver">new in 0.9</span></p>
+            <h3>Open survey answers</h3>
+            <p>Answers from SoSci Survey, LimeSurvey, Qualtrics or Google Forms as CSV or Excel: one document per respondent, one segment per answer, closed questions as variables – optionally pre-coded by question.</p>
+            <a href="wiki/Importing-documents.html#survey-open-answers-from-an-online-survey">Guide in the wiki →</a>
+          </div>
+        </article>
+        <article class="gcard" id="g-pseudo" aria-roledescription="slide" aria-label="3 of 18: Pseudonymise while importing">
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/50-pseudonymisieren.png" alt="Pseudonymise while importing" loading="lazy"></div>
+          <div class="gtext">
+            <p class="gnum">03 / 18 <span class="gver">new in 0.10</span></p>
+            <h3>Pseudonymise while importing</h3>
+            <p>A key list replaces names of people, places and organisations before the text is frozen – in the text and in the document name, with a preview of the hits. The list and the original files never end up in the project.</p>
+            <a href="wiki/Importing-documents.html#pseudonymising-while-importing">Guide in the wiki →</a>
+          </div>
+        </article>
+        <article class="gcard" id="g-codes" aria-roledescription="slide" aria-label="4 of 18: Code system and coding guideline">
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/26-kodierleitfaden.png" alt="Code system and coding guideline" loading="lazy"></div>
+          <div class="gtext">
+            <p class="gnum">04 / 18 </p>
+            <h3>Code system and coding guideline</h3>
+            <p>Codes and subcodes, each family in its own colour-blind-safe colour. Every code has a definition, anchor examples and a coding rule – you take anchor examples straight from the text with one click.</p>
+            <a href="wiki/Coding.html">Guide in the wiki →</a>
+          </div>
+        </article>
+        <article class="gcard" id="g-coding" aria-roledescription="slide" aria-label="5 of 18: Mark and code">
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/06-markieren-aktionsleiste.png" alt="Mark and code" loading="lazy"></div>
+          <div class="gtext">
+            <p class="gnum">05 / 18 </p>
+            <h3>Mark and code</h3>
+            <p>Mark a passage, click a code – done. Ctrl+1 to 9 work from the keyboard. Passages with several codings show a count, and in-vivo codes come straight from the marked text.</p>
+            <a href="wiki/Coding.html">Guide in the wiki →</a>
+          </div>
+        </article>
+        <article class="gcard" id="g-segments" aria-roledescription="slide" aria-label="6 of 18: Segments">
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/09-segmentleiste.png" alt="Segments" loading="lazy"></div>
+          <div class="gtext">
+            <p class="gnum">06 / 18 </p>
+            <h3>Segments</h3>
+            <p>Split transcripts into paragraphs, lines or speaker turns (<code>[00:01:12] R: …</code>) and split or join segments with one click. You code whole segments in one step.</p>
+            <a href="wiki/Segments.html">Guide in the wiki →</a>
+          </div>
+        </article>
+        <article class="gcard" id="g-memos" aria-roledescription="slide" aria-label="7 of 18: Memos">
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/10-memos.png" alt="Memos" loading="lazy"></div>
+          <div class="gtext">
+            <p class="gnum">07 / 18 </p>
+            <h3>Memos</h3>
+            <p>Four kinds: for a passage, a document, a code and the whole project – plus comments on codings. With filter and search, and in the report next to the interview.</p>
+            <a href="wiki/Memos.html">Guide in the wiki →</a>
+          </div>
+        </article>
+        <article class="gcard" id="g-mayring" aria-roledescription="slide" aria-label="8 of 18: Summarising after Mayring">
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/32-mayring.png" alt="Summarising after Mayring" loading="lazy"></div>
+          <div class="gtext">
+            <p class="gnum">08 / 18 </p>
+            <h3>Summarising after Mayring</h3>
+            <p>Every coding with its passage and a field each for paraphrase and generalisation. One click jumps to the passage; the table exports as CSV.</p>
+            <a href="wiki/Analysis.html">Guide in the wiki →</a>
+          </div>
+        </article>
+        <article class="gcard" id="g-words" aria-roledescription="slide" aria-label="9 of 18: Word frequencies and keyword in context">
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/31-stichwort-im-kontext.png" alt="Word frequencies and keyword in context" loading="lazy"></div>
+          <div class="gtext">
+            <p class="gnum">09 / 18 </p>
+            <h3>Word frequencies and keyword in context</h3>
+            <p>Which words come up often – without filler words, optionally only within one code? One click shows every occurrence with the text before and after it.</p>
+            <a href="wiki/Analysis.html">Guide in the wiki →</a>
+          </div>
+        </article>
+        <article class="gcard" id="g-query" aria-roledescription="slide" aria-label="10 of 18: Queries">
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/44-abfrage.png" alt="Queries" loading="lazy"></div>
+          <div class="gtext">
+            <p class="gnum">10 / 18 <span class="gver">new in 0.9</span></p>
+            <h3>Queries</h3>
+            <p>Find passages with all of some codes, at least one of others and none of a third group (“Workload AND Leadership, but NOT Family, only nurses”) – and save the hits as a code.</p>
+            <a href="wiki/Analysis.html#query-codes-combined-and--or--not">Guide in the wiki →</a>
+          </div>
+        </article>
+        <article class="gcard" id="g-matrix" aria-roledescription="slide" aria-label="11 of 18: Code matrix and case comparison">
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/29-fallvergleich.png" alt="Code matrix and case comparison" loading="lazy"></div>
+          <div class="gtext">
+            <p class="gnum">11 / 18 </p>
+            <h3>Code matrix and case comparison</h3>
+            <p>Codes against documents, values of a document variable, cases or case variables. Plus the summary grid with one thematic summary per code and document.</p>
+            <a href="wiki/Evaluation-and-export.html">Guide in the wiki →</a>
+          </div>
+        </article>
+        <article class="gcard" id="g-cases" aria-roledescription="slide" aria-label="12 of 18: Cases">
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/47-faelle.png" alt="Cases" loading="lazy"></div>
+          <div class="gtext">
+            <p class="gnum">12 / 18 <span class="gver">new in 0.10</span></p>
+            <h3>Cases</h3>
+            <p>A person interviewed twice, the participants of a group interview, a whole team: cases bundle documents or passages, have their own variables and are compared in the code matrix – also built automatically, one case per speaker.</p>
+            <a href="wiki/Cases.html">Guide in the wiki →</a>
+          </div>
+        </article>
+        <article class="gcard" id="g-graphics" aria-roledescription="slide" aria-label="13 of 18: Graphics">
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/38-grafiken-heatmap.png" alt="Graphics" loading="lazy"></div>
+          <div class="gtext">
+            <p class="gnum">13 / 18 <span class="gver">new in 0.9</span></p>
+            <h3>Graphics</h3>
+            <p>A heatmap shows which codes occur together; plus a code network and document portraits that show where in an interview a topic comes up. One click leads to the passages; save everything as SVG for your thesis.</p>
+            <a href="wiki/Graphics.html">Guide in the wiki →</a>
+          </div>
+        </article>
+        <article class="gcard" id="g-intercoder" aria-roledescription="slide" aria-label="14 of 18: Intercoder agreement">
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/34-intercoder.png" alt="Intercoder agreement" loading="lazy"></div>
+          <div class="gtext">
+            <p class="gnum">14 / 18 <span class="gver">new in 0.8</span></p>
+            <h3>Intercoder agreement</h3>
+            <p>Give a second person a blind copy and load their file back: you see percent agreement, Cohen’s kappa, Brennan &amp; Prediger and Krippendorff’s alpha per code, every disagreement ready to discuss and take over.</p>
+            <a href="wiki/Intercoder-agreement.html">Guide in the wiki →</a>
+          </div>
+        </article>
+        <article class="gcard" id="g-team" aria-roledescription="slide" aria-label="15 of 18: Team work: merging projects">
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/49-projekt-zusammenfuehren.png" alt="Team work: merging projects" loading="lazy"></div>
+          <div class="gtext">
+            <p class="gnum">15 / 18 <span class="gver">new in 0.10</span></p>
+            <h3>Team work: merging projects</h3>
+            <p>Split the coding, then bring the copies back together: codings, new codes, memos, variables and cases – recognised by text and path, nothing twice, with a preview and an automatic backup.</p>
+            <a href="wiki/Team-work.html">Guide in the wiki →</a>
+          </div>
+        </article>
+        <article class="gcard" id="g-report" aria-roledescription="slide" aria-label="16 of 18: Report on A4">
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/33-bericht-randspalte-a4.png" alt="Report on A4" loading="lazy"></div>
+          <div class="gtext">
+            <p class="gnum">16 / 18 </p>
+            <h3>Report on A4</h3>
+            <p>An overview in seconds or complete with every interview: code system with frequencies, codebook, memos, graphics, cases – and each interview with a margin column for codings and comments. Print-ready, with a progress bar.</p>
+            <a href="wiki/Evaluation-and-export.html">Guide in the wiki →</a>
+          </div>
+        </article>
+        <article class="gcard" id="g-exchange" aria-roledescription="slide" aria-label="17 of 18: Exchange with other software">
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/46-export-refi-qda.png" alt="Exchange with other software" loading="lazy"></div>
+          <div class="gtext">
+            <p class="gnum">17 / 18 <span class="gver">new in 0.9</span></p>
+            <h3>Exchange with other software</h3>
+            <p>Export the whole project as a REFI-QDA file (<code>.qdpx</code>) for MAXQDA, ATLAS.ti, NVivo or QualCoder – and bring projects from there with the converter. Your project is never locked in.</p>
+            <a href="wiki/Evaluation-and-export.html">Guide in the wiki →</a>
+          </div>
+        </article>
+        <article class="gcard" id="g-undo" aria-roledescription="slide" aria-label="18 of 18: Undo, audit trail, backups">
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/51-rueckgaengig-app.png" alt="Undo, audit trail, backups" loading="lazy"></div>
+          <div class="gtext">
+            <p class="gnum">18 / 18 </p>
+            <h3>Undo, audit trail, backups</h3>
+            <p>Ctrl+Z and Ctrl+Y for everything, every action with a timestamp in the audit trail for your methods section, automatic backups every 25 actions. And nothing leaves your computer.</p>
+            <a href="wiki/Undo-and-data-safety.html">Guide in the wiki →</a>
+          </div>
+        </article>
+        </div>
+        <button type="button" class="garrow gnext" aria-label="Next feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="script">
+    <div class="wrap script">
+      <div>
+        <h2>The same project, from a script</h2>
+        <p>The app and the R functions write to the same file. Code a first pass in the app, then rerun your analysis from R Markdown or Quarto whenever the data changes.</p>
+        <p><a href="dev/reference/">All functions in the reference →</a></p>
+      </div>
+      <pre class="code"><span class="f">library</span>(jellyqda)
+<span class="f">qda_open</span>(<span class="s">"thesis.jellyqda"</span>)
+<span class="f">qda_import</span>(<span class="s">"interview_01.docx"</span>)
+<span class="f">qda_code_add</span>(<span class="s">"Career path"</span>)
+<span class="f">qda_code</span>(<span class="n">1</span>, <span class="s">"Career path"</span>, segment = <span class="n">3</span>)
+
+<span class="f">qda_stats</span>()$overall       <span class="c"># share of material coded</span>
+<span class="f">qda_case_matrix</span>(by = <span class="s">"group"</span>)
+<span class="f">qda_export</span>(<span class="s">"report"</span>)       <span class="c"># A4 HTML report</span>
+<span class="f">qda_intercoder</span>(<span class="s">"coder_b.jellyqda"</span>) <span class="c"># kappa, alpha per code</span>
+<span class="f">qda_export_qdpx</span>()              <span class="c"># for MAXQDA, ATLAS.ti, NVivo</span></pre>
+    </div>
+  </section>
+
+  <!-- The jellyqda family: live demo, assistant, converter and drift & play
+       as four cards that lead straight to each tool (all run in the browser).
+       The ids demo/assistant/converter/driftplay keep old links working.
+       Look: .toolgrid / .tool in style.css; copy button: main.js. -->
   <section id="tools">
     <div class="wrap">
       <div class="sechead">
-        <h2>More tools to support you</h2>
-        <p>Two free extras on this website – both run in your browser, without an account and without uploading anything.</p>
+        <h2>Try, plan, convert, learn</h2>
+        <p>Four free companions to jellyqda. All of them run in your browser – no account, no upload.</p>
       </div>
-      <div class="tools">
-        <div class="tool"><img class="toollogo" src="assets/family/assistant.svg" alt="" width="34" height="34"><div><b>Assistant: plan your analysis</b><span>A small guide to qualitative research: choose interview type, openness and analysis logic, get a roadmap as A4 PDF and a step-by-step tour of jellyqda.</span><a class="btn" href="#assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Discover the assistant</a></div></div>
-        <div class="tool"><img class="toollogo" src="assets/family/converter.svg" alt="" width="34" height="34"><div><b>Converter: bring your project from other QDA software</b><span>Turn a REFI-QDA export (.qdpx), e.g. from QualCoder or MAXQDA, into a jellyqda project file – transcripts, code tree, codings, memos and cases included.</span><a class="btn" href="#converter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Discover the converter</a></div></div>
+      <div class="toolgrid">
+        <article class="tool" id="demo">
+          <img class="toollogo" src="jellyqda-logo.svg" alt="" width="40" height="40">
+          <div>
+            <h3>Live demo: try it without installing</h3>
+            <p>The full jellyqda app with fictitious sample interviews, running entirely in your browser (R as WebAssembly). Nothing you do there leaves your browser; the first start takes a minute or two.</p>
+            <div class="toolbtns"><a class="btn primary" href="https://thedivingshellyfish.github.io/jellyqda-demo/?lang=en"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Open the live demo</a></div>
+            <p class="toolnote">Ready to install? Ready-made packages for Windows and macOS from <a href="https://thedivingshellyfish.r-universe.dev">r-universe</a> – copy, paste into the R console, done:</p>
+            <div class="install mini"><pre id="ruline" aria-label="Install command from r-universe">install.packages("jellyqda", repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))</pre><button class="copy" type="button" data-target="ruline" data-copy="Copy" data-copied="Copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copy</span></button></div>
+          </div>
+        </article>
+        <article class="tool" id="assistant">
+          <img class="toollogo" src="assets/family/assistant.svg" alt="" width="40" height="40">
+          <div>
+            <h3>Assistant: plan your analysis</h3>
+            <p>A small guide to qualitative research: choose interview type, openness and analysis logic and get a roadmap as A4 PDF, plus a step-by-step tour of jellyqda. Basics with diagrams: Mayring, Kuckartz, Meuser &amp; Nagel, quality criteria, data protection.</p>
+            <div class="toolbtns"><a class="btn primary" href="https://thedivingshellyfish.github.io/jellyqda-assistant/">Open the assistant</a></div>
+          </div>
+        </article>
+        <article class="tool" id="converter">
+          <img class="toollogo" src="assets/family/converter.svg" alt="" width="40" height="40">
+          <div>
+            <h3>Converter: bring your project from other QDA software</h3>
+            <p>Turn a REFI-QDA export (<code>.qdpx</code>) from QualCoder, MAXQDA, ATLAS.ti, NVivo and others into a jellyqda project file – transcripts, code tree, codings, memos, variables and cases. Whatever can’t be carried over, the converter names. Nothing is uploaded, so real interviews are fine.</p>
+            <div class="toolbtns"><a class="btn primary" href="https://thedivingshellyfish.github.io/jellyqda-converter/">Open the converter</a></div>
+            <p class="toolnote">Tested with exports from jellyqda and QualCoder; MAXQDA, ATLAS.ti and NVivo not yet with real files – <a href="https://github.com/thedivingshellyfish/jellyqda-converter/issues">feedback</a> helps a lot.</p>
+          </div>
+        </article>
+        <article class="tool" id="driftplay">
+          <img class="toollogo" src="assets/family/drift-and-play.svg" alt="" width="40" height="40">
+          <div>
+            <h3>jellyqda drift &amp; play: learn jellyqda by playing</h3>
+            <p>A learning game about jellyqda itself: 46 lessons in plain language, from Git, R, SQL and Shiny to every single file of jellyqda – with quizzes, labs, a real R console in your browser and more than 240 jellyfish to raise.</p>
+            <div class="toolbtns"><a class="btn primary" href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">Start diving</a><a class="btn" href="https://github.com/thedivingshellyfish/jellyqda-drift-and-play">Source on GitHub</a></div>
+            <p class="toolnote">PS: the little jellyfish that dives when you switch to dark mode lives there, too.</p>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -304,326 +543,6 @@ qda_app()</pre>
     </div>
   </section>
 
-  <section id="overview">
-    <span id="new" class="anchor" aria-hidden="true"></span>
-    <div class="wrap">
-      <div class="sechead">
-        <h2>jellyqda at a glance</h2>
-        <p>Every feature to browse through: pick one above or page through with the arrows. Each card shows the feature in the app and leads to its guide in the wiki.</p>
-      </div>
-      <nav class="gnav" aria-label="Feature gallery">
-        <div class="ggroup"><span>Material</span><button type="button" data-go="g-import" aria-controls="g-import">Import</button><button type="button" data-go="g-survey" aria-controls="g-survey">Survey answers</button><button type="button" data-go="g-pseudo" aria-controls="g-pseudo">Pseudonymising<i class="gnew">new</i></button></div>
-        <div class="ggroup"><span>Coding</span><button type="button" data-go="g-codes" aria-controls="g-codes">Code system &amp; guideline</button><button type="button" data-go="g-coding" aria-controls="g-coding">Coding</button><button type="button" data-go="g-segments" aria-controls="g-segments">Segments</button><button type="button" data-go="g-memos" aria-controls="g-memos">Memos</button></div>
-        <div class="ggroup"><span>Analysis</span><button type="button" data-go="g-mayring" aria-controls="g-mayring">Mayring</button><button type="button" data-go="g-words" aria-controls="g-words">Word frequencies &amp; KWIC</button><button type="button" data-go="g-query" aria-controls="g-query">Queries</button><button type="button" data-go="g-matrix" aria-controls="g-matrix">Code matrix</button><button type="button" data-go="g-cases" aria-controls="g-cases">Cases <i class="gnew">new</i></button><button type="button" data-go="g-graphics" aria-controls="g-graphics">Graphics</button></div>
-        <div class="ggroup"><span>Together &amp; safe</span><button type="button" data-go="g-intercoder" aria-controls="g-intercoder">Intercoder</button><button type="button" data-go="g-team" aria-controls="g-team">Team work <i class="gnew">new</i></button><button type="button" data-go="g-report" aria-controls="g-report">Report</button><button type="button" data-go="g-exchange" aria-controls="g-exchange">REFI-QDA exchange</button><button type="button" data-go="g-undo" aria-controls="g-undo">Undo &amp; backups</button></div>
-      </nav>
-      <div class="gallery" role="region" aria-roledescription="carousel" aria-label="Feature gallery">
-        <button type="button" class="garrow gprev" aria-label="Previous feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
-        <div class="gtrack" tabindex="0">
-        <article class="gcard" id="g-import" aria-roledescription="slide" aria-label="1 of 18: Import transcripts">
-          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/03-dokumente-import.png" alt="Import transcripts" loading="lazy"></div>
-          <div class="gtext">
-            <p class="gnum">01 / 18 </p>
-            <h3>Import transcripts</h3>
-            <p>Load <code>.txt</code>, <code>.md</code>, <code>.docx</code> and <code>.pdf</code> by dialog or drag and drop. The text is frozen at import – your markings never drift, not even years later.</p>
-            <a href="wiki/Importing-documents.html">Guide in the wiki →</a>
-          </div>
-        </article>
-        <article class="gcard" id="g-survey" aria-roledescription="slide" aria-label="2 of 18: Open survey answers">
-          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/45-fragebogen-import.png" alt="Open survey answers" loading="lazy"></div>
-          <div class="gtext">
-            <p class="gnum">02 / 18 <span class="gver">new in 0.9</span></p>
-            <h3>Open survey answers</h3>
-            <p>Answers from SoSci Survey, LimeSurvey, Qualtrics or Google Forms as CSV or Excel: one document per respondent, one segment per answer, closed questions as variables – optionally pre-coded by question.</p>
-            <a href="wiki/Importing-documents.html#survey-open-answers-from-an-online-survey">Guide in the wiki →</a>
-          </div>
-        </article>
-        <article class="gcard" id="g-pseudo" aria-roledescription="slide" aria-label="3 of 18: Pseudonymise while importing">
-          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/50-pseudonymisieren.png" alt="Pseudonymise while importing" loading="lazy"></div>
-          <div class="gtext">
-            <p class="gnum">03 / 18 <span class="gver">new in 0.10</span></p>
-            <h3>Pseudonymise while importing</h3>
-            <p>A key list replaces names of people, places and organisations before the text is frozen – in the text and in the document name, with a preview of the hits. The list and the original files never end up in the project.</p>
-            <a href="wiki/Importing-documents.html#pseudonymising-while-importing">Guide in the wiki →</a>
-          </div>
-        </article>
-        <article class="gcard" id="g-codes" aria-roledescription="slide" aria-label="4 of 18: Code system and coding guideline">
-          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/26-kodierleitfaden.png" alt="Code system and coding guideline" loading="lazy"></div>
-          <div class="gtext">
-            <p class="gnum">04 / 18 </p>
-            <h3>Code system and coding guideline</h3>
-            <p>Codes and subcodes, each family in its own colour-blind-safe colour. Every code has a definition, anchor examples and a coding rule – you take anchor examples straight from the text with one click.</p>
-            <a href="wiki/Coding.html">Guide in the wiki →</a>
-          </div>
-        </article>
-        <article class="gcard" id="g-coding" aria-roledescription="slide" aria-label="5 of 18: Mark and code">
-          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/06-markieren-aktionsleiste.png" alt="Mark and code" loading="lazy"></div>
-          <div class="gtext">
-            <p class="gnum">05 / 18 </p>
-            <h3>Mark and code</h3>
-            <p>Mark a passage, click a code – done. Ctrl+1 to 9 work from the keyboard. Passages with several codings show a count, and in-vivo codes come straight from the marked text.</p>
-            <a href="wiki/Coding.html">Guide in the wiki →</a>
-          </div>
-        </article>
-        <article class="gcard" id="g-segments" aria-roledescription="slide" aria-label="6 of 18: Segments">
-          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/09-segmentleiste.png" alt="Segments" loading="lazy"></div>
-          <div class="gtext">
-            <p class="gnum">06 / 18 </p>
-            <h3>Segments</h3>
-            <p>Split transcripts into paragraphs, lines or speaker turns (<code>[00:01:12] R: …</code>) and split or join segments with one click. You code whole segments in one step.</p>
-            <a href="wiki/Segments.html">Guide in the wiki →</a>
-          </div>
-        </article>
-        <article class="gcard" id="g-memos" aria-roledescription="slide" aria-label="7 of 18: Memos">
-          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/10-memos.png" alt="Memos" loading="lazy"></div>
-          <div class="gtext">
-            <p class="gnum">07 / 18 </p>
-            <h3>Memos</h3>
-            <p>Four kinds: for a passage, a document, a code and the whole project – plus comments on codings. With filter and search, and in the report next to the interview.</p>
-            <a href="wiki/Memos.html">Guide in the wiki →</a>
-          </div>
-        </article>
-        <article class="gcard" id="g-mayring" aria-roledescription="slide" aria-label="8 of 18: Summarising after Mayring">
-          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/32-mayring.png" alt="Summarising after Mayring" loading="lazy"></div>
-          <div class="gtext">
-            <p class="gnum">08 / 18 </p>
-            <h3>Summarising after Mayring</h3>
-            <p>Every coding with its passage and a field each for paraphrase and generalisation. One click jumps to the passage; the table exports as CSV.</p>
-            <a href="wiki/Analysis.html">Guide in the wiki →</a>
-          </div>
-        </article>
-        <article class="gcard" id="g-words" aria-roledescription="slide" aria-label="9 of 18: Word frequencies and keyword in context">
-          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/31-stichwort-im-kontext.png" alt="Word frequencies and keyword in context" loading="lazy"></div>
-          <div class="gtext">
-            <p class="gnum">09 / 18 </p>
-            <h3>Word frequencies and keyword in context</h3>
-            <p>Which words come up often – without filler words, optionally only within one code? One click shows every occurrence with the text before and after it.</p>
-            <a href="wiki/Analysis.html">Guide in the wiki →</a>
-          </div>
-        </article>
-        <article class="gcard" id="g-query" aria-roledescription="slide" aria-label="10 of 18: Queries">
-          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/44-abfrage.png" alt="Queries" loading="lazy"></div>
-          <div class="gtext">
-            <p class="gnum">10 / 18 <span class="gver">new in 0.9</span></p>
-            <h3>Queries</h3>
-            <p>Find passages with all of some codes, at least one of others and none of a third group (“Workload AND Leadership, but NOT Family, only nurses”) – and save the hits as a code.</p>
-            <a href="wiki/Analysis.html#query-codes-combined-and--or--not">Guide in the wiki →</a>
-          </div>
-        </article>
-        <article class="gcard" id="g-matrix" aria-roledescription="slide" aria-label="11 of 18: Code matrix and case comparison">
-          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/29-fallvergleich.png" alt="Code matrix and case comparison" loading="lazy"></div>
-          <div class="gtext">
-            <p class="gnum">11 / 18 </p>
-            <h3>Code matrix and case comparison</h3>
-            <p>Codes against documents, values of a document variable, cases or case variables. Plus the summary grid with one thematic summary per code and document.</p>
-            <a href="wiki/Evaluation-and-export.html">Guide in the wiki →</a>
-          </div>
-        </article>
-        <article class="gcard" id="g-cases" aria-roledescription="slide" aria-label="12 of 18: Cases">
-          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/47-faelle.png" alt="Cases" loading="lazy"></div>
-          <div class="gtext">
-            <p class="gnum">12 / 18 <span class="gver">new in 0.10</span></p>
-            <h3>Cases</h3>
-            <p>A person interviewed twice, the participants of a group interview, a whole team: cases bundle documents or passages, have their own variables and are compared in the code matrix – also built automatically, one case per speaker.</p>
-            <a href="wiki/Cases.html">Guide in the wiki →</a>
-          </div>
-        </article>
-        <article class="gcard" id="g-graphics" aria-roledescription="slide" aria-label="13 of 18: Graphics">
-          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/38-grafiken-heatmap.png" alt="Graphics" loading="lazy"></div>
-          <div class="gtext">
-            <p class="gnum">13 / 18 <span class="gver">new in 0.9</span></p>
-            <h3>Graphics</h3>
-            <p>A heatmap shows which codes occur together; plus a code network and document portraits that show where in an interview a topic comes up. One click leads to the passages; save everything as SVG for your thesis.</p>
-            <a href="wiki/Graphics.html">Guide in the wiki →</a>
-          </div>
-        </article>
-        <article class="gcard" id="g-intercoder" aria-roledescription="slide" aria-label="14 of 18: Intercoder agreement">
-          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/34-intercoder.png" alt="Intercoder agreement" loading="lazy"></div>
-          <div class="gtext">
-            <p class="gnum">14 / 18 <span class="gver">new in 0.8</span></p>
-            <h3>Intercoder agreement</h3>
-            <p>Give a second person a blind copy and load their file back: you see percent agreement, Cohen’s kappa, Brennan &amp; Prediger and Krippendorff’s alpha per code, every disagreement ready to discuss and take over.</p>
-            <a href="wiki/Intercoder-agreement.html">Guide in the wiki →</a>
-          </div>
-        </article>
-        <article class="gcard" id="g-team" aria-roledescription="slide" aria-label="15 of 18: Team work: merging projects">
-          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/49-projekt-zusammenfuehren.png" alt="Team work: merging projects" loading="lazy"></div>
-          <div class="gtext">
-            <p class="gnum">15 / 18 <span class="gver">new in 0.10</span></p>
-            <h3>Team work: merging projects</h3>
-            <p>Split the coding, then bring the copies back together: codings, new codes, memos, variables and cases – recognised by text and path, nothing twice, with a preview and an automatic backup.</p>
-            <a href="wiki/Team-work.html">Guide in the wiki →</a>
-          </div>
-        </article>
-        <article class="gcard" id="g-report" aria-roledescription="slide" aria-label="16 of 18: Report on A4">
-          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/33-bericht-randspalte-a4.png" alt="Report on A4" loading="lazy"></div>
-          <div class="gtext">
-            <p class="gnum">16 / 18 </p>
-            <h3>Report on A4</h3>
-            <p>An overview in seconds or complete with every interview: code system with frequencies, codebook, memos, graphics, cases – and each interview with a margin column for codings and comments. Print-ready, with a progress bar.</p>
-            <a href="wiki/Evaluation-and-export.html">Guide in the wiki →</a>
-          </div>
-        </article>
-        <article class="gcard" id="g-exchange" aria-roledescription="slide" aria-label="17 of 18: Exchange with other software">
-          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/46-export-refi-qda.png" alt="Exchange with other software" loading="lazy"></div>
-          <div class="gtext">
-            <p class="gnum">17 / 18 <span class="gver">new in 0.9</span></p>
-            <h3>Exchange with other software</h3>
-            <p>Export the whole project as a REFI-QDA file (<code>.qdpx</code>) for MAXQDA, ATLAS.ti, NVivo or QualCoder – and bring projects from there with the converter. Your project is never locked in.</p>
-            <a href="wiki/Evaluation-and-export.html">Guide in the wiki →</a>
-          </div>
-        </article>
-        <article class="gcard" id="g-undo" aria-roledescription="slide" aria-label="18 of 18: Undo, audit trail, backups">
-          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/51-rueckgaengig-app.png" alt="Undo, audit trail, backups" loading="lazy"></div>
-          <div class="gtext">
-            <p class="gnum">18 / 18 </p>
-            <h3>Undo, audit trail, backups</h3>
-            <p>Ctrl+Z and Ctrl+Y for everything, every action with a timestamp in the audit trail for your methods section, automatic backups every 25 actions. And nothing leaves your computer.</p>
-            <a href="wiki/Undo-and-data-safety.html">Guide in the wiki →</a>
-          </div>
-        </article>
-        </div>
-        <button type="button" class="garrow gnext" aria-label="Next feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
-      </div>
-    </div>
-  </section>
-
-  <section id="features">
-    <div class="wrap">
-      <div class="sechead">
-        <h2>Made for qualitative research</h2>
-        <p>Every function is explained with screenshots in the <a href="wiki/">wiki</a> and every R function in the <a href="dev/reference/">reference</a>.</p>
-      </div>
-      <div class="cols">
-        <div>
-          <h3><i style="--c:var(--c5)"></i>Coding</h3>
-          <ul>
-            <li><b>Deductive and inductive</b><span>Coding guideline per code: definition, anchor example, coding rule. In-vivo codes, merging codes.</span></li>
-            <li><b>Overlaps made visible</b><span>Passages with several codings show a count; hover over it to see them all.</span></li>
-            <li><b>Auto-coding</b><span>Code every hit of a search term in one step, undone with one Ctrl+Z.</span></li>
-          </ul>
-        </div>
-        <div>
-          <h3><i style="--c:var(--c1)"></i>Analysis</h3>
-          <ul>
-            <li><b>Mayring's summarising analysis</b><span>Paraphrase and generalisation per coding, exportable as CSV.</span></li>
-            <li><b>Queries</b><span>Codes combined with AND, OR and NOT, by group; save the hits as a code.</span></li>
-            <li><b>Case comparison, cases and summary grid</b><span>Codes against document or case variables; one summary per code and document.</span></li>
-            <li><b>Four kinds of memos</b><span>For a passage, a document, a code and the whole project.</span></li>
-          </ul>
-        </div>
-        <div>
-          <h3><i style="--c:var(--c3)"></i>Data safety</h3>
-          <ul>
-            <li><b>Frozen text</b><span>Text is extracted once at import; tests check that what you see matches what is stored, character by character.</span></li>
-            <li><b>Automatic backups</b><span>Rotating ZIP snapshots outside the project folder every 25 actions.</span></li>
-            <li><b>Pseudonymise while importing</b><span>Names are replaced before the text is frozen; the key list stays with you.</span></li>
-            <li><b>German and English</b><span>Interface, help and report in both languages.</span></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="script">
-    <div class="wrap script">
-      <div>
-        <h2>The same project, from a script</h2>
-        <p>The app and the R functions write to the same file. Code a first pass in the app, then rerun your analysis from R Markdown or Quarto whenever the data changes.</p>
-        <p><a href="dev/reference/">All functions in the reference →</a></p>
-      </div>
-      <pre class="code"><span class="f">library</span>(jellyqda)
-<span class="f">qda_open</span>(<span class="s">"thesis.jellyqda"</span>)
-<span class="f">qda_import</span>(<span class="s">"interview_01.docx"</span>)
-<span class="f">qda_code_add</span>(<span class="s">"Career path"</span>)
-<span class="f">qda_code</span>(<span class="n">1</span>, <span class="s">"Career path"</span>, segment = <span class="n">3</span>)
-
-<span class="f">qda_stats</span>()$overall       <span class="c"># share of material coded</span>
-<span class="f">qda_case_matrix</span>(by = <span class="s">"group"</span>)
-<span class="f">qda_export</span>(<span class="s">"report"</span>)       <span class="c"># A4 HTML report</span>
-<span class="f">qda_intercoder</span>(<span class="s">"coder_b.jellyqda"</span>) <span class="c"># kappa, alpha per code</span>
-<span class="f">qda_export_qdpx</span>()              <span class="c"># for MAXQDA, ATLAS.ti, NVivo</span></pre>
-    </div>
-  </section>
-
-  <section id="assistant">
-    <div class="wrap assist">
-      <div>
-        <p class="eyebrow withlogo"><img src="assets/family/assistant.svg" alt="" width="22" height="22">New · jellyqda Assistant</p>
-        <h2>New to qualitative analysis? Start with the assistant.</h2>
-        <p>A small guide to qualitative research plus a step-by-step tour of jellyqda. Choose your interview type, openness and analysis logic, and get a roadmap that fits – with what it means in the app.</p>
-        <ul class="pts"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Research compass:</b> from problem-centred to theory-generating expert interviews, open to structured, inductive or deductive – with a fit check.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Roadmap as A4 PDF:</b> method steps, your path in jellyqda with R code and a building block for the methods section.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Basics with diagrams:</b> Mayring, Kuckartz, Meuser &amp; Nagel, quality criteria, data protection – plus checklists and a glossary.</span></li></ul>
-        <div class="ctas"><a class="btn primary" href="https://thedivingshellyfish.github.io/jellyqda-assistant">Open the assistant</a></div>
-        <p class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>No cookies, no tracking. Your progress is stored only locally in your browser.</span></p>
-      </div>
-      <div class="roadmap" aria-hidden="true">
-        <div class="rh"><div class="pct"><span>88%</span></div><div><b>Your roadmap</b><small>coherent – justify the yellow link</small></div></div>
-        <ul class="thread"><li style="--lc:var(--c3)"><small>Interview type</small><b>Theory-generating expert interview</b></li><li style="--lc:var(--c3)"><small>Openness</small><b>Semi-open (guide-based)</b></li><li style="--lc:var(--c1)"><small>Analysis logic</small><b>Deductive-inductive</b></li><li style="--lc:var(--c3)"><small>Method</small><b>Meuser &amp; Nagel</b></li></ul>
-      </div>
-    </div>
-  </section>
-
-  <section id="converter">
-    <div class="wrap conv">
-      <div class="flowcard" aria-hidden="true">
-        <div class="file"><b>.qdpx</b><span>REFI-QDA, e.g. QualCoder, MAXQDA</span></div>
-        <div class="arrow">→</div>
-        <div class="file">
-          <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
-            <path d="M5 16a11 11 0 0 1 22 0c0 1.2-.8 2-2 2H7c-1.2 0-2-.8-2-2Z" fill="var(--blue)"/>
-            <path d="M9.5 20c0 4-2 5.5-2 8M14 20c0 4 1.4 5.5 0 9M18 20c0 4-1.4 5.5 0 9M22.5 20c0 4 2 5.5 2 8" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" fill="none"/>
-          </svg>
-          <b>.jellyqda</b>
-          <span>ready for qda_open()</span>
-        </div>
-        <ul><li>Transcripts</li><li>Code tree</li><li>Codings</li><li>Memos</li><li>Variables</li><li>Cases</li></ul>
-      </div>
-      <div>
-        <p class="eyebrow withlogo"><img src="assets/family/converter.svg" alt="" width="22" height="22">New · jellyqda Converter</p>
-        <h2>Coming from other QDA software? Bring your project along.</h2>
-        <p>Export your project as a REFI-QDA file (<code>.qdpx</code>) – the exchange format offered by QualCoder, MAXQDA, ATLAS.ti, NVivo and others – and turn it into a jellyqda project file: transcripts, code tree with colours, coded segments, memos, document variables and cases. Whatever can’t be carried over, the converter names.</p>
-        <p class="small"><b>Tested so far:</b> exports from jellyqda and QualCoder, automatically with every change. <b>Not yet tested with real files:</b> MAXQDA, ATLAS.ti and NVivo – they use the same standard and should work; the converter shows a sample and every note to check. <a href="https://github.com/thedivingshellyfish/jellyqda-converter/issues">Feedback</a> helps a lot.</p>
-        <div class="ctas"><a class="btn primary" href="https://thedivingshellyfish.github.io/jellyqda-converter">Open the converter</a></div>
-        <p class="privacy-note">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
-          </svg>
-          <span>Runs entirely in your browser – nothing is uploaded, so real interviews are fine here.</span>
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- jellyqda drift & play: the learning game about jellyqda, for developers,
-       jellyfish fans and game friends (separate repository). Styles: .drift /
-       .aquarium in style.css; the big jellyfish dives with the theme (main.js). -->
-  <section id="driftplay">
-    <div class="wrap drift">
-      <div class="aquarium">
-        <div class="divebtn" role="img" aria-label="The jellyqda drift &amp; play jellyfish">
-        <svg viewBox="0 0 64 64">
-          <rect class="tw" x="2" y="2" width="60" height="60" rx="16"/>
-          <g class="tbubs"><circle cx="14" cy="50" r="2.4"/><circle cx="50" cy="44" r="1.8"/><circle cx="46" cy="56" r="1.5"/></g>
-          <g class="tj"><g class="tj-in">
-            <path class="tbell" d="M16 30c0-9 7-16 16-16s16 7 16 16c0 2-1.5 3-3 3H19c-1.5 0-3-1-3-3z"/>
-            <path class="ttent" d="M22 35c0 6-3 8-3 12M28 35c0 6 2 8 0 13M36 35c0 6-2 8 0 13M42 35c0 6 3 8 3 12"/>
-            <circle class="teye" cx="27" cy="25" r="2.3"/><circle class="teye" cx="37" cy="25" r="2.3"/>
-          </g></g>
-        </svg>
-        </div>
-        <ul><li><b>For developers</b><span>Code atlas with every file, every function and the bridge between JavaScript and R; bug hunt in real jellyqda code.</span></li><li><b>For jellyfish fans</b><span>Each of the more than 240 R functions is a jellyfish: hatch eggs, raise them in the brood box and feed them with code in the aquarium.</span></li><li><b>For game friends</b><span>Daily current, the click’s journey, Git simulator, SQL lab and a skill reef that grows with your XP.</span></li></ul>
-      </div>
-      <div>
-        <p class="eyebrow withlogo"><img src="assets/family/drift-and-play.svg" alt="" width="22" height="22">For the curious · jellyqda drift &amp; play</p>
-        <h2>Dive into the code – as a game.</h2>
-        <p>jellyqda drift &amp; play is a learning game about jellyqda itself: 46 lessons in plain language take you from Git, R, SQL and Shiny to every single file of jellyqda – with quizzes, labs and a real R console in your browser. In plain language, in English and German.</p>
-        <div class="ctas"><a class="btn primary" href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">Start diving</a><a class="btn" href="https://github.com/thedivingshellyfish/jellyqda-drift-and-play">Source on GitHub</a></div>
-        <p class="privacy-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>No account, nothing to install; your progress stays in your browser. PS: the little jellyfish that dives when you switch to dark mode lives there, too.</span></p>
-      </div>
-    </div>
-  </section>
-
-
   <!-- Behind jellyqda: motivation, AI transparency, thanks (same as the README section) -->
   <section id="about">
     <div class="wrap about">
@@ -647,8 +566,9 @@ qda_app()</pre>
       <a class="brand" href="#top">jellyqda</a>
       <p>Free, offline qualitative data analysis for R. Cite it with <code>citation("jellyqda")</code>.</p>
     </div>
-    <div><h4>Project</h4><ul><li><a href="#about">Why jellyqda</a></li><li><a href="https://thedivingshellyfish.github.io/jellyqda-demo/?lang=en">Live demo</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/releases">Releases</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/blob/main/CONTRIBUTING.md">Contributing</a></li><li><a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">drift &amp; play</a></li></ul></div>
-    <div><h4>Docs</h4><ul><li><a href="https://thedivingshellyfish.github.io/jellyqda-converter">Converter</a></li><li><a href="wiki/">Wiki</a></li><li><a href="dev/reference/">R functions</a></li><li><a href="https://thedivingshellyfish.github.io/jellyqda-assistant">Assistant</a></li><li><a href="dev/news/index.html">Changelog</a></li></ul></div>
+    <div><h4>Project</h4><ul><li><a href="#about">Why jellyqda</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/releases">Releases</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/blob/main/CONTRIBUTING.md">Contributing</a></li></ul></div>
+    <div><h4>Tools</h4><ul><li><a href="https://thedivingshellyfish.github.io/jellyqda-demo/?lang=en">Live demo</a></li><li><a href="https://thedivingshellyfish.github.io/jellyqda-assistant/">Assistant</a></li><li><a href="https://thedivingshellyfish.github.io/jellyqda-converter/">Converter</a></li><li><a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/">drift &amp; play</a></li></ul></div>
+    <div><h4>Docs</h4><ul><li><a href="wiki/">Wiki</a></li><li><a href="dev/reference/">R functions</a></li><li><a href="dev/news/index.html">Changelog</a></li></ul></div>
     <div><h4>Help</h4><ul><li><a href="#privacy">Privacy</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/issues">Report an issue</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/blob/main/LICENSE">MIT licence</a></li></ul></div>
   </div>
   <!-- privacy note: hosting (GitHub Pages logs), no cookies/tracking, demo in the browser (also on GitHub Pages) -->
