@@ -1,7 +1,33 @@
 # Contributing to jellyqda
 
-Thanks for your interest! jellyqda is a small, offline-first QDA tool; keep
-changes small, tested and dependency-light.
+> 🇩🇪 Kurz auf Deutsch: Mitmachen geht auch ganz ohne Code – teilen, Fragen
+> stellen, Fehler melden, übersetzen, gestalten. Alle Wege, mit Quallen-Badges:
+> [Tauch mit ein](https://thedivingshellyfish.github.io/jellyqda/de/mitmachen/).
+> Fragen gern auf Deutsch in den
+> [Discussions](https://github.com/thedivingshellyfish/jellyqda/discussions).
+
+Thanks for your interest! 🪼 jellyqda is a small, offline-first QDA tool, built
+by one person so far – every kind of help counts, and most of it needs no code.
+All ways to help, with a jellyfish badge for each, are on the
+[Join the bloom](https://thedivingshellyfish.github.io/jellyqda/join/) page.
+
+Everyone taking part agrees to the [code of conduct](CODE_OF_CONDUCT.md): be
+kind, be patient, and never post real interview data or names of research
+participants – not in issues, not in Discussions, not in screenshots.
+
+## Ways to help
+
+| You like to … | Start here |
+|---|---|
+| **ask, answer, chat** (community) | [Discussions](https://github.com/thedivingshellyfish/jellyqda/discussions) – questions in English or German are welcome |
+| **keep things friendly** (moderation) | Say hello in Discussions or write to jellyqda {@} systemli.org; moderators help welcome people, sort issues and keep the [code of conduct](CODE_OF_CONDUCT.md) |
+| **find words** (translation) | [Translating](#translating) below, or the [translation form](https://github.com/thedivingshellyfish/jellyqda/issues/new?template=4-translation.yml) |
+| **write code** | [How to work on it](#how-to-work-on-it) below; issues labelled `good first issue` are a gentle start |
+| **tell others** (promotion) | Share jellyqda – ready-made texts and hashtags on the [join page](https://thedivingshellyfish.github.io/jellyqda/join/#share); talk about it in your seminar or research group |
+| **make it look good** (design) | Screenshots, icons, the website, the badges – share sketches as an [idea](https://github.com/thedivingshellyfish/jellyqda/issues/new?template=3-idea.yml) |
+| **report a bug or wish for something** | [Bug form](https://github.com/thedivingshellyfish/jellyqda/issues/new?template=1-bug.yml) · [feature form](https://github.com/thedivingshellyfish/jellyqda/issues/new?template=2-feature.yml) |
+
+Code changes: keep them small, tested and dependency-light.
 
 ## How to work on it
 
@@ -41,8 +67,40 @@ human before they are merged.
 `LICENSE` holds the full MIT text (GitHub shows it); for a CRAN submission build
 with `bash dev/cran-build.sh` -- it uses the CRAN stub from `dev/cran/LICENSE`.
 
+## Translating
+
+jellyqda speaks **English and German** – in the app, the report, the website
+and the wiki. Help is welcome wherever a text sounds wrong or clumsy; you do not
+need to know R for that: the [translation form](https://github.com/thedivingshellyfish/jellyqda/issues/new?template=4-translation.yml)
+is enough ("text now → better text", a screenshot helps).
+
+If you want to change the files yourself:
+
+| What | Where |
+|---|---|
+| App, report, messages | `R/i18n_catalog_*.R` – pairs of `"<German text>", "<English text>",` grouped by topic (app panels, analysis, cases, features, report). The German text is the key used in the code (`.t("...")` in R, `jqT('...')` in JavaScript); only change the English line. Keep placeholders such as `%s`, `%d`, `{0}` in the same order. `testthat::test_local(".", filter = "i18n")` checks that nothing is missing. |
+| Website | `website/index.html` (English) and `website/de/index.html` (German), same for `join/` and `de/mitmachen/` – change both together |
+| Wiki | `docs/wiki/*.md` (English) and `docs/wiki/de/*.md` (German) |
+| README | `README.md` and `README.de.md` |
+| Assistant, converter, drift & play | their own repositories (linked in the README) |
+
+R files must stay ASCII-only: write umlauts as `\u00e4`, `\u00f6`, `\u00fc`,
+`\u00df` (see above).
+
+**A new language?** Wonderful – but the app can only switch between German and
+English so far: `.t()` looks up one English table (`R/i18n.R`,
+`R/i18n_lookup.R`). A third language first needs a small rework of that lookup.
+Please open the [translation form](https://github.com/thedivingshellyfish/jellyqda/issues/new?template=4-translation.yml)
+("help with a new language") so we can plan it together before you translate
+hundreds of texts.
+
 ## Reporting bugs / ideas
 
-Open an issue on GitHub. Please include your R version (`R.version.string`),
-the output of `qda_events()` if relevant, and whether the problem is in the
-console API or the Shiny app.
+Use the issue forms – they ask for what helps:
+[bug](https://github.com/thedivingshellyfish/jellyqda/issues/new?template=1-bug.yml),
+[feature](https://github.com/thedivingshellyfish/jellyqda/issues/new?template=2-feature.yml),
+[idea](https://github.com/thedivingshellyfish/jellyqda/issues/new?template=3-idea.yml).
+Useful details: your R version (`R.version.string`), the output of
+`qda_events()` if relevant, and whether the problem is in the console API or
+the Shiny app. Not sure whether it's a bug? Ask in
+[Discussions](https://github.com/thedivingshellyfish/jellyqda/discussions).
