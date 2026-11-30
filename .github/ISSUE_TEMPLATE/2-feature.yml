@@ -1,0 +1,35 @@
+name: "✨ Wish for a feature / Funktion wünschen"
+description: "Something jellyqda should be able to do. / Etwas, das jellyqda können sollte."
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Wishes from research practice are the most valuable input for jellyqda. 🪼
+        Wünsche aus der Forschungspraxis sind das Wertvollste für jellyqda. 🪼
+  - type: textarea
+    id: need
+    attributes:
+      label: "What do you want to do? / Was möchtest du tun?"
+      description: "Describe the situation in your research, not only the solution. / Beschreib die Situation in deiner Forschung, nicht nur die Lösung."
+      placeholder: "In my interviews I … and would like to … / In meinen Interviews … und ich würde gern …"
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: "How could it work? (optional) / Wie könnte es gehen? (optional)"
+      description: "A button, an R function, an example from other software … / Ein Knopf, eine R-Funktion, ein Beispiel aus anderer Software …"
+  - type: dropdown
+    id: method
+    attributes:
+      label: "Method (optional) / Methode (optional)"
+      options:
+        - "Mayring"
+        - "Kuckartz"
+        - "Grounded Theory"
+        - "Meuser & Nagel"
+        - "Survey answers / Umfrageantworten"
+        - "Other / Andere"
+        - "Doesn't matter / Egal"

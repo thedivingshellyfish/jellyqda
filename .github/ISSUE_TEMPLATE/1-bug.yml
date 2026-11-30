@@ -1,0 +1,55 @@
+name: "🐛 Report a bug / Fehler melden"
+description: "Something does not work as expected. / Etwas funktioniert nicht wie erwartet."
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time! 🪼 Every report makes jellyqda better – no question is too small.
+        Danke, dass du dir die Zeit nimmst! 🪼 Jede Meldung macht jellyqda besser – keine Frage ist zu klein.
+
+        ⚠️ **Please never paste real interview text or names of participants here.** Use made-up examples.
+        ⚠️ **Bitte füge hier nie echte Interviewtexte oder Namen von Teilnehmenden ein.** Nimm ausgedachte Beispiele.
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened? / Was ist passiert?"
+      description: "What did you do, what did you expect, what happened instead? / Was hast du gemacht, was hast du erwartet, was ist stattdessen passiert?"
+      placeholder: "I clicked … and expected … but … / Ich habe auf … geklickt und … erwartet, aber …"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to reproduce / Schritte zum Nachstellen"
+      description: "Optional, but very helpful. / Optional, aber sehr hilfreich."
+      placeholder: |
+        1. qda_open("test.jellyqda")
+        2. qda_app()
+        3. …
+  - type: dropdown
+    id: where
+    attributes:
+      label: "Where? / Wo?"
+      options:
+        - "jellyqda app (qda_app())"
+        - "R functions / R-Funktionen (qda_*())"
+        - "Installation"
+        - "Live demo / Live-Demo"
+        - "Website / Wiki"
+        - "Something else / Etwas anderes"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: "System"
+      description: "Operating system, R version, jellyqda version – whatever you know. / Betriebssystem, R-Version, jellyqda-Version – was du weißt."
+      placeholder: "Windows 11, R 4.5.1, jellyqda 0.10.0"
+  - type: textarea
+    id: log
+    attributes:
+      label: "Error message (optional) / Fehlermeldung (optional)"
+      description: "Copy it from the R console. `sessionInfo()` helps too. / Aus der R-Konsole kopieren. `sessionInfo()` hilft auch."
+      render: text

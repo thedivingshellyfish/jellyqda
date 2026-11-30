@@ -10,6 +10,7 @@
 ^website$
 ^_pkgdown\.yml$
 ^CONTRIBUTING\.md$
+^CODE_OF_CONDUCT\.md$
 ^README\.de\.md$
 ^design$
 ^.*\.Rproj$

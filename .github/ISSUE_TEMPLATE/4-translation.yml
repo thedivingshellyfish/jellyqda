@@ -1,0 +1,40 @@
+name: "🌍 Translation / Übersetzung"
+description: "A wrong or clumsy text, or help with a language. / Ein falscher oder holpriger Text oder Hilfe bei einer Sprache."
+title: "[Translation] "
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping with words! 🪼 How translations work: [CONTRIBUTING.md](https://github.com/thedivingshellyfish/jellyqda/blob/main/CONTRIBUTING.md#translating).
+        Danke für deine Hilfe mit Worten! 🪼 Wie Übersetzungen funktionieren: [CONTRIBUTING.md](https://github.com/thedivingshellyfish/jellyqda/blob/main/CONTRIBUTING.md#translating).
+  - type: dropdown
+    id: kind
+    attributes:
+      label: "What is it about? / Worum geht es?"
+      options:
+        - "A text is wrong or clumsy / Ein Text ist falsch oder holprig"
+        - "A text is not translated / Ein Text ist nicht übersetzt"
+        - "I'd like to help with a new language / Ich möchte bei einer neuen Sprache helfen"
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: "Where? / Wo?"
+      options:
+        - "App"
+        - "Report / Bericht"
+        - "Website"
+        - "Wiki"
+        - "Assistant / Assistenz"
+        - "drift & play"
+        - "Something else / Etwas anderes"
+  - type: textarea
+    id: text
+    attributes:
+      label: "Text now → better text / Text jetzt → besserer Text"
+      description: "A screenshot helps as well. / Ein Screenshot hilft auch."
+      placeholder: "\"Codings\" → \"Coded segments\""
+    validations:
+      required: true

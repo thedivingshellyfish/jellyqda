@@ -1,0 +1,19 @@
+name: "💡 Share an idea / Idee loswerden"
+description: "Not sure if it's a bug or a feature? Just tell us. / Nicht sicher, ob Fehler oder Wunsch? Erzähl einfach."
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        No form, no rules – just write what's on your mind. 🪼
+        Kein Formular, keine Regeln – schreib einfach, was dir durch den Kopf geht. 🪼
+
+        For questions and open conversations, [Discussions](https://github.com/thedivingshellyfish/jellyqda/discussions) may fit even better.
+        Für Fragen und offenen Austausch passen die [Discussions](https://github.com/thedivingshellyfish/jellyqda/discussions) vielleicht noch besser.
+  - type: textarea
+    id: idea
+    attributes:
+      label: "Your idea / Deine Idee"
+    validations:
+      required: true

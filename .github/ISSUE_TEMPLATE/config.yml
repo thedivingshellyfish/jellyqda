@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "💬 Ask a question or chat / Frage stellen oder plaudern"
+    url: https://github.com/thedivingshellyfish/jellyqda/discussions
+    about: "GitHub Discussions – for questions, ideas and getting to know each other. / Für Fragen, Ideen und Kennenlernen."
+  - name: "🪼 Join the bloom / Tauch mit ein"
+    url: https://thedivingshellyfish.github.io/jellyqda/join/
+    about: "All the ways to help – with or without code. / Alle Wege, mitzumachen – mit oder ohne Code."
+  - name: "📖 Wiki & troubleshooting"
+    url: https://thedivingshellyfish.github.io/jellyqda/wiki/Troubleshooting.html
+    about: "Many installation problems are solved here. / Viele Installationsprobleme sind hier schon gelöst."
