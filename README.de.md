@@ -374,5 +374,5 @@ Wenn du jellyqda in einer wissenschaftlichen Arbeit verwendest, zitiere es bitte
 „Cite this repository“ eine fertige Angabe (aus [CITATION.cff](CITATION.cff)).
 
 > Pröhl, S. (2026). *jellyqda: RStudio-Native, Fully Offline Coding of Interview
-> Transcripts* (Version 0.10.0) [R-Paket]. Zenodo.
+> Transcripts* (Version 0.11.0) [R-Paket]. Zenodo.
 > https://doi.org/10.5281/zenodo.24657122

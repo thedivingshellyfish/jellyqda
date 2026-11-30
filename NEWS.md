@@ -1,4 +1,23 @@
-# jellyqda (development version)
+# jellyqda 0.11.0
+
+First release on CRAN.
+
+## Community, citation and participation
+
+  * **Cite jellyqda with a DOI:** every release is archived on Zenodo
+    (concept DOI 10.5281/zenodo.24657122, always the latest version).
+    `CITATION.cff` for GitHub's "Cite this repository"; `citation("jellyqda")`
+    now shows the full author name and the DOI.
+  * **Code of conduct** (Contributor Covenant 2.1) and **issue forms** in
+    English and German: report a bug, wish for a feature, share an idea,
+    translation. `CONTRIBUTING.md` explains ways to help without code and
+    how translations work.
+  * **Join the bloom / Tauch mit ein:** a page on the website with five ways
+    to help, each with a jellyfish badge as a thank-you; questions and ideas
+    go to GitHub Discussions.
+  * **Test files for the converter:** people with MAXQDA, ATLAS.ti or NVivo
+    can code a fictional test kit and donate the export (CC0), so the
+    converter gets tested with real files.
 
 ## Look and feel
 
