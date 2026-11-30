@@ -119,7 +119,7 @@ nie als Hintergrundfläche, deshalb muss beim Drucken die Option
 
 ## Austausch mit anderer QDA-Software (REFI-QDA, .qdpx)
 
-*Neu in Version 0.9.0.* **Export → REFI-QDA (.qdpx)** schreibt das ganze
+*Neu in Version 0.9.0.* **Export → REFI-QDA-Projekt (.qdpx)** schreibt das ganze
 Projekt in eine `.qdpx`-Datei im offenen Austauschformat der qualitativen
 Datenanalyse. **MAXQDA, ATLAS.ti, NVivo, QualCoder** und andere Programme
 können sie importieren. So können Sie woanders weiterarbeiten, mit Kolleg*innen
@@ -141,8 +141,20 @@ Codes oder des Projekts (Code-Memos nach dem Kodierleitfaden). Der
 jellyqda-Converter erkennt diese Kopien und übernimmt sie nicht doppelt.
 
 In R: `qda_export_qdpx()` oder `qda_export("qdpx")`. Die Datei landet in
-`exports/`. Der Export ist gegen das offizielle REFI-QDA-Projektschema
-(QDA-XML 1.0) geprüft.
+`exports/`.
+
+**Was jellyqda vom REFI-QDA-Standard unterstützt:**
+
+- **Export: REFI-QDA-Projekt** (`.qdpx`). Jeder Testlauf prüft den Export
+  gegen das offizielle Schema des Standards (QDA-XML 1.0, `Project.xsd`
+  von [qdasoftware.org](https://www.qdasoftware.org/)).
+- **Import: REFI-QDA-Projekt** (`.qdpx`) und **REFI-QDA-Codebuch** (`.qdc`)
+  aus anderer Software, mit dem
+  [jellyqda-Converter](https://thedivingshellyfish.github.io/jellyqda-converter/de/)
+  – in der Werkzeugleiste der App verlinkt, läuft komplett im Browser, schreibt
+  eine `.jellyqda`-Datei und nennt alles, was er nicht übernehmen konnte.
+- (Noch) nicht unterstützt: ein REFI-QDA-Codebuch (`.qdc`) allein
+  exportieren; `.qdpx` direkt in R importieren.
 
 ## Kennzahlen und Tabellen in R
 

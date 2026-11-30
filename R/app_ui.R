@@ -68,7 +68,7 @@
                                 icon = .jq_ico("file-export"), class = "btn-sm jq-menuitem"),
             shiny::actionButton("export_codebook_btn", .t("Codebuch mit Hierarchie (Word + CSV)"),
                                 icon = .jq_ico("file-word"), class = "btn-sm jq-menuitem"),
-            shiny::actionButton("export_qdpx_btn", .t("REFI-QDA (.qdpx) f\u00fcr MAXQDA, ATLAS.ti, NVivo, QualCoder"),
+            shiny::actionButton("export_qdpx_btn", .t("REFI-QDA-Projekt (.qdpx) f\u00fcr MAXQDA, ATLAS.ti, NVivo, QualCoder"),
                                 icon = .jq_ico("box-archive"), class = "btn-sm jq-menuitem"),
             shiny::actionButton("export_report_btn", .t("Bericht als HTML-Datei speichern"),
                                 icon = .jq_ico("chart-column"), class = "btn-sm jq-menuitem"),

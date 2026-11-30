@@ -36,7 +36,7 @@ Browser.
 - 👥 **Intercoder-Übereinstimmung:** Blind-Kopie für eine zweite Person, dann **Cohens Kappa**, **Krippendorffs Alpha**, Brennan & Prediger und prozentuale Übereinstimmung je Code, dazu die Liste der Abweichungen für die Konsens-Diskussion.
 - 🔎 **Abfragen:** Stellen mit kombinierten Codes (UND / ODER / NICHT), auf Wunsch nach Gruppen (z. B. nur Pflegekräfte); Treffer als neuen Code speichern.
 - 🕸️ **Grafiken:** Code-Überschneidungen (Heatmap), Code-Netzwerk und Dokument-Portraits; Zelle, Linie oder Block anklicken führt zu den Textstellen. Einfaches SVG: in der App, im RStudio-Viewer, im Bericht oder gespeichert für die Arbeit.
-- 🔁 **REFI-QDA-Export (.qdpx)** für MAXQDA, ATLAS.ti, NVivo, QualCoder: Ihr Projekt ist nie eingesperrt.
+- 🔁 **Export als REFI-QDA-Projekt (.qdpx)** für MAXQDA, ATLAS.ti, NVivo, QualCoder, geprüft gegen das offizielle Schema des Standards; der Import aus anderer Software geht mit dem [Converter](https://thedivingshellyfish.github.io/jellyqda-converter/de/). Ihr Projekt ist nie eingesperrt.
 - 📊 **Auswerten:** Codings je Code, Volltextsuche, Code-Matrix mit **Fallvergleich**, Worthäufigkeiten, Stichwort im Kontext, Summary Grid, Export (CSV, Excel, Word).
 - 🖨️ **Bericht** im eigenen Browser-Tab, druckfertig auf **A4** (ohne Hintergrundfarben), mit Häufigkeiten in Prozent und einer **Randspalte** neben jedem Interview: welche Codings, Kommentare und Memos an welcher Stelle stehen.
 - ↩️ **Rückgängig/Wiederholen** für alles (Strg+Z / Strg+Y) und ein lückenloses **Protokoll** für den Methodenteil.
