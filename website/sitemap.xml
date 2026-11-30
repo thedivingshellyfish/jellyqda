@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pages of the website for search engines, with their language versions.
+     Submit https://thedivingshellyfish.github.io/jellyqda/sitemap.xml in
+     Google Search Console / Bing Webmaster Tools (optional). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://thedivingshellyfish.github.io/jellyqda/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thedivingshellyfish.github.io/jellyqda/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://thedivingshellyfish.github.io/jellyqda/de/"/>
+  </url>
+  <url>
+    <loc>https://thedivingshellyfish.github.io/jellyqda/de/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thedivingshellyfish.github.io/jellyqda/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://thedivingshellyfish.github.io/jellyqda/de/"/>
+  </url>
+  <url>
+    <loc>https://thedivingshellyfish.github.io/jellyqda/join/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thedivingshellyfish.github.io/jellyqda/join/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://thedivingshellyfish.github.io/jellyqda/de/mitmachen/"/>
+  </url>
+  <url>
+    <loc>https://thedivingshellyfish.github.io/jellyqda/de/mitmachen/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thedivingshellyfish.github.io/jellyqda/join/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://thedivingshellyfish.github.io/jellyqda/de/mitmachen/"/>
+  </url>
+  <url><loc>https://thedivingshellyfish.github.io/jellyqda/wiki/</loc></url>
+  <url><loc>https://thedivingshellyfish.github.io/jellyqda/wiki/de/</loc></url>
+  <url><loc>https://thedivingshellyfish.github.io/jellyqda/dev/</loc></url>
+</urlset>
