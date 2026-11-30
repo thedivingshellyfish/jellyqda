@@ -61,10 +61,16 @@ Systembibliotheken. Fehlen sie, nennt das Installationsskript den passenden
 Befehl für deine Distribution, z. B. für Ubuntu/Debian (im **Terminal**, nicht in R):
 
 ```bash
-sudo apt install libpoppler-cpp-dev libxml2-dev libssl-dev libcurl4-openssl-dev libfontconfig1-dev
+sudo apt install build-essential cmake libpoppler-cpp-dev libxml2-dev libssl-dev libcurl4-openssl-dev libfontconfig1-dev libfreetype-dev libharfbuzz-dev libfribidi-dev libpng-dev libjpeg-dev libtiff-dev libwebp-dev libuv1-dev zlib1g-dev libicu-dev
 ```
 
 Danach das Skript einfach erneut ausführen.
+
+**Schneller unter Ubuntu, Debian, Pop!_OS und Mint:** Dort installiert das
+Skript fertige Linux-Pakete vom [Posit Package Manager](https://packagemanager.posit.co/),
+statt alles zu kompilieren (Minuten statt einer halben Stunde). Wer trotzdem
+aus dem Quellcode bauen möchte: `options(jellyqda.install.binaries = FALSE)`
+vor `source(...)`.
 
 ## Aktualisieren
 

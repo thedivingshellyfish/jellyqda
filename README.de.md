@@ -78,7 +78,8 @@ Systembibliotheken für den PDF-Import nachinstalliert.
 ```r
 # von r-universe: fertige Pakete für Windows und macOS, die übrigen Pakete
 # von CRAN (https://thedivingshellyfish.r-universe.dev):
-install.packages("jellyqda", repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
+install.packages("jellyqda", repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"),
+                 dependencies = TRUE)   # dependencies: auch die App-Pakete (shiny & Co.)
 
 # aus einer heruntergeladenen ZIP-Datei (z. B. von der Releases-Seite):
 options(jellyqda.install.path = "~/Downloads/jellyqda.zip")
@@ -97,10 +98,13 @@ install.packages(c("DBI", "RSQLite", "digest", "htmltools", "jsonlite", "officer
 install.packages("pfad/zu/jellyqda", repos = NULL, type = "source")
 ```
 
-**Linux:** Für den PDF- und Word-Import braucht R einmalig Systembibliotheken,
-unter Ubuntu/Debian z. B.
-`sudo apt install libpoppler-cpp-dev libxml2-dev libssl-dev libcurl4-openssl-dev libfontconfig1-dev`.
-Das Installationsskript nennt den passenden Befehl für deine Distribution.
+**Linux:** R baut die Pakete dort selbst und braucht dafür einmalig
+Systembibliotheken (PDF- und Word-Import, Schriften und Bilder für den
+Word-Export, die App), unter Ubuntu/Debian/Pop!_OS/Mint:
+`sudo apt install build-essential cmake libpoppler-cpp-dev libxml2-dev libssl-dev libcurl4-openssl-dev libfontconfig1-dev libfreetype-dev libharfbuzz-dev libfribidi-dev libpng-dev libjpeg-dev libtiff-dev libwebp-dev libuv1-dev zlib1g-dev libicu-dev`.
+Das Installationsskript nennt den passenden Befehl für deine Distribution und
+nimmt unter Ubuntu, Debian und Verwandten fertige Linux-Pakete vom Posit
+Package Manager, dann muss nichts kompiliert werden.
 </details>
 
 ---

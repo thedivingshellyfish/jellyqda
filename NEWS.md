@@ -1,3 +1,23 @@
+# jellyqda (development version)
+
+## Installation
+
+  * **Linux: complete list of system libraries.** Website, README, wiki and
+    the installation script now name everything R needs to build jellyqda and
+    the app packages from source (before, the fonts/images libraries for
+    officer -> ragg and cmake/libuv for shiny -> bslib -> sass -> fs were
+    missing, so a fresh Linux installation failed). Checked on Ubuntu 24.04.
+  * **Linux: ready-made packages.** On Ubuntu, Debian and relatives (Pop!_OS,
+    Mint …) `install_jellyqda.R` installs the CRAN packages as binaries from
+    the Posit Public Package Manager: nothing is compiled, far fewer system
+    libraries are needed. `options(jellyqda.install.binaries = FALSE)` builds
+    from source as before. The script restores the repository settings at
+    the end and, on Linux, always shows the system-library hint if a package
+    fails.
+  * The one-line `install.packages()` command on the website and in the
+    README uses `dependencies = TRUE`, so the app packages (shiny & co) come
+    along.
+
 # jellyqda 0.11.0
 
 First release on CRAN.
