@@ -34,7 +34,7 @@ written to the \code{events} audit trail. See \code{vignette("jellyqda")} for de
 Useful links:
 \itemize{
   \item \url{https://github.com/thedivingshellyfish/jellyqda}
-  \item \url{https://thedivingshellyfish.github.io/jellyqda/dev}
+  \item \url{https://thedivingshellyfish.github.io/jellyqda/dev/}
   \item Report bugs at \url{https://github.com/thedivingshellyfish/jellyqda/issues}
 }
 

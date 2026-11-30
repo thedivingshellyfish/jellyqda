@@ -55,7 +55,7 @@ browser, with an **English and a German** user interface.
 ## Installation (once, about 5 minutes)
 
 **Requirement:** [R](https://cran.r-project.org) version 4.0 or newer, ideally
-with [RStudio](https://posit.co/download/rstudio-desktop/). Both are free.
+with [RStudio](https://docs.posit.co/ide/user/?ref=rstudio-legacy#rstudio-ide-oss-downloads). Both are free.
 **Step by step for your system** (Debian, Ubuntu, Pop!_OS, openSUSE, Fedora,
 Arch, NixOS, macOS, Windows, FreeBSD) with every command:
 [install guide on the website](https://thedivingshellyfish.github.io/jellyqda/#install).
@@ -126,7 +126,7 @@ R console. Every action is saved **immediately** anyway.
 > 💡 **Try it without your own data:**
 > `qda_import(system.file("extdata", "interview_01.txt", package = "jellyqda"))`
 > (a short, fictional English example interview) or the fictional demo transcripts in the
-> [`demo/`](https://github.com/thedivingshellyfish/jellyqda/blob/main/demo/) folder (10 to 120 minutes, with time stamps, ideal for segments by speaker
+> [`demo/`](https://github.com/thedivingshellyfish/jellyqda/tree/main/demo) folder (10 to 120 minutes, with time stamps, ideal for segments by speaker
 > turns). All example and demo files are invented, see [`demo/README.md`](https://github.com/thedivingshellyfish/jellyqda/blob/main/demo/README.md).
 
 ---

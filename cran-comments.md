@@ -14,10 +14,10 @@ source folder.
 * GitHub Actions (`R CMD check --as-cran` on every push): ubuntu-latest
   (R-release, with the PDF manual; R-devel), macos-latest (R-release),
   windows-latest (R-release)
-* local: Linux (Ubuntu), R 4.x -- `R CMD check --as-cran` on the tarball from
-  `dev/cran-build.sh`   <!-- fill in: R version -->
-* win-builder: R-devel and R-release   <!-- fill in after devtools::check_win_devel() / check_win_release() -->
-* R-hub v2 (GitHub Actions): linux, macos, macos-arm64, windows   <!-- fill in after rhub::rhub_check() -->
+* local: Pop!_OS 24.04 (Ubuntu-based), R 4.3.3 -- `R CMD check --as-cran
+  --no-manual` on the tarball from `dev/cran-build.sh` (the PDF manual is
+  built and checked on GitHub Actions, ubuntu-latest R-release)
+* win-builder: R-devel   <!-- fill in the result after uploading the tarball to https://win-builder.r-project.org/upload.aspx -->
 
 ## R CMD check results
 
@@ -28,8 +28,10 @@ source folder.
   (Mayring, Krippendorff, Prediger, QDA, REFI, intercoder, subcodes,
   scriptable, tibbles) -- all spelled correctly.
 
-(Locally, "unable to verify current time" and "'qpdf' is needed" appear only
-because the build machine is offline and has no qpdf.)
+Locally, a second NOTE "checking for future file timestamps ... unable to
+verify current time" appears; it comes from the local network, not from the
+package. Redirected URLs reported by the local check (README, DESCRIPTION)
+were updated to their targets, and `urlchecker::url_check()` was run.
 
 ## Notes for the reviewers
 
