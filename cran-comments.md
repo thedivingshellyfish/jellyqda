@@ -17,7 +17,8 @@ source folder.
 * local: Pop!_OS 24.04 (Ubuntu-based), R 4.3.3 -- `R CMD check --as-cran
   --no-manual` on the tarball from `dev/cran-build.sh` (the PDF manual is
   built and checked on GitHub Actions, ubuntu-latest R-release)
-* win-builder: R-devel   <!-- fill in the result after uploading the tarball to https://win-builder.r-project.org/upload.aspx -->
+* win-builder: R-devel (2026-11-17 r90926 ucrt), Windows Server 2022 x64 --
+  Status: 1 NOTE (new submission, spelling; see below), incl. the PDF manual
 
 ## R CMD check results
 
@@ -25,8 +26,11 @@ source folder.
 
 * This is a new submission.
 * Possibly misspelled words in DESCRIPTION: names and technical terms
-  (Mayring, Krippendorff, Prediger, QDA, REFI, intercoder, subcodes,
-  scriptable, tibbles) -- all spelled correctly.
+  (Mayring, Krippendorff, Krippendorff's, Prediger, Prediger's, Intercoder,
+  pseudonymised, subcodes, scriptable, tibbles) -- all spelled correctly:
+  Mayring, Krippendorff and Prediger are authors of the cited methods,
+  "intercoder" and "subcodes" are standard terms in qualitative research,
+  "pseudonymised" is the British spelling of "pseudonymized".
 
 Locally, a second NOTE "checking for future file timestamps ... unable to
 verify current time" appears; it comes from the local network, not from the
