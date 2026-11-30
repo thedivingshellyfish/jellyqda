@@ -91,7 +91,7 @@
         <h3>In short</h3>
         <ul class="facts-list">
           <li>No cookies, no tracking, no analytics, no ads.</li>
-          <li>The pages load nothing from other servers (no fonts, no scripts, no videos).</li>
+          <li>The pages load nothing from other servers (no fonts, no scripts, no videos) – with one exception in jellyqda drift &amp; play, see <a href="#third-party">below</a>.</li>
           <li>The jellyqda R package never connects to the internet – your interviews stay on your computer.</li>
         </ul>
 
@@ -114,7 +114,21 @@
           browser; you can delete it at any time in your browser settings. The live demo,
           the converter and the assistant also work entirely in your browser: nothing you
           enter or open there is uploaded. The assistant and drift &amp; play keep your
-          progress only locally in your browser.</p>
+          progress only locally in your browser. On its first start, the live demo downloads
+          R and the packages it needs (about 40–60 MB) – from GitHub Pages, like the other
+          pages.</p>
+
+        <h3 id="third-party">Exception: drift &amp; play loads two libraries from other servers</h3>
+        <!-- update this section when webR and sql.js are served by drift & play itself -->
+        <p>In jellyqda drift &amp; play, the <b>R console</b> and the <b>SQL lab</b> each load
+          a program library when you open them: webR (R in the browser) from <b>jsDelivr</b>
+          (cdn.jsdelivr.net) and sql.js (SQLite in the browser) from <b>cdnjs</b>
+          (cdnjs.cloudflare.com, run by Cloudflare, Inc., USA), or from jsDelivr as a
+          fallback. Your IP address is transferred to these services, including to the USA.
+          This only happens when you open the console or the lab, not when you visit the
+          other pages. The legal basis is my legitimate interest in offering these learning
+          tools (Art. 6(1)(f) GDPR). I am working on serving both libraries from
+          drift &amp; play itself.</p>
 
         <h3>Sharing, GitHub and other services</h3>
         <p>The share buttons (Mastodon, Bluesky, LinkedIn) are plain links. Only when you
