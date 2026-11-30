@@ -77,7 +77,8 @@ for PDF import on Linux.
 ```r
 # from r-universe: ready-made packages for Windows and macOS, the other
 # packages from CRAN (https://thedivingshellyfish.r-universe.dev):
-install.packages("jellyqda", repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
+install.packages("jellyqda", repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"),
+                 dependencies = TRUE)   # dependencies: also the app packages (shiny & co)
 
 # from a downloaded ZIP file (e.g. from the releases page):
 options(jellyqda.install.path = "~/Downloads/jellyqda.zip")
@@ -96,10 +97,13 @@ install.packages(c("DBI", "RSQLite", "digest", "htmltools", "jsonlite", "officer
 install.packages("path/to/jellyqda", repos = NULL, type = "source")
 ```
 
-**Linux:** for PDF and Word import R needs system libraries once, on
-Ubuntu/Debian e.g.
-`sudo apt install libpoppler-cpp-dev libxml2-dev libssl-dev libcurl4-openssl-dev libfontconfig1-dev`.
-The installation script names the right command for your distribution.
+**Linux:** R builds packages from source there, so it needs system libraries
+once (PDF and Word import, fonts and images for the Word export, the app), on
+Ubuntu/Debian/Pop!_OS/Mint:
+`sudo apt install build-essential cmake libpoppler-cpp-dev libxml2-dev libssl-dev libcurl4-openssl-dev libfontconfig1-dev libfreetype-dev libharfbuzz-dev libfribidi-dev libpng-dev libjpeg-dev libtiff-dev libwebp-dev libuv1-dev zlib1g-dev libicu-dev`.
+The installation script names the right command for your distribution, and on
+Ubuntu, Debian and relatives it uses ready-made Linux packages from the Posit
+Package Manager, so nothing has to be compiled.
 </details>
 
 ---

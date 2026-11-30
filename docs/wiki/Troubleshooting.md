@@ -18,7 +18,7 @@ System libraries are missing. The installation script shows the right
 command; for Ubuntu/Debian in a **terminal**:
 
 ```bash
-sudo apt install libpoppler-cpp-dev libxml2-dev libssl-dev libcurl4-openssl-dev libfontconfig1-dev
+sudo apt install build-essential cmake libpoppler-cpp-dev libxml2-dev libssl-dev libcurl4-openssl-dev libfontconfig1-dev libfreetype-dev libharfbuzz-dev libfribidi-dev libpng-dev libjpeg-dev libtiff-dev libwebp-dev libuv1-dev zlib1g-dev libicu-dev
 ```
 
 ### New functions are missing after an update

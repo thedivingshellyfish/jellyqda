@@ -17,7 +17,7 @@ Es fehlen Systembibliotheken. Das Installationsskript zeigt den passenden
 Befehl; für Ubuntu/Debian im **Terminal**:
 
 ```bash
-sudo apt install libpoppler-cpp-dev libxml2-dev libssl-dev libcurl4-openssl-dev libfontconfig1-dev
+sudo apt install build-essential cmake libpoppler-cpp-dev libxml2-dev libssl-dev libcurl4-openssl-dev libfontconfig1-dev libfreetype-dev libharfbuzz-dev libfribidi-dev libpng-dev libjpeg-dev libtiff-dev libwebp-dev libuv1-dev zlib1g-dev libicu-dev
 ```
 
 ### Nach einem Update fehlen neue Funktionen

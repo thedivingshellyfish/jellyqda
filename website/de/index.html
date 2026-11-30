@@ -119,10 +119,10 @@
         <h1><span class="cm" style="--c:var(--c5)" data-code="Interviews">Interviews</span> kodieren in R. <span class="cm" style="--c:var(--c3)" data-code="Datenschutz">Komplett offline</span>, jeder Schritt <span class="cm" style="--c:var(--c1)" data-code="Audit-Trail">nachvollziehbar</span>.</h1>
         <p class="lede">jellyqda ist qualitative Inhaltsanalyse direkt in RStudio: Transkripte importieren, ein Kategoriensystem aufbauen, Text markieren und Memos schreiben. Ein Projekt ist eine Datei auf deinem Rechner, und jede Aktion lässt sich rückgängig machen.</p>
         <div class="install">
-          <pre id="installline"><span class="p">&gt; </span>install.packages("jellyqda", repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))</pre>
+          <pre id="installline"><span class="p">&gt; </span>install.packages("jellyqda", repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"), dependencies = TRUE)</pre>
           <button class="copy" id="copyBtn" type="button" data-target="installline" data-copy="Kopieren" data-copied="Kopiert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Kopieren</span></button>
         </div>
-        <p class="small">Eine Zeile in der R-Konsole installiert jellyqda mit allen Abhängigkeiten und sagt dir am Ende, wie es weitergeht.</p>
+        <p class="small">Eine Zeile in der R-Konsole installiert jellyqda und alles, was die App braucht. Unter Linux baut R die Pakete selbst: Installier zuerst die Systembibliotheken – die <a href="#install">Installationsanleitung</a> hat den einen Befehl für dein System.</p>
         <div class="ctas">
           <a class="btn primary" href="#install">Jetzt starten</a>
           <a class="btn" href="https://thedivingshellyfish.github.io/jellyqda-demo/?lang=de"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Live-Demo ausprobieren</a>
@@ -367,7 +367,7 @@
             <p>Die komplette jellyqda-App mit fiktiven Beispiel-Interviews, komplett in deinem Browser (R als WebAssembly). Nichts, was du dort tust, verlässt deinen Browser; der erste Start dauert ein, zwei Minuten.</p>
             <div class="toolbtns"><a class="btn primary" href="https://thedivingshellyfish.github.io/jellyqda-demo/?lang=de"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Live-Demo öffnen</a></div>
             <p class="toolnote">Bereit zum Installieren? Fertige Pakete für Windows und macOS von <a href="https://thedivingshellyfish.r-universe.dev">r-universe</a> – kopieren, in die R-Konsole einfügen, fertig:</p>
-            <div class="install mini"><pre id="ruline" aria-label="Installationsbefehl von r-universe">install.packages("jellyqda", repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))</pre><button class="copy" type="button" data-target="ruline" data-copy="Kopieren" data-copied="Kopiert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Kopieren</span></button></div>
+            <div class="install mini"><pre id="ruline" aria-label="Installationsbefehl von r-universe">install.packages("jellyqda", repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"), dependencies = TRUE)</pre><button class="copy" type="button" data-target="ruline" data-copy="Kopieren" data-copied="Kopiert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Kopieren</span></button></div>
           </div>
         </article>
         <article class="tool" id="assistant">
@@ -433,8 +433,14 @@
             <li><h4>R und die Systembibliotheken installieren</h4>
               <p>Im Terminal. Die Bibliotheken braucht R einmalig für den PDF- und Word-Import.</p>
               <pre class="cmd">sudo apt update
-sudo apt install r-base r-base-dev libpoppler-cpp-dev libxml2-dev \
-  libssl-dev libcurl4-openssl-dev libfontconfig1-dev</pre>
+sudo apt install r-base r-base-dev \
+  build-essential cmake libpoppler-cpp-dev \
+  libxml2-dev libssl-dev \
+  libcurl4-openssl-dev libfontconfig1-dev \
+  libfreetype-dev libharfbuzz-dev \
+  libfribidi-dev libpng-dev libjpeg-dev \
+  libtiff-dev libwebp-dev libuv1-dev \
+  zlib1g-dev libicu-dev</pre>
               <p>Debian 12 bringt R 4.2 mit – das reicht. Neuestes R: <a href="https://cloud.r-project.org/bin/linux/debian/">CRAN für Debian</a>.</p>
             </li>
             <li><h4>RStudio installieren (empfohlen)</h4>
@@ -449,8 +455,14 @@ sudo apt install r-base r-base-dev libpoppler-cpp-dev libxml2-dev \
             <li><h4>R und die Systembibliotheken installieren</h4>
               <p>Im Terminal. Die Bibliotheken braucht R einmalig für den PDF- und Word-Import.</p>
               <pre class="cmd">sudo apt update
-sudo apt install r-base r-base-dev libpoppler-cpp-dev libxml2-dev \
-  libssl-dev libcurl4-openssl-dev libfontconfig1-dev</pre>
+sudo apt install r-base r-base-dev \
+  build-essential cmake libpoppler-cpp-dev \
+  libxml2-dev libssl-dev \
+  libcurl4-openssl-dev libfontconfig1-dev \
+  libfreetype-dev libharfbuzz-dev \
+  libfribidi-dev libpng-dev libjpeg-dev \
+  libtiff-dev libwebp-dev libuv1-dev \
+  zlib1g-dev libicu-dev</pre>
               <p>Ab Ubuntu 22.04 ist R 4.1 oder neuer dabei. Neuestes R: das <a href="https://cloud.r-project.org/bin/linux/ubuntu/">CRAN-Repository für Ubuntu</a> einbinden.</p>
             </li>
             <li><h4>RStudio installieren (empfohlen)</h4>
@@ -465,8 +477,14 @@ sudo apt install r-base r-base-dev libpoppler-cpp-dev libxml2-dev \
             <li><h4>R und die Systembibliotheken installieren</h4>
               <p>Pop!_OS basiert auf Ubuntu, die Ubuntu-Pakete passen also. Im Terminal:</p>
               <pre class="cmd">sudo apt update
-sudo apt install r-base r-base-dev libpoppler-cpp-dev libxml2-dev \
-  libssl-dev libcurl4-openssl-dev libfontconfig1-dev</pre>
+sudo apt install r-base r-base-dev \
+  build-essential cmake libpoppler-cpp-dev \
+  libxml2-dev libssl-dev \
+  libcurl4-openssl-dev libfontconfig1-dev \
+  libfreetype-dev libharfbuzz-dev \
+  libfribidi-dev libpng-dev libjpeg-dev \
+  libtiff-dev libwebp-dev libuv1-dev \
+  zlib1g-dev libicu-dev</pre>
             </li>
             <li><h4>RStudio installieren (empfohlen)</h4>
               <p>Lade die <code>.deb</code>-Datei für Ubuntu von <a href="https://posit.co/download/rstudio-desktop/">posit.co</a> herunter, dann im Ordner mit dem Download:</p>
@@ -479,8 +497,14 @@ sudo apt install r-base r-base-dev libpoppler-cpp-dev libxml2-dev \
           <ol class="osteps">
             <li><h4>R und die Systembibliotheken installieren</h4>
               <p>Im Terminal. Die Bibliotheken braucht R einmalig für den PDF- und Word-Import.</p>
-              <pre class="cmd">sudo zypper install R-base R-base-devel poppler-devel libxml2-devel \
-  libopenssl-devel libcurl-devel fontconfig-devel</pre>
+              <pre class="cmd">sudo zypper install R-base R-base-devel \
+  cmake poppler-devel libxml2-devel \
+  libopenssl-devel libcurl-devel \
+  fontconfig-devel freetype2-devel \
+  harfbuzz-devel fribidi-devel \
+  libpng16-devel libjpeg8-devel \
+  libtiff-devel libwebp-devel libuv-devel \
+  zlib-devel libicu-devel</pre>
               <p>Neuestes R: <a href="https://cloud.r-project.org/bin/linux/suse/">CRAN für openSUSE</a>.</p>
             </li>
             <li><h4>RStudio installieren (empfohlen)</h4>
@@ -495,8 +519,13 @@ sudo apt install r-base r-base-dev libpoppler-cpp-dev libxml2-dev \
           <ol class="osteps">
             <li><h4>R und die Systembibliotheken installieren</h4>
               <p>Im Terminal. Die Bibliotheken braucht R einmalig für den PDF- und Word-Import.</p>
-              <pre class="cmd">sudo dnf install R poppler-cpp-devel libxml2-devel openssl-devel \
-  libcurl-devel fontconfig-devel</pre>
+              <pre class="cmd">sudo dnf install R cmake poppler-cpp-devel \
+  libxml2-devel openssl-devel libcurl-devel \
+  fontconfig-devel freetype-devel \
+  harfbuzz-devel fribidi-devel libpng-devel \
+  libjpeg-turbo-devel libtiff-devel \
+  libwebp-devel libuv-devel zlib-devel \
+  libicu-devel</pre>
             </li>
             <li><h4>RStudio installieren (empfohlen)</h4>
               <p>RStudio ist in den Fedora-Paketquellen:</p>
@@ -509,8 +538,11 @@ sudo apt install r-base r-base-dev libpoppler-cpp-dev libxml2-dev \
           <ol class="osteps">
             <li><h4>R und die Systembibliotheken installieren</h4>
               <p>Im Terminal. Die Bibliotheken braucht R einmalig für den PDF- und Word-Import.</p>
-              <pre class="cmd">sudo pacman -S --needed base-devel r gcc-fortran poppler libxml2 \
-  openssl curl fontconfig</pre>
+              <pre class="cmd">sudo pacman -S --needed base-devel r \
+  gcc-fortran cmake poppler libxml2 openssl \
+  curl fontconfig freetype2 harfbuzz fribidi \
+  libpng libjpeg-turbo libtiff libwebp libuv \
+  zlib icu</pre>
               <p>Unter Arch werden R-Pakete aus dem Quellcode gebaut: Die erste Installation von jellyqda dauert eine Weile (etwa 15–30 Minuten).</p>
             </li>
             <li><h4>RStudio installieren (empfohlen)</h4>
@@ -576,7 +608,10 @@ sudo apt install r-base r-base-dev libpoppler-cpp-dev libxml2-dev \
         <ol class="osteps">
           <li><h4>R und die Systembibliotheken installieren</h4>
             <p>Im Terminal. Die Bibliotheken braucht R einmalig für den PDF- und Word-Import.</p>
-            <pre class="cmd">sudo pkg install R poppler libxml2 curl fontconfig pkgconf gmake</pre>
+            <pre class="cmd">sudo pkg install R poppler libxml2 curl \
+  fontconfig freetype2 harfbuzz fribidi png \
+  jpeg-turbo tiff webp libuv cmake pkgconf \
+  gmake</pre>
             <p>Unter FreeBSD werden R-Pakete aus dem Quellcode gebaut; die erste Installation dauert eine Weile.</p>
           </li>
           <li><h4>R im Terminal nutzen</h4>
@@ -589,8 +624,8 @@ sudo apt install r-base r-base-dev libpoppler-cpp-dev libxml2-dev \
         <li><h4>jellyqda installieren</h4>
           <p>Öffne RStudio (oder tippe <code>R</code> im Terminal) und kopier diese Zeile in die Konsole. Das Skript installiert alle R-Pakete, prüft die Installation und nennt dir den passenden Befehl, falls eine Systembibliothek fehlt.</p>
           <pre class="cmd">source("https://raw.githubusercontent.com/thedivingshellyfish/jellyqda/main/install_jellyqda.R")</pre>
-          <p>Oder ohne Skript, mit fertigen Paketen für Windows und macOS von <a href="https://thedivingshellyfish.r-universe.dev">r-universe</a>:</p>
-          <pre class="cmd">install.packages("jellyqda", repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))</pre>
+          <p>Auf Ubuntu, Debian, Pop!_OS und Mint nimmt das Skript fertige Linux-Pakete vom Posit Package Manager, dann muss nichts kompiliert werden – das geht viel schneller. Oder ohne Skript, mit fertigen Paketen für Windows und macOS von <a href="https://thedivingshellyfish.r-universe.dev">r-universe</a> (unter Linux nach den Systembibliotheken oben):</p>
+          <pre class="cmd">install.packages("jellyqda", repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"), dependencies = TRUE)</pre>
         </li>
         <li><h4>Projekt anlegen und App starten</h4>
           <p>Das Projekt ist eine Datei. Die App öffnet sich im Browser; mit <kbd>Esc</kbd> in der Konsole beendest du sie – alles ist sofort gespeichert.</p>

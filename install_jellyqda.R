@@ -16,10 +16,13 @@
 #                                       # install from a local .zip or folder
 #        options(jellyqda.install.start_app = TRUE)          # start app afterwards
 #        options(jellyqda.install.url = "https://.../x.zip") # any zip URL (e.g. a fork)
+#        options(jellyqda.install.binaries = FALSE)          # Linux: build from source
 #
 # WHAT IT DOES
 #   1. checks the R version (>= 4.0)
-#   2. installs missing packages from CRAN (only missing ones)
+#   2. installs missing packages from CRAN (only missing ones); on Ubuntu,
+#      Debian and relatives (Pop!_OS, Mint …) as ready-made Linux packages
+#      from the Posit Public Package Manager, so nothing has to be compiled
 #   3. installs jellyqda from GitHub or from a local zip/folder
 #   4. checks that the installation is complete (app files, functions)
 #   5. prints the next steps
@@ -54,11 +57,15 @@ local({
   info <- function(txt) cat("   ..  ", txt, "\n")
   fail <- function(txt) stop(paste0("\n\n   ", tx("FEHLER", "ERROR"), ": ", txt, "\n"), call. = FALSE)
 
-  # packages that need system libraries when built from source (Linux)
+  # packages that need system libraries when built from source (Linux):
+  # pdftools (poppler), officer -> ragg/systemfonts/textshaping (fonts, images),
+  # shiny -> bslib -> sass -> fs (cmake, libuv), httpuv (zlib), xml2, curl, openssl
   needs_syslibs <- c("pdftools", "qpdf", "officer", "xml2", "curl", "openssl",
-                     "systemfonts", "textshaping", "ragg", "gdtools")
+                     "systemfonts", "textshaping", "ragg", "gdtools", "fs", "sass",
+                     "httpuv", "bslib", "shiny", "stringi")
 
-  # hints for system libraries (pdftools needs poppler, officer needs libxml2)
+  # hints for system libraries. The Debian/Ubuntu list is what the R package
+  # manager pak reports for jellyqda and the app packages (compiled from source).
   sys_hint <- function(pkgs) {
     os <- Sys.info()[["sysname"]]
     msg <- c(tx("   Einige Pakete brauchen Systembibliotheken: ", "   Some packages need system libraries: "),
@@ -67,14 +74,22 @@ local({
       id <- tryCatch(tolower(paste(readLines("/etc/os-release"), collapse = " ")),
                      error = function(e) "")
       cmd <- if (grepl("ubuntu|debian|mint|pop", id)) {
-        "sudo apt install libpoppler-cpp-dev libxml2-dev libssl-dev libcurl4-openssl-dev libfontconfig1-dev"
+        paste("sudo apt install build-essential cmake libpoppler-cpp-dev libxml2-dev libssl-dev",
+              "libcurl4-openssl-dev libfontconfig1-dev libfreetype-dev libharfbuzz-dev libfribidi-dev",
+              "libpng-dev libjpeg-dev libtiff-dev libwebp-dev libuv1-dev zlib1g-dev libicu-dev")
       } else if (grepl("fedora|rhel|centos|rocky|alma", id)) {
-        "sudo dnf install poppler-cpp-devel libxml2-devel openssl-devel libcurl-devel fontconfig-devel"
+        paste("sudo dnf install cmake poppler-cpp-devel libxml2-devel openssl-devel libcurl-devel",
+              "fontconfig-devel freetype-devel harfbuzz-devel fribidi-devel libpng-devel",
+              "libjpeg-turbo-devel libtiff-devel libwebp-devel libuv-devel zlib-devel libicu-devel")
       } else if (grepl("arch|manjaro", id)) {
-        "sudo pacman -S poppler libxml2 openssl curl fontconfig"
+        paste("sudo pacman -S --needed base-devel cmake poppler libxml2 openssl curl fontconfig",
+              "freetype2 harfbuzz fribidi libpng libjpeg-turbo libtiff libwebp libuv zlib icu")
       } else if (grepl("suse", id)) {
-        "sudo zypper install poppler-devel libxml2-devel libopenssl-devel libcurl-devel fontconfig-devel"
-      } else tx("Paketmanager: poppler-cpp + libxml2 (jeweils die -dev/-devel Pakete)", "package manager: poppler-cpp + libxml2 (the -dev/-devel packages)")
+        paste("sudo zypper install cmake poppler-devel libxml2-devel libopenssl-devel libcurl-devel",
+              "fontconfig-devel freetype2-devel harfbuzz-devel fribidi-devel libpng16-devel",
+              "libjpeg8-devel libtiff-devel libwebp-devel libuv-devel zlib-devel libicu-devel")
+      } else tx("Paketmanager: die -dev/-devel Pakete von poppler-cpp, libxml2, openssl, curl, fontconfig, freetype, harfbuzz, fribidi, png, jpeg, tiff, webp, libuv, zlib, icu sowie cmake",
+                "package manager: the -dev/-devel packages of poppler-cpp, libxml2, openssl, curl, fontconfig, freetype, harfbuzz, fribidi, png, jpeg, tiff, webp, libuv, zlib, icu, and cmake")
       msg <- c(msg, tx("   Im Terminal (nicht in R) ausfuehren, dann dieses Skript erneut starten:", "   Run in a terminal (not in R), then start this script again:"),
                paste0("     ", cmd))
     } else if (os == "Darwin") {
@@ -104,6 +119,40 @@ local({
 
   # --- 2. missing packages from CRAN ----------------------------------------------
   step(2, tx("Benoetigte Pakete pruefen", "Check the required packages"))
+
+  # Linux: R builds CRAN packages from source, which needs many system
+  # libraries and takes long. For Ubuntu, Debian and their relatives (Pop!_OS,
+  # Mint, …) the Posit Public Package Manager has the same CRAN packages ready
+  # made: use it for this installation if it serves the system's release.
+  # Only for this script: the repository settings are restored at the end.
+  old_opts <- options("repos", "HTTPUserAgent")
+  on.exit(options(old_opts), add = TRUE)
+  if (Sys.info()[["sysname"]] == "Linux" && R.version$arch == "x86_64" &&
+      isTRUE(getOption("jellyqda.install.binaries", TRUE))) {
+    rel <- tryCatch(readLines("/etc/os-release", warn = FALSE), error = function(e) character())
+    val <- function(key) {
+      x <- grep(paste0("^", key, "="), rel, value = TRUE)
+      if (length(x)) gsub('^[^=]*=|"', "", x[1]) else ""
+    }
+    code <- val("UBUNTU_CODENAME")            # Pop!_OS, Mint … name their Ubuntu base
+    if (!nzchar(code)) code <- val("VERSION_CODENAME")
+    family <- tolower(paste(val("ID"), val("ID_LIKE")))
+    if (nzchar(code) && grepl("ubuntu|debian", family)) {
+      ppm <- sprintf("https://packagemanager.posit.co/cran/__linux__/%s/latest", code)
+      probe <- function(u) tryCatch({
+        con <- url(u); on.exit(close(con))
+        length(readLines(con, n = 1, warn = FALSE)) == 1
+      }, error = function(e) FALSE, warning = function(w) FALSE)
+      if (probe(paste0(ppm, "/src/contrib/PACKAGES"))) {
+        options(repos = c(CRAN = ppm),
+                # the package manager hands out binaries when it sees R's version
+                HTTPUserAgent = sprintf("R/%s R (%s)", getRversion(),
+                                        paste(getRversion(), R.version$platform, R.version$arch, R.version$os)))
+        ok(sprintf(tx("fertige Linux-Pakete (Posit Package Manager, %s) -- ohne Kompilieren",
+                      "ready-made Linux packages (Posit Package Manager, %s) -- no compiling"), code))
+      }
+    }
+  }
   have <- rownames(utils::installed.packages())
   missing <- setdiff(needed, have)
   if (length(missing) == 0) {
@@ -131,7 +180,9 @@ local({
     utils::install.packages(missing)
     still <- missing[!vapply(missing, requireNamespace, logical(1), quietly = TRUE)]
     if (length(still) > 0) {
-      if (length(intersect(still, needs_syslibs)) > 0) sys_hint(intersect(still, needs_syslibs))
+      # on Linux a failed package is almost always a missing system library
+      # (often of a dependency, e.g. fs for shiny), so always show the hint there
+      if (Sys.info()[["sysname"]] == "Linux" || length(intersect(still, needs_syslibs)) > 0) sys_hint(still)
       fail(sprintf(tx("Diese Pakete konnten nicht installiert werden: %s\n   (Details stehen in den Meldungen darueber.)", "These packages could not be installed: %s\n   (details in the messages above.)"),
                    paste(still, collapse = ", ")))
     }

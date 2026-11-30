@@ -61,10 +61,16 @@ they are missing, the installation script names the right command for your
 distribution, e.g. for Ubuntu/Debian (in a **terminal**, not in R):
 
 ```bash
-sudo apt install libpoppler-cpp-dev libxml2-dev libssl-dev libcurl4-openssl-dev libfontconfig1-dev
+sudo apt install build-essential cmake libpoppler-cpp-dev libxml2-dev libssl-dev libcurl4-openssl-dev libfontconfig1-dev libfreetype-dev libharfbuzz-dev libfribidi-dev libpng-dev libjpeg-dev libtiff-dev libwebp-dev libuv1-dev zlib1g-dev libicu-dev
 ```
 
 Then simply run the script again.
+
+**Faster on Ubuntu, Debian, Pop!_OS and Mint:** there the script installs
+ready-made Linux packages from the [Posit Package Manager](https://packagemanager.posit.co/)
+instead of compiling everything (minutes instead of half an hour). To build
+from source anyway: `options(jellyqda.install.binaries = FALSE)` before
+`source(...)`.
 
 ## Updating
 
