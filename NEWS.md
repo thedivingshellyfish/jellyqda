@@ -1,5 +1,14 @@
 # jellyqda (development version)
 
+## Installation of the app
+
+  * **The app works right after `install.packages("jellyqda")`.** shiny,
+    bslib and fontawesome (the app) and readxl and writexl (Excel import and
+    export) are now regular dependencies (Imports) instead of suggested
+    packages, so they are installed together with jellyqda. Before,
+    `qda_app()` stopped with "needs the package 'shiny'" after a plain
+    `install.packages()`.
+
 ## Installation
 
   * **Linux: complete list of system libraries.** Website, README, wiki and

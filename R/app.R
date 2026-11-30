@@ -85,11 +85,6 @@ qda_app <- function(host = "127.0.0.1", port = NULL, open = TRUE, new_window = T
     stop("No jellyqda project is open. Call qda_open(path) first.", call. = FALSE)
   }
   if (!is.null(lang)) qda_language(lang)
-  for (p in c("shiny", "bslib", "fontawesome")) {
-    if (!requireNamespace(p, quietly = TRUE)) {
-      stop(sprintf("qda_app() needs the package '%s' (install once, runtime stays offline): install.packages('%s')", p, p), call. = FALSE)
-    }
-  }
   # ui as a function: evaluated per page request, so "?lang=en" / "?lang=de"
   # in the address (EN/DE button) switches the language
   app <- shiny::shinyApp(ui = function(req) .jellyqda_ui(req), server = .jellyqda_server)

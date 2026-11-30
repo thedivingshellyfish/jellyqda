@@ -93,7 +93,7 @@ options(jellyqda.install.start_app = TRUE)
 # without the script, from an unpacked folder:
 install.packages(c("DBI", "RSQLite", "digest", "htmltools", "jsonlite", "officer", "pdftools",
                    "readr", "stringi", "tibble", "zip", "shiny", "bslib", "fontawesome",
-                   "writexl"))
+                   "readxl", "writexl"))
 install.packages("path/to/jellyqda", repos = NULL, type = "source")
 ```
 

@@ -43,9 +43,11 @@ were updated to their targets, and `urlchecker::url_check()` was run.
   nothing is written to the user's home directory or the working directory.
   Backups of projects inside `tempdir()` stay inside that folder.
 * `qda_app()` starts a local 'shiny' app; its example is wrapped in
-  `if (interactive())`. 'shiny', 'bslib' and 'fontawesome' are suggested
-  and checked with `requireNamespace()` before use; the same holds for
-  'readxl', 'writexl', 'xml2' and 'rstudioapi'.
+  `if (interactive())`. Since 0.11.0.9000 'shiny', 'bslib', 'fontawesome',
+  'readxl' and 'writexl' are imported (the app is the main way to use the
+  package, and users were left without it after install.packages());
+  'xml2' and 'rstudioapi' stay suggested and are checked with
+  `requireNamespace()` before use.
 * The package never opens a network connection; the app binds to 127.0.0.1.
 * Messages follow the user's language (English by default, German in a
   German locale).
