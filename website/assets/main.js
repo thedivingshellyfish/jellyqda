@@ -53,4 +53,13 @@
     });
   });
 
+  // e-mail addresses written as data-mail-user / data-mail-domain (impressum):
+  // the page source only holds "name {@} domain", the real address is put
+  // together here, so simple address harvesters miss it
+  [].forEach.call(document.querySelectorAll("[data-mail-user]"), function (el) {
+    var addr = el.getAttribute("data-mail-user") + "@" + el.getAttribute("data-mail-domain");
+    el.textContent = addr;
+    if (el.tagName === "A") el.href = "mailto:" + addr;
+  });
+
 })();
