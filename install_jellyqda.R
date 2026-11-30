@@ -38,11 +38,13 @@ local({
   start_app <- isTRUE(getOption("jellyqda.install.start_app", FALSE))
   zip_url   <- getOption("jellyqda.install.url", NULL)
 
-  # packages jellyqda needs (Imports) + the ones the app needs (shiny & co)
+  # packages jellyqda needs (Imports in DESCRIPTION, incl. the app packages
+  # shiny & co) -- the script installs jellyqda itself without resolving
+  # dependencies, so this list must hold all of them
   needed <- c("DBI", "RSQLite", "digest", "htmltools", "jsonlite", "officer",
               "pdftools", "readr", "stringi", "tibble", "zip",
-              "shiny", "bslib", "fontawesome",
-              "writexl")   # writexl: Excel export of the codings (small, no system libraries)
+              "shiny", "bslib", "fontawesome",   # the app
+              "readxl", "writexl")   # Excel import (survey, pseudonym lists) and export
 
   # --- small helpers ---------------------------------------------------------
   # messages in German on German systems, otherwise in English
