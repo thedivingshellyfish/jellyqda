@@ -14,6 +14,15 @@
       if (t) t.hidden = false;
     });
   });
+  // e-mail box in the feedback card: real address only in the browser
+  var mb = document.querySelector(".mailbox");
+  if (mb) {
+    var addr = mb.dataset.user + "@" + mb.dataset.domain;
+    document.getElementById("mailaddr").textContent = addr;
+    var ml = mb.querySelector("[data-mailto]");
+    ml.href = "mailto:" + addr + "?subject=" + encodeURIComponent(mb.dataset.subject);
+    ml.hidden = false;
+  }
   // the "Promotion" role links to the share card in the same page
   var shareCard = document.getElementById("share");
 

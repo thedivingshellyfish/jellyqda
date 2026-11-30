@@ -10,6 +10,8 @@
 .brow img:nth-child(odd) { transform: translateY(10px) rotate(-4deg); }
 .brow img:nth-child(even) { transform: rotate(3deg); }
 
+/* buttons set display, which would beat the hidden attribute ("More …", mail link) */
+.bcard [hidden] { display: none !important; }
 .bcards { display: grid; gap: 22px; }
 .bcard { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 32px; align-items: start; padding: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; scroll-margin-top: 80px; }
 .bimg { width: 150px; height: auto; filter: drop-shadow(0 10px 18px rgba(23, 49, 92, .18)); transition: transform .4s cubic-bezier(.4, 1.6, .5, 1); }
@@ -34,6 +36,15 @@ button.btn { font-family: var(--font); cursor: pointer; }
 .bdl .pill svg { width: 13px; height: 13px; }
 .bdl .pill:hover { border-color: var(--blue); }
 .bcard.thanked .bdl .pill { background: var(--blue); border-color: var(--blue); color: var(--blue-ink); }
+
+/* e-mail box (feedback card) */
+.mailbox { margin-top: 18px; }
+.maillabel { margin: 0 0 8px; font-size: .9rem; font-weight: 650; color: var(--ink); }
+.mailrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.mailrow .install { flex: 0 1 340px; height: 42px; box-sizing: border-box; }
+.mailrow .install pre { font-size: .92rem; padding: 0 14px; display: flex; align-items: center; }
+.mailrow .btn { height: 42px; box-sizing: border-box; font-size: .9rem; }
+.mailbox .bnote { margin-top: 8px; }
 
 /* share card */
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
