@@ -404,9 +404,9 @@
   <!-- Install guide per operating system (replaces the former workflow tabs).
        English and German page show the same commands: change both together.
        Behaviour: assets/install.js (tabs, preselects the visitor's system,
-       copy buttons); look: assets/install.css. Without JavaScript all systems
+       copy buttons, video pop-up); look: assets/install.css. Without JavaScript all systems
        are shown one below the other. -->
-  <section id="install" class="installer" data-copy="Kopieren" data-copied="Kopiert">
+  <section id="install" class="installer" data-close="Schließen" data-copy="Kopieren" data-copied="Kopiert">
     <div class="wrap">
       <div class="sechead">
         <h2>jellyqda installieren – Schritt für Schritt</h2>
@@ -445,7 +445,7 @@ sudo apt install r-base r-base-dev \
               <p>Debian 12 bringt R 4.2 mit – das reicht. Neuestes R: <a href="https://cloud.r-project.org/bin/linux/debian/">CRAN für Debian</a>.</p>
             </li>
             <li><h4>RStudio installieren (empfohlen)</h4>
-              <p>Lade die <code>.deb</code>-Datei von <a href="https://posit.co/download/rstudio-desktop/">posit.co</a> herunter, dann im Ordner mit dem Download:</p>
+              <p>Lade die <code>.deb</code>-Datei von <a href="https://docs.posit.co/ide/user/download.html">posit.co</a> herunter, dann im Ordner mit dem Download:</p>
               <pre class="cmd">sudo apt install ./rstudio-*-amd64.deb</pre>
             </li>
           </ol>
@@ -467,7 +467,7 @@ sudo apt install r-base r-base-dev \
               <p>Ab Ubuntu 22.04 ist R 4.1 oder neuer dabei. Neuestes R: das <a href="https://cloud.r-project.org/bin/linux/ubuntu/">CRAN-Repository für Ubuntu</a> einbinden.</p>
             </li>
             <li><h4>RStudio installieren (empfohlen)</h4>
-              <p>Lade die <code>.deb</code>-Datei von <a href="https://posit.co/download/rstudio-desktop/">posit.co</a> herunter, dann im Ordner mit dem Download:</p>
+              <p>Lade die <code>.deb</code>-Datei von <a href="https://docs.posit.co/ide/user/download.html">posit.co</a> herunter, dann im Ordner mit dem Download:</p>
               <pre class="cmd">sudo apt install ./rstudio-*-amd64.deb</pre>
             </li>
           </ol>
@@ -488,7 +488,7 @@ sudo apt install r-base r-base-dev \
   zlib1g-dev libicu-dev</pre>
             </li>
             <li><h4>RStudio installieren (empfohlen)</h4>
-              <p>Lade die <code>.deb</code>-Datei für Ubuntu von <a href="https://posit.co/download/rstudio-desktop/">posit.co</a> herunter, dann im Ordner mit dem Download:</p>
+              <p>Lade die <code>.deb</code>-Datei für Ubuntu von <a href="https://docs.posit.co/ide/user/download.html">posit.co</a> herunter, dann im Ordner mit dem Download:</p>
               <pre class="cmd">sudo apt install ./rstudio-*-amd64.deb</pre>
             </li>
           </ol>
@@ -509,7 +509,7 @@ sudo apt install r-base r-base-dev \
               <p>Neuestes R: <a href="https://cloud.r-project.org/bin/linux/suse/">CRAN für openSUSE</a>.</p>
             </li>
             <li><h4>RStudio installieren (empfohlen)</h4>
-              <p>Lade die <code>.rpm</code>-Datei von <a href="https://posit.co/download/rstudio-desktop/">posit.co</a> herunter, dann:</p>
+              <p>Lade die <code>.rpm</code>-Datei von <a href="https://docs.posit.co/ide/user/download.html">posit.co</a> herunter, dann:</p>
               <pre class="cmd">sudo zypper install ./rstudio-*.rpm</pre>
               <p>Optional: jellyqda läuft auch mit R im Terminal – <code>qda_app()</code> öffnet sich im Browser.</p>
             </li>
@@ -578,6 +578,7 @@ sudo apt install r-base r-base-dev \
       </div>
       <div class="ospanel" id="os-macos" role="tabpanel" aria-labelledby="tab-macos" data-os="macos">
         <h3 class="nojs-title">macOS</h3>
+        <p class="vidlink"><a class="vidbtn" href="../assets/video/jellyqda-install-macos-de.mp4" data-poster="../assets/video/jellyqda-install-macos-de.jpg"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Lieber zuschauen? Video-Anleitung für macOS</a> <span>2 Min., ohne Ton – zeigt dieselben Schritte wie unten.</span></p>
         <ol class="osteps">
           <li><h4>R installieren</h4>
             <p>Lade R von <a href="https://cloud.r-project.org/bin/macosx/">CRAN</a>: das <b>arm64</b>-Paket für Apple Silicon (M1 und neuer), das <b>x86_64</b>-Paket für Intel-Macs. Doppelklick auf die <code>.pkg</code>. Oder mit <a href="https://brew.sh">Homebrew</a>:</p>
@@ -585,13 +586,14 @@ sudo apt install r-base r-base-dev \
             <p>Kein Xcode nötig: CRAN hat fertige Pakete für macOS, PDF-Import inklusive.</p>
           </li>
           <li><h4>RStudio installieren (empfohlen)</h4>
-            <p>Lade die <code>.dmg</code> von <a href="https://posit.co/download/rstudio-desktop/">posit.co</a> und zieh RStudio in <i>Programme</i>. Oder:</p>
+            <p>Lade die <code>.dmg</code> von <a href="https://docs.posit.co/ide/user/download.html">posit.co</a> und zieh RStudio in <i>Programme</i>. Oder:</p>
             <pre class="cmd">brew install --cask rstudio</pre>
           </li>
         </ol>
       </div>
       <div class="ospanel" id="os-windows" role="tabpanel" aria-labelledby="tab-windows" data-os="windows">
         <h3 class="nojs-title">Windows</h3>
+        <p class="vidlink"><a class="vidbtn" href="../assets/video/jellyqda-install-windows-de.mp4" data-poster="../assets/video/jellyqda-install-windows-de.jpg"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Lieber zuschauen? Video-Anleitung für Windows</a> <span>2 Min., ohne Ton – zeigt dieselben Schritte wie unten.</span></p>
         <ol class="osteps">
           <li><h4>R installieren</h4>
             <p>Lade den Installer von <a href="https://cloud.r-project.org/bin/windows/base/">CRAN (R for Windows)</a> und führ ihn mit den Standard-Einstellungen aus. Oder in der PowerShell:</p>
@@ -599,7 +601,7 @@ sudo apt install r-base r-base-dev \
             <p>Rtools brauchst du nicht: CRAN hat fertige Pakete für Windows.</p>
           </li>
           <li><h4>RStudio installieren (empfohlen)</h4>
-            <p>Installer von <a href="https://posit.co/download/rstudio-desktop/">posit.co</a>, oder in der PowerShell:</p>
+            <p>Installer von <a href="https://docs.posit.co/ide/user/download.html">posit.co</a>, oder in der PowerShell:</p>
             <pre class="cmd">winget install --id Posit.RStudio -e</pre>
           </li>
         </ol>
