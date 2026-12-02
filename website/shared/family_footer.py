@@ -4,7 +4,7 @@
     python3 tools/family_footer.py <tool> FILE [FILE ...] [--src DIR]
 
 <tool>  the site the files belong to (home, demo, assistant, converter, drift,
-        join, legal): its link gets aria-current="page" (shown in bold)
+        join, ethics, legal): its link gets aria-current="page" (shown in bold)
 FILE    HTML files with markers. A file may hold one marker pair per language:
             <!-- jq-family-footer:de:start --> … <!-- jq-family-footer:de:end -->
         or, before the first run, just the placeholder <!-- jq-family-footer:de -->.
@@ -26,7 +26,7 @@ import urllib.request
 from pathlib import Path
 
 RAW = "https://raw.githubusercontent.com/thedivingshellyfish/jellyqda/main/website/shared/family-footer.{lang}.html"
-TOOLS = {"home", "demo", "assistant", "converter", "drift", "join", "legal"}
+TOOLS = {"home", "demo", "assistant", "converter", "drift", "join", "ethics", "legal"}
 
 
 def fetch(lang, src):

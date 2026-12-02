@@ -1,7 +1,8 @@
 # The jellyqda family footer
 
 One footer for every jellyqda site: the landing page links, the live demo,
-the assistant, the converter, drift & play, the join page, GitHub and the
+the assistant, the converter, drift & play, the join page, the ethics page
+(AI, sovereignty and responsibility), GitHub and the
 legal notice & privacy policy.
 
 | File | What |

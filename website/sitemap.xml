@@ -23,6 +23,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://thedivingshellyfish.github.io/jellyqda/join/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://thedivingshellyfish.github.io/jellyqda/de/mitmachen/"/>
   </url>
+  <url>
+    <loc>https://thedivingshellyfish.github.io/jellyqda/ethics/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thedivingshellyfish.github.io/jellyqda/ethics/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://thedivingshellyfish.github.io/jellyqda/de/ethik/"/>
+  </url>
+  <url>
+    <loc>https://thedivingshellyfish.github.io/jellyqda/de/ethik/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thedivingshellyfish.github.io/jellyqda/ethics/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://thedivingshellyfish.github.io/jellyqda/de/ethik/"/>
+  </url>
   <url><loc>https://thedivingshellyfish.github.io/jellyqda/wiki/</loc></url>
   <url><loc>https://thedivingshellyfish.github.io/jellyqda/wiki/de/</loc></url>
   <url><loc>https://thedivingshellyfish.github.io/jellyqda/dev/</loc></url>

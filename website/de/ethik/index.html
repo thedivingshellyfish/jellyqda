@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KI &amp; Verantwortung · jellyqda</title>
+<link rel="icon" href="../../jellyqda-logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f141c" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Wie jellyqda mit KI entsteht, warum in der Auswertung keine KI steckt, drei Ebenen digitaler Souveränität und offene Fragen zum Mitdiskutieren.">
+<!-- search engines and link previews (Mastodon, Bluesky, LinkedIn, messengers …):
+     canonical address, the other language, Open Graph card (image: dev/og/make_og.js) -->
+<link rel="canonical" href="https://thedivingshellyfish.github.io/jellyqda/de/ethik/">
+<link rel="alternate" hreflang="en" href="https://thedivingshellyfish.github.io/jellyqda/ethics/">
+<link rel="alternate" hreflang="de" href="https://thedivingshellyfish.github.io/jellyqda/de/ethik/">
+<link rel="alternate" hreflang="x-default" href="https://thedivingshellyfish.github.io/jellyqda/ethics/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="jellyqda">
+<meta property="og:url" content="https://thedivingshellyfish.github.io/jellyqda/de/ethik/">
+<meta property="og:title" content="KI &amp; Verantwortung · jellyqda">
+<meta property="og:description" content="Wie jellyqda mit KI entsteht, warum in der Auswertung keine KI steckt, drei Ebenen digitaler Souveränität und offene Fragen zum Mitdiskutieren.">
+<meta property="og:image" content="https://thedivingshellyfish.github.io/jellyqda/assets/og/ethics-de.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="KI, Souveränität und Verantwortung bei jellyqda">
+<meta property="og:locale" content="de_DE">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/ethics.css">
+</head>
+<body>
+
+<!-- KI, Souveränität und Verantwortung: German page website/de/ethik/,
+     English page website/ethics/ – change both together. Look: assets/ethics.css. -->
+<header id="hdr">
+  <div class="wrap nav">
+    <a class="brand" href="../" aria-label="jellyqda Startseite">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16a11 11 0 0 1 22 0c0 1.2-.8 2-2 2H7c-1.2 0-2-.8-2-2Z" fill="var(--blue)"/><path d="M9.5 20c0 4-2 5.5-2 8M14 20c0 4 1.4 5.5 0 9M18 20c0 4-1.4 5.5 0 9M22.5 20c0 4 2 5.5 2 8" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      jellyqda
+    </a>
+    <nav aria-label="Hauptnavigation">
+      <a href="../#ueberblick">Überblick</a>
+      <a href="../#tools">Tools</a>
+      <a href="../#install">Installation</a>
+      <a href="../../wiki/de/">Wiki</a>
+      <a href="../../dev/reference/">R-Funktionen</a>
+      <a href="../mitmachen/">Mach mit</a>
+    </nav>
+    <div class="tools">
+      <a class="pillbtn" href="../../ethics/" title="English version" lang="en">EN</a>
+      <!-- theme button: the diving jellyfish from jellyqda drift & play (.divebtn in style.css, main.js) -->
+      <button class="pillbtn divebtn" id="themeToggle" type="button" aria-pressed="false" aria-label="Abtauchen: dunkles Design" title="Abtauchen: dunkles Design">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect class="tw" x="2" y="2" width="60" height="60" rx="16"/>
+          <g class="tbubs"><circle cx="14" cy="50" r="2.4"/><circle cx="50" cy="44" r="1.8"/><circle cx="46" cy="56" r="1.5"/></g>
+          <g class="tj"><g class="tj-in">
+            <path class="tbell" d="M16 30c0-9 7-16 16-16s16 7 16 16c0 2-1.5 3-3 3H19c-1.5 0-3-1-3-3z"/>
+            <path class="ttent" d="M22 35c0 6-3 8-3 12M28 35c0 6 2 8 0 13M36 35c0 6-2 8 0 13M42 35c0 6 3 8 3 12"/>
+            <circle class="teye" cx="27" cy="25" r="2.3"/><circle class="teye" cx="37" cy="25" r="2.3"/>
+          </g></g>
+        </svg>
+      </button>
+      <a class="pillbtn" href="https://github.com/thedivingshellyfish/jellyqda" aria-label="GitHub-Repository">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5Z"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+
+<main id="top">
+  <div class="wrap eth">
+    <p class="eyebrow">Ethik</p>
+    <h1>KI, Souveränität und Verantwortung</h1>
+    <p class="lede">jellyqda entsteht mit Unterstützung von KI, und das sage ich offen. Diese Seite erklärt, was das für mich und für euch bedeutet und was nicht, wo ich Spannungen sehe und welche Fragen ich noch nicht beantworten kann. Sie ist eine Einladung zum Mitdenken und Mitmachen.</p>
+    <nav class="toc" aria-label="Auf dieser Seite">
+      <a href="#zwei-fragen">Zwei Fragen</a>
+      <a href="#souveraenitaet">Souveränität</a>
+      <a href="#positionen">Positionen</a>
+      <a href="#diskussion">Zur Diskussion</a>
+      <a href="#was-jellyqda-tut">Was jellyqda tut</a>
+      <a href="#zitieren">Zitieren</a>
+      <a href="#offenlegen">KI-Hilfe offenlegen</a>
+    </nav>
+
+    <section id="zwei-fragen">
+      <h2>Zwei Fragen, die man auseinanderhalten sollte</h2>
+      <div class="qpair">
+        <div class="qcard yes">
+          <h3>Wird die Software mit KI gebaut?</h3>
+          <p class="ans">Ja</p>
+          <p>Ich entwickle jellyqda mit <b>Claude</b> (Anthropic) und <b>Mistral Vibe</b>. Ideen, Anforderungen aus der Forschungspraxis und Entscheidungen kommen von mir. Ich lese und teste jede Änderung und lerne den Code selbst.</p>
+        </div>
+        <div class="qcard no">
+          <h3>Wertet die Software mit KI aus?</h3>
+          <p class="ans">Nein</p>
+          <p>jellyqda kodiert, zählt und vergleicht nach festen, nachvollziehbaren Regeln. Es gibt keine KI in der Auswertung, und das R-Paket baut von sich aus keine Verbindung ins Internet auf: Interviews verlassen nie den eigenen Rechner.</p>
+        </div>
+      </div>
+      <div class="callout"><p>Viele Bedenken gegen KI in der Forschung betreffen die Auswertung und die Weitergabe von Daten. <b>Wer mit jellyqda kodiert, gibt keine Daten an eine KI.</b></p></div>
+    </section>
+
+    <section id="souveraenitaet">
+      <h2>Drei Ebenen digitaler Souveränität</h2>
+      <p>Souveränität heißt hier: selbst entscheiden können, ohne von anderen abhängig zu sein. Dabei lohnt sich die Frage, <b>worauf</b> sich das bezieht: auf die Software, mit der ihr arbeitet, oder auf das Projekt, in dem sie entsteht. Das sind zwei verschiedene Paar Schuhe.</p>
+      <div class="levels">
+        <div class="level">
+          <div><p class="scope">Betrifft: die Nutzung</p><h3>Daten</h3><p class="q">Wer hat die Interviews?</p></div>
+          <div><p>jellyqda läuft frei in R auf eurem eigenen Rechner. Das Projekt ist eine Datei bei euch (SQLite), nicht ein Konto bei einem Anbieter. Namen lassen sich schon beim Import pseudonymisieren, und ein Audit-Trail hält fest, was im Projekt geändert wurde. Für all das braucht es weder GitHub noch ein Konto noch KI.</p>
+          <p>Eure Daten sind nicht eingesperrt: Das ganze Projekt lässt sich im offenen Austauschformat REFI-QDA (.qdpx) exportieren, Tabellen und Berichte als CSV, Excel oder Word. Der REFI-QDA-Export wird bei jeder Änderung gegen das offizielle Schema geprüft und automatisch mit QualCoder hin und zurück getestet. Mit echten Importen in MAXQDA, ATLAS.ti oder NVivo ist er noch nicht erprobt. Segmente, das Summary Grid und der Audit-Trail haben im Format keinen Platz und bleiben in jellyqda.</p>
+          <p>Die Grenze: Was auf eurem Rechner mit der Datei passiert, liegt bei euch. Wer den Projektordner automatisch in eine Cloud spiegelt (OneDrive, iCloud, Dropbox), gibt die Daten eben doch weiter.</p></div>
+          <span class="rating strong">Stark</span>
+        </div>
+        <div class="level">
+          <div><p class="scope">Betrifft: das Projekt</p><h3>Infrastruktur</h3><p class="q">Wo liegt der Code, wem gehört die Plattform?</p></div>
+          <div><p>Der Code liegt öffentlich auf GitHub, und GitHub gehört Microsoft. Das ist eine bewusste Wahl: GitHub ist die größte Plattform. Dort finden sich Menschen, das Projekt wird sichtbar, und gerade bei ersten Projekten gibt es dort viel Unterstützung.</p>
+          <p>Davon hängt die Zusammenarbeit ab, nicht die Nutzung. Mit Git hat jede Kopie den ganzen Code samt Geschichte; ich könnte auch ganz lokal weiterarbeiten oder umziehen. Issues und Discussions hängen allerdings an GitHub. Und die gemeinnützige Alternative Codeberg schließt überwiegend KI-geschriebene Projekte aus.</p></div>
+          <span class="rating weak">Kompromiss</span>
+        </div>
+        <div class="level">
+          <div><p class="scope">Betrifft: das Bauen</p><h3>Gestaltung</h3><p class="q">Wer bestimmt, was ein Werkzeug kann?</p></div>
+          <div><p>Mit KI können Fachkräfte Werkzeuge nach den Logiken ihrer eigenen Profession bauen, statt sich nach kommerzieller Software zu richten. jellyqda ist aus einer Masterarbeit entstanden: Kodierleitfaden mit Definition, Ankerbeispiel und Kodierregel, Zusammenfassung nach Mayring, Deutsch und Englisch gleichberechtigt. Das sind Entscheidungen aus der Forschungspraxis, nicht aus einem Produktplan.</p>
+          <p>Gestalten können auch andere: Der Code steht unter MIT-Lizenz und darf angepasst und weitergebaut werden. Wünsche aus der Praxis kommen über Issues und Discussions ins Projekt, und <a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/de/">drift &amp; play</a> senkt die Schwelle, den Code zu verstehen und selbst zu ändern.</p>
+          <p>Die Grenze: Das Bauen hängt noch an KI-Diensten großer Anbieter. Das fertige Werkzeug nicht, es läuft auch dann weiter, wenn es diese Dienste morgen nicht mehr gibt.</p></div>
+          <span class="rating new">Neu möglich</span>
+        </div>
+      </div>
+      <div class="callout"><p><b>Kurz gesagt:</b> Wer jellyqda nutzt, ist unabhängig. Abhängig ist das Bauen: von GitHub und von KI-Anbietern.</p></div>
+    </section>
+
+    <section id="positionen">
+      <h2>Positionen im Feld</h2>
+      <p>Wie gehen Wissenschaft und Open-Source-Gemeinschaft mit KI um? Drei Positionen zeigen die Spannbreite.</p>
+      <div class="positions">
+        <article class="pos">
+          <span class="num" aria-hidden="true">1</span>
+          <p class="stance">Meiden und eng begrenzen</p>
+          <h3><i>Qualitative Psychology</i> (APA)</h3>
+          <p>Die Fachzeitschrift rät seit Januar 2026, KI beim Schreiben wissenschaftlicher Artikel ganz zu vermeiden. Sie benennt acht Bedenken: erfundene Inhalte und Quellen, Verzerrungen, fehlende Reflexivität, Modelle, die mit KI-erzeugten Daten trainiert werden, ungeklärte Herkunft der Trainingsdaten, Aneignung fremder Arbeit, Umweltkosten und soziale Gerechtigkeit. Artikel, bei denen KI für Literaturrecherche, Methodentexte, <b>Erhebung oder Auswertung von Daten</b>, die Beschreibung oder Interpretation von Ergebnissen oder als ungeprüfte Quelle genutzt wurde, veröffentlicht sie nicht. Vertrauliche Daten sollen nicht in KI-Programme gelangen, die Daten speichern.</p>
+          <p class="src"><a href="https://www.apa.org/pubs/journals/qua/ai-policy">Richtlinie der APA lesen</a></p>
+        </article>
+        <article class="pos">
+          <span class="num" aria-hidden="true">2</span>
+          <p class="stance">Offenlegen und verantworten</p>
+          <h3><i>Journal of Open Source Software</i> (JOSS)</h3>
+          <p>JOSS erlaubt generative KI für die meisten Teile einer Einreichung, verlangt aber eine <b>Offenlegung</b> („AI usage disclosure“). Wer einreicht, bestätigt, KI-Ergebnisse geprüft und die wesentlichen Entscheidungen selbst getroffen zu haben. Unvollständige Offenlegung kann als Verstoß gegen die Forschungsethik gelten.</p>
+          <p class="src"><a href="https://joss.readthedocs.io/en/latest/policies.html">Richtlinien von JOSS</a> · <a href="https://blog.joss.theoj.org/2026/01/preparing-joss-for-a-generative-ai-future">Blogbeitrag, Januar 2026</a></p>
+        </article>
+        <article class="pos">
+          <span class="num" aria-hidden="true">3</span>
+          <p class="stance">Ausschließen auf Plattform-Ebene</p>
+          <h3>Codeberg</h3>
+          <p>Codeberg, ein gemeinnütziger Verein aus Berlin, hat 2026 per Mitgliederversammlung beschlossen, Projekte auszuschließen, die überwiegend aus KI-geschriebenem Code bestehen. Begründung: ein unklarer Urheberrechtsstatus und zu wenig Schutz vor schädlichem Code. Damit dürfte jellyqda dort nicht liegen.</p>
+          <p class="src"><a href="https://codeberg.org/Codeberg/org/commit/71149c7fc95ccfeae36109b5cddca339e4aa1473">Änderung der Nutzungsbedingungen</a></p>
+        </article>
+        <article class="pos mine">
+          <span class="num" aria-hidden="true">🪼</span>
+          <p class="stance">Ausgleichen, offenlegen, gegenprüfen</p>
+          <h3>Meine Position</h3>
+          <p>Ich teile die Sorgen hinter diesen Positionen, aber nicht die Radikalität eines grundsätzlichen Verzichts. Wissenschaft ist für viele ein prekäres Arbeitsfeld: Projekte hangeln sich von Finanzierung zu Finanzierung, Forschung soll schnell, gründlich und günstig sein, und wer keine Hilfskräfte, kein Budget und keine Lizenzen hat, ist im Nachteil. KI kann hier Lasten ausgleichen: beim Zusammenfassen von Texten, bei einer Vorrecherche, bei einer lokal laufenden und gegengeprüften Transkription oder eben beim Bauen eines eigenen, offenen Werkzeugs.</p>
+          <p>Dafür gelten für mich klare Bedingungen:</p>
+          <ul class="conds">
+            <li><span><b>Offenlegen:</b> Jeder KI-Beitrag zu jellyqda wird genannt.</span></li>
+            <li><span><b>Gegenprüfen:</b> Kein KI-Ergebnis ungeprüft übernehmen, keine Quelle ungeprüft zitieren.</span></li>
+            <li><span><b>Lokal, wenn Daten im Spiel sind:</b> Interviewdaten gehören in keinen Cloud-Dienst.</span></li>
+            <li><span><b>Keine KI in der Auswertung:</b> Deuten und Interpretieren bleibt Arbeit von Menschen.</span></li>
+            <li><span><b>Verantwortung bleibt bei mir:</b> auch für Code, den ich nicht selbst getippt habe.</span></li>
+          </ul>
+          <div class="counter"><p><b>Die Kehrseite:</b> Wenn KI Forschung billiger macht, kann der Druck steigen, in derselben Zeit mehr zu liefern. Dann gleicht sie Lasten nicht aus, sondern verschiebt sie.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="diskussion">
+      <h2>Zur Diskussion</h2>
+      <p>Auf diese Fragen habe ich keine fertige Antwort. Ich würde gern hören, wie ihr sie seht.</p>
+      <div class="disc">
+        <blockquote class="dq">
+          <p class="lbl">Frage 1 · Souveränität</p>
+          <p>Mit KI kann eine Fachperson ein Werkzeug nach den Logiken ihrer eigenen Profession bauen und jede Person entsprechend ihrer Lebenswelt. Das Bauen hängt aber (häufig) an KI-Diensten bei großen Anbietenden. Initiativen wie Codeberg schließen wiederum überwiegend KI-programmierte Projekte aus.</p>
+          <p class="ask">Welche Souveränität zählt für die Forschung: über die Daten, die Infrastruktur oder die Gestaltung eigener Werkzeuge?</p>
+          <div class="dact"><a class="btn primary" href="https://github.com/thedivingshellyfish/jellyqda/discussions/35" target="_blank" rel="noopener">Mitdiskutieren (#35)<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a><span class="small">Zum Weiterdenken: die <a href="#souveraenitaet">drei Ebenen</a> oben.</span></div>
+        </blockquote>
+        <blockquote class="dq">
+          <p class="lbl">Frage 2 · Verantwortung und Vertrauen</p>
+          <p>Eine Person, so wie ich, baut mit KI ein Werkzeug für sensible Interviewdaten. Interviews enthalten oft sehr Persönliches, und wer sie verarbeitet, trägt Verantwortung gegenüber den Menschen, die sie gegeben haben. Bei kommerzieller QDA-Software vertrauen wir meist Code, den niemand von außen einsehen kann. Bei jellyqda ist der Code offen und getestet, und es ist offengelegt, dass Teile davon mit KI geschrieben wurden.</p>
+          <p class="ask">Welche Bedingungen müssen für dich erfüllt sein, damit sensible Daten von einem mit KI co-programmierten Programm verarbeitet werden dürfen? Reichen Offenlegung, Tests und offener Quellcode?</p>
+          <div class="dact"><a class="btn primary" href="https://github.com/thedivingshellyfish/jellyqda/discussions/37" target="_blank" rel="noopener">Mitdiskutieren (#37)<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></div>
+        </blockquote>
+      </div>
+      <p class="small">Die Diskussionen gibt es auch auf Englisch (<a href="https://github.com/thedivingshellyfish/jellyqda/discussions/36">#36</a>, <a href="https://github.com/thedivingshellyfish/jellyqda/discussions/38">#38</a>). Du brauchst dafür ein kostenloses GitHub-Konto. Ohne Konto: jellyqda {@} systemli.org</p>
+    </section>
+
+    <div class="twocol" id="was-jellyqda-tut">
+      <section class="box">
+        <h2>Was jellyqda dafür tut</h2>
+        <ul>
+          <li><b>Offenlegung:</b> Commits, an denen Claude mitgeschrieben hat, tragen „Claude“ als Autor oder eine <code>Co-Authored-By</code>-Zeile. Ehrlich: Frühere Versionen (bis 0.9.2), die ersten Fassungen von Converter, Assistenz und drift &amp; play sowie die Arbeit mit Mistral Vibe sind noch nicht einzeln markiert. Ab jetzt wird jeder KI-Beitrag genannt.</li>
+          <li><b>Prüfen:</b> Bei jeder Änderung laufen über 160 automatische Tests auf Linux, macOS und Windows, und der REFI-QDA-Export wird gegen das offizielle Schema geprüft.</li>
+          <li><b>Daten schützen:</b> keine Netzverbindungen, kein Konto, keine Cloud, keine KI bei der Nutzung, Pseudonymisieren beim Import.</li>
+          <li><b>Verstehen:</b> <a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/de/">drift &amp; play</a> erklärt den Code in 46 Lektionen, damit andere nachvollziehen können, was jellyqda tut, und dabei programmieren lernen.</li>
+        </ul>
+      </section>
+      <section class="box open">
+        <h2>Was offen bleibt</h2>
+        <ul>
+          <li><b>Verstehe ich jede Zeile?</b> Daran arbeite ich, aber es bleibt ein Ziel, kein Zustand.</li>
+          <li><b>Ein-Personen-Projekt:</b> Es braucht Mitbauende, die mitprüfen. Bisher helfen Freund*innen und Familie. <a href="../mitmachen/">Tauch mit ein</a>.</li>
+          <li><b>Urheberrecht:</b> Ob und wie KI-erzeugter Code geschützt ist, ist ungeklärt; nach deutschem Recht sind nur persönliche geistige Schöpfungen Werke (§ 2 Abs. 2 UrhG). Für ein Projekt unter MIT-Lizenz ist das weniger dramatisch, als es klingt, aber eine offene Frage.</li>
+          <li><b>Umweltkosten und soziale Gerechtigkeit:</b> KI verbraucht Strom, Wasser und Rohstoffe, und die Lasten tragen oft andere als die, die profitieren.</li>
+        </ul>
+      </section>
+    </div>
+
+    <section id="zitieren">
+      <h2>jellyqda zitieren</h2>
+      <p>Jede Version hat eine dauerhafte DOI auf Zenodo. Die Concept-DOI führt immer zur neuesten Version:</p>
+      <div class="install mini"><pre id="conceptdoi">10.5281/zenodo.24657122</pre><button class="copy" type="button" data-target="conceptdoi" data-copy="Kopieren" data-copied="Kopiert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Kopieren</span></button></div>
+      <p>Nach APA, zum Beispiel:</p>
+      <p class="cite">Pröhl, S. (2026). <i>jellyqda</i> (Version 0.11.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24657122</p>
+      <p class="small">In R: <code>citation("jellyqda")</code>. Auf GitHub zeigt der Knopf „Cite this repository“ dieselben Angaben.</p>
+    </section>
+
+    <section id="offenlegen">
+      <h2>KI-Hilfe in der eigenen Arbeit offenlegen</h2>
+      <p>Für Studierende und Forschende, die selbst mit KI arbeiten:</p>
+      <ul>
+        <li><b>Zuerst die Regeln vor Ort prüfen:</b> Prüfungsordnung, Betreuung, Zeitschrift. Sie gehen weit auseinander (siehe <a href="#positionen">oben</a>).</li>
+        <li><b>Als Quelle zitieren,</b> wenn Inhalte aus einem KI-Chat übernommen, paraphrasiert oder zitiert werden (APA: Hersteller als Autor, Datum, Titel, Beschreibung, URL; <a href="https://apastyle.apa.org/blog/cite-generative-ai-references">APA Style</a>).</li>
+        <li><b>Offenlegen statt zitieren,</b> wenn KI beim Arbeiten geholfen hat, zum Beispiel im Methodenteil oder in einer Fußnote: wofür, mit welchem Werkzeug, wie geprüft.</li>
+        <li><b>Keine Daten von Teilnehmenden</b> in KI-Dienste geben, die Daten speichern.</li>
+      </ul>
+      <p>Mehr dazu in der <a href="https://thedivingshellyfish.github.io/jellyqda-assistant/de/">Assistenz</a>, Modul „Transkription, Datenschutz &amp; Ethik“.</p>
+    </section>
+
+    <p class="ethnote">🪼 Stand: Dezember 2026. Diese Seite wird mitwachsen, wenn sich Regeln, Werkzeuge oder meine Sicht ändern. Diese Seite speichert nichts über dich und lädt nichts von anderen Servern.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="brand" href="../">jellyqda</a>
+      <p>Kostenlose, offline laufende qualitative Datenanalyse für R. Zitieren mit <code>citation("jellyqda")</code> oder DOI <a href="https://doi.org/10.5281/zenodo.24657122">10.5281/zenodo.24657122</a>.</p>
+    </div>
+    <div><h4>Projekt</h4><ul><li><a href="../#about">Warum jellyqda</a></li><li><a href="../mitmachen/">Tauch mit ein</a></li><li><a href="./" aria-current="page">KI &amp; Ethik</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda">GitHub</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/releases">Releases</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/blob/main/CONTRIBUTING.md">Mitmachen</a></li></ul></div>
+    <div><h4>Tools</h4><ul><li><a href="https://thedivingshellyfish.github.io/jellyqda-demo/?lang=de">Live-Demo</a></li><li><a href="https://thedivingshellyfish.github.io/jellyqda-assistant/de/">Assistenz</a></li><li><a href="https://thedivingshellyfish.github.io/jellyqda-converter/de/">Converter</a></li><li><a href="https://thedivingshellyfish.github.io/jellyqda-drift-and-play/de/">drift &amp; play</a></li></ul></div>
+    <div><h4>Doku</h4><ul><li><a href="../../wiki/de/">Wiki</a></li><li><a href="../../dev/reference/">R-Funktionen</a></li><li><a href="../../dev/news/index.html">Änderungen</a></li></ul></div>
+    <div><h4>Hilfe</h4><ul><li><a href="#privacy">Datenschutz</a></li><li><a href="../impressum/">Impressum</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/issues">Problem melden</a></li><li><a href="https://github.com/thedivingshellyfish/jellyqda/blob/main/LICENSE">MIT-Lizenz</a></li></ul></div>
+  </div>
+  <!-- privacy note: hosting (GitHub Pages logs), no cookies/tracking, demo in the browser (also on GitHub Pages) -->
+  <div class="wrap privfoot" id="privacy"><p><b>Datenschutz:</b> Diese Seite setzt keine Cookies und nutzt kein Tracking; sie lädt nichts von anderen Servern nach. Im Browser gespeichert wird nur deine Hell/Dunkel-Wahl. Die Seite liegt bei <a href="https://docs.github.com/de/pages/getting-started-with-github-pages/about-github-pages#data-collection">GitHub Pages</a> (GitHub, Inc., USA): GitHub speichert beim Aufruf aus Sicherheitsgründen deine IP-Adresse – darauf haben wir keinen Einfluss (<a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>). Die <b>Live-Demo</b> liegt ebenfalls bei GitHub Pages und läuft vollständig in deinem Browser; was du dort eingibst, wird nirgendwohin geschickt. jellyqda selbst, das R-Paket, baut keine Verbindung ins Internet auf. Fragen: jellyqda {@} systemli.org. Ausführlich: <a href="../impressum/">Impressum &amp; Datenschutzerklärung</a>.</p></div>
+</footer>
+
+<script src="../../assets/main.js"></script>
+</body>
+</html>
