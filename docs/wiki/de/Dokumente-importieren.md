@@ -107,7 +107,7 @@ Jedem Dokument kannst du Merkmale wie *Alter*, *Rolle* oder *Dauer* geben.
 Unten im Dokumente-Panel: Dokument wählen, Variable und Wert eintragen,
 **Variable setzen**.
 
-<img src="../../screenshots/de/04-variablen-segmente.png" alt="Variablen eines Dokuments" width="298">
+<img src="../../screenshots/de/04b-variablen-chips.png" alt="Variablen eines Dokuments als Chips über dem Text: Alter = 34, Rolle = Projektleitung" width="315">
 
 Die Variablen erscheinen als Chips über dem Text. In der Codings-Liste kannst
 du mit **„Nur Dokumente mit Variable“** auf z. B. `Rolle=Projektleitung` filtern.

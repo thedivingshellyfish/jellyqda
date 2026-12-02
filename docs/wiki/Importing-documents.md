@@ -104,7 +104,7 @@ You can give every document attributes such as *age*, *role* or *duration*.
 At the bottom of the documents panel: choose the document, enter variable and
 value, **Set variable**.
 
-<img src="../screenshots/04-variablen-segmente.png" alt="Variables of a document" width="298">
+<img src="../screenshots/04b-variablen-chips.png" alt="Variables of a document as chips above the text: age = 34, role = project lead" width="315">
 
 The variables appear as chips above the text. In the codings list you can
 filter with **"Only documents with variable"**, e.g. `role=project lead`.
