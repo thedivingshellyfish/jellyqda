@@ -7,6 +7,10 @@
 //     distributions only where the browser names them, else Debian)
 //   * deep links: #install-fedora, #install-windows ... open that tab
 //   * a copy button on every command block
+//   * video guides (macOS, Windows): the link .vidbtn opens the video in a
+//     pop-up (<dialog>). Video and poster are only set on click, so nothing
+//     is downloaded before that; closing stops the download. Without
+//     JavaScript the link simply opens the MP4 file.
 // Without JavaScript nothing breaks: all systems are listed one below the
 // other (the tabs are only shown once the class "js" is set here).
 (function () {
@@ -76,4 +80,36 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pre.textContent).then(ok, fallback); else fallback();
     });
   });
+
+  // video guides in a pop-up
+  var vids = sec.querySelectorAll("a.vidbtn");
+  if (vids.length && window.HTMLDialogElement) {
+    var dlg = document.createElement("dialog");
+    dlg.className = "viddlg";
+    var close = document.createElement("button");
+    close.type = "button"; close.className = "vidclose";
+    close.setAttribute("aria-label", sec.getAttribute("data-close") || "Close");
+    close.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    var video = document.createElement("video");
+    video.controls = true; video.preload = "none"; video.playsInline = true;
+    dlg.appendChild(close); dlg.appendChild(video);
+    document.body.appendChild(dlg);
+    close.addEventListener("click", function () { dlg.close(); });
+    // a click on the dark backdrop (outside the box) closes too
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("close", function () {
+      video.pause(); video.removeAttribute("src"); video.load();
+    });
+    [].forEach.call(vids, function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        dlg.setAttribute("aria-label", a.textContent);
+        video.poster = a.getAttribute("data-poster") || "";
+        video.src = a.getAttribute("href");
+        dlg.showModal();
+        var p = video.play();
+        if (p && p.catch) p.catch(function () {});
+      });
+    });
+  }
 })();

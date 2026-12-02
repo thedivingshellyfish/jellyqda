@@ -404,9 +404,9 @@
   <!-- Install guide per operating system (replaces the former workflow tabs).
        English and German page show the same commands: change both together.
        Behaviour: assets/install.js (tabs, preselects the visitor's system,
-       copy buttons); look: assets/install.css. Without JavaScript all systems
+       copy buttons, video pop-up); look: assets/install.css. Without JavaScript all systems
        are shown one below the other. -->
-  <section id="install" class="installer" data-copy="Copy" data-copied="Copied">
+  <section id="install" class="installer" data-close="Close" data-copy="Copy" data-copied="Copied">
     <div class="wrap">
       <div class="sechead">
         <h2>Install jellyqda – step by step</h2>
@@ -578,6 +578,7 @@ sudo apt install r-base r-base-dev \
       </div>
       <div class="ospanel" id="os-macos" role="tabpanel" aria-labelledby="tab-macos" data-os="macos">
         <h3 class="nojs-title">macOS</h3>
+        <p class="vidlink"><a class="vidbtn" href="assets/video/jellyqda-install-macos-en.mp4" data-poster="assets/video/jellyqda-install-macos-en.jpg"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Rather watch? Video guide for macOS</a> <span>2 min, no sound – shows the same steps as below.</span></p>
         <ol class="osteps">
           <li><h4>Install R</h4>
             <p>Download R from <a href="https://cloud.r-project.org/bin/macosx/">CRAN</a>: the <b>arm64</b> package for Apple Silicon (M1 and newer), the <b>x86_64</b> package for Intel Macs. Double-click the <code>.pkg</code>. Or with <a href="https://brew.sh">Homebrew</a>:</p>
@@ -592,6 +593,7 @@ sudo apt install r-base r-base-dev \
       </div>
       <div class="ospanel" id="os-windows" role="tabpanel" aria-labelledby="tab-windows" data-os="windows">
         <h3 class="nojs-title">Windows</h3>
+        <p class="vidlink"><a class="vidbtn" href="assets/video/jellyqda-install-windows-en.mp4" data-poster="assets/video/jellyqda-install-windows-en.jpg"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Rather watch? Video guide for Windows</a> <span>2 min, no sound – shows the same steps as below.</span></p>
         <ol class="osteps">
           <li><h4>Install R</h4>
             <p>Download the installer from <a href="https://cloud.r-project.org/bin/windows/base/">CRAN (R for Windows)</a> and run it with the default settings. Or in PowerShell:</p>
