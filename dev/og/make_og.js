@@ -1,5 +1,5 @@
 // Social media preview images (Open Graph, 1200 x 630) for the website:
-//   website/assets/og/{home,join}-{en,de}.png
+//   website/assets/og/{home,join,ethics}-{en,de}.png
 // Shown by Mastodon, Bluesky, LinkedIn, messengers … when someone shares a
 // link (og:image in the page heads). Rendered with Playwright's Chromium:
 //
@@ -35,6 +35,10 @@ const IMAGES = {
     p: ["Try it, share it, ask, give feedback, help build it", "Every step comes with a jellyfish badge"], art: "badges", lang: "en" },
   "join-de": { kicker: "jellyqda · mach mit", h: "Tauch mit ein 🪼",
     p: ["Ausprobieren, weitersagen, fragen, mitgestalten", "Für jeden Schritt ein Quallen-Abzeichen"], art: "badges", lang: "de" },
+  "ethics-en": { kicker: "jellyqda · ethics", h: "AI, sovereignty<br>and responsibility",
+    p: ["Built with AI – no AI in the analysis", "Data, infrastructure, design", "Open questions to discuss"], art: "jelly" },
+  "ethics-de": { kicker: "jellyqda · Ethik", h: "KI, Souveränität<br>und Verantwortung",
+    p: ["Mit KI gebaut – keine KI in der Auswertung", "Daten, Infrastruktur, Gestaltung", "Offene Fragen zum Mitdiskutieren"], art: "jelly" },
 };
 
 function html(c) {
