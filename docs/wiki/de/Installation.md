@@ -7,7 +7,7 @@ Du brauchst das nur **einmal** zu machen. Danach läuft jellyqda ohne Internet.
 ## 1. R und RStudio installieren (falls noch nicht vorhanden)
 
 - **R** (ab Version 4.0): <https://cran.r-project.org>
-- **RStudio** (empfohlen, aber nicht nötig): <https://posit.co/download/rstudio-desktop/>
+- **RStudio** (empfohlen, aber nicht nötig): <https://docs.posit.co/ide/user/download.html>
 
 Beides ist kostenlos und läuft unter Windows, macOS und Linux.
 
@@ -16,67 +16,63 @@ Beides ist kostenlos und läuft unter Windows, macOS und Linux.
 Öffne RStudio (oder R) und füge in die **Konsole** ein:
 
 ```r
-source("https://raw.githubusercontent.com/thedivingshellyfish/jellyqda/main/install_jellyqda.R")
+install.packages("jellyqda", repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"), dependencies = TRUE)
 ```
 
-Das Skript arbeitet fünf Schritte ab (auf einem deutschen System mit deutschen Meldungen) und zeigt jeweils, was passiert:
+R lädt jellyqda und alle Pakete, die die App braucht, von
+[r-universe](https://thedivingshellyfish.r-universe.dev) (fertige Pakete für
+Windows und macOS). Beim ersten Mal dauert das ein paar Minuten. Sobald die
+Konsole wieder das Zeichen `>` zeigt, bist du fertig.
 
+**Unter Linux** vorher die Systembibliotheken installieren (siehe unten),
+dann dieselbe Zeile.
+
+## Linux: Systembibliotheken
+
+Für den PDF- und Word-Import braucht R unter Linux einmalig ein paar
+Systembibliotheken, z. B. für Ubuntu/Debian (im **Terminal**, nicht in R):
+
+```bash
+sudo apt install build-essential cmake libpoppler-cpp-dev libxml2-dev libssl-dev libcurl4-openssl-dev libfontconfig1-dev libfreetype-dev libharfbuzz-dev libfribidi-dev libpng-dev libjpeg-dev libtiff-dev libwebp-dev libuv1-dev zlib1g-dev libicu-dev
 ```
-[1/5] R-Version pruefen
-   OK   R 4.4.1
-[2/5] Benoetigte Pakete pruefen
-   ..   installiere 2 Paket(e): shiny, bslib
-[3/5] jellyqda installieren
-   OK   jellyqda 0.7.0 installiert
-[4/5] Installation pruefen
-   OK    App-Dateien (CSS/JS)
-   OK    Rueckgaengig/Wiederholen
-   ...
-[5/5] Fertig! So geht es weiter:
-```
 
-Beim ersten Mal kann Schritt 2 einige Minuten dauern.
+Die Befehle für andere Distributionen stehen in der
+[Installationsanleitung auf der Website](https://thedivingshellyfish.github.io/jellyqda/de/#install).
 
-## Andere Wege
+## Alternative: das Installationsskript
+
+Das Skript installiert alle Pakete, prüft die Installation und nennt den
+genauen Befehl, falls eine Systembibliothek fehlt:
 
 ```r
-# aus einer heruntergeladenen ZIP-Datei:
-options(jellyqda.install.path = "~/Downloads/jellyqda.zip")
 source("https://raw.githubusercontent.com/thedivingshellyfish/jellyqda/main/install_jellyqda.R")
+```
+
+**Schneller unter Ubuntu, Debian, Pop!_OS und Mint:** Dort installiert das
+Skript fertige Linux-Pakete vom [Posit Package Manager](https://packagemanager.posit.co/),
+statt alles zu kompilieren (Minuten statt einer halben Stunde).
+
+Optionen, vor `source(...)` setzen:
+
+```r
+# aus einer heruntergeladenen ZIP-Datei (Rechner ohne Internet, siehe Releases):
+options(jellyqda.install.path = "~/Downloads/jellyqda.zip")
 
 # einen bestimmten Branch oder Tag installieren:
 options(jellyqda.install.ref = "main")
 
 # nach der Installation direkt eine Demo starten:
 options(jellyqda.install.start_app = TRUE)
+
+# Linux: aus dem Quellcode bauen statt fertige Pakete nehmen:
+options(jellyqda.install.binaries = FALSE)
 ```
-
-Du kannst das Skript auch herunterladen, in RStudio öffnen und oben auf
-**„Source“** klicken.
-
-## Linux: Systembibliotheken
-
-Für den PDF- und Word-Import braucht R unter Linux einmalig ein paar
-Systembibliotheken. Fehlen sie, nennt das Installationsskript den passenden
-Befehl für deine Distribution, z. B. für Ubuntu/Debian (im **Terminal**, nicht in R):
-
-```bash
-sudo apt install build-essential cmake libpoppler-cpp-dev libxml2-dev libssl-dev libcurl4-openssl-dev libfontconfig1-dev libfreetype-dev libharfbuzz-dev libfribidi-dev libpng-dev libjpeg-dev libtiff-dev libwebp-dev libuv1-dev zlib1g-dev libicu-dev
-```
-
-Danach das Skript einfach erneut ausführen.
-
-**Schneller unter Ubuntu, Debian, Pop!_OS und Mint:** Dort installiert das
-Skript fertige Linux-Pakete vom [Posit Package Manager](https://packagemanager.posit.co/),
-statt alles zu kompilieren (Minuten statt einer halben Stunde). Wer trotzdem
-aus dem Quellcode bauen möchte: `options(jellyqda.install.binaries = FALSE)`
-vor `source(...)`.
 
 ## Aktualisieren
 
-Dieselbe Zeile wie oben noch einmal ausführen. Eine bereits geladene alte
-Version wird automatisch entladen; in RStudio danach sicherheitshalber
-**Session → Restart R**.
+In RStudio zuerst **Session → Restart R** (damit keine alte Version geladen
+ist), dann dieselbe `install.packages(...)`-Zeile wie oben noch einmal
+ausführen.
 
 > ⚠️ Vor dem ersten Öffnen eines bestehenden Projekts mit einer neuen Version:
 > `qda_backup()` (mit der alten Version) anlegen.

@@ -7,8 +7,7 @@
 Internetverbindung prüfen; an der Uni ggf. Proxy oder VPN. Anderen Server versuchen:
 
 ```r
-options(repos = c(CRAN = "https://cran.r-project.org"))
-source("https://raw.githubusercontent.com/thedivingshellyfish/jellyqda/main/install_jellyqda.R")
+install.packages("jellyqda", repos = c("https://thedivingshellyfish.r-universe.dev", "https://cran.r-project.org"), dependencies = TRUE)
 ```
 
 ### „Diese Pakete konnten nicht installiert werden: pdftools …“ (Linux)
