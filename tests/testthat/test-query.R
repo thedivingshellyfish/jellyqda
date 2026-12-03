@@ -53,6 +53,27 @@ test_that("qda_query_to_code(): new code, one undo step, no duplicates", {
   expect_equal(unique(r2$code_id), qda_codes()$id[qda_codes()$label == "C"])
 })
 
+test_that("qda_query_to_code(): no hits -> no new code; a path creates a subcode", {
+  query_setup(); on.exit(qda_close(), add = TRUE)
+  n_codes <- nrow(qda_codes())
+  none <- qda_query(all = c("A1", "C"))                       # A1 and C never together
+  expect_equal(nrow(none), 0)
+  expect_equal(nrow(qda_query_to_code(none, "Leer")), 0)
+  expect_equal(nrow(qda_codes()), n_codes)                    # before 0.11.0.9002: "Leer" was created
+  h <- qda_query(all = c("A", "B"))
+  r <- qda_query_to_code(h, "A / Neu")                        # parent from the path
+  cs <- qda_codes()
+  expect_true("A / Neu" %in% cs$path)
+  expect_equal(cs$parent_id[cs$path == "A / Neu"], cs$id[cs$path == "A"])
+  expect_false(any(cs$label == "A / Neu"))                    # before: top-level label with " / "
+  expect_equal(unique(r$code_id), cs$id[cs$path == "A / Neu"])
+  expect_error(qda_query_to_code(h, "Gibt es nicht / Neu"), "not found")
+  expect_error(qda_query_to_code(h, "X / Y", parent = "A"), " / ", fixed = TRUE)
+  # documented undo: the codings are one step, the new code a second one
+  qda_undo(); expect_true("A / Neu" %in% qda_codes()$path)
+  qda_undo(); expect_false("A / Neu" %in% qda_codes()$path)
+})
+
 test_that("app: query tab, hits, save as code, CSV", {
   skip_if_not_installed("shiny")
   query_setup(); on.exit(qda_close(), add = TRUE)

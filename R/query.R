@@ -3,7 +3,8 @@
 #   qda_query()          passages that contain ALL of some codes, ANY of
 #                        others and NONE of a third group -- optionally only
 #                        in documents with certain variable values
-#   qda_query_to_code()  code the hits with a (new) code, one undo step
+#   qda_query_to_code()  code the hits with a (new) code; the codings are one
+#                        undo step, a newly created code a second one
 #
 # A passage is a unit of analysis (R/units.R): a segment (default, e.g. a
 # speaker turn) or a whole document. A code counts with its subcodes unless
@@ -123,12 +124,14 @@ qda_query <- function(all = NULL, any = NULL, none = NULL, vars = NULL,
 #'
 #' Turns the result of [qda_query()] into codings: every hit (segment or
 #' document) is coded with `code`. A code that does not exist yet is created
-#' first (as a top-level code, or below `parent`). The codings form one action:
+#' first (as a top-level code, or below `parent`; a path such as
+#' `"Career path / New"` creates `New` below the existing code `Career path`).
+#' Without hits nothing is created. The codings form one action:
 #' Ctrl+Z / [qda_undo()] removes them again (and a second undo the new code).
 #' Hits that already carry this code over the same range are skipped.
 #'
 #' @param hits Result of [qda_query()].
-#' @param code Code (path or unique label) or the label of a new code.
+#' @param code Code (path or unique label), or the label or path of a new code.
 #' @param parent For a new code: its parent code (optional).
 #' @return Invisibly, a tibble of the new codings.
 #' @export
@@ -148,9 +151,22 @@ qda_query_to_code <- function(hits, code, parent = NULL) {
   cid <- tr$id[tr$path == code]
   if (length(cid) == 0) cid <- tr$id[tr$label == code]
   if (length(cid) > 1) stop(sprintf("'%s' matches several codes; use the path.", code), call. = FALSE)
-  if (length(cid) == 0) cid <- qda_code_add(code, parent = parent)$id
+  # no hits: return before a new code would be created (an empty code is clutter)
   if (nrow(hits) == 0) return(invisible(tibble::tibble(id = integer(), source_id = integer(),
                                                        code_id = integer(), start = integer(), end = integer())))
+  if (length(cid) == 0) {
+    label <- code
+    if (is.null(parent) && grepl(" / ", code, fixed = TRUE)) {
+      # a path "Parent / New": create New below the existing parent instead of a
+      # top-level code with " / " in its label (qda_code_add() refuses that)
+      parts <- strsplit(code, " / ", fixed = TRUE)[[1]]
+      parent_path <- paste(parts[-length(parts)], collapse = " / ")
+      parent <- tr$id[tr$path == parent_path]
+      if (length(parent) != 1) stop(sprintf("Parent code '%s' not found.", parent_path), call. = FALSE)
+      label <- parts[length(parts)]
+    }
+    cid <- qda_code_add(label, parent = parent)$id
+  }
   have <- DBI::dbGetQuery(con, "SELECT source_id, start, end FROM codings WHERE code_id = ?", params = list(cid))
   new <- hits[!paste(hits$source_id, hits$start, hits$end) %in% paste(have$source_id, have$start, have$end), , drop = FALSE]
   ids <- integer(nrow(new))

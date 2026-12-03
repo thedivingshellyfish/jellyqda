@@ -9,7 +9,8 @@ qda_code_rename(code, new_label)
 \arguments{
 \item{code}{Code id or unique label.}
 
-\item{new_label}{New label (must be unique under the same parent).}
+\item{new_label}{New label (must be unique under the same parent; not
+empty and without \code{" / "}, the path separator).}
 }
 \value{
 Invisibly, a one-row tibble with the updated code.

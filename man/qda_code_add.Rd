@@ -7,7 +7,8 @@
 qda_code_add(label, parent = NULL, color = NULL, description = "")
 }
 \arguments{
-\item{label}{Code label. Unique per parent.}
+\item{label}{Code label. Unique per parent; not empty and without
+\code{" / "}, which separates the levels of a code path.}
 
 \item{parent}{Optional parent code (id or unique label).}
 

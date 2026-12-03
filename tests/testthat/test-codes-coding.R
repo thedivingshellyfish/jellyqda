@@ -83,3 +83,22 @@ test_that("qda_memo_delete removes a memo and is audited", {
   ev <- DBI::dbGetQuery(qda_con(), "SELECT action FROM events")$action
   expect_true("memo_delete" %in% ev)
 })
+
+test_that("new and renamed code labels: not empty, no ' / ' (path separator)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  qda_code_add("Beruf"); qda_code_add("Positiv", parent = "Beruf")
+  # before 0.11.0.9002 a top-level "Beruf / Positiv" had the same path as the subcode
+  expect_error(qda_code_add("Beruf / Positiv"), " / ", fixed = TRUE)
+  expect_error(qda_code_add("   "), "leer|empty")
+  expect_error(qda_code_add(""), "leer|empty")
+  expect_error(qda_code_rename("Positiv", "A / B"), " / ", fixed = TRUE)
+  expect_error(qda_code_rename("Positiv", "  "), "leer|empty")
+  expect_equal(qda_codes()$path, c("Beruf", "Beruf / Positiv"))   # nothing changed
+  # a slash without spaces is fine, also in English
+  expect_silent(qda_code_add("Ja/Nein"))
+  old <- jellyqda:::.jq_i18n$lang
+  assign("lang", "en", envir = jellyqda:::.jq_i18n)
+  on.exit(assign("lang", old, envir = jellyqda:::.jq_i18n), add = TRUE)
+  expect_error(qda_code_add("A / B"), "must not contain", fixed = TRUE)
+  expect_error(qda_code_add(" "), "must not be empty", fixed = TRUE)
+})
