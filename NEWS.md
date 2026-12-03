@@ -1,5 +1,45 @@
 # jellyqda (development version)
 
+## Intercoder agreement: rounding (0.11.0.9001)
+
+The formulas were and are correct (checked against a general implementation
+on 20,000 random tables and against Krippendorff's published example). The
+fixes concern rounding: what is shown, how it is rated and coloured.
+
+  * **Rating and colour use the shown value.** The verbal rating after
+    Landis & Koch (1977) and the colour now use the value rounded to two
+    decimals, exactly as it is shown. Landis & Koch define their bands on
+    two-decimal values (0.00-0.20, 0.21-0.40 ...), and a reader checks the
+    printed number against them. Before, a kappa of exactly 0.205 (37 / 25 /
+    17 / 27 = 1148/5600) was shown as "0.20" but rated "fair", and a value
+    of exactly 0.805 was shown as "0.81" but rated "substantial".
+  * **The same numbers on every computer.** jellyqda now rounds itself,
+    half away from zero as one rounds by hand (0.205 -> 0.21, 0.125 ->
+    0.13), instead of leaving it to the C library of the operating system.
+    The libraries disagree on values ending in 5: Windows printed 0.805,
+    0.405 and 0.665 as 0.80, 0.40 and 0.66, Linux as 0.81, 0.41 and 0.67,
+    so the same analysis could show different values (and ratings) on
+    Windows and on Linux. Found by the new tests on the Windows CI.
+  * **Report and app show the same numbers.** The audit trail stored kappa
+    with three decimals and the HTML report rounded that again to two. This
+    double rounding changed the number in about 5 % of all tables (8 / 1 /
+    0 / 1: app 0.62, report 0.61) and the rating in about 0.2 % (13 / 2 / 0 /
+    2: app "moderate", report "substantial"). The audit trail now keeps the
+    values as shown (two decimals; agreement with one decimal in percent).
+    Reports from comparisons recorded before this version still use the old
+    three-decimal values; run the comparison again for a corrected report.
+  * **Krippendorff's alpha gets its own colours.** The alpha card used the
+    kappa colours (green from 0.61) although it says "reliable from 0.80".
+    Now it follows Krippendorff (2004): green from 0.80 (reliable), amber
+    from 0.67 (tentative conclusions only), red below. 0.67 rather than .667
+    because .667 is shown as "0.67" and the colour must belong to the shown
+    number; a true alpha of .665 to .667 counts as tentative, a difference
+    below the two decimals shown.
+  * **No more "-0.00".** A kappa just below zero is shown and rated as 0.00
+    ("slight") instead of "-0.00" ("poor").
+  * New tests for all boundaries, the real example tables above, app =
+    report, and rounding against exact integer arithmetic.
+
 ## Installation of the app
 
   * **The app works right after `install.packages("jellyqda")`.** shiny,

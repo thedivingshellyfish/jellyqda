@@ -2,9 +2,10 @@
 #
 # Pure functions, no database: the 2x2 table of one code (both / only A /
 # only B / neither) -> percent agreement, Cohen's kappa, Brennan & Prediger's
-# kappa, Krippendorff's alpha; the verbal rating after Landis & Koch; number
-# formatting shared by the app (R/app_server_intercoder.R) and the report
-# (R/report_intercoder.R).
+# kappa, Krippendorff's alpha; rounding to the shown value; the verbal rating
+# after Landis & Koch and the colours (kappa: Landis & Koch, alpha:
+# Krippendorff); number formatting shared by the app
+# (R/app_server_intercoder.R) and the report (R/report_intercoder.R).
 #
 # Overview of the intercoder files:
 #   intercoder_stats.R    measures + rating + formatting (this file)
@@ -34,31 +35,94 @@
   list(agreement = po, expected = pe, kappa = kappa, kappa_bp = kappa_bp, alpha = alpha)
 }
 
-#' Verbal rating of a kappa value after Landis & Koch (1977).
+# ---- rounding: rate what is shown ---------------------------------------
+# Values are shown with two decimals (percent agreement: one decimal). The
+# verbal rating, the colour, the audit trail and the HTML report all use
+# *that* shown value, never the unrounded one, so that number, word and colour
+# can never contradict each other, and the app and the report agree.
+# Why: Landis & Koch (1977) define their bands on two-decimal values
+# (0.00-0.20, 0.21-0.40, ...), Krippendorff (2004) states his limits as
+# .800 and .667 -- a reader checks the printed number against these limits.
+# Before 0.11.0.9001 the rating used the unrounded value (kappa = 1148/5600
+# = 0.205 was shown as "0.20" but rated "fair") and the report rounded twice
+# (audit trail to three decimals, then to two: 0.6154 became 0.62 in the app
+# but 0.61 in the report).
+#
+# The rounding is done here in plain R arithmetic, not by formatC()/sprintf():
+# those leave it to the C library of the operating system, and the libraries
+# disagree on values ending in 5. Found by CI: Windows (UCRT) printed 0.805,
+# 0.405 and 0.665 as "0.80", "0.40", "0.66", Linux (glibc) as "0.81",
+# "0.41", "0.67". So the same analysis could show different numbers on
+# different computers. Now every system rounds the same way: half away from
+# zero, as one rounds by hand (0.205 -> 0.21, 0.125 -> 0.13, -0.125 -> -0.13).
+
+#' Value as shown, as a number: rounded to d decimals, half away from zero,
+#' the same on every operating system. -0.00 becomes 0.
+#' The tiny tolerance (1e-9 on the scaled value) absorbs binary noise: 0.805
+#' is stored as 0.80500000000000004885, 0.205 as 0.20499999999999998446, and
+#' 0.205 * 100 gives 20.499999999999996 -- all of them are meant as "...5".
+#' Kappa and alpha are fractions of counts with a denominator of at most
+#' n^2 (n = units), so a value that is truly not a "...5" lies at least
+#' 1 / (2 n^2) away from it on the scaled axis: more than 1e-9 for up to
+#' 22,000 units -- far beyond any qualitative study.
+#' @noRd
+.ic_shown <- function(x, d = 2) {
+  x <- as.numeric(x)
+  out <- rep(NA_real_, length(x))
+  ok <- !is.na(x)
+  m <- abs(x[ok]) * 10^d
+  out[ok] <- sign(x[ok]) * floor(m + 0.5 + 1e-9) / 10^d
+  out[ok & out == 0] <- 0
+  out
+}
+
+#' Verbal rating of a kappa value after Landis & Koch (1977), applied to the
+#' shown two-decimal value. The breaks lie halfway between two shown values
+#' (0.20 | 0.21 -> 0.205), so binary representation cannot tip a value over.
 #' @noRd
 .ic_rating <- function(k) {
   lab <- .t(c("schlecht", "etwas", "ausreichend", "mittelm\u00e4\u00dfig",
               "substanziell", "fast vollkommen"))
-  out <- rep(NA_character_, length(k))
-  ok <- !is.na(k)
-  out[ok] <- lab[findInterval(k[ok], c(-Inf, 0, 0.205, 0.405, 0.605, 0.805), rightmost.closed = TRUE)]
+  r <- .ic_shown(k)
+  out <- rep(NA_character_, length(r))
+  ok <- !is.na(r)
+  out[ok] <- lab[findInterval(r[ok], c(-Inf, 0, 0.205, 0.405, 0.605, 0.805))]
   out
 }
 
-#' Number in the UI language (decimal comma in German).
+#' Number in the UI language (decimal comma in German); never "-0.00".
+#' Formats the already rounded value from .ic_shown(), so formatC() never
+#' meets a "...5" and the C library has nothing left to decide.
 #' @noRd
 .ic_num <- function(x, d = 2) {
-  out <- if (.lang() == "de") formatC(x, format = "f", digits = d, decimal.mark = ",")
-         else formatC(x, format = "f", digits = d)
-  ifelse(is.na(x), "\u2013", out)
+  v <- .ic_shown(x, d)
+  out <- if (.lang() == "de") formatC(v, format = "f", digits = d, decimal.mark = ",")
+         else formatC(v, format = "f", digits = d)
+  ifelse(is.na(v), "\u2013", out)
 }
 
 #' NA -> dash (for texts such as the rating).
 #' @noRd
 .ic_na <- function(x) ifelse(is.na(x), "\u2013", x)
 
-#' CSS class for a kappa / alpha value: high / medium / low.
+#' CSS class for a kappa value (Landis & Koch, shown value): from 0.61
+#' (substantial) high, from 0.41 (moderate) medium, else low.
 #' @noRd
 .ic_class <- function(k) {
-  ifelse(is.na(k), "ic-na", ifelse(k >= 0.605, "ic-hi", ifelse(k >= 0.405, "ic-mid", "ic-lo")))
+  r <- .ic_shown(k)
+  ifelse(is.na(r), "ic-na", ifelse(r >= 0.605, "ic-hi", ifelse(r >= 0.405, "ic-mid", "ic-lo")))
+}
+
+#' CSS class for Krippendorff's alpha. Krippendorff (2004, p. 241): rely on
+#' variables with alpha >= .800; .667 <= alpha < .800 only for tentative
+#' conclusions. His limits, not the kappa bands of Landis & Koch, apply to
+#' alpha. On the shown two-decimal value: from 0.80 high, from 0.67 medium.
+#' 0.67 rather than .667, because .667 is shown as "0.67": a reader sees 0.67
+#' and must find the colour that belongs to it. This counts a true alpha of
+#' .665 to .667 as tentative -- a difference smaller than the two decimals
+#' shown, and the shown value is what goes into a thesis.
+#' @noRd
+.ic_class_alpha <- function(a) {
+  r <- .ic_shown(a)
+  ifelse(is.na(r), "ic-na", ifelse(r >= 0.795, "ic-hi", ifelse(r >= 0.665, "ic-mid", "ic-lo")))
 }

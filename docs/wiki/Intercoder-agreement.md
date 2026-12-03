@@ -39,8 +39,8 @@ the two. B's file is **only read, never changed**.
 3. **Compare.** Back in your project: **Analysis → Intercoder → Choose
    file…** and select B's file. jellyqda shows at once:
    - five cards: **Cohen's kappa** with its rating, **percent agreement**,
-     **Krippendorff's alpha**, **Brennan & Prediger** and the **mean kappa**
-     over all codes,
+     **Krippendorff's alpha** (green from 0.80, amber from 0.67, red below),
+     **Brennan & Prediger** and the **mean kappa** over all codes,
    - a table **per code**: how often both, only A or only B coded, agreement,
      kappa (with a bar: green from 0.61, amber 0.41–0.60, red below), alpha
      and rating,
@@ -74,8 +74,8 @@ then share the same units.
 | Measure | What it says | Note |
 |---|---|---|
 | **Percent agreement** | share of identical decisions | easy to understand, but too optimistic: segments that nobody coded (e.g. interviewer questions) always count as agreement |
-| **Cohen's kappa** | agreement **corrected for chance** | the most common value; rating after Landis & Koch (1977): up to 0.20 slight, up to 0.40 fair, up to 0.60 moderate, up to 0.80 substantial, above almost perfect |
-| **Krippendorff's alpha** | chance-corrected, common in content analysis | 0.80 or more is usually considered reliable, 0.667–0.80 allows tentative conclusions |
+| **Cohen's kappa** | agreement **corrected for chance** | the most common value; rating after Landis & Koch (1977): up to 0.20 slight, up to 0.40 fair, up to 0.60 moderate, up to 0.80 substantial, above almost perfect. Rating and colour use the value **as shown** (two decimals), so number and word always match |
+| **Krippendorff's alpha** | chance-corrected, common in content analysis | 0.80 or more is usually considered reliable, 0.667–0.80 allows tentative conclusions (Krippendorff 2004). The card turns amber from the shown 0.67, because .667 is shown as 0.67 |
 | **Brennan & Prediger** | chance agreement fixed at 50 % | stable for **rare codes**, where Cohen's kappa is low despite high agreement |
 | **Mean kappa** | mean of the kappas of all codes | every code counts equally, regardless of how often it was used |
 

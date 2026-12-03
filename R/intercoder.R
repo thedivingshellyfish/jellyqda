@@ -106,17 +106,21 @@ qda_intercoder <- function(other, unit = c("segment", "document"), level = c("co
                created_at = .now())
   attr(res, "info") <- info
   if (isTRUE(log)) {
-    r3 <- function(v) ifelse(is.na(v), NA, round(v, 3))
+    # the audit trail keeps the values exactly as shown in the app (two
+    # decimals; agreement: one decimal in percent), so the report, which reads
+    # them from here, shows the same numbers and ratings (no double rounding)
+    r2 <- function(v) .ic_shown(v, 2)
+    pc <- function(v) .ic_shown(100 * v, 1) / 100
     log_event("intercoder", c(info, list(
-      overall = list(units = nrow(x$units), agreement = r3(so$agreement), kappa = r3(so$kappa),
-                     kappa_bp = r3(so$kappa_bp), alpha = r3(so$alpha), mean_kappa = r3(mk)),
+      overall = list(units = nrow(x$units), agreement = pc(so$agreement), kappa = r2(so$kappa),
+                     kappa_bp = r2(so$kappa_bp), alpha = r2(so$alpha), mean_kappa = r2(mk)),
       codes = data.frame(code = per$code, units = per$units, both = per$both,
                          only_a = per$only_a, only_b = per$only_b,
-                         agreement = r3(per$agreement), kappa = r3(per$kappa),
-                         alpha = r3(per$alpha), stringsAsFactors = FALSE),
+                         agreement = pc(per$agreement), kappa = r2(per$kappa),
+                         alpha = r2(per$alpha), stringsAsFactors = FALSE),
       desc = sprintf(.t("Intercoder-\u00dcbereinstimmung mit %s: Kappa = %s, %s %% \u00fcbereinstimmend (%d Einheiten)"),
-                     basename(x$path_b), if (is.na(so$kappa)) "-" else formatC(so$kappa, format = "f", digits = 2),
-                     if (is.na(so$agreement)) "-" else formatC(100 * so$agreement, format = "f", digits = 1),
+                     basename(x$path_b), if (is.na(so$kappa)) "-" else formatC(.ic_shown(so$kappa), format = "f", digits = 2),
+                     if (is.na(so$agreement)) "-" else formatC(.ic_shown(100 * so$agreement, 1), format = "f", digits = 1),
                      nrow(x$units)))))
   }
   res
