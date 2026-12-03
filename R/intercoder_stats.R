@@ -85,8 +85,9 @@
 #' Round the fraction num / den to d decimals, half away from zero, exactly:
 #' floor(10^d * |num| / |den| + 1/2) in whole numbers. num and den must be
 #' whole numbers; doubles hold them exactly up to 2^53, so 2 * 10^d * |num|
-#' + |den| must stay below 2^53 -- for kappa (|num| <= n^2, d = 2) up to
-#' about 6.7 million pooled units. Beyond that: .ic_shown() as fallback.
+#' + |den| must stay below 2^53 -- for kappa and alpha (|num|, |den| <= n^2;
+#' for alpha n1 + n0 = 2n, so n1 * n0 <= n^2; d = 2) up to about 6.7 million
+#' pooled units. Beyond that: .ic_shown() as fallback.
 #' @noRd
 .ic_round_frac <- function(num, den, d = 2) {
   out <- rep(NA_real_, length(num))

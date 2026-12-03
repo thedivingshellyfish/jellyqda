@@ -2,6 +2,14 @@
 # Keep version and date-released in sync with DESCRIPTION / NEWS.md
 # (set date-released to the day of the GitHub release, before publishing it);
 # the DOI below is the concept DOI that always resolves to the latest version.
+#
+# "version" is the latest RELEASED version (GitHub release + Zenodo version
+# DOI), not the development version on main. Status 3 December 2026:
+#   released: 0.10.0 (28 November 2026, doi:10.5281/zenodo.24657123)
+#   0.11.0:   submitted to CRAN on 30 November 2026, under review
+#   main:     0.11.0.9002 (development version, also on r-universe)
+# When 0.11.0 is published: set version and date-released, add its version
+# DOI under identifiers.
 cff-version: 1.2.0
 message: "If you use jellyqda in your research, please cite it as below."
 type: software
@@ -18,8 +26,8 @@ authors:
     given-names: "Shelly"
     alias: "TheDivingShellyfish"
     email: "jellyqda@systemli.org"
-version: "0.11.0"
-# date-released: "2026-12-01"
+version: "0.10.0"
+date-released: "2026-11-28"
 doi: "10.5281/zenodo.24657122"
 identifiers:
   - type: doi

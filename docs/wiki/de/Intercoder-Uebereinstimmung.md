@@ -135,5 +135,16 @@ Kodierenden: [`demo/jellyqda-intercoder-demo.R`](../../../demo/jellyqda-intercod
 - Verglichen werden **zwei** Personen. Bei drei oder mehr Kodierenden
   paarweise vergleichen (A–B, A–C, B–C).
 
+
+## Literatur
+
+jellyqda berechnet Krippendorffs Alpha wie bei Hayes & Krippendorff (2007) beschrieben; die Grenzen .800 und .667 folgen Krippendorff (2004).
+
+- Brennan, R. L. & Prediger, D. J. (1981). Coefficient kappa: Some uses, misuses, and alternatives. *Educational and Psychological Measurement, 41*(3), 687–699. <https://doi.org/10.1177/001316448104100307>
+- Cohen, J. (1960). A coefficient of agreement for nominal scales. *Educational and Psychological Measurement, 20*(1), 37–46. <https://doi.org/10.1177/001316446002000104>
+- Hayes, A. F. & Krippendorff, K. (2007). Answering the call for a standard reliability measure for coding data. *Communication Methods and Measures, 1*(1), 77–89. <https://doi.org/10.1080/19312450709336664>
+- Krippendorff, K. (2004). Reliability in content analysis: Some common misconceptions and recommendations. *Human Communication Research, 30*(3), 411–433. <https://doi.org/10.1111/j.1468-2958.2004.tb00738.x>
+- Landis, J. R. & Koch, G. G. (1977). The measurement of observer agreement for categorical data. *Biometrics, 33*(1), 159–174. <https://doi.org/10.2307/2529310>
+
 ---
 [Zurück zur Wiki-Startseite](Home.md) · Zurück: [Analysieren](Analysieren.md) · Weiter: [Grafiken](Grafiken.md)
