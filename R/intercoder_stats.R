@@ -61,10 +61,16 @@
 #' The tiny tolerance (1e-9 on the scaled value) absorbs binary noise: 0.805
 #' is stored as 0.80500000000000004885, 0.205 as 0.20499999999999998446, and
 #' 0.205 * 100 gives 20.499999999999996 -- all of them are meant as "...5".
-#' Kappa and alpha are fractions of counts with a denominator of at most
-#' n^2 (n = units), so a value that is truly not a "...5" lies at least
-#' 1 / (2 n^2) away from it on the scaled axis: more than 1e-9 for up to
-#' 22,000 units -- far beyond any qualitative study.
+#' Where this is safe: kappa and alpha of one code are fractions of counts
+#' with a denominator of at most n^2 (n = units), so a value that is truly not
+#' a "...5" lies at least 1 / (2 n^2) away from it on the scaled axis: more
+#' than 1e-9 for up to 22,000 units. That holds for the rows per code, but not
+#' for the overall row, which pools units x codes (quickly more than 22,000),
+#' and not for the mean kappa, a mean of fractions without such a bound. So
+#' the values that are shown and logged come from .ic_exact() (exact rounding
+#' of the fractions from the counts); .ic_shown() remains for values without
+#' counts (mean kappa: no guarantee, a wrong digit needs a value within 1e-9
+#' of a "...5") and to format values that are already rounded.
 #' @noRd
 .ic_shown <- function(x, d = 2) {
   x <- as.numeric(x)
@@ -74,6 +80,45 @@
   out[ok] <- sign(x[ok]) * floor(m + 0.5 + 1e-9) / 10^d
   out[ok & out == 0] <- 0
   out
+}
+
+#' Round the fraction num / den to d decimals, half away from zero, exactly:
+#' floor(10^d * |num| / |den| + 1/2) in whole numbers. num and den must be
+#' whole numbers; doubles hold them exactly up to 2^53, so 2 * 10^d * |num|
+#' + |den| must stay below 2^53 -- for kappa (|num| <= n^2, d = 2) up to
+#' about 6.7 million pooled units. Beyond that: .ic_shown() as fallback.
+#' @noRd
+.ic_round_frac <- function(num, den, d = 2) {
+  out <- rep(NA_real_, length(num))
+  ok <- !is.na(num) & !is.na(den) & den != 0
+  f <- 2 * 10^d
+  big <- ok & (f * abs(num) + abs(den) >= 2^53)
+  ex <- ok & !big
+  q <- (f * abs(num[ex]) + abs(den[ex])) %/% (2 * abs(den[ex]))
+  out[ex] <- sign(num[ex]) * sign(den[ex]) * q / 10^d
+  out[big] <- .ic_shown(num[big] / den[big], d)
+  out[ok & out == 0] <- 0
+  out
+}
+
+#' The shown values of the measures, rounded exactly from the 2x2 counts:
+#' kappa, Brennan & Prediger and alpha with two decimals, agreement as a
+#' proportion with three decimals (= one decimal in percent). The same
+#' formulas as .ic_stats(), written as fractions of whole numbers; NA where
+#' .ic_stats() gives NA.
+#' @noRd
+.ic_exact <- function(a, b, c, d) {
+  a <- as.numeric(a); b <- as.numeric(b); c <- as.numeric(c); d <- as.numeric(d)
+  n <- a + b + c + d
+  S <- (a + b) * (a + c) + (c + d) * (b + d)            # n^2 * expected agreement
+  k_den <- ifelse(n > 0 & n^2 - S > 0, n^2 - S, NA_real_)
+  m <- 2 * n; n1 <- 2 * a + b + c; n0 <- 2 * d + b + c
+  a_den <- ifelse(n > 0 & n1 > 0 & n0 > 0, n1 * n0, NA_real_)
+  nn <- ifelse(n > 0, n, NA_real_)
+  list(agreement = .ic_round_frac(a + d, nn, 3),
+       kappa = .ic_round_frac(n * (a + d) - S, k_den, 2),
+       kappa_bp = .ic_round_frac(2 * (a + d) - n, nn, 2),
+       alpha = .ic_round_frac(n1 * n0 - (m - 1) * (b + c), a_den, 2))
 }
 
 #' Verbal rating of a kappa value after Landis & Koch (1977), applied to the

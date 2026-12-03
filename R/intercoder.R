@@ -84,19 +84,22 @@ qda_intercoder <- function(other, unit = c("segment", "document"), level = c("co
   MA <- x$MA; MB <- x$MB
   a <- colSums(MA & MB); b <- colSums(MA & !MB); c <- colSums(!MA & MB); d <- colSums(!MA & !MB)
   st <- .ic_stats(a, b, c, d)
+  sx <- .ic_exact(a, b, c, d)                              # shown values, exact
   per <- tibble::tibble(scope = rep("code", length(x$cats)), code = x$cats,
                         units = as.integer(a + b + c + d), both = as.integer(a),
                         only_a = as.integer(b), only_b = as.integer(c), neither = as.integer(d),
                         agreement = st$agreement, kappa = st$kappa, kappa_bp = st$kappa_bp,
-                        alpha = st$alpha, rating = .ic_rating(st$kappa),
+                        alpha = st$alpha, rating = .ic_rating(sx$kappa),
                         in_a = x$in_a, in_b = x$in_b, mean_kappa = NA_real_)
   A <- sum(a); B <- sum(b); C <- sum(c); D <- sum(d)
   so <- .ic_stats(A, B, C, D)
+  # the overall row pools units x codes: exact rounding matters most here
+  sox <- .ic_exact(A, B, C, D)
   mk <- if (any(!is.na(st$kappa))) mean(st$kappa, na.rm = TRUE) else NA_real_
   overall <- tibble::tibble(scope = "overall", code = .t("(alle Codes)"), units = nrow(x$units),
                             both = as.integer(A), only_a = as.integer(B), only_b = as.integer(C),
                             neither = as.integer(D), agreement = so$agreement, kappa = so$kappa,
-                            kappa_bp = so$kappa_bp, alpha = so$alpha, rating = .ic_rating(so$kappa),
+                            kappa_bp = so$kappa_bp, alpha = so$alpha, rating = .ic_rating(sox$kappa),
                             in_a = NA, in_b = NA, mean_kappa = mk)
   res <- rbind(overall, per)
   info <- list(coder_a = x$coders[1], coder_b = x$coders[2],
@@ -108,19 +111,19 @@ qda_intercoder <- function(other, unit = c("segment", "document"), level = c("co
   if (isTRUE(log)) {
     # the audit trail keeps the values exactly as shown in the app (two
     # decimals; agreement: one decimal in percent), so the report, which reads
-    # them from here, shows the same numbers and ratings (no double rounding)
-    r2 <- function(v) .ic_shown(v, 2)
-    pc <- function(v) .ic_shown(100 * v, 1) / 100
+    # them from here, shows the same numbers and ratings (no double rounding).
+    # Rounded exactly from the counts (.ic_exact); the mean kappa has no counts
+    # and uses .ic_shown() (see there: no guarantee within 1e-9 of a "...5").
     log_event("intercoder", c(info, list(
-      overall = list(units = nrow(x$units), agreement = pc(so$agreement), kappa = r2(so$kappa),
-                     kappa_bp = r2(so$kappa_bp), alpha = r2(so$alpha), mean_kappa = r2(mk)),
+      overall = list(units = nrow(x$units), agreement = sox$agreement, kappa = sox$kappa,
+                     kappa_bp = sox$kappa_bp, alpha = sox$alpha, mean_kappa = .ic_shown(mk)),
       codes = data.frame(code = per$code, units = per$units, both = per$both,
                          only_a = per$only_a, only_b = per$only_b,
-                         agreement = pc(per$agreement), kappa = r2(per$kappa),
-                         alpha = r2(per$alpha), stringsAsFactors = FALSE),
+                         agreement = sx$agreement, kappa = sx$kappa,
+                         alpha = sx$alpha, stringsAsFactors = FALSE),
       desc = sprintf(.t("Intercoder-\u00dcbereinstimmung mit %s: Kappa = %s, %s %% \u00fcbereinstimmend (%d Einheiten)"),
-                     basename(x$path_b), if (is.na(so$kappa)) "-" else formatC(.ic_shown(so$kappa), format = "f", digits = 2),
-                     if (is.na(so$agreement)) "-" else formatC(.ic_shown(100 * so$agreement, 1), format = "f", digits = 1),
+                     basename(x$path_b), if (is.na(so$kappa)) "-" else formatC(sox$kappa, format = "f", digits = 2),
+                     if (is.na(so$agreement)) "-" else formatC(100 * sox$agreement, format = "f", digits = 1),
                      nrow(x$units)))))
   }
   res

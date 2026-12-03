@@ -87,3 +87,39 @@ test_that("report values equal app values (no double rounding)", {
   k2 <- jellyqda:::.ic_stats(8, 1, 0, 1)$kappa       # app 0.62, report said 0.61
   expect_equal(rt(sh(k1)), rt(k1)); expect_equal(num(sh(k2)), "0,62")
 })
+
+test_that("exact rounding from the counts, also for a large pooled overall row", {
+  rf <- jellyqda:::.ic_round_frac; ex <- jellyqda:::.ic_exact; sh <- jellyqda:::.ic_shown
+  # why: the 1e-9 tolerance of .ic_shown() is only safe for denominators up to
+  # ~ n^2 = 22,000^2. 0.604999999999 (den 1e12) is truly below 0.605 -> 0.60
+  num <- 605e9 - 1; den <- 1e12
+  expect_equal(sh(num / den), 0.61)                       # tolerance rounds it up
+  expect_equal(rf(num, den), 0.60)                        # exact: 0.60
+  expect_equal(rf(c(1148, -1, 1, 0, 5), c(5600, 8, 8, 7, 0), 2), c(0.21, -0.13, 0.13, 0, NA))
+  expect_equal(rf(13, 16, 3), 0.813)                      # 81.25 % -> 81.3 %
+  # pooled tables as in the overall row (units x codes, up to ~2 million):
+  # shown kappa / alpha / B&P / agreement equal exact fraction rounding, checked
+  # with an independent integer inequality: (2k - 1) den <= 2 * 10^d * num < (2k + 1) den
+  set.seed(43)
+  g <- matrix(sample.int(500000, 4000, replace = TRUE), ncol = 4) - 1
+  a <- g[, 1]; b <- g[, 2]; c <- g[, 3]; d <- g[, 4]
+  n <- a + b + c + d; S <- (a + b) * (a + c) + (c + d) * (b + d)
+  m <- 2 * n; n1 <- 2 * a + b + c; n0 <- 2 * d + b + c
+  x <- ex(a, b, c, d)
+  inside <- function(shown, num, den, dd) {
+    k <- round(abs(shown) * 10^dd); f <- 2 * 10^dd; nu <- abs(num); de <- abs(den)
+    (2 * k - 1) * de <= f * nu & f * nu < (2 * k + 1) * de & (k == 0 | sign(shown) == sign(num))
+  }
+  expect_true(all(inside(x$kappa, n * (a + d) - S, n^2 - S, 2)))
+  expect_true(all(inside(x$alpha, n1 * n0 - (m - 1) * (b + c), n1 * n0, 2)))
+  expect_true(all(inside(x$kappa_bp, 2 * (a + d) - n, n, 2)))
+  expect_true(all(inside(x$agreement, a + d, n, 3)))
+  # and they are the rounded values of .ic_stats()
+  s <- jellyqda:::.ic_stats(a, b, c, d)
+  expect_true(all(abs(x$kappa - s$kappa) <= 0.005 + 1e-12))
+  expect_true(all(abs(x$alpha - s$alpha) <= 0.005 + 1e-12))
+  # undefined cases stay NA like .ic_stats()
+  u <- ex(c(0, 0, 3), c(0, 0, 0), c(0, 0, 0), c(0, 10, 0))
+  expect_equal(u$kappa, c(NA_real_, NA, NA)); expect_equal(u$alpha, c(NA_real_, NA, NA))
+  expect_equal(u$agreement, c(NA, 1, 1))
+})

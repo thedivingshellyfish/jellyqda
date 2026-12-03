@@ -128,17 +128,26 @@
 
     card <- function(value, label, sub, cls = "") sprintf('<div class="iccard %s"><b>%s</b><span>%s</span><small>%s</small></div>',
                                                           cls, value, label, sub)
+    # shown values rounded exactly from the counts (.ic_exact, R/intercoder_stats.R),
+    # the same as in the audit trail and the report
+    ox <- .ic_exact(ov$both, ov$only_a, ov$only_b, ov$neither)
+    px <- .ic_exact(per$both, per$only_a, per$only_b, per$neither)
     cards <- paste0('<div class="iccards">',
-      card(.ic_num(ov$kappa), .t("Cohens Kappa"), esc(.ic_na(ov$rating)), .ic_class(ov$kappa)),
-      card(pct(ov$agreement), .t("\u00dcbereinstimmung"), sprintf(.t("%d von %d Entscheidungen"), ov$both + ov$neither, ov$both + ov$neither + ov$only_a + ov$only_b)),
-      card(.ic_num(ov$alpha), .t("Krippendorffs Alpha"), .t("ab 0,80 zuverl\u00e4ssig"), .ic_class_alpha(ov$alpha)),
-      card(.ic_num(ov$kappa_bp), .t("Brennan & Prediger"), .t("robust bei seltenen Codes")),
+      card(.ic_num(ox$kappa), .t("Cohens Kappa"), esc(.ic_na(ov$rating)), .ic_class(ox$kappa)),
+      card(pct(ox$agreement), .t("\u00dcbereinstimmung"),
+           sprintf(.t("%d von %d Entscheidungen"), ov$both + ov$neither,
+                   ov$both + ov$neither + ov$only_a + ov$only_b)),
+      card(.ic_num(ox$alpha), .t("Krippendorffs Alpha"), .t("ab 0,80 zuverl\u00e4ssig"), .ic_class_alpha(ox$alpha)),
+      card(.ic_num(ox$kappa_bp), .t("Brennan & Prediger"), .t("robust bei seltenen Codes")),
       card(.ic_num(ov$mean_kappa), .t("Mittleres Kappa"), sprintf(.t("\u00fcber %d Codes"), sum(!is.na(per$kappa)))),
       "</div>")
 
-    bar <- function(k) if (is.na(k)) "" else sprintf('<span class="icbar %s" style="width:%.0f%%"></span>', .ic_class(k), 100 * max(0, k))
+    # bar width from the shown value, so bar, number and colour agree
+    bar <- function(k) if (is.na(k)) "" else sprintf('<span class="icbar %s" style="width:%.0f%%"></span>',
+                                                     .ic_class(k), 100 * max(0, .ic_shown(k)))
     rows <- vapply(seq_len(nrow(per)), function(i) {
       r <- per[i, ]
+      r$agreement <- px$agreement[i]; r$kappa <- px$kappa[i]; r$alpha <- px$alpha[i]
       sprintf('<tr><td><span class="swatch" style="--c:%s"></span> %s</td><td class="num">%d</td><td class="num">%d</td><td class="num">%d</td><td class="num">%s</td><td class="num %s"><b>%s</b></td><td class="icbarcell">%s</td><td class="num">%s</td><td>%s</td></tr>',
               esc(col_of(r$code)), esc(lab(r$code)), r$both, r$only_a, r$only_b, pct(r$agreement),
               .ic_class(r$kappa), .ic_num(r$kappa), bar(r$kappa), .ic_num(r$alpha), esc(.ic_na(r$rating)))
