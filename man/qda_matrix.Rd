@@ -7,11 +7,18 @@
 qda_matrix()
 }
 \value{
-A tibble: \code{code} plus one column per source with the counts.
+A tibble: \code{code} (the code path, e.g. \code{"Career path / SME"}, as in
+\code{\link[=qda_cooccurrence]{qda_cooccurrence()}}) plus one column per source with the counts. One row
+per code in the order of \code{\link[=qda_codes]{qda_codes()}}, also for codes without codings.
 }
 \description{
 Counts of codings per code (rows) and source (columns), like the MAXQDA
 Code Matrix Browser -- in R simply a crossing table.
+}
+\details{
+Codings are counted per code (not per label), so two subcodes with the same
+label under different parents (e.g. \verb{Career path / Positive} and
+\code{Team / Positive}) get separate rows.
 }
 \examples{
 qda_open(file.path(tempfile(), "example.jellyqda"))

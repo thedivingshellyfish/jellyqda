@@ -1,5 +1,7 @@
-# jellyqda :: stats.R -- qda_stats(): overall + per_source + per_code progress
-# (coded chars use a union of intervals so overlaps count once).
+# jellyqda :: stats.R -- qda_stats(): overall + per_source + per_code progress;
+# qda_matrix(): codings per code x source.
+# (coded chars use a union of intervals so overlaps count once, per source and
+# per code.)
 
 # Statistics -----------------------------------------------------------------
 
@@ -9,7 +11,9 @@
 #'   * `overall`: one row -- number of sources, codes, codings, memos, events,
 #'     total characters, coded characters (union of coding intervals) and
 #'     `pct_coded`
-#'   * `per_code`: one row per code -- `n_codings`, coded `chars`
+#'   * `per_code`: one row per code -- `n_codings`, coded `chars` (union of
+#'     the code's coding intervals per document: overlapping codings of the
+#'     same code count once, as in `per_source`)
 #'   * `per_source`: one row per source -- `chars`, `coded_chars`, `pct_coded`
 #' @export
 #' @examples
@@ -40,10 +44,7 @@ qda_stats <- function() {
   per_code <- tibble::tibble(
     id = codes$id, label = codes$label, path = codes$path,
     n_codings = codes$n_codings,
-    chars = vapply(codes$id, function(i) {
-      x <- cod[cod$code_id == i, , drop = FALSE]
-      if (nrow(x) == 0) 0L else sum(x$end - x$start + 1L)
-    }, integer(1))
+    chars = .coded_chars_per_code(codes$id, cod)
   )
 
   chars_total <- sum(per_source$chars)
@@ -66,7 +67,13 @@ qda_stats <- function() {
 #' Counts of codings per code (rows) and source (columns), like the MAXQDA
 #' Code Matrix Browser -- in R simply a crossing table.
 #'
-#' @return A tibble: `code` plus one column per source with the counts.
+#' Codings are counted per code (not per label), so two subcodes with the same
+#' label under different parents (e.g. `Career path / Positive` and
+#' `Team / Positive`) get separate rows.
+#'
+#' @return A tibble: `code` (the code path, e.g. `"Career path / SME"`, as in
+#'   [qda_cooccurrence()]) plus one column per source with the counts. One row
+#'   per code in the order of [qda_codes()], also for codes without codings.
 #' @export
 #' @examples
 #' qda_open(file.path(tempfile(), "example.jellyqda"))
@@ -78,19 +85,13 @@ qda_stats <- function() {
 #' qda_close()
 qda_matrix <- function() {
   con <- qda_con()
-  cod <- DBI::dbGetQuery(con, "
-    SELECT k.label AS code, s.name AS source
-    FROM codings c JOIN codes k ON k.id = c.code_id JOIN sources s ON s.id = c.source_id")
+  cod <- DBI::dbGetQuery(con, "SELECT code_id, source_id FROM codings")
   codes <- qda_codes()
   sources <- qda_sources()
-  if (nrow(cod) == 0) {
-    out <- tibble::tibble(code = codes$label)
-    for (nm in sources$name) out[[nm]] <- 0L
-    return(out)
-  }
-  m <- stats::xtabs(~ factor(code, levels = codes$label) +
-                      factor(source, levels = sources$name), data = cod)
-  out <- tibble::as_tibble(as.data.frame.matrix(m), rownames = "code")
-  out$code <- as.character(out$code)
+  # count by id: labels repeat under different parents (idx_codes_label_parent
+  # in R/schema.R only makes them unique per parent)
+  m <- table(factor(cod$code_id, levels = codes$id), factor(cod$source_id, levels = sources$id))
+  out <- tibble::tibble(code = as.character(codes$path))
+  for (j in seq_len(nrow(sources))) out[[sources$name[j]]] <- as.integer(m[, j])
   out
 }
