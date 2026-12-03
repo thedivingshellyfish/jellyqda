@@ -31,20 +31,30 @@ test_that("rating and colour use the shown two-decimal value (Landis & Koch)", {
   expect_equal(rt(c(0.2049, 0.2051, 0.4049, 0.4051, 0.6049, 0.6051, 0.8049, 0.8051)),
                c("etwas", "ausreichend", "ausreichend", "mittelmäßig",
                  "mittelmäßig", "substanziell", "substanziell", "fast vollkommen"))
-  # literal boundary values: 0.205 is stored as 0.20499..., shown as 0.20 -> slight;
-  # 0.805 is stored as 0.80500..., shown as 0.81 -> almost perfect
-  expect_equal(num(0.205), "0,20"); expect_equal(rt(0.205), "etwas")
-  expect_equal(num(0.605), "0,60"); expect_equal(rt(0.605), "mittelmäßig")
+  # values ending in 5 round half away from zero, on every operating system
+  # (CI found Windows printing 0.805 as "0.80" and Linux as "0.81" via formatC)
+  expect_equal(num(0.205), "0,21"); expect_equal(rt(0.205), "ausreichend")
+  expect_equal(num(0.605), "0,61"); expect_equal(rt(0.605), "substanziell")
   expect_equal(num(0.805), "0,81"); expect_equal(rt(0.805), "fast vollkommen")
-  expect_equal(cl(c(0.605, 0.6051, 0.405, 0.4049)), c("ic-mid", "ic-hi", "ic-mid", "ic-lo"))
-  # real 2x2 table: kappa = 0.2049999..., shown 0.20, was rated "fair" before 0.11.0.9001
+  expect_equal(num(c(0.405, 0.665, 0.125, -0.125)), c("0,41", "0,67", "0,13", "-0,13"))
+  expect_equal(num(100 * 0.8125, 1), "81,3")
+  expect_equal(cl(c(0.605, 0.6049, 0.405, 0.4049)), c("ic-hi", "ic-mid", "ic-mid", "ic-lo"))
+  # real 2x2 table: kappa = 1148/5600 = 0.205 exactly; before 0.11.0.9001 shown
+  # as "0.20" (Linux) but rated "fair" -- now "0.21", "fair"
   k <- jellyqda:::.ic_stats(37, 25, 17, 27)$kappa
-  expect_equal(num(k), "0,20"); expect_equal(rt(k), "etwas")
+  expect_equal(num(k), "0,21"); expect_equal(rt(k), "ausreichend")
   # no "-0,00": a kappa just below zero is shown and rated as 0
   k <- jellyqda:::.ic_stats(1, 1, 14, 13)$kappa
   expect_true(k < 0)
   expect_equal(num(k), "0,00"); expect_equal(rt(k), "etwas"); expect_identical(sh(k), 0)
   expect_equal(rt(-0.006), "schlecht")
+  # the shown value equals exact rounding of the fraction (integer arithmetic)
+  g <- expand.grid(a = 0:30, b = 0:15, c = 0:15, d = 0:30)
+  n <- g$a + g$b + g$c + g$d
+  S <- (g$a + g$b) * (g$a + g$c) + (g$c + g$d) * (g$b + g$d)
+  nu <- n * (g$a + g$d) - S; de <- n^2 - S; ok <- de > 0
+  exact <- sign(nu[ok]) * ((200 * abs(nu[ok]) + de[ok]) %/% (2 * de[ok])) / 100
+  expect_equal(sh(nu[ok] / de[ok]), exact)
   # every shown value maps to exactly one word: rating the shown number again changes nothing
   ks <- jellyqda:::.ic_stats(rep(0:20, each = 21), 3, rep(0:20, 21), 15)$kappa
   expect_equal(rt(ks), rt(sh(ks)))

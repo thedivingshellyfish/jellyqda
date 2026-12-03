@@ -43,19 +43,35 @@
 # Why: Landis & Koch (1977) define their bands on two-decimal values
 # (0.00-0.20, 0.21-0.40, ...), Krippendorff (2004) states his limits as
 # .800 and .667 -- a reader checks the printed number against these limits.
-# Before 0.11.0.9001 the rating used the unrounded value (kappa = 0.2049999
-# was shown as "0.20" but rated "fair") and the report rounded twice (audit
-# trail to three decimals, then to two: 0.6154 became 0.62 in the app but
-# 0.61 in the report).
+# Before 0.11.0.9001 the rating used the unrounded value (kappa = 1148/5600
+# = 0.205 was shown as "0.20" but rated "fair") and the report rounded twice
+# (audit trail to three decimals, then to two: 0.6154 became 0.62 in the app
+# but 0.61 in the report).
+#
+# The rounding is done here in plain R arithmetic, not by formatC()/sprintf():
+# those leave it to the C library of the operating system, and the libraries
+# disagree on values ending in 5. Found by CI: Windows (UCRT) printed 0.805,
+# 0.405 and 0.665 as "0.80", "0.40", "0.66", Linux (glibc) as "0.81",
+# "0.41", "0.67". So the same analysis could show different numbers on
+# different computers. Now every system rounds the same way: half away from
+# zero, as one rounds by hand (0.205 -> 0.21, 0.125 -> 0.13, -0.125 -> -0.13).
 
-#' Value as shown: rounded exactly like .ic_num() (C printf on the binary
-#' value), returned as a number. -0.00 becomes 0.
+#' Value as shown, as a number: rounded to d decimals, half away from zero,
+#' the same on every operating system. -0.00 becomes 0.
+#' The tiny tolerance (1e-9 on the scaled value) absorbs binary noise: 0.805
+#' is stored as 0.80500000000000004885, 0.205 as 0.20499999999999998446, and
+#' 0.205 * 100 gives 20.499999999999996 -- all of them are meant as "...5".
+#' Kappa and alpha are fractions of counts with a denominator of at most
+#' n^2 (n = units), so a value that is truly not a "...5" lies at least
+#' 1 / (2 n^2) away from it on the scaled axis: more than 1e-9 for up to
+#' 22,000 units -- far beyond any qualitative study.
 #' @noRd
 .ic_shown <- function(x, d = 2) {
   x <- as.numeric(x)
   out <- rep(NA_real_, length(x))
   ok <- !is.na(x)
-  out[ok] <- as.numeric(formatC(x[ok], format = "f", digits = d))
+  m <- abs(x[ok]) * 10^d
+  out[ok] <- sign(x[ok]) * floor(m + 0.5 + 1e-9) / 10^d
   out[ok & out == 0] <- 0
   out
 }
@@ -75,6 +91,8 @@
 }
 
 #' Number in the UI language (decimal comma in German); never "-0.00".
+#' Formats the already rounded value from .ic_shown(), so formatC() never
+#' meets a "...5" and the C library has nothing left to decide.
 #' @noRd
 .ic_num <- function(x, d = 2) {
   v <- .ic_shown(x, d)
