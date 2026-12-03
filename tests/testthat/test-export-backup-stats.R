@@ -112,3 +112,38 @@ test_that("a project directly in R's temp folder keeps its backups inside (nothi
   expect_equal(normalizePath(dirname(dirname(z))), normalizePath(dirname(p)))
   expect_false("jellyqda-backups" %in% setdiff(list.files(tempdir()), before))
 })
+
+test_that("qda_matrix(): counts per code, rows are paths (same label under two parents)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  qda_import(transcript_file(turns = 6), segments = "speaker")
+  # before 0.11.0.9002: "factor level [4] is duplicated" (counted by label)
+  m0 <- qda_matrix()                                     # no codings yet: one row per code
+  expect_equal(nrow(m0), 0)
+  qda_code_add("Beruf"); qda_code_add("Team")
+  qda_code_add("Positiv", parent = "Beruf"); qda_code_add("Positiv", parent = "Team")
+  m0 <- qda_matrix()
+  expect_equal(m0$code, c("Beruf", "Team", "Beruf / Positiv", "Team / Positiv"))
+  expect_equal(sum(as.matrix(m0[, -1])), 0)
+  cs <- qda_codes()
+  qda_code(1, cs$id[cs$path == "Beruf / Positiv"], segment = 2)
+  qda_code(1, cs$id[cs$path == "Team / Positiv"], segment = 3)
+  qda_code(1, cs$id[cs$path == "Team / Positiv"], segment = 4)
+  m <- qda_matrix()
+  expect_equal(nrow(m), 4)
+  expect_equal(m[[2]][m$code == "Beruf / Positiv"], 1L)
+  expect_equal(m[[2]][m$code == "Team / Positiv"], 2L)
+  expect_equal(m[[2]][m$code == "Beruf"], 0L)
+})
+
+test_that("qda_stats(): per_code chars count overlapping codings of a code once", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  qda_import(transcript_file(turns = 6), segments = "speaker")
+  qda_code_add("X"); qda_code_add("Y")
+  qda_code(1, "X", start = 10, end = 29); qda_code(1, "X", start = 20, end = 39)   # overlap 20-29
+  qda_code(1, "Y", start = 50, end = 59)
+  st <- qda_stats()
+  # before 0.11.0.9002: 40 (20 + 20); the union is 10-39 = 30 characters
+  expect_equal(st$per_code$chars[st$per_code$label == "X"], 30L)
+  expect_equal(st$per_code$chars[st$per_code$label == "Y"], 10L)
+  expect_equal(st$per_source$coded_chars, 40L)               # 10-39 and 50-59
+})

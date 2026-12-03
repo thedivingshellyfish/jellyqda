@@ -55,7 +55,7 @@ browser, with an **English and a German** user interface.
 ## Installation (once, about 5 minutes)
 
 **Requirement:** [R](https://cran.r-project.org) version 4.0 or newer, ideally
-with [RStudio](https://docs.posit.co/ide/user/?ref=rstudio-legacy#rstudio-ide-oss-downloads). Both are free.
+with [RStudio](https://docs.posit.co/ide/user/download.html). Both are free.
 **Step by step for your system** (Debian, Ubuntu, Pop!_OS, openSUSE, Fedora,
 Arch, NixOS, macOS, Windows, FreeBSD) with every command:
 [install guide on the website](https://thedivingshellyfish.github.io/jellyqda/#install).

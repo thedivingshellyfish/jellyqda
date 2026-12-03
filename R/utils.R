@@ -254,6 +254,21 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   }, integer(1), USE.NAMES = FALSE)
 }
 
+#' Coded characters per code: for each code the union of its coding
+#' intervals per source, summed over the sources. Overlapping codings of the
+#' same code in one document count once (like .coded_chars() per source).
+#' @noRd
+.coded_chars_per_code <- function(code_ids, cod) {
+  if (nrow(cod) == 0) return(integer(length(code_ids)))
+  by <- split(seq_len(nrow(cod)), cod$code_id)
+  vapply(as.character(code_ids), function(k) {
+    r <- by[[k]]
+    if (is.null(r)) return(0L)
+    per_src <- split(r, cod$source_id[r])
+    sum(vapply(per_src, function(i) .union_len(cod$start[i], cod$end[i]), integer(1)))
+  }, integer(1), USE.NAMES = FALSE)
+}
+
 #' Hierarchical "parent / child" paths for a codes data frame.
 #' @noRd
 .code_paths <- function(df) {

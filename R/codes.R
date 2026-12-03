@@ -1,5 +1,7 @@
 # jellyqda :: codes.R -- codebook CRUD: qda_codes(), qda_code_add/rename/delete/move
 # Codes are a self-referencing tree (parent_id); paths are 'A / B / C'.
+# New and renamed labels must not be empty and must not contain " / " (the
+# path separator), see .check_code_label().
 # qda_code_move() has a cycle check. Deleting a code deletes sub-codes+codings.
 
 # Codebook -------------------------------------------------------------------
@@ -41,7 +43,8 @@ qda_codes <- function() {
 #' Codes form a tree: pass `parent` (id or label) to create a sub-code.
 #' Inductive codes can simply be added without a parent while coding.
 #'
-#' @param label Code label. Unique per parent.
+#' @param label Code label. Unique per parent; not empty and without
+#'   `" / "`, which separates the levels of a code path.
 #' @param parent Optional parent code (id or unique label).
 #' @param color Highlight color; a palette color is assigned automatically if
 #'   omitted.
@@ -59,6 +62,7 @@ qda_codes <- function() {
 qda_code_add <- function(label, parent = NULL, color = NULL, description = "") {
   con <- qda_con()
   label <- as.character(label)
+  .check_code_label(label)
   parent_id <- if (is.null(parent)) NA_integer_ else .resolve_code(parent)$id
   dup <- DBI::dbGetQuery(
     con, "SELECT id FROM codes WHERE label = ? AND IFNULL(parent_id, 0) = ?",
@@ -95,7 +99,8 @@ qda_code_add <- function(label, parent = NULL, color = NULL, description = "") {
 #' Rename a code
 #'
 #' @param code Code id or unique label.
-#' @param new_label New label (must be unique under the same parent).
+#' @param new_label New label (must be unique under the same parent; not
+#'   empty and without `" / "`, the path separator).
 #' @return Invisibly, a one-row tibble with the updated code.
 #' @export
 #' @examples
@@ -110,6 +115,7 @@ qda_code_rename <- function(code, new_label) {
   con <- qda_con()
   row <- .resolve_code(code)
   new_label <- as.character(new_label)
+  .check_code_label(new_label)
   dup <- DBI::dbGetQuery(
     con, "SELECT id FROM codes WHERE label = ? AND IFNULL(parent_id, 0) = IFNULL(?, 0) AND id != ?",
     params = list(new_label, row$parent_id, row$id)
@@ -260,4 +266,21 @@ qda_code_set_color <- function(code, color, family = TRUE) {
             changes = list(.chg("codes", before, .snap("codes", ids))),
             desc = sprintf(.t("Farbe von Code '%s' ge\u00e4ndert"), row$label))
   invisible(tibble::tibble(id = row$id, label = row$label, color = color))
+}
+
+#' Check a new code label: not empty (or only spaces) and without " / ".
+#' " / " separates the levels of a code path ("Career path / SME"); a top-level
+#' code called "Career path / SME" would have the same path as the subcode SME
+#' below "Career path", and every lookup by path would hit both. Only checked
+#' when a code is created or renamed, so existing projects keep working.
+#' @noRd
+.check_code_label <- function(label) {
+  if (length(label) != 1 || is.na(label) || !nzchar(trimws(label))) {
+    stop(.t("Der Code-Name darf nicht leer sein."), call. = FALSE)
+  }
+  if (grepl(" / ", label, fixed = TRUE)) {
+    msg <- .t("Code-Namen d\u00fcrfen kein \u201e / \u201c enthalten, es trennt die Ebenen im Code-Pfad: %s")
+    stop(sprintf(msg, label), call. = FALSE)
+  }
+  invisible(TRUE)
 }

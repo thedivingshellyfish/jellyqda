@@ -9,7 +9,7 @@ qda_query_to_code(hits, code, parent = NULL)
 \arguments{
 \item{hits}{Result of \code{\link[=qda_query]{qda_query()}}.}
 
-\item{code}{Code (path or unique label) or the label of a new code.}
+\item{code}{Code (path or unique label), or the label or path of a new code.}
 
 \item{parent}{For a new code: its parent code (optional).}
 }
@@ -19,7 +19,9 @@ Invisibly, a tibble of the new codings.
 \description{
 Turns the result of \code{\link[=qda_query]{qda_query()}} into codings: every hit (segment or
 document) is coded with \code{code}. A code that does not exist yet is created
-first (as a top-level code, or below \code{parent}). The codings form one action:
+first (as a top-level code, or below \code{parent}; a path such as
+\code{"Career path / New"} creates \code{New} below the existing code \verb{Career path}).
+Without hits nothing is created. The codings form one action:
 Ctrl+Z / \code{\link[=qda_undo]{qda_undo()}} removes them again (and a second undo the new code).
 Hits that already carry this code over the same range are skipped.
 }

@@ -33,6 +33,11 @@ test_that("app: intercoder tab, comparison, take over, CSV", {
     expect_true(grepl("kodiererin_b", h, fixed = TRUE))
     expect_true(grepl('data-icadopt="1"', h, fixed = TRUE))
     expect_true(grepl('data-icgoto="1"', h, fixed = TRUE))
+    # bars: width from the shown kappa of each code (A-5), same as the number
+    st <- qda_intercoder(x$pb, log = FALSE); per <- st[st$scope == "code", ]
+    k <- jellyqda:::.ic_exact(per$both, per$only_a, per$only_b, per$neither)$kappa
+    w <- regmatches(h, gregexpr('class="icbar [a-z-]+" style="width:[0-9]+%', h))[[1]]
+    expect_equal(as.numeric(sub(".*width:([0-9]+)%", "\\1", w)), round(100 * pmax(0, k[!is.na(k)])))
     n_ev <- sum(qda_events()$action == "intercoder")
     expect_equal(n_ev, 1)
     r3 <- seg_range(3)

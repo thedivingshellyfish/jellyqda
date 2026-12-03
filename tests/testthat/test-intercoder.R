@@ -35,6 +35,9 @@ test_that("qda_intercoder(): 2x2 tables per code and overall on segments", {
   expect_equal(jellyqda:::.ic_num(lg$kappa), jellyqda:::.ic_num(ov$kappa))
   expect_equal(jellyqda:::.ic_rating(lg$kappa), ov$rating)
   expect_equal(jellyqda:::.ic_num(100 * lg$agreement, 1), jellyqda:::.ic_num(100 * ov$agreement, 1))
+  # logged values are rounded exactly from the counts (overall row pools units x codes)
+  ox <- jellyqda:::.ic_exact(ov$both, ov$only_a, ov$only_b, ov$neither)
+  expect_equal(lg$kappa, ox$kappa); expect_equal(lg$alpha, ox$alpha); expect_equal(lg$agreement, ox$agreement)
   expect_false(grepl("Intercoder", qda_history()$undo %||% ""))
   # B's file is never changed
   h <- unname(tools::md5sum(x$pb))

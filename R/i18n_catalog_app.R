@@ -411,5 +411,11 @@
   "Wiederholt:",
     "Redone:",
   "Gespeichert. Export + Backup:",
-    "Saved. Export + backup:"
+    "Saved. Export + backup:",
+
+  # --- Codes: label rules (R/codes.R, .check_code_label) ----------------------
+  "Der Code-Name darf nicht leer sein.",
+    "The code name must not be empty.",
+  "Code-Namen d\u00fcrfen kein \u201e / \u201c enthalten, es trennt die Ebenen im Code-Pfad: %s",
+    "Code names must not contain \u201c / \u201d, it separates the levels of a code path: %s"
 )
