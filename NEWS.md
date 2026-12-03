@@ -1,5 +1,39 @@
 # jellyqda (development version)
 
+## Fixes from the audit of 3 December 2026 (0.11.0.9002)
+
+  * **`qda_matrix()` no longer stops when two subcodes share a label.** Two
+    codes called "Positive" under different parents (allowed by the codebook)
+    made it fail with "factor level is duplicated", because it counted codings
+    by label. It now counts by code. **Change:** the column `code` holds the
+    code path (e.g. "Career path / SME"), as in `qda_cooccurrence()`, instead
+    of the label; for top-level codes both are the same.
+  * **`qda_stats()`: coded characters per code count overlaps once.**
+    `per_code$chars` added up the lengths of all codings, so two overlapping
+    codings of the same code counted the shared characters twice (two codings
+    10-29 and 20-39 gave 40 instead of 30). Now it is the union of the code's
+    codings per document, like `per_source$coded_chars`.
+  * **Code names: no " / ", not empty.** `qda_code_add()`, `qda_code_rename()`
+    and the app refuse labels that contain " / " (it separates the levels of a
+    code path: a top-level code "Career path / SME" had the same path as the
+    subcode SME) or consist only of spaces. Existing codes are not touched;
+    "Yes/No" without spaces stays allowed.
+  * **`qda_query_to_code()`** creates no code when the query has no hits, and
+    a path such as "Career path / New" now creates the subcode "New" below
+    "Career path" instead of a top-level code with " / " in its name. As
+    documented, the codings are one undo step and a newly created code a
+    second one (a source comment said "one undo step"; corrected).
+  * **Intercoder: exact rounding for the overall row.** The shown values
+    (app, audit trail, report) are now rounded exactly from the 2x2 counts.
+    The previous tolerance was only safe for up to about 22,000 units, and the
+    overall row pools units x codes. A wrong digit needed a value within
+    1e-9 of a "...5", so this was rare, but it is now ruled out (for up to
+    about 6.7 million pooled units). The mean kappa has no counts and keeps
+    the tolerance. The kappa bars in the app take their width from the shown
+    value.
+  * README (EN/DE): RStudio link points to docs.posit.co/ide/user/download.html,
+    as on the website and in the wiki.
+
 ## Intercoder agreement: rounding (0.11.0.9001)
 
 The formulas were and are correct (checked against a general implementation
