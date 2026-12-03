@@ -28,11 +28,22 @@
     The previous tolerance was only safe for up to about 22,000 units, and the
     overall row pools units x codes. A wrong digit needed a value within
     1e-9 of a "...5", so this was rare, but it is now ruled out (for up to
-    about 6.7 million pooled units). The mean kappa has no counts and keeps
+    about 6.7 million pooled units, kappa and alpha alike). The mean kappa has no counts and keeps
     the tolerance. The kappa bars in the app take their width from the shown
     value.
   * README (EN/DE): RStudio link points to docs.posit.co/ide/user/download.html,
     as on the website and in the wiki.
+  * **Version status made clear everywhere.** CITATION.cff ("Cite this
+    repository"), the README citation, the website and the ethics page named
+    0.11.0, which is under review at CRAN and not released yet, while the
+    DOI led to 0.10.0. They now cite the latest release, 0.10.0, and README,
+    website and NEWS say which version is which: 0.10.0 released, 0.11.0 at
+    CRAN, 0.11.0.9002 on main and r-universe.
+  * Wiki "Intercoder agreement" (EN/DE): reference list with DOIs (Cohen,
+    Brennan & Prediger, Hayes & Krippendorff, Krippendorff, Landis & Koch),
+    as in DESCRIPTION.
+  * Website announcement: date of the development version corrected
+    (3 December 2026, not 5 December).
 
 ## Intercoder agreement: rounding (0.11.0.9001)
 
@@ -103,7 +114,9 @@ fixes concern rounding: what is shown, how it is rated and coloured.
 
 # jellyqda 0.11.0
 
-First release on CRAN.
+Submitted to CRAN on 30 November 2026, under review: not yet released on
+GitHub or Zenodo (the latest release is 0.10.0). Once accepted, this is the
+first release on CRAN.
 
 ## REFI-QDA
 

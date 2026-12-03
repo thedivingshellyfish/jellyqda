@@ -19,7 +19,8 @@ Example to copy below this comment (only the text between the lines):
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**New version (dev) 0.11.0.9002 (5 December 2026).** Please update jellyqda: restart R
+**New development version 0.11.0.9002 (3 December 2026)** with the fixes from
+the audit; 0.11.0 is under review at CRAN. Please update jellyqda: restart R
 (RStudio: *Session → Restart R*) and run
 
     install.packages("jellyqda",

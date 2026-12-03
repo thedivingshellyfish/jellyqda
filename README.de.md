@@ -48,6 +48,13 @@ Browser.
 > Fallvariablen, Fälle vergleichen), **Projekte zusammenführen** für die
 > Teamarbeit und **Pseudonymisieren beim Import**. Alle früheren Versionen: [NEWS.md](NEWS.md).
 
+> 📦 **Welche Version ist welche? (3. Dezember 2026)** Die neueste
+> **veröffentlichte Version** ist **0.10.0** (GitHub-Release und Zenodo-DOI).
+> **0.11.0** liegt seit dem **30. November 2026 bei CRAN zur Prüfung** und
+> ist noch nicht veröffentlicht. Das Installationsskript und r-universe
+> liefern die **Entwicklungsversion 0.11.0.9002** von `main` mit allen
+> Korrekturen seitdem. `packageVersion("jellyqda")` zeigt, welche du hast.
+
 **Ausführliche Anleitung mit Screenshots zu allen Funktionen:**
 [📖 Wiki online](https://thedivingshellyfish.github.io/jellyqda/wiki/de/) · [im Repository](docs/wiki/de/Home.md) (Ordner `docs/wiki/de/`)
 
@@ -378,5 +385,9 @@ Wenn du jellyqda in einer wissenschaftlichen Arbeit verwendest, zitiere es bitte
 „Cite this repository“ eine fertige Angabe (aus [CITATION.cff](CITATION.cff)).
 
 > Pröhl, S. (2026). *jellyqda: RStudio-Native, Fully Offline Coding of Interview
-> Transcripts* (Version 0.11.0) [R-Paket]. Zenodo.
+> Transcripts* (Version 0.10.0) [R-Paket]. Zenodo.
 > https://doi.org/10.5281/zenodo.24657122
+
+Du arbeitest mit der Entwicklungsversion? Dann gib die Version an, die
+`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9002); `citation("jellyqda")`
+macht das automatisch.
