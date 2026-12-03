@@ -19,3 +19,10 @@ R neu starten (RStudio: *Session → Restart R*) und dann
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
+**Neue Version (dev) 0.11.0.9002 (5. Dezember 2026).** Bitte jellyqda aktualisieren:
+R neu starten (RStudio: *Session → Restart R*) und dann
+
+    install.packages("jellyqda",
+      repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
+
+Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
