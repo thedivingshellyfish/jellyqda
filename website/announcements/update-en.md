@@ -1,0 +1,21 @@
+<!--
+Announcement above the hero of the English landing page (/jellyqda/).
+
+Write the text below this comment in Markdown. When the website is built
+(on every push to main), dev/announce/build_announcement.py checks this
+file: if there is text outside this comment, it is shown as a box above the
+hero; if there is none, nothing is shown. Change website/announcements/update-de.md
+(German page) together with this file.
+
+Example to copy below this comment (only the text between the lines):
+
+-----
+**New version 0.11.1 (5 December 2026).** Please update jellyqda: restart R
+(RStudio: *Session → Restart R*) and run
+
+    install.packages("jellyqda",
+      repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
+
+What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
+-----
+-->
