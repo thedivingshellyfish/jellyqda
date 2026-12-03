@@ -26,6 +26,7 @@ authors:
     given-names: "Shelly"
     alias: "TheDivingShellyfish"
     email: "jellyqda@systemli.org"
+    orcid: "https://orcid.org/0009-0007-8371-9465"
 version: "0.10.0"
 date-released: "2026-11-28"
 doi: "10.5281/zenodo.24657122"
