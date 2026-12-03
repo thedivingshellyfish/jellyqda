@@ -23,3 +23,57 @@ test_that("agreement statistics match textbook values", {
                c("schlecht", "etwas", "ausreichend", "mittelm\u00e4\u00dfig", "substanziell",
                  "fast vollkommen", NA))
 })
+
+test_that("rating and colour use the shown two-decimal value (Landis & Koch)", {
+  rt <- jellyqda:::.ic_rating; num <- jellyqda:::.ic_num; cl <- jellyqda:::.ic_class
+  sh <- jellyqda:::.ic_shown
+  # boundaries: the word always belongs to the number that is shown
+  expect_equal(rt(c(0.2049, 0.2051, 0.4049, 0.4051, 0.6049, 0.6051, 0.8049, 0.8051)),
+               c("etwas", "ausreichend", "ausreichend", "mittelmäßig",
+                 "mittelmäßig", "substanziell", "substanziell", "fast vollkommen"))
+  # literal boundary values: 0.205 is stored as 0.20499..., shown as 0.20 -> slight;
+  # 0.805 is stored as 0.80500..., shown as 0.81 -> almost perfect
+  expect_equal(num(0.205), "0,20"); expect_equal(rt(0.205), "etwas")
+  expect_equal(num(0.605), "0,60"); expect_equal(rt(0.605), "mittelmäßig")
+  expect_equal(num(0.805), "0,81"); expect_equal(rt(0.805), "fast vollkommen")
+  expect_equal(cl(c(0.605, 0.6051, 0.405, 0.4049)), c("ic-mid", "ic-hi", "ic-mid", "ic-lo"))
+  # real 2x2 table: kappa = 0.2049999..., shown 0.20, was rated "fair" before 0.11.0.9001
+  k <- jellyqda:::.ic_stats(37, 25, 17, 27)$kappa
+  expect_equal(num(k), "0,20"); expect_equal(rt(k), "etwas")
+  # no "-0,00": a kappa just below zero is shown and rated as 0
+  k <- jellyqda:::.ic_stats(1, 1, 14, 13)$kappa
+  expect_true(k < 0)
+  expect_equal(num(k), "0,00"); expect_equal(rt(k), "etwas"); expect_identical(sh(k), 0)
+  expect_equal(rt(-0.006), "schlecht")
+  # every shown value maps to exactly one word: rating the shown number again changes nothing
+  ks <- jellyqda:::.ic_stats(rep(0:20, each = 21), 3, rep(0:20, 21), 15)$kappa
+  expect_equal(rt(ks), rt(sh(ks)))
+  expect_equal(sh(NA), NA_real_); expect_equal(num(NA), "–")
+})
+
+test_that("alpha colour follows Krippendorff (.800 / .667), on the shown value", {
+  ca <- jellyqda:::.ic_class_alpha
+  expect_equal(ca(c(0.61, 0.664, 0.665, 0.667, 0.7, 0.794, 0.795, 0.8, 1, NA)),
+               c("ic-lo", "ic-lo", "ic-mid", "ic-mid", "ic-mid", "ic-mid", "ic-hi", "ic-hi", "ic-hi", "ic-na"))
+  # before 0.11.0.9001 alpha used the kappa colours: 0.65 was green
+  expect_equal(jellyqda:::.ic_class(0.65), "ic-hi")
+  expect_equal(ca(0.65), "ic-lo")
+})
+
+test_that("report values equal app values (no double rounding)", {
+  # what the report does: read the logged value back and format it again
+  num <- jellyqda:::.ic_num; rt <- jellyqda:::.ic_rating; sh <- jellyqda:::.ic_shown
+  g <- expand.grid(a = 0:25, b = 0:12, c = 0:12, d = 0:25)
+  s <- jellyqda:::.ic_stats(g$a, g$b, g$c, g$d)
+  k <- s$kappa[!is.na(s$kappa)]
+  logged <- jsonlite::fromJSON(jsonlite::toJSON(sh(k)))   # as stored in the audit trail
+  expect_equal(num(logged), num(k))
+  expect_equal(rt(logged), rt(k))
+  p <- s$agreement
+  logged_p <- jsonlite::fromJSON(jsonlite::toJSON(sh(100 * p, 1) / 100))
+  expect_equal(num(100 * logged_p, 1), num(100 * p, 1))
+  # the two real tables from the bug report
+  k1 <- jellyqda:::.ic_stats(13, 2, 0, 2)$kappa      # app 0.60 moderate, report said substantial
+  k2 <- jellyqda:::.ic_stats(8, 1, 0, 1)$kappa       # app 0.62, report said 0.61
+  expect_equal(rt(sh(k1)), rt(k1)); expect_equal(num(sh(k2)), "0,62")
+})

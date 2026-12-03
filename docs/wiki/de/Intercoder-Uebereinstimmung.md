@@ -40,7 +40,8 @@ vergleicht. Die Datei von B wird dabei **nur gelesen, nie verändert**.
 3. **Vergleichen.** Zurück in Ihrem Projekt: **Analyse → Intercoder → Datei
    wählen…** und die Datei von B auswählen. jellyqda zeigt sofort:
    - fünf Kacheln: **Cohens Kappa** mit Bewertung, **prozentuale
-     Übereinstimmung**, **Krippendorffs Alpha**, **Brennan & Prediger** und
+     Übereinstimmung**, **Krippendorffs Alpha** (grün ab 0,80, orange ab 0,67,
+     rot darunter), **Brennan & Prediger** und
      das **mittlere Kappa** über alle Codes,
    - eine Tabelle **je Code**: wie oft beide, nur A oder nur B kodiert haben,
      Übereinstimmung, Kappa (mit Balken: grün ab 0,61, orange 0,41–0,60, rot
@@ -75,8 +76,8 @@ Dann haben beide Projekte dieselben Einheiten.
 | Maß | Was es aussagt | Hinweis |
 |---|---|---|
 | **Prozentuale Übereinstimmung** | Anteil gleicher Entscheidungen | anschaulich, aber zu optimistisch: Segmente, die niemand kodiert (z. B. Fragen der Interviewerin), zählen immer als Übereinstimmung |
-| **Cohens Kappa** | Übereinstimmung **bereinigt um Zufall** | der gängigste Wert; Bewertung nach Landis & Koch (1977): bis 0,20 etwas, bis 0,40 ausreichend, bis 0,60 mittelmäßig, bis 0,80 substanziell, darüber fast vollkommen |
-| **Krippendorffs Alpha** | zufallsbereinigt, in der Inhaltsanalyse verbreitet | ab 0,80 gilt meist als zuverlässig, 0,667–0,80 erlaubt vorsichtige Schlüsse |
+| **Cohens Kappa** | Übereinstimmung **bereinigt um Zufall** | der gängigste Wert; Bewertung nach Landis & Koch (1977): bis 0,20 etwas, bis 0,40 ausreichend, bis 0,60 mittelmäßig, bis 0,80 substanziell, darüber fast vollkommen. Bewertung und Farbe richten sich nach dem **angezeigten** Wert (zwei Nachkommastellen), Zahl und Wort passen also immer zusammen |
+| **Krippendorffs Alpha** | zufallsbereinigt, in der Inhaltsanalyse verbreitet | ab 0,80 gilt meist als zuverlässig, 0,667–0,80 erlaubt vorsichtige Schlüsse (Krippendorff 2004). Die Kachel wird ab dem angezeigten Wert 0,67 orange, weil .667 als 0,67 angezeigt wird |
 | **Brennan & Prediger** | Zufallsübereinstimmung fest bei 50 % | stabil bei **seltenen Codes**, bei denen Cohens Kappa trotz hoher Übereinstimmung niedrig ausfällt |
 | **Mittleres Kappa** | Mittelwert der Kappas aller Codes | jeder Code zählt gleich, egal wie oft er vergeben wurde |
 

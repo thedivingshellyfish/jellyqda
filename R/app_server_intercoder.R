@@ -131,7 +131,7 @@
     cards <- paste0('<div class="iccards">',
       card(.ic_num(ov$kappa), .t("Cohens Kappa"), esc(.ic_na(ov$rating)), .ic_class(ov$kappa)),
       card(pct(ov$agreement), .t("\u00dcbereinstimmung"), sprintf(.t("%d von %d Entscheidungen"), ov$both + ov$neither, ov$both + ov$neither + ov$only_a + ov$only_b)),
-      card(.ic_num(ov$alpha), .t("Krippendorffs Alpha"), .t("ab 0,80 zuverl\u00e4ssig"), .ic_class(ov$alpha)),
+      card(.ic_num(ov$alpha), .t("Krippendorffs Alpha"), .t("ab 0,80 zuverl\u00e4ssig"), .ic_class_alpha(ov$alpha)),
       card(.ic_num(ov$kappa_bp), .t("Brennan & Prediger"), .t("robust bei seltenen Codes")),
       card(.ic_num(ov$mean_kappa), .t("Mittleres Kappa"), sprintf(.t("\u00fcber %d Codes"), sum(!is.na(per$kappa)))),
       "</div>")

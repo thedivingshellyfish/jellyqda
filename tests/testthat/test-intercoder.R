@@ -30,6 +30,11 @@ test_that("qda_intercoder(): 2x2 tables per code and overall on segments", {
   # recorded in the audit trail, but not undoable
   expect_equal(utils::tail(qda_events()$action, 1), "intercoder")
   expect_equal(jellyqda:::.ic_last()$overall$units, n)
+  # the audit trail holds the values as shown, so the report matches the app
+  lg <- jellyqda:::.ic_last()$overall
+  expect_equal(jellyqda:::.ic_num(lg$kappa), jellyqda:::.ic_num(ov$kappa))
+  expect_equal(jellyqda:::.ic_rating(lg$kappa), ov$rating)
+  expect_equal(jellyqda:::.ic_num(100 * lg$agreement, 1), jellyqda:::.ic_num(100 * ov$agreement, 1))
   expect_false(grepl("Intercoder", qda_history()$undo %||% ""))
   # B's file is never changed
   h <- unname(tools::md5sum(x$pb))
