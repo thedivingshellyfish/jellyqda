@@ -1,6 +1,6 @@
 # jellyqda (development version)
 
-## Release of 0.11.0 (4 December 2026)
+## Release 4 December 2026 (0.11.0)
 
   * **0.11.0 is released** on GitHub and Zenodo with its own version DOI,
     doi:10.5281/zenodo.24848329; the concept DOI 10.5281/zenodo.24657122
