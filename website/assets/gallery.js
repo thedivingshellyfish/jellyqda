@@ -1,5 +1,6 @@
-// jellyqda landing page :: gallery.js -- the feature gallery ("jellyqda at a
-// glance"). Shared by /index.html and /de/index.html; styles: gallery.css.
+// jellyqda start page :: gallery.js -- the feature gallery ("jellyqda at a
+// glance"). Shared by / and /de/ (layouts/_partials/home/gallery.html);
+// styles: scss/gallery.scss.
 //   * a feature button scrolls the track to its card (and the gallery into
 //     view if it is off screen)
 //   * the arrows page one card back or forward; Left/Right keys on the track
@@ -67,7 +68,7 @@
   addEventListener("hashchange", fromHash);
   addEventListener("load", fromHash);
   // a screenshot much wider than the 16:10 frame (e.g. only a toolbar) is shown
-  // whole instead of being zoomed in until it looks blurred (gallery.css: .wide)
+  // whole instead of being zoomed in until it looks blurred (gallery.scss: .wide)
   cards.forEach(function (c) {
     var im = c.querySelector("img");
     function check() { if (im.naturalWidth / im.naturalHeight > 2.4) im.classList.add("wide"); }

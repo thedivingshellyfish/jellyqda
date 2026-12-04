@@ -1,0 +1,21 @@
+{{- /* Numbered install steps: (dict "steps" [...] "class" "common"). A part
+     "cmd: key" takes the command from data/install.yaml; a command that
+     differs per language is a map with en/de. */ -}}
+{{- $lang := site.Language.Lang -}}
+          <ol class="osteps{{ with .class }} {{ . }}{{ end }}">
+{{- range .steps }}
+            <li><h4>{{ .title | safeHTML }}</h4>
+{{- range .parts }}
+{{- with .p }}
+              <p>{{ . | safeHTML }}</p>
+{{- end }}
+{{- with .cmd }}
+{{- $c := index site.Data.install . }}
+{{- if not $c }}{{ errorf "data/install.yaml: no command %q" . }}{{ end }}
+{{- if reflect.IsMap $c }}{{ $c = index $c $lang }}{{ end }}
+              <pre class="cmd">{{ $c }}</pre>
+{{- end }}
+{{- end }}
+            </li>
+{{- end }}
+          </ol>

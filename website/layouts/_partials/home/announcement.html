@@ -1,0 +1,10 @@
+{{- /* Announcement box above the hero, from website/announcements/update-<language>.md:
+     shown only if the file has text outside HTML comments (Markdown: text,
+     links, code). Look: .announce in scss/_announce.scss. */ -}}
+{{- $file := printf "announcements/update-%s.md" site.Language.Lang -}}
+{{- if fileExists $file -}}
+{{- $md := os.ReadFile $file | replaceRE `(?s)<!--.*?-->` "" | strings.TrimSpace -}}
+{{- with $md -}}
+    <aside class="announce" role="note" aria-label="{{ T "announce_label" }}"><span class="announce-tag">{{ T "announce_label" }}</span><div class="announce-body">{{ $.Page.RenderString (dict "display" "block") . }}</div></aside>
+{{- end -}}
+{{- end -}}

@@ -1,0 +1,13 @@
+{{- /* "The same project, from a script": text and an R example (script.code is
+     HTML: <span class="f|s|n|c"> colour functions, strings, numbers, comments). */ -}}
+{{- $s := .script -}}
+  <section id="script">
+    <div class="wrap script">
+      <div>
+        <h2>{{ $s.title | safeHTML }}</h2>
+        <p>{{ $s.text | safeHTML }}</p>
+        <p><a href="{{ "dev/reference/" | relURL }}">{{ $s.link | safeHTML }}</a></p>
+      </div>
+      <pre class="code">{{ $s.code | safeHTML }}</pre>
+    </div>
+  </section>

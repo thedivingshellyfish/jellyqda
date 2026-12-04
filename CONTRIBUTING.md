@@ -84,7 +84,7 @@ If you want to change the files yourself:
 | What | Where |
 |---|---|
 | App, report, messages | `R/i18n_catalog_*.R` – pairs of `"<German text>", "<English text>",` grouped by topic (app panels, analysis, cases, features, report). The German text is the key used in the code (`.t("...")` in R, `jqT('...')` in JavaScript); only change the English line. Keep placeholders such as `%s`, `%d`, `{0}` in the same order. `testthat::test_local(".", filter = "i18n")` checks that nothing is missing. |
-| Website | `website/index.html` (English) and `website/de/index.html` (German), same for `join/` and `de/mitmachen/` – change both together |
+| Website | `website/content/en/` (English) and `website/content/de/` (German); the start page's texts are in `website/data/home/en.yaml` and `de.yaml` – change both together (see `website/README.md`) |
 | Wiki | `docs/wiki/*.md` (English) and `docs/wiki/de/*.md` (German) |
 | README | `README.md` and `README.de.md` |
 | Assistant, converter, drift & play | their own repositories (linked in the README) |

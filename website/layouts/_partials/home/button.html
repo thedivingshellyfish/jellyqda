@@ -1,0 +1,10 @@
+{{- /* A button link of the start page: text, href, primary (true: filled),
+     icon (play, arrow). The play icon comes before the text, others after. */ -}}
+{{- $href := .href -}}
+{{- if strings.HasPrefix $href "/" }}{{ $href = relURL $href }}{{ end -}}
+<a class="btn{{ if .primary }} primary{{ end }}" href="{{ $href }}">
+{{- if eq .icon "play" }}{{ partial "icon.html" "play" }}{{ end -}}
+{{ .text }}
+{{- if and .icon (ne .icon "play") }}{{ partial "icon.html" .icon }}{{ end -}}
+</a>
+{{- /**/ -}}

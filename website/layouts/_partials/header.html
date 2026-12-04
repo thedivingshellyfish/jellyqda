@@ -5,7 +5,7 @@
 {{- $lang := site.Language.Lang -}}
 <header id="hdr">
   <div class="wrap nav">
-    <a class="brand" href="{{ "" | relLangURL }}" aria-label="{{ T "home_label" }}">
+    <a class="brand" href="{{ if $page.IsHome }}#top{{ else }}{{ "" | relLangURL }}{{ end }}" aria-label="{{ T "home_label" }}">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16a11 11 0 0 1 22 0c0 1.2-.8 2-2 2H7c-1.2 0-2-.8-2-2Z" fill="var(--blue)"/><path d="M9.5 20c0 4-2 5.5-2 8M14 20c0 4 1.4 5.5 0 9M18 20c0 4-1.4 5.5 0 9M22.5 20c0 4 2 5.5 2 8" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
       jellyqda
     </a>

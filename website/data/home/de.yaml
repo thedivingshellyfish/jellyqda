@@ -1,0 +1,505 @@
+hero:
+  eyebrow: R-Paket · kostenlos · MIT-Lizenz · v0.10.0 · 0.11.0 in CRAN-Prüfung
+  title: <span class="cm" data-code="Interviews" style="--c:var(--c5)">Interviews</span> kodieren in R.
+    <span class="cm" data-code="Datenschutz" style="--c:var(--c3)">Komplett offline</span>, jeder Schritt
+    <span class="cm" data-code="Audit-Trail" style="--c:var(--c1)">nachvollziehbar</span>.
+  lede: 'jellyqda ist qualitative Inhaltsanalyse direkt in RStudio: Transkripte importieren, ein Kategoriensystem
+    aufbauen, Text markieren und Memos schreiben. Ein Projekt ist eine Datei auf deinem Rechner, und jede
+    Aktion lässt sich rückgängig machen.'
+  note: 'Eine Zeile in der R-Konsole installiert jellyqda und alles, was die App braucht. Unter Linux
+    baut R die Pakete selbst: Installier zuerst die Systembibliotheken – die <a href="#install">Installationsanleitung</a>
+    hat den einen Befehl für dein System.'
+  buttons:
+  - text: Jetzt starten
+    href: '#install'
+    primary: true
+  - text: Live-Demo ausprobieren
+    href: https://thedivingshellyfish.github.io/jellyqda-demo/?lang=de
+    icon: play
+  window:
+    label: Screenshot der jellyqda-App
+    bar: qda_app() · 127.0.0.1
+    light:
+      src: /img/de/01-uebersicht.png
+      alt: 'Die jellyqda-App: links Dokumente und Codebaum, in der Mitte das kodierte Transkript, rechts
+        die Memos'
+    dark:
+      src: /img/de/02-uebersicht-dark.png
+      alt: Die jellyqda-App im Dunkelmodus
+facts:
+- icon: lock
+  title: Nichts verlässt deinen Rechner
+  text: Keine Cloud, kein Konto, keine Telemetrie. Die App läuft nur auf 127.0.0.1.
+- icon: file
+  title: Ein Projekt, eine Datei
+  text: Alles steckt in einer <code>.jellyqda</code>-Datei (SQLite). Kopieren, sichern, fertig.
+- icon: undo
+  title: Alles rückgängig machbar
+  text: Jede Aktion steht mit Zeitstempel im Audit-Trail, bereit für den Methodenteil.
+- icon: code
+  title: App und Skript
+  text: Per Mausklick in der App oder mit <code>qda_*()</code>-Funktionen, die tibbles liefern.
+overview:
+  id: ueberblick
+  anchors:
+  - features
+  - neu
+  title: jellyqda auf einen Blick
+  text: 'Alle Funktionen zum Durchblättern: Wähl oben eine Funktion oder blättere mit den Pfeilen. Jede
+    Karte zeigt die Funktion in der App und führt zur passenden Anleitung im Wiki. Jede R-Funktion ist
+    in der <a href="/dev/reference/">Referenz</a> beschrieben.'
+  nav_label: Funktionsgalerie
+  label: Funktionsgalerie
+  prev: Vorherige Funktion
+  next: Nächste Funktion
+  groups:
+  - name: Material
+    features:
+    - id: import
+      button: Importieren
+      img: 03-dokumente-import.png
+      title: Transkripte importieren
+      text: Lade <code>.txt</code>, <code>.md</code>, <code>.docx</code> und <code>.pdf</code> per Dialog
+        oder Drag & Drop. Der Text wird beim Import eingefroren – deine Markierungen verrutschen nie,
+        auch nicht nach Jahren.
+      wiki: /wiki/de/Dokumente-importieren.html
+    - id: survey
+      button: Fragebögen
+      img: 45-fragebogen-import.png
+      title: Offene Antworten aus Fragebögen
+      since: '0.9'
+      text: 'Antworten aus SoSci Survey, LimeSurvey, Qualtrics oder Google Forms als CSV oder Excel: ein
+        Dokument je Person, ein Segment je Antwort, geschlossene Fragen als Variablen – auf Wunsch gleich
+        nach Frage vorcodiert.'
+      wiki: /wiki/de/Dokumente-importieren.html#fragebogen-offene-antworten-aus-einer-online-umfrage
+    - id: pseudo
+      button: Pseudonymisieren
+      new: true
+      img: 50-pseudonymisieren.png
+      title: Pseudonymisieren beim Import
+      since: '0.10'
+      text: Eine Zuordnungsliste ersetzt Namen von Personen, Orten und Organisationen, bevor der Text
+        eingefroren wird – im Text und im Dokumentnamen, mit Vorschau der Treffer. Liste und Originaldateien
+        landen nie im Projekt.
+      wiki: /wiki/de/Dokumente-importieren.html#pseudonymisieren-beim-import
+  - name: Kodieren
+    features:
+    - id: codes
+      button: Codesystem & Leitfaden
+      img: 26-kodierleitfaden.png
+      title: Codesystem und Kodierleitfaden
+      text: Codes und Subcodes, jede Familie in ihrer eigenen, für Farbenblinde gut unterscheidbaren Farbe.
+        Zu jedem Code gehören Definition, Ankerbeispiele und Kodierregel – die Ankerbeispiele übernimmst
+        du mit einem Klick aus dem Text.
+      wiki: /wiki/de/Kodieren.html
+    - id: coding
+      button: Kodieren
+      img: 06-markieren-aktionsleiste.png
+      title: Markieren und kodieren
+      text: Markier eine Stelle, klick einen Code an – fertig. Mit Strg+1 bis 9 geht es auch per Tastatur.
+        Mehrfach kodierte Stellen zeigen eine Zahl, In-vivo-Codes entstehen direkt aus dem markierten
+        Text.
+      wiki: /wiki/de/Kodieren.html
+    - id: segments
+      button: Segmente
+      img: 09-segmentleiste.png
+      title: Segmente
+      text: 'Teil Transkripte nach Absätzen, Zeilen oder Sprecherwechseln ein (<code>[00:01:12] B: …</code>)
+        und teile oder verbinde Segmente mit einem Klick. Ganze Segmente kodierst du in einem Schritt.'
+      wiki: /wiki/de/Segmente.html
+    - id: memos
+      button: Memos
+      img: 10-memos.png
+      title: Memos
+      text: 'Vier Arten: zu einer Textstelle, einem Dokument, einem Code und zum ganzen Projekt – dazu
+        Kommentare an Codings. Mit Filter und Suche, im Bericht neben dem Interview.'
+      wiki: /wiki/de/Memos.html
+  - name: Auswerten
+    features:
+    - id: mayring
+      button: Mayring
+      img: 32-mayring.png
+      title: Zusammenfassen nach Mayring
+      text: Alle Codings mit Textstelle und je einem Feld für Paraphrase und Generalisierung. Ein Klick
+        springt zur Stelle; die Tabelle exportierst du als CSV.
+      wiki: /wiki/de/Analysieren.html
+    - id: words
+      button: Worthäufigkeiten & KWIC
+      img: 31-stichwort-im-kontext.png
+      title: Worthäufigkeiten und Stichwort im Kontext
+      text: Welche Wörter fallen oft – ohne Füllwörter, auf Wunsch nur innerhalb eines Codes? Ein Klick
+        zeigt jede Fundstelle mit dem Text davor und danach.
+      wiki: /wiki/de/Analysieren.html
+    - id: query
+      button: Abfragen
+      img: 44-abfrage.png
+      title: Abfragen
+      since: '0.9'
+      text: Finde Stellen, die alle von einigen Codes, mindestens einen von anderen und keinen aus einer
+        dritten Gruppe enthalten („Belastung UND Führung, aber NICHT Familie, nur Pflegekräfte“) – und
+        speichere die Treffer als Code.
+      wiki: /wiki/de/Analysieren.html#abfrage-codes-kombiniert-und--oder--nicht
+    - id: matrix
+      button: Code-Matrix
+      img: 29-fallvergleich.png
+      title: Code-Matrix und Fallvergleich
+      text: Codes gegen Dokumente, Werte einer Dokumentvariable, Fälle oder Fallvariablen. Dazu das Summary
+        Grid mit einer thematischen Zusammenfassung je Code und Dokument.
+      wiki: /wiki/de/Auswerten-und-Export.html
+    - id: cases
+      button: Fälle
+      new: true
+      img: 47-faelle.png
+      title: Fälle
+      since: '0.10'
+      text: 'Eine Person mit zwei Interviews, die Teilnehmenden eines Gruppeninterviews, ein ganzes Team:
+        Fälle bündeln Dokumente oder Textstellen, haben eigene Variablen und werden in der Code-Matrix
+        verglichen – auch automatisch, ein Fall je Sprecher*in.'
+      wiki: /wiki/de/Faelle.html
+    - id: graphics
+      button: Grafiken
+      img: 38-grafiken-heatmap.png
+      title: Grafiken
+      since: '0.9'
+      text: Eine Heatmap zeigt, welche Codes gemeinsam vorkommen; dazu ein Code-Netzwerk und Dokument-Portraits,
+        die zeigen, wo im Interview ein Thema auftaucht. Ein Klick führt zu den Stellen, als SVG speicherst
+        du alles für deine Arbeit.
+      wiki: /wiki/de/Grafiken.html
+  - name: Gemeinsam & sicher
+    features:
+    - id: intercoder
+      button: Intercoder
+      img: 34-intercoder.png
+      title: Intercoder-Übereinstimmung
+      since: '0.8'
+      text: 'Gib einer zweiten Person eine Blind-Kopie und lad ihre Datei wieder hoch: Du siehst prozentuale
+        Übereinstimmung, Cohens Kappa, Brennan & Prediger und Krippendorffs Alpha je Code – und jede Abweichung
+        zum Besprechen und Übernehmen.'
+      wiki: /wiki/de/Intercoder-Uebereinstimmung.html
+    - id: team
+      button: Teamarbeit
+      new: true
+      img: 49-projekt-zusammenfuehren.png
+      title: 'Teamarbeit: Projekte zusammenführen'
+      since: '0.10'
+      text: 'Teilt das Kodieren auf und holt die Kopien wieder zusammen: Codings, neue Codes, Memos, Variablen
+        und Fälle – erkannt an Text und Pfad, nichts doppelt, mit Vorschau und automatischem Backup.'
+      wiki: /wiki/de/Teamarbeit.html
+    - id: report
+      button: Bericht
+      img: 33-bericht-randspalte-a4.png
+      title: Bericht auf A4
+      text: 'Übersicht in Sekunden oder vollständig mit allen Interviews: Codesystem mit Häufigkeiten,
+        Codebuch, Memos, Grafiken, Fälle – und jedes Interview mit einer Randspalte für Codings und Kommentare.
+        Druckfertig, mit Fortschrittsbalken.'
+      wiki: /wiki/de/Auswerten-und-Export.html
+    - id: exchange
+      button: REFI-QDA-Austausch
+      img: 46-export-refi-qda.png
+      title: Austausch mit anderer Software
+      since: '0.9'
+      text: Exportiere das ganze Projekt als REFI-QDA-Datei (<code>.qdpx</code>) für MAXQDA, ATLAS.ti,
+        NVivo oder QualCoder – und hol Projekte von dort mit dem Converter. Dein Projekt ist nie eingesperrt.
+      wiki: /wiki/de/Auswerten-und-Export.html
+    - id: undo
+      button: Rückgängig & Backups
+      img: 51-rueckgaengig-app.png
+      title: Rückgängig, Protokoll, Backups
+      text: Strg+Z und Strg+Y für alles, jede Aktion mit Zeitstempel im Protokoll für deinen Methodenteil,
+        automatische Backups alle 25 Aktionen. Und nichts verlässt deinen Rechner.
+      wiki: /wiki/de/Rueckgaengig-und-Datensicherheit.html
+script:
+  title: Dasselbe Projekt per Skript
+  text: Qualitativ und quantitativ an einem Ort. jellyqda läuft in R, also dort, wo viele ihre Statistik
+    ohnehin machen. Codierungen, Code-Matrizen und Fallvariablen kommen als ganz normale Tabellen (tibbles)
+    heraus und lassen sich direkt mit Survey-Daten, dplyr oder ggplot2 verbinden, ohne Export-Import-Umwege.
+    Weil alles auch als R-Skript geht und jede Änderung im Audit-Trail steht, bleibt der Weg vom Interview
+    bis zur Auswertung nachvollziehbar.
+  link: Alle Funktionen in der Referenz →
+  code: |-
+    <span class="f">library</span>(jellyqda)
+    <span class="f">qda_open</span>(<span class="s">"masterarbeit.jellyqda"</span>)
+    <span class="f">qda_import</span>(<span class="s">"interview_01.docx"</span>)
+    <span class="f">qda_code_add</span>(<span class="s">"Beruflicher Werdegang"</span>)
+    <span class="f">qda_code</span>(<span class="n">1</span>, <span class="s">"Beruflicher Werdegang"</span>, segment = <span class="n">3</span>)
+
+    <span class="f">qda_stats</span>()$overall       <span class="c"># Anteil kodiertes Material</span>
+    <span class="f">qda_case_matrix</span>(by = <span class="s">"Gruppe"</span>)
+    <span class="f">qda_export</span>(<span class="s">"report"</span>)       <span class="c"># HTML-Bericht auf A4</span>
+    <span class="f">qda_intercoder</span>(<span class="s">"coder_b.jellyqda"</span>) <span class="c"># Kappa, Alpha je Code</span>
+    <span class="f">qda_export_qdpx</span>()              <span class="c"># für MAXQDA, ATLAS.ti, NVivo</span>
+tools:
+  title: Ausprobieren, planen, umziehen, lernen
+  text: Vier kostenlose Begleiter zu jellyqda. Alle laufen in deinem Browser – ohne Konto, ohne Upload.
+  cards:
+  - id: demo
+    logo: /jellyqda-logo.svg
+    title: 'Live-Demo: ohne Installation ausprobieren'
+    text: Die komplette jellyqda-App mit fiktiven Beispiel-Interviews, komplett in deinem Browser (R als
+      WebAssembly). Nichts, was du dort tust, verlässt deinen Browser; der erste Start dauert ein, zwei
+      Minuten.
+    buttons:
+    - text: Live-Demo öffnen
+      href: https://thedivingshellyfish.github.io/jellyqda-demo/?lang=de
+      primary: true
+      icon: play
+    note: 'Bereit zum Installieren? Fertige Pakete für Windows und macOS von <a href="https://thedivingshellyfish.r-universe.dev">r-universe</a>
+      – kopieren, in die R-Konsole einfügen, fertig:'
+    install:
+      label: Installationsbefehl von r-universe
+  - id: assistant
+    logo: /assets/family/assistant.svg
+    title: 'Assistenz: Auswertung planen'
+    text: 'Ein kleiner Ratgeber zum qualitativen Forschen: Interviewform, Offenheit und Auswertungslogik
+      wählen und einen Fahrplan als A4-PDF bekommen, dazu eine Schritt-für-Schritt-Tour durch jellyqda.
+      Grundlagen mit Schaubildern: Mayring, Kuckartz, Meuser & Nagel, Gütekriterien, Datenschutz.'
+    buttons:
+    - text: Zur Assistenz
+      href: https://thedivingshellyfish.github.io/jellyqda-assistant/de/
+      primary: true
+  - id: converter
+    logo: /assets/family/converter.svg
+    title: 'Converter: Projekt aus anderer QDA-Software mitnehmen'
+    text: Wandelt einen REFI-QDA-Export (<code>.qdpx</code>) aus QualCoder, MAXQDA, ATLAS.ti, NVivo und
+      anderen in eine jellyqda-Projektdatei um – mit Transkripten, Codebaum, Codings, Memos, Variablen
+      und Fällen. Was sich nicht übertragen lässt, nennt der Converter beim Namen. Nichts wird hochgeladen,
+      echte Interviews sind also kein Problem.
+    buttons:
+    - text: Zum Converter
+      href: https://thedivingshellyfish.github.io/jellyqda-converter/de/
+      primary: true
+    note: Getestet mit Exporten aus jellyqda und QualCoder; MAXQDA, ATLAS.ti und NVivo noch nicht mit
+      echten Dateien – <a href="https://github.com/thedivingshellyfish/jellyqda-converter/issues">Rückmeldungen</a>
+      helfen sehr.
+  - id: driftplay
+    logo: /assets/family/drift-and-play.svg
+    title: 'jellyqda drift & play: jellyqda spielerisch lernen'
+    text: 'Ein Lernspiel über jellyqda selbst: 46 Lektionen in einfacher Sprache, von Git, R, SQL und
+      Shiny bis zu jeder einzelnen Datei von jellyqda – mit Quiz, Laboren, einer echten R-Konsole im Browser
+      und über 240 Quallen zum Aufziehen.'
+    buttons:
+    - text: Abtauchen
+      href: https://thedivingshellyfish.github.io/jellyqda-drift-and-play/de/
+      primary: true
+    - text: Quellcode auf GitHub
+      href: https://github.com/thedivingshellyfish/jellyqda-drift-and-play
+    note: 'PS: Die kleine Qualle, die beim Dark Mode abtaucht, wohnt auch dort.'
+install:
+  title: jellyqda installieren – Schritt für Schritt
+  text: 'Drei kostenlose Programme: R, RStudio (empfohlen) und jellyqda. Wähl dein System – alle Befehle
+    haben einen Kopier-Knopf.'
+  close: Schließen
+  os_label: Betriebssystem
+  systems:
+  - id: linux
+    name: Linux
+    distro_label: Linux-Distribution
+    distros:
+    - id: debian
+      name: Debian
+      steps:
+      - title: R und die Systembibliotheken installieren
+        parts:
+        - p: Im Terminal. Die Bibliotheken braucht R einmalig für den PDF- und Word-Import.
+        - cmd: apt_libs
+        - p: 'Debian 12 bringt R 4.2 mit – das reicht. Neuestes R: <a href="https://cloud.r-project.org/bin/linux/debian/">CRAN
+            für Debian</a>.'
+      - title: RStudio installieren (empfohlen)
+        parts:
+        - p: 'Lade die <code>.deb</code>-Datei von <a href="https://docs.posit.co/ide/user/download.html">posit.co</a>
+            herunter, dann im Ordner mit dem Download:'
+        - cmd: apt_rstudio
+    - id: ubuntu
+      name: Ubuntu
+      steps:
+      - title: R und die Systembibliotheken installieren
+        parts:
+        - p: Im Terminal. Die Bibliotheken braucht R einmalig für den PDF- und Word-Import.
+        - cmd: apt_libs
+        - p: 'Ab Ubuntu 22.04 ist R 4.1 oder neuer dabei. Neuestes R: das <a href="https://cloud.r-project.org/bin/linux/ubuntu/">CRAN-Repository
+            für Ubuntu</a> einbinden.'
+      - title: RStudio installieren (empfohlen)
+        parts:
+        - p: 'Lade die <code>.deb</code>-Datei von <a href="https://docs.posit.co/ide/user/download.html">posit.co</a>
+            herunter, dann im Ordner mit dem Download:'
+        - cmd: apt_rstudio
+    - id: popos
+      name: Pop!_OS
+      steps:
+      - title: R und die Systembibliotheken installieren
+        parts:
+        - p: 'Pop!_OS basiert auf Ubuntu, die Ubuntu-Pakete passen also. Im Terminal:'
+        - cmd: apt_libs
+      - title: RStudio installieren (empfohlen)
+        parts:
+        - p: 'Lade die <code>.deb</code>-Datei für Ubuntu von <a href="https://docs.posit.co/ide/user/download.html">posit.co</a>
+            herunter, dann im Ordner mit dem Download:'
+        - cmd: apt_rstudio
+    - id: opensuse
+      name: openSUSE
+      steps:
+      - title: R und die Systembibliotheken installieren
+        parts:
+        - p: Im Terminal. Die Bibliotheken braucht R einmalig für den PDF- und Word-Import.
+        - cmd: zypper_libs
+        - p: 'Neuestes R: <a href="https://cloud.r-project.org/bin/linux/suse/">CRAN für openSUSE</a>.'
+      - title: RStudio installieren (empfohlen)
+        parts:
+        - p: 'Lade die <code>.rpm</code>-Datei von <a href="https://docs.posit.co/ide/user/download.html">posit.co</a>
+            herunter, dann:'
+        - cmd: zypper_rstudio
+        - p: 'Optional: jellyqda läuft auch mit R im Terminal – <code>qda_app()</code> öffnet sich im
+            Browser.'
+    - id: fedora
+      name: Fedora
+      steps:
+      - title: R und die Systembibliotheken installieren
+        parts:
+        - p: Im Terminal. Die Bibliotheken braucht R einmalig für den PDF- und Word-Import.
+        - cmd: dnf_libs
+      - title: RStudio installieren (empfohlen)
+        parts:
+        - p: 'RStudio ist in den Fedora-Paketquellen:'
+        - cmd: dnf_rstudio
+    - id: arch
+      name: Arch Linux
+      steps:
+      - title: R und die Systembibliotheken installieren
+        parts:
+        - p: Im Terminal. Die Bibliotheken braucht R einmalig für den PDF- und Word-Import.
+        - cmd: pacman_libs
+        - p: 'Unter Arch werden R-Pakete aus dem Quellcode gebaut: Die erste Installation von jellyqda
+            dauert eine Weile (etwa 15–30 Minuten).'
+      - title: RStudio installieren (empfohlen)
+        parts:
+        - p: 'Aus dem AUR, z. B. mit dem AUR-Helfer <code>yay</code>:'
+        - cmd: yay_rstudio
+        - p: 'Optional: jellyqda läuft auch mit R im Terminal – <code>qda_app()</code> öffnet sich im
+            Browser.'
+    - id: nixos
+      name: NixOS
+      steps:
+      - title: R und RStudio in die Konfiguration eintragen
+        parts:
+        - p: 'Unter NixOS kommen die R-Pakete fertig aus nixpkgs – nichts zu kompilieren, keine fehlenden
+            Bibliotheken. Trag RStudio mit den Paketen von jellyqda in <code>/etc/nixos/configuration.nix</code>
+            ein:'
+        - cmd: nixos_config
+        - p: 'Ohne RStudio: <code>rWrapper</code> statt <code>rstudioWrapper</code>, gleiche Liste.'
+      - title: Aktivieren
+        parts:
+        - p: 'Konfiguration anwenden; danach ist RStudio im App-Menü:'
+        - cmd: nixos_rebuild
+  - id: macos
+    name: macOS
+    video:
+      href: /assets/video/jellyqda-install-macos-de.mp4
+      poster: /assets/video/jellyqda-install-macos-de.jpg
+      text: Lieber zuschauen? Video-Anleitung für macOS
+      note: 2 Min., ohne Ton – zeigt dieselben Schritte wie unten.
+    steps:
+    - title: R installieren
+      parts:
+      - p: 'Lade R von <a href="https://cloud.r-project.org/bin/macosx/">CRAN</a>: das <b>arm64</b>-Paket
+          für Apple Silicon (M1 und neuer), das <b>x86_64</b>-Paket für Intel-Macs. Doppelklick auf die
+          <code>.pkg</code>. Oder mit <a href="https://brew.sh">Homebrew</a>:'
+      - cmd: brew_r
+      - p: 'Kein Xcode nötig: CRAN hat fertige Pakete für macOS, PDF-Import inklusive.'
+    - title: RStudio installieren (empfohlen)
+      parts:
+      - p: 'Lade die <code>.dmg</code> von <a href="https://docs.posit.co/ide/user/download.html">posit.co</a>
+          und zieh RStudio in <i>Programme</i>. Oder:'
+      - cmd: brew_rstudio
+  - id: windows
+    name: Windows
+    video:
+      href: /assets/video/jellyqda-install-windows-de.mp4
+      poster: /assets/video/jellyqda-install-windows-de.jpg
+      text: Lieber zuschauen? Video-Anleitung für Windows
+      note: 2 Min., ohne Ton – zeigt dieselben Schritte wie unten.
+    steps:
+    - title: R installieren
+      parts:
+      - p: 'Lade den Installer von <a href="https://cloud.r-project.org/bin/windows/base/">CRAN (R for
+          Windows)</a> und führ ihn mit den Standard-Einstellungen aus. Oder in der PowerShell:'
+      - cmd: winget_r
+      - p: 'Rtools brauchst du nicht: CRAN hat fertige Pakete für Windows.'
+    - title: RStudio installieren (empfohlen)
+      parts:
+      - p: 'Installer von <a href="https://docs.posit.co/ide/user/download.html">posit.co</a>, oder in
+          der PowerShell:'
+      - cmd: winget_rstudio
+  - id: freebsd
+    name: FreeBSD
+    steps:
+    - title: R und die Systembibliotheken installieren
+      parts:
+      - p: Im Terminal. Die Bibliotheken braucht R einmalig für den PDF- und Word-Import.
+      - cmd: pkg_libs
+      - p: Unter FreeBSD werden R-Pakete aus dem Quellcode gebaut; die erste Installation dauert eine
+          Weile.
+    - title: R im Terminal nutzen
+      parts:
+      - p: 'RStudio Desktop gibt es für FreeBSD nicht – kein Problem: Starte <code>R</code> im Terminal,
+          die App von jellyqda öffnet sich im Browser.'
+      - cmd: freebsd_start_r
+  common:
+  - title: jellyqda installieren
+    parts:
+    - p: Öffne RStudio (oder tippe <code>R</code> im Terminal) und kopier diese Zeile in die Konsole.
+        Das Skript installiert alle R-Pakete, prüft die Installation und nennt dir den passenden Befehl,
+        falls eine Systembibliothek fehlt.
+    - cmd: install_script
+    - p: 'Auf Ubuntu, Debian, Pop!_OS und Mint nimmt das Skript fertige Linux-Pakete vom Posit Package
+        Manager, dann muss nichts kompiliert werden – das geht viel schneller. Oder ohne Skript, mit fertigen
+        Paketen für Windows und macOS von <a href="https://thedivingshellyfish.r-universe.dev">r-universe</a>
+        (unter Linux nach den Systembibliotheken oben):'
+    - cmd: r_universe
+  - title: Projekt anlegen und App starten
+    parts:
+    - p: Das Projekt ist eine Datei. Die App öffnet sich im Browser; mit <kbd>Esc</kbd> in der Konsole
+        beendest du sie – alles ist sofort gespeichert.
+    - cmd: start_app
+  hint: Erst mal umschauen? Probier die <a href="https://thedivingshellyfish.github.io/jellyqda-demo/?lang=de">Live-Demo</a>,
+    ganz ohne Installation (sie läuft in deinem Browser; der erste Start dauert ein, zwei Minuten). Noch
+    kein Material? <code>qda_import(system.file("extdata", "interview_01.txt", package = "jellyqda"))</code>.
+    Rechner ohne Internet? Das <a href="https://github.com/thedivingshellyfish/jellyqda/releases">Release-ZIP</a>
+    installiert auch offline. Hängt es irgendwo? <a href="/wiki/de/Hilfe-bei-Problemen.html">Problemlösungen</a>
+    oder <a href="https://github.com/thedivingshellyfish/jellyqda/issues">schreib ein Issue</a>.
+about:
+  eyebrow: Hinter jellyqda
+  title: Warum ich jellyqda baue
+  text: Ich schreibe gerade meine Masterarbeit und habe kein QDA-Werkzeug gefunden, das zu meinen Bedürfnissen
+    passt. Die Idee eines R-basierten Werkzeugs, inspiriert von <a href="https://cran.r-project.org/package=RQDA">RQDA</a>,
+    hat mich nicht mehr losgelassen – daraus ist jellyqda geworden.
+  values:
+  - title: Digitale Selbstständigkeit
+    text: Interviews sind sensibel. jellyqda läuft vollständig auf dem eigenen Rechner – ohne Cloud, ohne
+      Konto, ohne Lizenzkosten.
+  - title: Echte Plattformunabhängigkeit
+    text: Dank R läuft es auf Linux, BSD und anderen Unix-Systemen, macOS und Windows.
+  - title: Didaktik
+    text: Qualitative Forschung verdient offene, nachvollziehbare Werkzeuge, die beim Lernen helfen –
+      vom Kodierleitfaden bis zum Protokoll jedes Schritts.
+  - title: Programmieren lernen
+    text: Mit jellyqda lerne ich programmieren und will den Code wirklich verstehen – daraus ist drift
+      & play entstanden.
+  cards:
+  - title: 🤖 Mit KI-Unterstützung entwickelt – offen gesagt
+    text:
+    - jellyqda entsteht mit <b>Claude</b> (Anthropic) und <b>Mistral Vibe</b>. Ideen, Anforderungen und
+      Entscheidungen kommen von mir; ich lese und teste jede Änderung, und jedes Mal laufen über 160 automatische
+      Tests. Commits, an denen Claude mitgeschrieben hat, sind in der Historie gekennzeichnet; frühere
+      Versionen und die Arbeit mit Vibi sind noch nicht einzeln markiert – ab jetzt wird jeder KI-Beitrag
+      genannt. <a href="https://github.com/thedivingshellyfish/jellyqda/blob/main/README.de.md#wie-jellyqda-entstanden-ist">Mehr
+      in der README</a>.
+    button:
+      text: KI, Souveränität & Verantwortung
+      href: /de/ethik/
+      icon: arrow
+  - class: thanks
+    title: 💜 Danke, Klaus & Vibi
+    text:
+    - 'An meine Mitentwickler:innen des Monats: <b>Claude</b> – liebevoll <i>Klaus</i> – fürs unermüdliche
+      Mitdenken, für Tests und Geduld, und <b>Vibe</b> – kurz <i>Vibi</i> – für Tempo und frische Ideen.
+      Ohne euch wäre jellyqda heute nicht da, wo es ist – und ich hätte viel weniger gelernt. 🪼'

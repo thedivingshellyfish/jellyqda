@@ -1,0 +1,19 @@
+{{- /* The start page (/ and /de/). Its texts live in data/home/<language>.yaml,
+     the install commands (the same on both pages) in data/install.yaml;
+     content/<language>/_index.md only holds title, description and the link
+     preview. Sections: announcement (website/announcements/), hero, facts,
+     feature gallery, script, tools, install guide, about. Behaviour:
+     assets/gallery.js, assets/install.js; looks: scss/gallery.scss,
+     scss/install.scss and style.scss. */ -}}
+{{ define "page" }}
+{{- $d := index site.Data.home site.Language.Lang -}}
+  <div class="wrap">
+{{ partial "home/announcement.html" . }}
+{{ partial "home/hero.html" $d }}
+  </div>
+{{ partial "home/gallery.html" $d }}
+{{ partial "home/script.html" $d }}
+{{ partial "home/tools.html" $d }}
+{{ partial "home/install.html" $d }}
+{{ partial "home/about.html" $d }}
+{{- end }}

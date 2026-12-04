@@ -1,16 +1,22 @@
 {{- /* <head> of every page built by Hugo. Front matter: title, description,
      css (extra style sheets, e.g. [legal]), noindex (true: left out of
-     search engines), og (link preview card: image under assets/og/, alt). */ -}}
+     search engines), og (link preview card: image under assets/og/, alt, title if it should
+     differ from the page title). The start page also gets the web app
+     manifest and the schema.org description (jsonld.html). */ -}}
 {{- $abs := site.Params.siteURL -}}
 {{- $self := printf "%s%s" $abs (strings.TrimPrefix "/" .RelPermalink) -}}
 <meta charset="utf-8">
 {{ hugo.Generator }}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{{ .Title }} · {{ site.Title }}</title>
+<title>{{ if .IsHome }}{{ .Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
 <link rel="icon" href="{{ "jellyqda-logo.svg" | relURL }}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
+{{ if .IsHome }}<link rel="manifest" href="{{ "manifest.webmanifest" | relURL }}">
+{{ end -}}
 <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f141c" media="(prefers-color-scheme: dark)">
+{{ if .IsHome }}<meta name="claude:viewport-fit-sides" content="cover">
+{{ end -}}
 {{ with .Description }}<meta name="description" content="{{ . }}">
 {{ end -}}
 {{ if .Params.noindex }}<meta name="robots" content="noindex, follow">
@@ -26,7 +32,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ site.Title }}">
 <meta property="og:url" content="{{ $self }}">
-<meta property="og:title" content="{{ $.Title }} · {{ site.Title }}">
+<meta property="og:title" content="{{ .title | default (printf "%s · %s" $.Title site.Title) }}">
 <meta property="og:description" content="{{ $.Description }}">
 <meta property="og:image" content="{{ $abs }}assets/og/{{ .image }}">
 <meta property="og:image:width" content="1200">
@@ -37,6 +43,7 @@
 <meta name="twitter:card" content="summary_large_image">
 {{ end -}}
 {{ end -}}
+{{ if .IsHome }}{{ partial "jsonld.html" . }}{{ end -}}
 {{ partial "css.html" (dict "name" "style") }}
 {{ range .Params.css }}{{ partial "css.html" (dict "name" .) }}
 {{ end -}}

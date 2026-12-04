@@ -1,6 +1,6 @@
-/* jellyqda landing page :: gallery.css -- the feature gallery ("jellyqda at a
+/* jellyqda start page :: gallery.scss -- the feature gallery ("jellyqda at a
    glance", section #overview / #ueberblick). Uses the colour tokens of
-   style.css. Behaviour: gallery.js.
+   style.scss. Behaviour: assets/gallery.js. Built into assets/gallery.css.
    Layout: buttons per feature in four groups (.gnav), below them one card per
    feature in a horizontally scrolling track (.gtrack, scroll snap) with
    arrows on both sides. On phones the card stacks screenshot over text. */

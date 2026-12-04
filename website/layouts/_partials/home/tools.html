@@ -1,0 +1,31 @@
+{{- /* The jellyqda family: live demo, assistant, converter and drift & play as
+     four cards that lead straight to each tool (all run in the browser).
+     The ids demo/assistant/converter/driftplay keep old links working.
+     Look: .toolgrid / .tool in scss/_sections.scss; copy button: main.js. */ -}}
+{{- $t := .tools -}}
+  <section id="tools">
+    <div class="wrap">
+      <div class="sechead">
+        <h2>{{ $t.title | safeHTML }}</h2>
+        <p>{{ $t.text | safeHTML }}</p>
+      </div>
+      <div class="toolgrid">
+{{- range $t.cards }}
+        <article class="tool" id="{{ .id }}">
+          <img class="toollogo" src="{{ .logo | relURL }}" alt="" width="40" height="40">
+          <div>
+            <h3>{{ .title | safeHTML }}</h3>
+            <p>{{ .text | safeHTML }}</p>
+            <div class="toolbtns">{{ range .buttons }}{{ partial "home/button.html" . }}{{ end }}</div>
+{{- with .note }}
+            <p class="toolnote">{{ . | safeHTML }}</p>
+{{- end }}
+{{- with .install }}
+            <div class="install mini"><pre id="ruline" aria-label="{{ .label }}">{{ site.Data.install.r_universe }}</pre><button class="copy" type="button" data-target="ruline" data-copy="{{ T "copy" }}" data-copied="{{ T "copied" }}">{{ partial "icon.html" "copy" }}<span>{{ T "copy" }}</span></button></div>
+{{- end }}
+          </div>
+        </article>
+{{- end }}
+      </div>
+    </div>
+  </section>
