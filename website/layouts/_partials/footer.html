@@ -11,7 +11,7 @@
 <footer>
   <div class="wrap foot">
     <div>
-      <a class="brand" href="{{ "" | relLangURL }}">jellyqda</a>
+      <a class="brand" href="{{ if $page.IsHome }}#top{{ else }}{{ "" | relLangURL }}{{ end }}">jellyqda</a>
       <p>{{ T "foot_blurb" | safeHTML }} <a href="https://doi.org/{{ $p.doi }}">{{ $p.doi }}</a>.</p>
     </div>
 {{- range site.Data.footer }}

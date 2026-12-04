@@ -26,14 +26,27 @@
   * **Privacy policy (EN/DE):** drift & play no longer loads webR and
     sql.js from jsDelivr / cdnjs, so the "exception" section now says that
     no page of the family loads anything from other servers.
+  * **Website on Hugo, step 3: the start page.** The start page (EN/DE) is
+    built by Hugo from data: all its texts are in
+    `website/data/home/{en,de}.yaml` (hero, facts, the 18 gallery cards,
+    script, tools, install guide, about), the install commands once in
+    `website/data/install.yaml` for both languages; gallery and install
+    styles are SCSS. The page body is pixel-identical (light and dark,
+    4 widths), the gallery, install tabs, copy buttons and video pop-up
+    behave as before. Visible changes: the start page now has the common
+    menu with 8 items and the common footer ("Code maps"), and the "new"
+    badge in the gallery buttons has the same spacing everywhere. The
+    announcement box above the hero is now built by Hugo
+    (`website/announcements/` stays the place to write it);
+    `dev/announce/build_announcement.py` is gone. Every page of `website/`
+    is on Hugo now.
   * **Website on Hugo, step 2: ethics and "Join the bloom".** Both pages
     (EN/DE) are now Markdown with building blocks (`website/content/`,
     listed in `website/README.md`), their styles SCSS; text, look and the
     share/badge script are unchanged (page body pixel-identical, light and
     dark, 4 widths). Both now have the common menu with "Code maps". The
     code map takes its menu and footer from the built code maps overview
-    instead of copying them out of the ethics page. Only the start page is
-    still hand-written HTML.
+    instead of copying them out of the ethics page.
   * **Website on Hugo, step 1: legal notice and code maps.** The legal
     notice & privacy policy (EN/DE) is now Markdown (`website/content/`),
     built by Hugo with Dart Sass; the styles are SCSS in

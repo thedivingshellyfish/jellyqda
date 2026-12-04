@@ -1,9 +1,9 @@
 # jellyqda website, built with Hugo (https://gohugo.io), see website/README.md.
 #
 # Migration in steps: pages already on Hugo come from content/ + layouts/
-# (so far: legal notice, code maps overview); every other file in website/
-# is still copied as it is (mount "." -> static below). When a page moves to
-# Hugo, its old index.html is deleted.
+# (so far: start page, legal notice, code maps, ethics, join the bloom);
+# every other file in website/ is still copied as it is (mount "." -> static
+# below). When a page moves to Hugo, its old index.html is deleted.
 
 # baseURL "/" + relativeURLs: every link is written relative ("../join/"),
 # as in the hand-written pages, so the site works under /jellyqda/ on
@@ -13,8 +13,8 @@ baseURL = "/"
 relativeURLs = true
 title = "jellyqda"
 disableDefaultLanguageRedirect = true   # no /en/ -> / redirect page
-disableKinds = ["home", "taxonomy", "term", "rss", "sitemap", "robotstxt", "404"]
-# home: still website/index.html; sitemap.xml: still by hand (step 5)
+disableKinds = ["taxonomy", "term", "rss", "sitemap", "robotstxt", "404"]
+# sitemap.xml: still by hand (step 5)
 enableRobotsTXT = false
 timeZone = "Europe/Berlin"
 
@@ -162,4 +162,5 @@ defaultContentLanguageInSubdir = false
   excludeFiles = [
     "hugo.toml", "README.md", "content", "layouts", "data", "i18n",
     "assets/scss", "resources", "public", ".hugo_build.lock",
+    "announcements",               # read by the start page (layouts/_partials/home/announcement.html)
   ]

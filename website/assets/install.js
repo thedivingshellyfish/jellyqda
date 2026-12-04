@@ -1,6 +1,6 @@
-// jellyqda landing page :: install.js -- the install guide per operating
-// system (section #install). Shared by /index.html and /de/index.html;
-// styles: install.css.
+// jellyqda start page :: install.js -- the install guide per operating
+// system (section #install). Shared by / and /de/ (layouts/_partials/home/
+// install.html, commands in data/install.yaml); styles: scss/install.scss.
 //   * tabs for the system (Linux, macOS, Windows, FreeBSD) and, for Linux,
 //     the distribution; arrow keys move between tabs (WAI-ARIA tabs pattern)
 //   * preselects the visitor's system from the browser (best guess; Linux

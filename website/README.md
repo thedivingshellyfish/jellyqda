@@ -8,15 +8,15 @@ The site is moving to Hugo **page by page**, without changing its look.
 Pages already on Hugo are Markdown in `content/`; every other file in this
 folder is still copied as it is (see the `static` mount in `hugo.toml`).
 
-| On Hugo | Markdown |
+| On Hugo | Text |
 |---|---|
+| Start page | `data/home/en.yaml`, `data/home/de.yaml` (all texts), `data/install.yaml` (install commands, shared), `announcements/update-{en,de}.md` (box above the hero) |
 | Legal notice & privacy | `content/en/impressum.md`, `content/de/impressum.md` (German binding) |
 | Code maps (overview) | `content/en/maps/`, `content/de/karten/` (one `.md` per map) |
 | AI & ethics | `content/en/ethics.md`, `content/de/ethik.md` |
 | Join the bloom | `content/en/join.md`, `content/de/mitmachen.md` (badges: `data/badges.yaml`) |
 
-Still hand-written HTML: the start page (`index.html`, `de/index.html`).
-The wiki and the code map are built by their own scripts (`dev/wiki/`,
+All pages of this folder are on Hugo now. The wiki and the code map are built by their own scripts (`dev/wiki/`,
 `dev/depmap/`); the code map takes its menu and footer from the built
 code maps overview.
 
@@ -25,16 +25,32 @@ code maps overview.
 ```
 hugo.toml          languages, main menu (one list for every page), folders
 content/{en,de}/   page text (Markdown)
-data/project.yaml  repository, DOI, e-mail, postal address
+data/project.yaml  repository, DOI, e-mail, postal address, version (cite.version)
 data/footer.yaml   the four footer columns
+data/home/         texts of the start page, one file per language
+data/install.yaml  install commands of the start page (both languages)
+announcements/     box above the hero of the start page (Markdown, empty = no box)
 i18n/{en,de}.toml  short texts of header and footer
 layouts/           page frame (baseof.html), page types, _partials/, _shortcodes/
-assets/scss/       styles -> /assets/style.css (every page), legal, maps, ethics, join .css
+assets/scss/       styles -> /assets/style.css (every page), gallery, install, legal, maps, ethics, join .css
 assets/            everything else (JS, images, old CSS): copied unchanged
 ```
 
-**A new menu item** is one entry in `hugo.toml` (English and German). The
-pages not on Hugo yet still have their own copy of the menu.
+**A new menu item** is one entry in `hugo.toml` (English and German).
+
+**The start page** (`layouts/home.html`, parts in `layouts/_partials/home/`)
+is built from data instead of Markdown, because it is mostly cards:
+
+- `data/home/<language>.yaml`: hero, facts, the feature gallery
+  (`overview.groups` → `features`: one card each, numbered automatically;
+  `new: true` marks the button, `since: "0.9"` the card), script example,
+  tools, install guide, about. Text fields may contain inline HTML
+  (`<code>`, `<b>`, `<a href="/wiki/…">`); links starting with `/` are made
+  relative by Hugo. Change both languages together.
+- `data/install.yaml`: every command of the install guide once; a step
+  refers to it with `cmd: apt_libs`. The two pages can no longer drift apart.
+- Screenshots of the gallery: file name in `img:`, taken from `/img/`
+  (German page: `/img/de/`), copied there from `docs/screenshots/` by CI.
 
 **Building blocks** for Markdown (`layouts/_shortcodes/`):
 

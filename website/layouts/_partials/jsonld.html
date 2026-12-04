@@ -1,0 +1,31 @@
+{{- /* What jellyqda is, for search engines (schema.org), on the start page.
+     Version: data/project.yaml (cite.version, keep in sync with DESCRIPTION);
+     description and subcategory: front matter jsonld of content/<language>/_index.md. */ -}}
+{{- $p := site.Data.project -}}
+{{- $abs := site.Params.siteURL -}}
+{{- $self := printf "%s%s" $abs (strings.TrimPrefix "/" .RelPermalink) -}}
+{{- $doi := printf "https://doi.org/%s" $p.doi -}}
+{{- $ld := dict
+  "@context" "https://schema.org"
+  "@type" "SoftwareApplication"
+  "name" "jellyqda"
+  "softwareVersion" (string $p.cite.version)
+  "description" .Params.jsonld.description
+  "url" $self
+  "inLanguage" (slice "en" "de")
+  "applicationCategory" "EducationalApplication"
+  "applicationSubCategory" .Params.jsonld.subcategory
+  "operatingSystem" "Windows, macOS, Linux, FreeBSD"
+  "softwareRequirements" "R (>= 4.0.0)"
+  "license" "https://opensource.org/licenses/MIT"
+  "isAccessibleForFree" true
+  "offers" (dict "@type" "Offer" "price" "0" "priceCurrency" "EUR")
+  "author" (dict "@type" "Person" "name" "Shelly Pröhl")
+  "image" (printf "%sassets/og/%s" $abs .Params.og.image)
+  "identifier" $doi
+  "sameAs" (slice $p.repo $doi)
+-}}
+<!-- what jellyqda is, for search engines (schema.org) -->
+<script type="application/ld+json">
+{{ jsonify (dict "indent" "  " "noHTMLEscape" true) $ld | safeJS }}
+</script>

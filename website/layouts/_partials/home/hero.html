@@ -1,0 +1,30 @@
+{{- /* Hero (title, install line, buttons, screenshot) and the four facts. */ -}}
+{{- $h := .hero -}}
+    <div class="hero">
+      <div>
+        <p class="eyebrow">{{ $h.eyebrow | safeHTML }}</p>
+        <h1>{{ $h.title | safeHTML }}</h1>
+        <p class="lede">{{ $h.lede | safeHTML }}</p>
+        <div class="install">
+          <pre id="installline"><span class="p">&gt; </span>{{ site.Data.install.r_universe }}</pre>
+          <button class="copy" id="copyBtn" type="button" data-target="installline" data-copy="{{ T "copy" }}" data-copied="{{ T "copied" }}">{{ partial "icon.html" "copy" }}<span>{{ T "copy" }}</span></button>
+        </div>
+        <p class="small">{{ $h.note | safeHTML }}</p>
+        <div class="ctas">
+{{- range $h.buttons }}
+          {{ partial "home/button.html" . }}
+{{- end }}
+        </div>
+      </div>
+      <div class="window" aria-label="{{ $h.window.label }}">
+        <div class="bar"><i></i><i></i><i></i><span>{{ $h.window.bar }}</span></div>
+        <img class="shot-light" src="{{ $h.window.light.src | relURL }}" alt="{{ $h.window.light.alt }}" width="1600" height="1000">
+        <img class="shot-dark" src="{{ $h.window.dark.src | relURL }}" alt="{{ $h.window.dark.alt }}" width="1600" height="1000" loading="lazy">
+      </div>
+    </div>
+
+    <div class="facts">
+{{- range .facts }}
+      <div class="fact">{{ partial "icon.html" .icon }}<div><b>{{ .title | safeHTML }}</b><span>{{ .text | safeHTML }}</span></div></div>
+{{- end }}
+    </div>

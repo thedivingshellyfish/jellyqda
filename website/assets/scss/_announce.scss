@@ -1,5 +1,5 @@
 /* announcement box above the hero (only when website/announcements/update-{en,de}.md
-   has text; inserted at build time by dev/announce/build_announcement.py) */
+   has text; built by Hugo: layouts/_partials/home/announcement.html) */
 .announce { margin: 28px 0 -36px; display: flex; gap: 14px; align-items: flex-start; background: var(--surface);
   border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: var(--r); padding: 14px 18px;
   box-shadow: var(--shadow); font-size: .95rem; color: var(--ink); }

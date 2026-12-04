@@ -1,0 +1,46 @@
+{{- /* "jellyqda at a glance": feature buttons in groups and one card per
+     feature (data: overview.groups[].features[]). Card ids are "g-" + id;
+     screenshots come from img/ (German page: img/de/). */ -}}
+{{- $o := .overview -}}
+{{- $imgdir := cond (eq site.Language.Lang "de") "/img/de/" "/img/" -}}
+{{- $all := slice -}}
+{{- range $o.groups }}{{ range .features }}{{ $all = $all | append . }}{{ end }}{{ end -}}
+{{- $total := len $all -}}
+  <section id="{{ $o.id }}">
+{{- range $o.anchors }}
+    <span id="{{ . }}" class="anchor" aria-hidden="true"></span>
+{{- end }}
+    <div class="wrap">
+      <div class="sechead">
+        <h2>{{ $o.title | safeHTML }}</h2>
+        <p>{{ $o.text | safeHTML }}</p>
+      </div>
+      <nav class="gnav" aria-label="{{ $o.nav_label }}">
+{{- range $o.groups }}
+        <div class="ggroup"><span>{{ .name | safeHTML }}</span>
+{{- range .features -}}
+<button type="button" data-go="g-{{ .id }}" aria-controls="g-{{ .id }}">{{ .button | safeHTML }}{{ if .new }} <i class="gnew">{{ T "gallery_new" }}</i>{{ end }}</button>
+{{- end -}}
+</div>
+{{- end }}
+      </nav>
+      <div class="gallery" role="region" aria-roledescription="carousel" aria-label="{{ $o.label }}">
+        <button type="button" class="garrow gprev" aria-label="{{ $o.prev }}">{{ partial "icon.html" "prev" }}</button>
+        <div class="gtrack" tabindex="0">
+{{- range $i, $f := $all }}
+{{- $n := add $i 1 }}
+        <article class="gcard" id="g-{{ $f.id }}" aria-roledescription="slide" aria-label="{{ T "gallery_slide" (dict "n" $n "total" $total "title" $f.title) }}">
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="{{ printf "%s%s" $imgdir $f.img | relURL }}" alt="{{ $f.title }}" loading="lazy"></div>
+          <div class="gtext">
+            <p class="gnum">{{ printf "%02d / %02d" $n $total }} {{ with $f.since }}<span class="gver">{{ T "gallery_since" . }}</span>{{ end }}</p>
+            <h3>{{ $f.title }}</h3>
+            <p>{{ $f.text | safeHTML }}</p>
+            <a href="{{ $f.wiki | relURL }}">{{ T "gallery_wiki" }}</a>
+          </div>
+        </article>
+{{- end }}
+        </div>
+        <button type="button" class="garrow gnext" aria-label="{{ $o.next }}">{{ partial "icon.html" "next" }}</button>
+      </div>
+    </div>
+  </section>

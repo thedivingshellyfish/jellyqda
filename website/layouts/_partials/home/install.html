@@ -1,0 +1,47 @@
+{{- /* Install guide per operating system (data: install.systems; Linux has one
+     tab per distribution). Each step is a title plus parts: p (a paragraph,
+     HTML) or cmd (a key in data/install.yaml, shown with a copy button).
+     Behaviour: assets/install.js (tabs, preselects the visitor's system,
+     copy buttons, video pop-up); look: scss/install.scss. Without JavaScript
+     all systems are shown one below the other. */ -}}
+{{- $in := .install -}}
+{{- /* data-poster is read by install.js, Hugo does not make it relative: do it here */ -}}
+{{- $up := strings.Repeat (strings.Count "/" (strings.TrimPrefix "/" page.RelPermalink)) "../" -}}
+  <section id="install" class="installer" data-close="{{ $in.close }}" data-copy="{{ T "copy" }}" data-copied="{{ T "copied" }}">
+    <div class="wrap">
+      <div class="sechead">
+        <h2>{{ $in.title | safeHTML }}</h2>
+        <p>{{ $in.text | safeHTML }}</p>
+      </div>
+      <div class="ostabs" role="tablist" aria-label="{{ $in.os_label }}">
+{{- range $in.systems }}
+        <button type="button" role="tab" id="tab-{{ .id }}" aria-controls="os-{{ .id }}" data-os="{{ .id }}">{{ .name }}</button>
+{{- end }}
+      </div>
+{{- range $in.systems }}
+      <div class="ospanel" id="os-{{ .id }}" role="tabpanel" aria-labelledby="tab-{{ .id }}" data-os="{{ .id }}">
+{{- if .distros }}
+        <div class="distrotabs" role="tablist" aria-label="{{ .distro_label }}">
+{{- range .distros }}
+          <button type="button" role="tab" id="tab-{{ .id }}" aria-controls="d-{{ .id }}" data-distro="{{ .id }}">{{ .name }}</button>
+{{- end }}
+        </div>
+{{- range .distros }}
+        <div class="distro" id="d-{{ .id }}" role="tabpanel" aria-labelledby="tab-{{ .id }}" data-distro="{{ .id }}">
+          <h3 class="nojs-title">{{ .name }}</h3>
+{{ partial "home/steps.html" (dict "steps" .steps) }}
+        </div>
+{{- end }}
+{{- else }}
+        <h3 class="nojs-title">{{ .name }}</h3>
+{{- with .video }}
+        <p class="vidlink"><a class="vidbtn" href="{{ .href | relURL }}" data-poster="{{ $up }}{{ strings.TrimPrefix "/" .poster }}">{{ partial "icon.html" "play" }}{{ .text }}</a> <span>{{ .note | safeHTML }}</span></p>
+{{- end }}
+{{ partial "home/steps.html" (dict "steps" .steps) }}
+{{- end }}
+      </div>
+{{- end }}
+{{ partial "home/steps.html" (dict "steps" $in.common "class" "common") }}
+      <p class="hint">{{ $in.hint | safeHTML }}</p>
+    </div>
+  </section>

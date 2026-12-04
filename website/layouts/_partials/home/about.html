@@ -1,0 +1,18 @@
+{{- /* Behind jellyqda: motivation, values, AI transparency, thanks (same as the
+     README section). */ -}}
+{{- $a := .about -}}
+  <section id="about">
+    <div class="wrap about">
+      <div>
+        <p class="eyebrow">{{ $a.eyebrow | safeHTML }}</p>
+        <h2>{{ $a.title | safeHTML }}</h2>
+        <p>{{ $a.text | safeHTML }}</p>
+        <ul class="values">{{ range $a.values }}<li><b>{{ .title | safeHTML }}</b><span>{{ .text | safeHTML }}</span></li>{{ end }}</ul>
+      </div>
+      <div class="aboutcards">
+{{- range $a.cards }}
+        <div class="aboutcard{{ with .class }} {{ . }}{{ end }}"><h3>{{ .title | safeHTML }}</h3>{{ range .text }}<p>{{ . | safeHTML }}</p>{{ end }}{{ with .button }}<p class="aboutbtn">{{ partial "home/button.html" . }}</p>{{ end }}</div>
+{{- end }}
+      </div>
+    </div>
+  </section>

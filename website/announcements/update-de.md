@@ -2,8 +2,8 @@
 Ankündigung über dem Hero der deutschen Startseite (/jellyqda/de/).
 
 Den Text unter diesen Kommentar in Markdown schreiben. Beim Bauen der
-Website (bei jedem Push auf main) prüft dev/announce/build_announcement.py
-diese Datei: Steht außerhalb dieses Kommentars Text, erscheint er als Kasten
+Website (bei jedem Push auf main) prüft Hugo diese Datei
+(website/layouts/_partials/home/announcement.html): Steht außerhalb dieses Kommentars Text, erscheint er als Kasten
 über dem Hero; steht nichts da, erscheint nichts. Immer zusammen mit
 website/announcements/update-en.md (englische Seite) ändern.
 

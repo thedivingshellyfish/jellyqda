@@ -8,9 +8,11 @@
 {{ partial "header.html" . }}
 
 <main id="top">
+{{- block "page" . }}{{/* the start page (home.html) builds its own sections */}}
   <div class="wrap{{ with .Params.wrap_class }} {{ . }}{{ end }}">
 {{ block "main" . }}{{ end }}
   </div>
+{{- end }}
 </main>
 
 {{ partial "footer.html" . }}
