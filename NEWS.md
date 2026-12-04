@@ -1,5 +1,24 @@
 # jellyqda (development version)
 
+## Release of 0.11.0 (4 December 2026)
+
+  * **0.11.0 is released** on GitHub and Zenodo with its own version DOI,
+    doi:10.5281/zenodo.24848329; the concept DOI 10.5281/zenodo.24657122
+    now resolves to it. CRAN has not decided yet: until it does, the CRAN
+    version is the one under review, and if CRAN asks for changes they go
+    into 0.11.1, so that 0.11.0 stays exactly the archived version.
+  * **The release is the submitted package.** The tag `v0.11.0` is on the
+    branch `release/0.11.0`, made from the commit submitted to CRAN; only
+    CITATION.cff differs (version, date, ORCID). Development versions on
+    `main` (0.11.0.9000 and later) are not tagged.
+  * **CITATION.cff** on `main` cites 0.11.0 and lists its version DOI next
+    to the concept DOI and the DOI of 0.10.0.
+  * A first attempt at the release was tagged on `main` (0.11.0.9003)
+    instead of the submitted commit; its Zenodo record
+    (10.5281/zenodo.24845786) was deleted the same evening and only a
+    tombstone page remains. Please cite 10.5281/zenodo.24848329 or the
+    concept DOI.
+
 ## Patch day 4 December 2026 (0.11.0.9003)
 
   * **The same code on the same passage only once.** `qda_code()` (and so
