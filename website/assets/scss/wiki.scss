@@ -1,5 +1,5 @@
-/* jellyqda web wiki (built by dev/wiki/build_wiki.sh from docs/wiki/).
-   Colours, fonts, header and dark mode come from style.css. */
+/* jellyqda web wiki (pages made by Hugo from docs/wiki/, layouts/wiki/).
+   Colours, fonts, header and dark mode come from style.scss. Built into assets/wiki.css. */
 body.wiki header { border-bottom: 1px solid var(--line); }
 .wiki .brand img { display: block; border-radius: 7px; }
 .wikigrid { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; padding-top: 34px; padding-bottom: 60px; }
@@ -26,6 +26,7 @@ body.wiki header { border-bottom: 1px solid var(--line); }
 .wikimain hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0 16px; }
 .wikifoot { border-top: 1px solid var(--line); padding: 22px 0 34px; color: var(--ink-2); font-size: .88rem; }
 .wikifoot p { margin: 0; }
+body.wiki footer { margin-top: 0; }   /* the site footer follows the wiki line directly */
 @media (max-width: 900px) {
   .wikigrid { grid-template-columns: 1fr; gap: 20px; }
   .wikiside { position: static; max-height: none; border-bottom: 1px solid var(--line); padding-bottom: 14px; }

@@ -1,0 +1,9 @@
+{{- /* Headings in the wiki get an id like on GitHub (and as pandoc made them
+     before), so links such as Coding.html#the-code-system keep working:
+     lower case, only letters, digits, spaces, "-" and "_", spaces -> "-". */ -}}
+{{- $id := .Attributes.id -}}
+{{- if not $id -}}
+{{- $id = .PlainText | lower | replaceRE `[^\p{L}\p{N}\p{M} _-]` "" | replaceRE ` ` "-" -}}
+{{- end -}}
+<h{{ .Level }} id="{{ $id }}">{{ .Text }}</h{{ .Level }}>
+{{- /**/ -}}

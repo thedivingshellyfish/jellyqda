@@ -8,7 +8,7 @@
 <meta charset="utf-8">
 {{ hugo.Generator }}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{{ if .IsHome }}{{ .Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+<title>{{ if .IsHome }}{{ .Title }}{{ else if and (eq .Type "wiki") (not .IsSection) }}{{ .Title }} · {{ T "wiki_title" }}{{ else if eq .Type "wiki" }}{{ .Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
 <link rel="icon" href="{{ "jellyqda-logo.svg" | relURL }}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
 {{ if .IsHome }}<link rel="manifest" href="{{ "manifest.webmanifest" | relURL }}">

@@ -281,7 +281,7 @@ jellyqda/
 ├── tests/testthat/                    # tests (testthat 3), one file per topic
 ├── data-raw/                          # scripts that generate inst/extdata/ and the demo transcripts
 ├── demo/                              # fictional demo transcripts + demo scripts (README there)
-├── dev/                               # developer tools: stress test (+ results), web wiki builder (dev/wiki/), code map (dev/depmap/)
+├── dev/                               # developer tools: stress test (+ results), website checks (dev/website/), code map (dev/depmap/)
 └── docs/                              # screenshots + wiki (English; German in de/)
 ```
 

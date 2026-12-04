@@ -3,17 +3,17 @@
 <head>
 {{ partial "head.html" . }}
 </head>
-<body>
+<body{{ with .Params.body_class }} class="{{ . }}"{{ end }}>
 
 {{ partial "header.html" . }}
 
+{{ block "page" . }}{{/* start page (home.html) and wiki (wiki/) build their own <main> */}}
 <main id="top">
-{{- block "page" . }}{{/* the start page (home.html) builds its own sections */}}
   <div class="wrap{{ with .Params.wrap_class }} {{ . }}{{ end }}">
 {{ block "main" . }}{{ end }}
   </div>
-{{- end }}
 </main>
+{{- end }}
 
 {{ partial "footer.html" . }}
 

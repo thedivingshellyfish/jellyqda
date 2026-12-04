@@ -26,6 +26,19 @@
   * **Privacy policy (EN/DE):** drift & play no longer loads webR and
     sql.js from jsDelivr / cdnjs, so the "exception" section now says that
     no page of the family loads anything from other servers.
+  * **Website on Hugo, step 4: the wiki.** The wiki stays in `docs/wiki/`
+    (EN) and `docs/wiki/de/` (DE), unchanged and readable on GitHub; Hugo
+    now reads it directly and builds the pages at the same addresses
+    (`/wiki/Coding.html`, `/wiki/de/Kodieren.html`), with the same heading
+    anchors. Page text and sidebar are pixel-identical (light and dark,
+    4 widths; code blocks differ only in anti-aliasing, pandoc no longer
+    wraps every word in a span). The wiki now has the common header
+    (diving jellyfish, "Join the bloom", a language button that leads to
+    the same page in the other language) with its own small menu
+    (Wiki · R functions · GitHub), and the common footer below its own
+    line. `dev/wiki/` (pandoc script, Lua filter, template) is gone; the
+    screenshots reach `/img/` through Hugo as well. Pull requests that
+    change `docs/wiki/` are now checked by `website check`.
   * **Website on Hugo, step 3: the start page.** The start page (EN/DE) is
     built by Hugo from data: all its texts are in
     `website/data/home/{en,de}.yaml` (hero, facts, the 18 gallery cards,
@@ -38,8 +51,7 @@
     badge in the gallery buttons has the same spacing everywhere. The
     announcement box above the hero is now built by Hugo
     (`website/announcements/` stays the place to write it);
-    `dev/announce/build_announcement.py` is gone. Every page of `website/`
-    is on Hugo now.
+    `dev/announce/build_announcement.py` is gone.
   * **Website on Hugo, step 2: ethics and "Join the bloom".** Both pages
     (EN/DE) are now Markdown with building blocks (`website/content/`,
     listed in `website/README.md`), their styles SCSS; text, look and the

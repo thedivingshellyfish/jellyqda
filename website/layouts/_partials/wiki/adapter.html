@@ -1,0 +1,32 @@
+{{- /* Makes the wiki pages of one language from docs/wiki/ (mounted as
+     assets/wiki/, see hugo.toml). Called by content/<language>/wiki/_content.gotmpl.
+     The Markdown files stay as they are, readable on GitHub: no front matter.
+       title           the first "# " heading
+       url             /wiki/<file>.html, German /wiki/de/<file>.html (as before)
+       translationKey  the English file name; a German page finds it in its
+                       language line "[English](../Coding.md)"
+     Files starting with "_" (_Sidebar.md, _Footer.md) are not pages. */ -}}
+{{- $a := . -}}
+{{- $lang := $a.Site.Language.Lang -}}
+{{- $dir := cond (eq $lang "de") "wiki/de/" "wiki/" -}}
+{{- range resources.Match (printf "%s*.md" $dir) -}}
+  {{- $name := path.BaseName .Name -}}
+  {{- if not (strings.HasPrefix $name "_") -}}
+    {{- $md := .Content -}}
+    {{- $title := $name -}}
+    {{- with findRESubmatch `(?m)^#[ \t]+(.+?)[ \t]*$` $md 1 }}{{ $title = index (index . 0) 1 }}{{ end -}}
+    {{- $key := $name -}}
+    {{- if eq $lang "de" -}}
+      {{- with findRESubmatch `\[English\]\(\.\./([^)#]+)\.md` $md 1 }}{{ $key = index (index . 0) 1 }}{{ end -}}
+    {{- end -}}
+    {{- $a.AddPage (dict
+      "kind" "page"
+      "path" $name
+      "title" $title
+      "url" (printf "/%s%s.html" $dir $name)
+      "translationKey" (printf "wiki-%s" $key)
+      "params" (dict "body_class" "wiki" "css" (slice "wiki") "wiki_name" $name)
+      "content" (dict "mediaType" "text/markdown" "value" $md)
+    ) -}}
+  {{- end -}}
+{{- end -}}

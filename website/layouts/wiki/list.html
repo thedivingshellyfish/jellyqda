@@ -1,0 +1,4 @@
+{{- /* /wiki/ and /wiki/de/: the wiki start page, shows Home.md. */ -}}
+{{ define "page" }}
+{{ partial "wiki/page.html" (dict "page" . "doc" (.GetPage "Home")) }}
+{{ end }}

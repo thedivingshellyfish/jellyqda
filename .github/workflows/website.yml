@@ -1,16 +1,15 @@
 # Build & deploy the project website:
 #   Hugo         -> website/ (hugo.toml): pages in website/content/ (Markdown),
 #                   styles in website/assets/scss/; every other file in
-#                   website/ is copied as it is (pages not on Hugo yet)
+#                   website/ is copied as it is (images, scripts)
 #   /            -> start page (website/layouts/home.html, texts in website/data/home/)
-#   /dev/        -> pkgdown site (API docs, articles, news)
-#   /wiki/       -> the wiki from docs/wiki/ as HTML (German: /wiki/de/),
-#                   built with pandoc by dev/wiki/build_wiki.sh
+#   /wiki/       -> the wiki: Hugo reads docs/wiki/ directly (German: /wiki/de/)
+#   /img/        -> the screenshots from docs/screenshots/ (also read by Hugo)
 #   announcement -> box above the hero from website/announcements/update-{en,de}.md,
 #                   if they have text (built by Hugo with the start page)
+#   /dev/        -> pkgdown site (API docs, articles, news)
 #   /architecture/ -> interactive code map (German: /de/architektur/), rebuilt
 #                   from R/ on every push by dev/depmap/build_depmap.py
-# Screenshots from docs/screenshots/ are copied to /img/ for the start page.
 #
 # One-time setup after merging: Settings -> Pages -> Source: "GitHub Actions"
 
@@ -60,6 +59,11 @@ jobs:
       - name: Package tree (installed packages -> pkgdeps.json)
         run: Rscript dev/depmap/package_deps.R "$RUNNER_TEMP/pkgdeps.json"
 
+      # Hugo reads the wiki and the screenshots from docs/, so it runs
+      # before pkgdown takes that folder over
+      - name: Build the website with Hugo (website/ + docs/wiki, docs/screenshots)
+        run: hugo --source website --destination "$PWD/site" --gc --panicOnWarning
+
       # docs/ holds the offline wiki copy; pkgdown writes its site there,
       # so move the offline copy out of the way first (CI only, nothing
       # changes in the repo itself).
@@ -70,19 +74,13 @@ jobs:
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
         shell: Rscript {0}
 
-      - name: Assemble site (Hugo for website/, pkgdown under /dev)
+      - name: pkgdown under /dev
         run: |
-          hugo --source website --destination "$PWD/site" --gc --panicOnWarning
-          mkdir -p site/img
-          cp -r _docs_offline/screenshots/. site/img/
           mkdir -p site/dev
           mv docs/* site/dev/
 
       - name: Code map (R/ -> /architecture/, /de/architektur/)
         run: python3 dev/depmap/build_depmap.py . site --deps "$RUNNER_TEMP/pkgdeps.json"
-
-      - name: Build the wiki (docs/wiki -> /wiki/)
-        run: bash dev/wiki/build_wiki.sh _docs_offline/wiki site/wiki
 
       - name: Upload pages artifact
         uses: actions/upload-pages-artifact@v3

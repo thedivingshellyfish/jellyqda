@@ -7,6 +7,7 @@
      scss/install.scss and style.scss. */ -}}
 {{ define "page" }}
 {{- $d := index site.Data.home site.Language.Lang -}}
+<main id="top">
   <div class="wrap">
 {{ partial "home/announcement.html" . }}
 {{ partial "home/hero.html" $d }}
@@ -16,4 +17,5 @@
 {{ partial "home/tools.html" $d }}
 {{ partial "home/install.html" $d }}
 {{ partial "home/about.html" $d }}
+</main>
 {{- end }}
