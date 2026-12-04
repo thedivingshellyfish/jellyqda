@@ -26,6 +26,14 @@
   * **Privacy policy (EN/DE):** drift & play no longer loads webR and
     sql.js from jsDelivr / cdnjs, so the "exception" section now says that
     no page of the family loads anything from other servers.
+  * **Website: a 404 page.** Wrong addresses no longer end on GitHub's
+    page but on "Lost at sea": the jellyqda jellyfish says something about
+    the project (sayings in `website/data/lost.yaml`, EN/DE), five jellyfish
+    of the family (jellyqda, demo, assistant, converter, drift & play) swim
+    around the mouse pointer and lead to their tools, and the buttons go
+    back to the start page (EN/DE) and the wiki. The page carries its style
+    and script inside, so it works at any depth; with reduced motion the
+    jellyfish stay still.
   * **Website on Hugo, step 4: the wiki.** The wiki stays in `docs/wiki/`
     (EN) and `docs/wiki/de/` (DE), unchanged and readable on GitHub; Hugo
     now reads it directly and builds the pages at the same addresses

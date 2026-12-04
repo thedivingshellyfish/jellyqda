@@ -1,0 +1,69 @@
+{{- /* 404 page ("Lost at sea"). GitHub Pages shows /404.html at every wrong
+     address, also deep ones like /jellyqda/wiki/x/y, so this page is self-
+     contained: styles (scss/lost.scss) and script (assets/lost.js) are inside
+     it, links are absolute (params.siteURL), the logo is a data URI. Five
+     jellyfish of the family swim around the mouse pointer (a click opens
+     their tool); the big one says things from data/lost.yaml. Without
+     JavaScript or with reduced motion they rest in a row. */ -}}
+{{- $abs := site.Params.siteURL -}}
+{{- $css := resources.Get "scss/lost.scss" | css.Sass (dict "transpiler" "dartsass" "outputStyle" "compressed") -}}
+{{- $js := os.ReadFile "assets/lost.js" -}}
+{{- $logo := os.ReadFile "jellyqda-logo.svg" | base64Encode -}}
+{{- $family := slice
+  (dict "id" "jq" "name" "jellyqda" "href" $abs "to" "#38bdf8" "big" true)
+  (dict "id" "demo" "name" "Live demo" "href" "https://thedivingshellyfish.github.io/jellyqda-demo/" "to" "#f8d338")
+  (dict "id" "assistant" "name" "Assistant" "href" "https://thedivingshellyfish.github.io/jellyqda-assistant/" "to" "#f78fb3")
+  (dict "id" "converter" "name" "Converter" "href" "https://thedivingshellyfish.github.io/jellyqda-converter/" "to" "#f83883")
+  (dict "id" "drift" "name" "drift & play" "href" "https://thedivingshellyfish.github.io/jellyqda-drift-and-play/" "to" "#a9f838")
+-}}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lost at sea (404) · jellyqda</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml;base64,{{ $logo }}" type="image/svg+xml">
+<meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f141c" media="(prefers-color-scheme: dark)">
+<script>(function () { try { var s = localStorage.getItem("jellyqda_landing_theme"); if (s) document.documentElement.setAttribute("data-theme", s); } catch (e) {} })();</script>
+<style>{{ $css.Content | safeCSS }}</style>
+</head>
+<body class="lost">
+<main class="sea">
+  <div class="bubbles" aria-hidden="true">
+{{- range $i, $_ := seq 14 }}
+    <span style="--x:{{ mod (mul $i 37) 100 }}%;--s:{{ add 6 (mod (mul $i 7) 14) }}px;--d:{{ add 10 (mod (mul $i 5) 9) }}s;--w:-{{ mod (mul $i 3) 13 }}s"></span>
+{{- end }}
+  </div>
+  <section class="card">
+    <p class="code404" aria-hidden="true">404</p>
+    <h1>Lost at sea <span lang="de">· Abgetrieben</span></h1>
+    <p class="lede">This page drifted away – or never existed.
+      <span lang="de">Diese Seite ist abgetrieben – oder hat es nie gegeben.</span></p>
+    <div class="says">
+      {{ partial "lost/jelly.html" (dict "id" "say" "from" "#a78bfa" "to" "#38bdf8") }}
+      <div class="bubble">
+        <p class="who">jellyqda</p>
+        <p class="quip" aria-live="polite">{{ index site.Data.lost.en 0 | safeHTML }}</p>
+        <button class="more" type="button" hidden>Another one →</button>
+      </div>
+    </div>
+    <p class="ctas">
+      <a class="btn primary" id="home" href="{{ $abs }}">Back to jellyqda</a>
+      <a class="btn" id="other" href="{{ $abs }}de/" lang="de">Zur deutschen Startseite</a>
+      <a class="btn" href="{{ $abs }}wiki/">Wiki</a>
+    </p>
+    <p class="family"><span id="fam">The family:</span> {{ range $i, $f := after 1 $family }}{{ if $i }} · {{ end }}<a href="{{ $f.href }}">{{ $f.name }}</a>{{ end }}</p>
+    <p class="hint js-only" hidden>Psst: the jellyfish follow your pointer – click one to visit its tool.</p>
+  </section>
+  <div class="swarm still">
+{{- range $i, $f := $family }}
+    <a class="jelly{{ if $f.big }} big{{ end }}" href="{{ $f.href }}" tabindex="-1" aria-hidden="true" data-name="{{ $f.name }}"><span class="body">{{ partial "lost/jelly.html" (dict "id" (printf "g-%s" $f.id) "from" "#a78bfa" "to" $f.to) }}</span><span class="tag">{{ $f.name }}</span></a>
+{{- end }}
+  </div>
+</main>
+<script type="application/json" id="quips">{{ site.Data.lost | jsonify | safeJS }}</script>
+<script>{{ $js | safeJS }}</script>
+</body>
+</html>

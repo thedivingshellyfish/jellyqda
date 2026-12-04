@@ -1,0 +1,27 @@
+# What the jellyfish says on the 404 page (layouts/404.html), one line each.
+# The page picks German for visitors whose browser or address is German.
+# Inline HTML is fine (<code>, <i>). A new line here is a new saying.
+en:
+  - This page was never coded. Not even <i>in vivo</i>.
+  - "Intercoder agreement on this address: κ = 0."
+  - Nothing leaves your laptop. Apparently not even this page.
+  - I searched the code tree, all three levels. Nothing.
+  - "<code>qda_open(\"this-page\")</code> → Error: no such project."
+  - "404: segment not found. Split? Merged? Pseudonymised?"
+  - Even Mayring couldn't paraphrase this page into existence.
+  - "Theoretical saturation reached: no new pages around here."
+  - This address deserves a memo. Something like “Where did it go?”
+  - Ctrl+Z won't bring it back – but the button below takes you home.
+  - Drift a little, play a little – then swim home.
+de:
+  - Diese Seite wurde nie kodiert. Nicht mal <i>in vivo</i>.
+  - "Intercoder-Übereinstimmung für diese Adresse: κ = 0."
+  - Nichts verlässt deinen Laptop. Diese Seite anscheinend auch nicht.
+  - Ich hab im Codebaum gesucht, alle drei Ebenen. Nichts.
+  - "<code>qda_open(\"diese-seite\")</code> → Fehler: kein solches Projekt."
+  - "404: Segment nicht gefunden. Geteilt? Zusammengeführt? Pseudonymisiert?"
+  - Selbst Mayring könnte diese Seite nicht herbeiparaphrasieren.
+  - "Theoretische Sättigung erreicht: Hier gibt es keine neuen Seiten."
+  - Diese Adresse verdient ein Memo. Etwa: „Wo ist sie hin?“
+  - Strg+Z holt sie nicht zurück – aber der Knopf unten bringt dich heim.
+  - Ein bisschen treiben, ein bisschen spielen – dann heimschwimmen.
