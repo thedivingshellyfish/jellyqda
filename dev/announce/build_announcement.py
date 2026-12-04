@@ -4,7 +4,7 @@
 # outside HTML comments, pandoc turns it into HTML and it replaces the marker
 #   <!-- announcement -->
 # in the assembled site's index.html (English) / de/index.html (German), as a
-# box above the hero (.announce in website/assets/style.css). Empty file or only
+# box above the hero (.announce in website/assets/scss/_announce.scss). Empty file or only
 # the comment with the instructions: the marker stays, nothing is shown.
 #
 # Runs at build time in .github/workflows/website.yml (pandoc is installed

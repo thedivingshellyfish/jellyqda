@@ -17,7 +17,10 @@ exports/
 revdep/
 .Rproj.user
 
-# Website
+# Website (Hugo writes these when building website/ locally)
+website/public/
+website/resources/
+website/.hugo_build.lock
 ^website$
 ^_pkgdown\.yml$
 tests/testthat/_snaps/

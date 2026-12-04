@@ -26,6 +26,21 @@
   * **Privacy policy (EN/DE):** drift & play no longer loads webR and
     sql.js from jsDelivr / cdnjs, so the "exception" section now says that
     no page of the family loads anything from other servers.
+  * **Website on Hugo, step 1: legal notice and code maps.** The legal
+    notice & privacy policy (EN/DE) is now Markdown (`website/content/`),
+    built by Hugo with Dart Sass; the styles are SCSS in
+    `website/assets/scss/` and still build `/assets/style.css` for every
+    page. Its text and look are unchanged (screenshots of the page body
+    pixel-identical). New: the main menu and the footer come from one place
+    (`hugo.toml`, `data/footer.yaml`) with 8 items, "Code maps" leading to a
+    new overview of all maps (`/maps/`, `/de/karten/`; the code map keeps
+    its address). The legal notice now has the privacy note in its footer,
+    like every other page. With 8 items the menu moves behind the menu
+    button below 1080 px instead of 900 px. Hugo and Dart Sass are pinned
+    and checked by SHA-256 (`dev/website/setup_hugo.sh`); pull requests that
+    touch `website/` get a quick check of menu, footer and "nothing from
+    other servers" (`website-check.yml`, `dev/website/check_site.py`). The
+    other pages follow step by step (`website/README.md`).
   * **Website: menu on phones and tablets.** Below 900 px the header menu
     was hidden without a replacement, so small screens had no navigation
     except the footer. A menu button now opens the same menu below the

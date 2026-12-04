@@ -1,8 +1,9 @@
 // jellyqda website :: nav.js -- menu button for narrow screens.
-// Below 900px style.css hides the header menu (no room next to logo and
-// buttons). This adds a menu button (.navtoggle) at the end of the header
-// buttons that opens the same menu as a panel below the header. Closes on a
-// link, on Escape, on a click outside and when the screen gets wide again.
+// Below 1080px ($menu-collapse in scss/_responsive.scss) the header menu
+// is hidden (no room next to logo and buttons). This adds a menu button
+// (.navtoggle) at the end of the header buttons that opens the same menu as
+// a panel below the header. Closes on a link, on Escape, on a click outside
+// and when the screen gets wide again.
 // Used by every page, the code map and the wiki. Without JavaScript the
 // footer still has every link.
 (function () {
@@ -30,7 +31,8 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && bar.classList.contains("open")) { set(false); b.focus(); }
   });
-  try {
-    matchMedia("(min-width: 901px)").addEventListener("change", function (m) { if (m.matches) set(false); });
-  } catch (e) {}
+  // wide again (the button is hidden by CSS): close, so the panel does not linger
+  addEventListener("resize", function () {
+    if (bar.classList.contains("open") && getComputedStyle(b).display === "none") set(false);
+  });
 })();

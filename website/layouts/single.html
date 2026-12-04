@@ -1,0 +1,9 @@
+{{- /* Text pages (legal notice, later ethics and join): the Markdown from
+     content/ inside <article class="{{ .Params.article_class }}">. */ -}}
+{{ define "main" }}
+    <article{{ with .Params.article_class }} class="{{ . }}"{{ end }}>
+      {{ with .Params.eyebrow }}<p class="eyebrow">{{ . }}</p>{{ end }}
+      <h1>{{ .Params.heading | default .Title }}</h1>
+{{ .Content }}
+    </article>
+{{ end }}

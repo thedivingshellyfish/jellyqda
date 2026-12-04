@@ -33,6 +33,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://thedivingshellyfish.github.io/jellyqda/ethics/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://thedivingshellyfish.github.io/jellyqda/de/ethik/"/>
   </url>
+  <url>
+    <loc>https://thedivingshellyfish.github.io/jellyqda/maps/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thedivingshellyfish.github.io/jellyqda/maps/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://thedivingshellyfish.github.io/jellyqda/de/karten/"/>
+  </url>
+  <url>
+    <loc>https://thedivingshellyfish.github.io/jellyqda/de/karten/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thedivingshellyfish.github.io/jellyqda/maps/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://thedivingshellyfish.github.io/jellyqda/de/karten/"/>
+  </url>
   <url><loc>https://thedivingshellyfish.github.io/jellyqda/wiki/</loc></url>
   <url><loc>https://thedivingshellyfish.github.io/jellyqda/wiki/de/</loc></url>
   <url><loc>https://thedivingshellyfish.github.io/jellyqda/dev/</loc></url>

@@ -1,0 +1,19 @@
+{{- /* <head> of every page built by Hugo. Front matter: title, description,
+     css (extra style sheets, e.g. ["legal"]), noindex (true for pages left out
+     of search engines). */ -}}
+<meta charset="utf-8">
+{{ hugo.Generator }}
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ .Title }} · {{ site.Title }}</title>
+<link rel="icon" href="{{ "jellyqda-logo.svg" | relURL }}" type="image/svg+xml">
+<meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f141c" media="(prefers-color-scheme: dark)">
+{{ with .Description }}<meta name="description" content="{{ . }}">
+{{ end -}}
+{{ if .Params.noindex }}<meta name="robots" content="noindex, follow">
+{{ end -}}
+{{ range .Translations }}<link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ site.Params.siteURL }}{{ strings.TrimPrefix "/" .RelPermalink }}">
+{{ end -}}
+{{ partial "css.html" (dict "name" "style") }}
+{{ range .Params.css }}{{ partial "css.html" (dict "name" .) }}
+{{ end -}}

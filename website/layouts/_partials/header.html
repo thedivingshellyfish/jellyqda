@@ -1,0 +1,44 @@
+{{- /* Header of every page: logo, main menu (menus.main in hugo.toml, the
+     same 8 items everywhere), "Join the bloom", language, theme, GitHub.
+     Below 900px assets/nav.js turns the menu into a panel behind a button. */ -}}
+{{- $page := . -}}
+{{- $lang := site.Language.Lang -}}
+<header id="hdr">
+  <div class="wrap nav">
+    <a class="brand" href="{{ "" | relLangURL }}" aria-label="{{ T "home_label" }}">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16a11 11 0 0 1 22 0c0 1.2-.8 2-2 2H7c-1.2 0-2-.8-2-2Z" fill="var(--blue)"/><path d="M9.5 20c0 4-2 5.5-2 8M14 20c0 4 1.4 5.5 0 9M18 20c0 4-1.4 5.5 0 9M22.5 20c0 4 2 5.5 2 8" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      jellyqda
+    </a>
+    <nav aria-label="{{ T "menu_label" }}">
+{{- range site.Menus.main }}
+      <a href="{{ .URL | relURL }}"{{ if or ($page.IsMenuCurrent "main" .) ($page.HasMenuCurrent "main" .) }} aria-current="page"{{ end }}>{{ .Name }}</a>
+{{- end }}
+    </nav>
+    <div class="tools">
+      <!-- "Join the bloom" button: a mini jellyfish swims in a little bubble,
+           a soft ring pulses (.bloombtn in scss/_bloombtn.scss; still with reduced motion) -->
+      <a class="bloombtn" href="{{ cond (eq $lang "de") "de/mitmachen/" "join/" | relURL }}" aria-label="{{ T "bloom_label" }}">
+        <span class="bb-water" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="bb-jelly"><path d="M6 11.5a6 6 0 0 1 12 0c0 .8-.5 1.2-1.1 1.2H7.1c-.6 0-1.1-.4-1.1-1.2z" fill="#fff"/><path d="M8.3 13.6c0 2.2-1 3-1 4.4M10.8 13.6c0 2.2.7 3 0 4.8M13.2 13.6c0 2.2-.7 3 0 4.8M15.7 13.6c0 2.2 1 3 1 4.4" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="10.4" cy="10.4" r=".9" fill="#4c3fb0"/><circle cx="13.6" cy="10.4" r=".9" fill="#4c3fb0"/></g></svg></span>
+        <span class="bb-long">{{ T "bloom_long" }}</span><span class="bb-short">{{ T "bloom_short" }}</span>
+      </a>
+{{- range .Translations }}
+      <a class="pillbtn" href="{{ .RelPermalink }}" title="{{ T "other_lang_title" }}" lang="{{ .Language.Lang }}">{{ upper .Language.Lang }}</a>
+{{- end }}
+      <!-- theme button: the diving jellyfish from jellyqda drift & play (.divebtn in scss/_divebtn.scss, main.js) -->
+      <button class="pillbtn divebtn" id="themeToggle" type="button" aria-pressed="false" aria-label="{{ T "theme_label" }}" title="{{ T "theme_label" }}">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect class="tw" x="2" y="2" width="60" height="60" rx="16"/>
+          <g class="tbubs"><circle cx="14" cy="50" r="2.4"/><circle cx="50" cy="44" r="1.8"/><circle cx="46" cy="56" r="1.5"/></g>
+          <g class="tj"><g class="tj-in">
+            <path class="tbell" d="M16 30c0-9 7-16 16-16s16 7 16 16c0 2-1.5 3-3 3H19c-1.5 0-3-1-3-3z"/>
+            <path class="ttent" d="M22 35c0 6-3 8-3 12M28 35c0 6 2 8 0 13M36 35c0 6-2 8 0 13M42 35c0 6 3 8 3 12"/>
+            <circle class="teye" cx="27" cy="25" r="2.3"/><circle class="teye" cx="37" cy="25" r="2.3"/>
+          </g></g>
+        </svg>
+      </button>
+      <a class="pillbtn" href="{{ site.Data.project.repo }}" aria-label="{{ T "github_label" }}">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5Z"/></svg>
+      </a>
+    </div>
+  </div>
+</header>

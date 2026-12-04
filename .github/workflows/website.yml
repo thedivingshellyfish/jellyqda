@@ -1,4 +1,7 @@
 # Build & deploy the project website:
+#   Hugo         -> website/ (hugo.toml): pages in website/content/ (Markdown),
+#                   styles in website/assets/scss/; every other file in
+#                   website/ is copied as it is (pages not on Hugo yet)
 #   /            -> custom landing page (website/index.html)
 #   /dev/        -> pkgdown site (API docs, articles, news)
 #   /wiki/       -> the wiki from docs/wiki/ as HTML (German: /wiki/de/),
@@ -45,6 +48,11 @@ jobs:
         with:
           extra-packages: any::pkgdown
 
+      # Hugo and Dart Sass: pinned release files, checked by SHA-256
+      # (dev/website/setup_hugo.sh; no third-party action)
+      - name: Hugo + Dart Sass
+        run: bash dev/website/setup_hugo.sh | tr ':' '\n' >> "$GITHUB_PATH"
+
       - name: Install package
         run: R CMD INSTALL --no-multiarch --with-keep.source .
 
@@ -62,10 +70,9 @@ jobs:
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
         shell: Rscript {0}
 
-      - name: Assemble site (landing page at /, pkgdown under /dev)
+      - name: Assemble site (Hugo for website/, pkgdown under /dev)
         run: |
-          mkdir -p site
-          cp -r website/. site/
+          hugo --source website --destination "$PWD/site" --gc --panicOnWarning
           mkdir -p site/img
           cp -r _docs_offline/screenshots/. site/img/
           mkdir -p site/dev

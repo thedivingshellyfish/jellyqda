@@ -1,0 +1,30 @@
+// Start page hero; .eyebrow, h1, .small and .btn are used on every page.
+/* ---------- hero ---------- */
+.hero { padding-block: 64px 40px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: center; }
+.eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 18px; }
+h1 { font-size: clamp(2.1rem, 4.4vw, 3.15rem); line-height: 1.34; letter-spacing: -.028em; font-weight: 780; margin: 0 0 20px; text-wrap: balance; }
+/* the headline is "coded" like a transcript in jellyqda */
+.cm { position: relative; padding: 0 .08em; border-radius: 3px; background: color-mix(in srgb, var(--c) var(--mark-alpha), transparent); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.cm::after { content: attr(data-code); position: absolute; left: 0; top: -1.05em; font: 700 .6rem/1 var(--font); letter-spacing: .02em; color: var(--c); white-space: nowrap; text-transform: none; }
+.lede { font-size: 1.1rem; color: var(--ink-2); max-width: 34em; margin: 0 0 28px; }
+.install { display: flex; align-items: stretch; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r); overflow: hidden; max-width: 100%; }
+.install pre { margin: 0; padding: 12px 14px; overflow-x: auto; flex: 1; min-width: 0; white-space: pre; color: var(--ink); }
+.install pre .p { color: var(--ink-2); user-select: none; }
+.copy { border: 0; border-left: 1px solid var(--line); background: var(--surface-2); color: var(--ink); padding: 0 16px; font: 600 .85rem var(--font); cursor: pointer; display: flex; gap: 6px; align-items: center; }
+.copy svg { width: 15px; height: 15px; }
+.copy.ok { color: var(--c3); }
+.small { font-size: .86rem; color: var(--ink-2); margin: 10px 0 0; }
+.ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 10px; font-weight: 650; font-size: .95rem; text-decoration: none; border: 1px solid var(--line); color: var(--ink); background: var(--surface); }
+.btn.primary { background: var(--blue); color: var(--blue-ink); border-color: var(--blue); }
+.btn:hover { filter: brightness(1.05); }
+.btn svg { width: 17px; height: 17px; }
+
+.window { border-radius: 12px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+.window .bar { height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.window .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.window .bar span { margin-left: 10px; font: .75rem var(--mono); color: var(--ink-2); }
+.window img { display: block; width: 100%; height: auto; }
+.window img.shot-dark { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .window img.shot-dark { display: block; } :root:not([data-theme="light"]) .window img.shot-light { display: none; } }
+:root[data-theme="dark"] .window img.shot-dark { display: block; } :root[data-theme="dark"] .window img.shot-light { display: none; }

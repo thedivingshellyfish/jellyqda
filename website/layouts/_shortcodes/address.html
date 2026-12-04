@@ -1,0 +1,6 @@
+{{- /* The postal address from data/project.yaml (Impressum): {{< address >}} */ -}}
+{{- $p := site.Data.project -}}
+<p class="addr">
+          {{ range $i, $l := $p.address }}{{ if eq $i 0 }}<b>{{ $l }}</b>{{ else }}{{ $l }}{{ end }}<br>
+          {{ end }}{{ index $p.country site.Language.Lang }}
+        </p>

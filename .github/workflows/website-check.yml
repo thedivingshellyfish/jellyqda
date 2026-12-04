@@ -1,0 +1,28 @@
+# Quick check of website/ for pull requests (the full build with pkgdown and
+# the deploy run in website.yml, on main only): Hugo builds without warnings,
+# no page loads anything from another server, and every page built by Hugo
+# has the same main menu and footer (decided 4 December 2026).
+name: website check
+
+on:
+  pull_request:
+    paths: ["website/**", "dev/website/**", ".github/workflows/website*.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hugo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Hugo + Dart Sass
+        run: bash dev/website/setup_hugo.sh | tr ':' '\n' >> "$GITHUB_PATH"
+
+      - name: Build
+        run: hugo --source website --destination "$RUNNER_TEMP/site" --gc --panicOnWarning
+
+      - name: Menu, footer, no third-party hosts
+        run: python3 dev/website/check_site.py "$RUNNER_TEMP/site"
