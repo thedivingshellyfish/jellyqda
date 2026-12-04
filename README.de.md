@@ -53,7 +53,8 @@ Browser.
 > **0.11.0** liegt seit dem **30. November 2026 bei CRAN zur Prüfung** und
 > ist noch nicht veröffentlicht. Das Installationsskript und r-universe
 > liefern die **Entwicklungsversion 0.11.0.9003** von `main` mit allen
-> Korrekturen seitdem. `packageVersion("jellyqda")` zeigt, welche du hast.
+> Korrekturen seitdem (r-universe baut nach jeder Änderung neu, das dauert
+> etwa eine Viertelstunde). `packageVersion("jellyqda")` zeigt, welche du hast.
 
 **Ausführliche Anleitung mit Screenshots zu allen Funktionen:**
 [📖 Wiki online](https://thedivingshellyfish.github.io/jellyqda/wiki/de/) · [im Repository](docs/wiki/de/Home.md) (Ordner `docs/wiki/de/`)
