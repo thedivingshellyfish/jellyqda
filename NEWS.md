@@ -2,6 +2,22 @@
 
 ## Patch day 4 December 2026 (0.11.0.9003)
 
+  * **The same code on the same passage only once.** `qda_code()` (and so
+    coding in the app) stored a code again if the passage already had it
+    with exactly the same start and end; the passage then counted twice in
+    `n_codings`, the statistics and the report. Now nothing is added: the
+    app says "This passage already has the code", `qda_code()` gives a
+    message and returns the existing coding (attribute `existing = TRUE`).
+    Query, auto-coding, intercoder adoption and merging already skipped
+    such duplicates. Duplicates in existing projects stay; they are marked
+    with a dashed outline in the text.
+  * **Intercoder report for older comparisons.** Comparisons recorded
+    before 0.11.0.9001 kept kappa, alpha and agreement with three decimals,
+    so their report could still differ from the app (13 / 2 / 0 / 2: app
+    0.60 "moderate", report 0.61 "substantial"). The report now computes
+    all values from the counts of each code, which the audit trail has
+    always kept, so old comparisons are shown correctly as well; running
+    them again is no longer necessary.
   * **Krippendorff's limits cited from the right source.** The wiki page
     "Intercoder agreement" (EN/DE) attributed alpha >= .800 / .667 to
     Krippendorff (2004), but its reference list only had the 2004 article in

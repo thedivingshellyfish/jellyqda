@@ -19,13 +19,20 @@ qda_code(source, code, segment = NULL, start = NULL, end = NULL, memo = "")
 \item{memo}{Optional memo attached to this coding.}
 }
 \value{
-Invisibly, a one-row tibble describing the new coding.
+Invisibly, a one-row tibble describing the new coding (or the
+existing one, with attribute \code{existing = TRUE}).
 }
 \description{
 Address a passage either by \strong{segment number} (as shown in
 \code{\link[=qda_view]{qda_view()}}) or by explicit 1-based character offsets \code{start}/\code{end} into
 the frozen text. Offsets are validated against the frozen text, so a
 coding can never point outside the source.
+}
+\details{
+A code is stored only once for exactly the same passage: if the source
+already has this code from \code{start} to \code{end}, nothing is added and a
+message names the existing coding (other codes on the same passage, or
+the same code on an overlapping passage, are fine).
 }
 \examples{
 qda_open(file.path(tempfile(), "example.jellyqda"))

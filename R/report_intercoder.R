@@ -7,6 +7,7 @@
 .ic_report_html <- function(esc, path_lab) {
   d <- tryCatch(.ic_last(), error = function(e) NULL)
   if (is.null(d) || is.null(d$overall)) return("")
+  d <- .ic_from_counts(d)   # exact values from the counts, also for old comparisons
   o <- d$overall
   v <- function(x) if (is.null(x) || length(x) == 0 || is.na(x)) NA_real_ else as.numeric(x)
   when <- tryCatch(format(as.POSIXct(d$created_at, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
@@ -32,4 +33,34 @@
     if (nzchar(rows)) paste0(.t("<table><thead><tr><th>Code</th><th>beide</th><th>nur A</th><th>nur B</th><th>\u00dcbereinst.</th><th>Kappa</th><th>Alpha</th></tr></thead><tbody>"),
                              rows, "</tbody></table>") else "",
     .t('<p class="meta">Kappa nach Cohen (1960), Bewertung nach Landis &amp; Koch (1977); Alpha nominal nach Hayes &amp; Krippendorff (2007), Grenzen nach Krippendorff (2004, S. 241). Werte vor einer Konsens-Kodierung.</p>'))
+}
+
+#' Values of a recorded comparison, rounded exactly from its counts.
+#'
+#' The audit trail keeps the 2x2 counts of every code (`both`, `only_a`,
+#' `only_b`, `units`; "neither" is the rest), and the overall table is their
+#' sum. Comparisons recorded before 0.11.0.9001 stored kappa, alpha and
+#' agreement with three decimals; rounding those again to two could differ
+#' from the app (8 / 1 / 0 / 1: app 0.62, old report 0.61). So the report
+#' recomputes every value from the counts with .ic_exact(), as the app does.
+#' Events without counts keep their stored values.
+#' @noRd
+.ic_from_counts <- function(d) {
+  cd <- d$codes
+  if (is.null(cd) || length(cd) == 0) return(d)
+  cd <- as.data.frame(cd)
+  need <- c("units", "both", "only_a", "only_b")
+  if (nrow(cd) == 0 || !all(need %in% names(cd))) return(d)
+  a <- as.numeric(cd$both); b <- as.numeric(cd$only_a); c <- as.numeric(cd$only_b)
+  n <- as.numeric(cd$units); dd <- n - a - b - c
+  if (anyNA(c(a, b, c, dd)) || any(dd < 0)) return(d)
+  sx <- .ic_exact(a, b, c, dd)
+  cd$agreement <- sx$agreement; cd$kappa <- sx$kappa; cd$alpha <- sx$alpha
+  d$codes <- cd
+  so <- .ic_exact(sum(a), sum(b), sum(c), sum(dd))
+  o <- d$overall
+  if (is.null(o)) o <- list()
+  o$agreement <- so$agreement; o$kappa <- so$kappa; o$kappa_bp <- so$kappa_bp; o$alpha <- so$alpha
+  d$overall <- o
+  d
 }

@@ -13,13 +13,19 @@
 #' the frozen text. Offsets are validated against the frozen text, so a
 #' coding can never point outside the source.
 #'
+#' A code is stored only once for exactly the same passage: if the source
+#' already has this code from `start` to `end`, nothing is added and a
+#' message names the existing coding (other codes on the same passage, or
+#' the same code on an overlapping passage, are fine).
+#'
 #' @param source Source id or unique name.
 #' @param code Code id or unique label.
 #' @param segment Segment number (see [qda_view()]). Mutually exclusive with
 #'   `start`/`end`.
 #' @param start,end 1-based inclusive character offsets into the frozen text.
 #' @param memo Optional memo attached to this coding.
-#' @return Invisibly, a one-row tibble describing the new coding.
+#' @return Invisibly, a one-row tibble describing the new coding (or the
+#'   existing one, with attribute `existing = TRUE`).
 #' @export
 #' @examples
 #' qda_open(file.path(tempfile(), "example.jellyqda"))
@@ -55,6 +61,20 @@ qda_code <- function(source, code, segment = NULL, start = NULL, end = NULL, mem
   if (is.na(start) || is.na(end) || start < 1L || end > n || start > end) {
     stop(sprintf("Invalid offsets start=%s, end=%s for source '%s' (%d chars).",
                  start, end, src$name, n), call. = FALSE)
+  }
+  # the same code on exactly the same passage once only (as query, auto-code,
+  # intercoder adopt and merge do): it would only count the passage twice
+  have <- DBI::dbGetQuery(con, "
+    SELECT id, memo FROM codings
+    WHERE source_id = ? AND code_id = ? AND start = ? AND end = ?
+    ORDER BY id LIMIT 1", params = list(src$id, cod$id, start, end))
+  if (nrow(have) > 0) {
+    message(sprintf("'%s' already has code '%s' at %d-%d (coding %d); nothing added.",
+                    src$name, cod$label, start, end, have$id))
+    out <- tibble::tibble(id = have$id, source_id = src$id, code_id = cod$id,
+                          start = start, end = end, memo = have$memo)
+    attr(out, "existing") <- TRUE
+    return(invisible(out))
   }
   DBI::dbExecute(
     con,

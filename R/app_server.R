@@ -79,13 +79,17 @@
   assign_sel <- function(code_id) {
     s <- rv$sel
     n <- nchar(.resolve_source(rv$src)$frozen_text, type = "chars")
-    res <- qda_code(rv$src, as.integer(code_id), start = s$start, end = min(s$end, n),
-                    memo = shiny::isolate(input$memo_field) %||% "")
+    res <- suppressMessages(qda_code(rv$src, as.integer(code_id), start = s$start, end = min(s$end, n),
+                                     memo = shiny::isolate(input$memo_field) %||% ""))
     rv$recent <- utils::head(unique(c(as.integer(code_id), rv$recent)), 3)
     rv$sel <- NULL
     bump()
-    path <- qda_codes()$path[qda_codes()$id == code_id]
-    notify_undo(sprintf(.t("Codiert: %s"), gsub(" / ", " \u203a ", path, fixed = TRUE)))
+    path <- gsub(" / ", " \u203a ", qda_codes()$path[qda_codes()$id == code_id], fixed = TRUE)
+    if (isTRUE(attr(res, "existing"))) {   # nothing stored, so nothing to undo
+      shiny::showNotification(sprintf(.t("Diese Stelle hat den Code schon: %s"), path), type = "message")
+    } else {
+      notify_undo(sprintf(.t("Codiert: %s"), path))
+    }
     invisible(res)
   }
 

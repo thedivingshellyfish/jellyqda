@@ -69,3 +69,23 @@ test_that("app: English labels for the intercoder tab", {
   expect_equal(jellyqda:::.ic_rating(0.7), "substantial")
   expect_equal(jellyqda:::.ic_num(0.5), "0.50")
 })
+
+test_that("report recomputes old comparisons (three decimals) from the counts", {
+  x <- ic_setup(); on.exit(qda_close(), add = TRUE)
+  # an event as recorded before 0.11.0.9001: values with three decimals.
+  # 13 / 2 / 0 / 2: kappa = 52/86 = 0.6047 -> app 0.60 "moderate";
+  # stored 0.605 and rounded again it became 0.61 "substantial"
+  jellyqda:::log_event("intercoder", list(
+    coder_a = "A", coder_b = "B", unit = "segment", level = "code",
+    overall = list(units = 17, agreement = 0.882, kappa = 0.605, kappa_bp = 0.765, alpha = 0.608),
+    codes = data.frame(code = "Beruf / KMU", units = 17, both = 13, only_a = 2, only_b = 0,
+                       agreement = 0.882, kappa = 0.605, alpha = 0.608, stringsAsFactors = FALSE)))
+  html <- jellyqda:::.report_html()
+  k <- jellyqda:::.ic_stats(13, 2, 0, 2)$kappa
+  shown <- jellyqda:::.ic_num(k)                          # "0,60" / "0.60"
+  expect_true(grepl(paste0("<b>", shown, "</b>Cohens Kappa (", jellyqda:::.ic_rating(k), ")"), html, fixed = TRUE))
+  expect_false(grepl(paste0("<b>", jellyqda:::.ic_num(0.61), "</b>Cohens Kappa"), html, fixed = TRUE))
+  # without counts the stored values are used
+  d <- list(overall = list(kappa = 0.5), codes = data.frame(code = "x", kappa = 0.5))
+  expect_identical(jellyqda:::.ic_from_counts(d), d)
+})

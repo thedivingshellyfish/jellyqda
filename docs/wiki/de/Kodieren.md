@@ -118,6 +118,11 @@ die Liste fest; **Esc** oder ein Klick daneben schließt sie.
 Genau gleich lange, doppelt vergebene Codings (dieselbe Stelle zweimal kodiert)
 erhalten zusätzlich einen gestrichelten pinken Rahmen.
 
+**Derselbe Code** auf genau derselben Stelle wird nur einmal gespeichert: Gibst
+du ihn noch einmal, meldet jellyqda „Diese Stelle hat den Code schon“ und legt
+nichts an, damit die Stelle nicht doppelt zählt. Ein anderer Code auf derselben
+Stelle oder derselbe Code auf einem etwas anderen Bereich geht weiterhin.
+
 ## Per R-Skript
 
 ```r

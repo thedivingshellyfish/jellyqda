@@ -119,6 +119,11 @@ comment, each with **Show** and **Delete**. A **click** pins the list;
 Codings of exactly the same range given twice (the same place coded twice)
 additionally get a dashed pink outline.
 
+The **same code** on exactly the same place is stored only once: if you give
+it again, jellyqda says "This passage already has the code" and adds
+nothing, so the passage is not counted twice. Another code on the same place,
+or the same code on a slightly different range, is fine.
+
 ## As an R script
 
 ```r
