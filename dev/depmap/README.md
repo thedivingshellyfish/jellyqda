@@ -22,5 +22,10 @@ python3 dev/depmap/build_depmap.py . /tmp/site --deps /tmp/pkgdeps.json
 `analyse`, `ausgabe`, `fundament`) and start it with a header comment
 (`# jellyqda :: name.R -- what it does`). The check fails until both are there.
 
+**Same function name in two files?** The check also fails when a function is
+defined at the top level of more than one file in `R/`: R keeps only the one
+collated last, and the map could count it for one file only. Rename or remove
+the other definition.
+
 The website workflow (`.github/workflows/website.yml`) rebuilds the map on
 every push to `main`, so it always shows the current code.

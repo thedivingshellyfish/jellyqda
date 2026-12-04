@@ -11,7 +11,8 @@ SITE  the assembled website folder; writes SITE/architecture/index.html and
         packages in Imports); without it the page shows no package tree
 --check build into a temporary folder and fail (exit 1) if a file in R/ is
         missing from dev/depmap/groups.json, listed there twice or not at all
-        present, has no header comment, or the build itself breaks
+        present, has no header comment, a function is defined at the top
+        level of two files, or the build itself breaks
 
 Static analysis, no R needed: a function belongs to the file that defines it;
 a file uses another file when it names one of that file's functions; package
@@ -97,11 +98,16 @@ def analyse(root):
     files = sorted(f for f in os.listdir(rdir) if f.endswith(".R"))
     src = {f: open(os.path.join(rdir, f), encoding="utf-8").read() for f in files}
     clean = {f: strip_r_keep_backticks(s) for f, s in src.items()}
-    defs, owner = {}, {}
+    defs, owner, where = {}, {}, collections.defaultdict(list)
     for f, s in clean.items():
         defs[f] = DEF.findall(s)
         for d in defs[f]:
             owner.setdefault(d, f)
+            where[d].append(f)
+    # A function defined at the top level of two files: R keeps the one that
+    # is collated last, the map would count it for the first file only.
+    # check() reports it instead of choosing silently.
+    dupes = {d: fs for d, fs in where.items() if len(fs) > 1}
     ns = open(os.path.join(root, "NAMESPACE"), encoding="utf-8").read()
     exports = set(re.findall(r"^export\(([^)]+)\)", ns, re.M))
     desc = open(os.path.join(root, "DESCRIPTION"), encoding="utf-8").read()
@@ -138,7 +144,7 @@ def analyse(root):
     assets.sort()
 
     return dict(files=files, src=src, defs=defs, exports=exports, calls=calls, pkgs=pkgs,
-                tests=tests, assets=assets, imports=imports, suggests=suggests)
+                tests=tests, assets=assets, imports=imports, suggests=suggests, dupes=dupes)
 
 
 def check(root, a):
@@ -158,6 +164,10 @@ def check(root, a):
     for f in seen:
         if f not in a["files"]:
             problems.append(f"dev/depmap/groups.json lists {f}, but R/{f} does not exist")
+    for d, fs in sorted(a["dupes"].items()):
+        places = ", ".join(f"R/{f}" for f in fs)
+        problems.append(f"{d}() is defined more than once ({places}): R keeps only one of them, "
+                        f"the code map counts it for R/{fs[0]}; rename or remove the others")
     return problems, groups
 
 
@@ -211,6 +221,8 @@ T = {
         eyebrow="For developers",
         h1="Code map: which file depends on which",
         lead="Every R file, browser file and package of jellyqda with all calls between them. <b>{a} of {n} R files call {f1}, {b} call {f2}.</b> Tap a file to see what it calls and who needs it.",
+        lead_one="Every R file, browser file and package of jellyqda with all calls between them. <b>{a} of {n} R files call {f1}.</b> Tap a file to see what it calls and who needs it.",
+        lead_none="Every R file, browser file and package of jellyqda with all calls between them. Tap a file to see what it calls and who needs it.",
         figs=["R files", "lines of R code", "functions, {x} exported", "links between R files", "CSS and JS files"],
         search="Search a file or function, e.g. qda_kwic",
         search_label="Search a file or function",
@@ -256,6 +268,8 @@ T = {
         eyebrow="Für Entwickler*innen",
         h1="Code-Karte: welche Datei hängt an welcher",
         lead="Jede R-Datei, jede Browser-Datei und jedes Paket von jellyqda, mit allen Aufrufen dazwischen. <b>{a} von {n} R-Dateien rufen {f1} auf, {b} rufen {f2} auf.</b> Tipp eine Datei an, um zu sehen, was sie aufruft und wer sie braucht.",
+        lead_one="Jede R-Datei, jede Browser-Datei und jedes Paket von jellyqda, mit allen Aufrufen dazwischen. <b>{a} von {n} R-Dateien rufen {f1} auf.</b> Tipp eine Datei an, um zu sehen, was sie aufruft und wer sie braucht.",
+        lead_none="Jede R-Datei, jede Browser-Datei und jedes Paket von jellyqda, mit allen Aufrufen dazwischen. Tipp eine Datei an, um zu sehen, was sie aufruft und wer sie braucht.",
         figs=["R-Dateien", "Zeilen R-Code", "Funktionen, {x} exportiert", "Verbindungen zwischen R-Dateien", "CSS- und JS-Dateien"],
         search="Datei oder Funktion suchen, z. B. qda_kwic",
         search_label="Datei oder Funktion suchen",
@@ -323,7 +337,9 @@ def render(root, graph, lang, sha, date):
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
     rf = [n for n in graph["nodes"] if n["id"].endswith(".R")]
     indeg = collections.Counter(e[1] for e in graph["edges"] if e[3] == "c")
-    (f1, a), (f2, b) = indeg.most_common(2)
+    top = indeg.most_common(2)   # fewer than two only in a (nearly) call-free code base
+    lead_key = ("lead", "lead_one", "lead_none")[2 - len(top)]
+    (f1, a), (f2, b) = (top + [("", 0), ("", 0)])[:2]
     direct = [n for n in graph["nodes"] if n["g"] == "pakete" and n.get("kind") == "imp"]
     n_ind = (len(graph["tree"]["pk"]) - len(graph["tree"]["direct"])) if graph["tree"] else None
     figs = [(len(rf), t["figs"][0]),
@@ -341,7 +357,7 @@ def render(root, graph, lang, sha, date):
         "ICON": "../" if lang == "en" else "../../",
         "HEADER": head, "FOOTER": foot,
         "EYEBROW": html.escape(t["eyebrow"]), "H1": html.escape(t["h1"]),
-        "LEAD": t["lead"].format(a=a, n=len(rf), f1=html.escape(f1), b=b, f2=html.escape(f2)),
+        "LEAD": t[lead_key].format(a=a, n=len(rf), f1=html.escape(f1), b=b, f2=html.escape(f2)),
         "FIGS": "".join(f"<div><strong>{v}</strong><span>{html.escape(l)}</span></div>" for v, l in figs),
         "SEARCH": html.escape(t["search"]), "SEARCH_LABEL": html.escape(t["search_label"]),
         "LAYERS": html.escape(t["layers"]), "ARIA_MAP": html.escape(t["aria_map"]),
