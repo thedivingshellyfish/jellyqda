@@ -44,7 +44,8 @@
 
 - **Panels verschieben:** an der Kopfzeile in eine andere Spalte ziehen.
   (Dokument-Browser und Codings bleiben immer in der Mitte.)
-- **Spaltenbreite:** die grauen Griffe zwischen den Spalten ziehen.
+- **Spaltenbreite:** die grauen Griffe zwischen den Spalten ziehen. Die mittlere
+  Spalte nimmt den Rest und passt sich der Fenstergröße an.
 - **Höhe:** den kleinen Balken zwischen zwei offenen Panels einer Spalte
   ziehen (oder mit Tab anwählen und die Pfeiltasten nutzen); Doppelklick
   macht beide gleich hoch.

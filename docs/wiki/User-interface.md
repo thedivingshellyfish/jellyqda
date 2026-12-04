@@ -45,7 +45,8 @@
 
 - **Move panels:** drag them by their header into another column. (Document
   browser and codings always stay in the middle.)
-- **Column width:** drag the grey handles between the columns.
+- **Column width:** drag the grey handles between the columns. The middle
+  column takes the rest and follows the size of the window.
 - **Height:** drag the small bar between two open panels of a column (or
   focus it with Tab and use the arrow keys); a double click makes both
   panels equally high.
