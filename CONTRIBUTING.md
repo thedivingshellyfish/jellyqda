@@ -55,7 +55,8 @@ R CMD build . && R CMD check --as-cran jellyqda_*.tar.gz   # package check
   and a column in `dev/depmap/groups.json`; the check `code-map`
   (`python3 dev/depmap/build_depmap.py . --check`) fails otherwise. To find your
   way around first, see the
-  [code map](https://thedivingshellyfish.github.io/jellyqda/architecture/).
+  [code maps](https://thedivingshellyfish.github.io/jellyqda/maps/): one per
+  project (R package, website, assistant, converter, drift & play, demo).
 - Examples must run in a temporary folder (`file.path(tempfile(), "x.jellyqda")`)
   so that `R CMD check --as-cran` stays clean.
 

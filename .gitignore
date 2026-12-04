@@ -24,3 +24,4 @@ website/.hugo_build.lock
 ^website$
 ^_pkgdown\.yml$
 tests/testthat/_snaps/
+__pycache__/

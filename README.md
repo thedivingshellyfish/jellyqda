@@ -281,7 +281,7 @@ jellyqda/
 ├── tests/testthat/                    # tests (testthat 3), one file per topic
 ├── data-raw/                          # scripts that generate inst/extdata/ and the demo transcripts
 ├── demo/                              # fictional demo transcripts + demo scripts (README there)
-├── dev/                               # developer tools: stress test (+ results), website checks (dev/website/), code map (dev/depmap/)
+├── dev/                               # developer tools: stress test (+ results), website checks (dev/website/), code maps (dev/depmap/)
 └── docs/                              # screenshots + wiki (English; German in de/)
 ```
 
@@ -296,9 +296,12 @@ and redo are built from it. The most important rule (tested): the text shown in
 the browser is identical to the frozen text **character by character**,
 otherwise marks would be stored at the wrong place.
 
-**Code map:** which file calls which, which packages each file uses and the
-whole package tree are on an interactive page that is rebuilt on every push:
-[Code map](https://thedivingshellyfish.github.io/jellyqda/architecture/)
+**Code maps:** one interactive map per project, rebuilt on every push: the
+[R package](https://thedivingshellyfish.github.io/jellyqda/architecture/)
+(which file calls which, tests, wiki pages, the whole package tree), the website
+and the assistant, converter, drift & play and demo. Every file links to GitHub;
+each map has "Start here" and "Where do I change what?":
+[all code maps](https://thedivingshellyfish.github.io/jellyqda/maps/)
 (generator in `dev/depmap/`).
 </details>
 
