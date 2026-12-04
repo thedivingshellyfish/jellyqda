@@ -68,6 +68,25 @@ tool (e.g. `Claude <noreply@anthropic.com>`, `Mistral Vibe`), or the tool as
 author. Changes are read, tested (`testthat::test_local(".")`) and decided by a
 human before they are merged.
 
+## Releasing (maintainer)
+
+A release is a version that is on CRAN (or, before that, a version that gets
+a GitHub release and a Zenodo DOI). Development versions on `main` end in
+`.9000`, `.9001`, … and are not tagged.
+
+1. When CRAN accepts a version, go to the commit that was submitted (the
+   release branch `release/X.Y.Z`; make one there if there is none) and set `version` and
+   `date-released` in CITATION.cff there: Zenodo reads it from the tagged
+   commit.
+2. Tag that commit **`vX.Y.Z`** (e.g. `v0.11.0`) and publish a GitHub
+   release from the tag; Zenodo then makes the version DOI.
+3. On `main` (already `X.Y.Z.9000` or later): the same `version` and
+   `date-released` in CITATION.cff, and the new DOI under `identifiers`.
+
+Tags are `vX.Y.Z` since v0.9.1; the older tags `jellyqda-v010`,
+`jellyqda-v042` and `jellyqda-v070` stay as they are: renaming them would
+break links to them.
+
 ## Licence
 
 `LICENSE` holds the full MIT text (GitHub shows it); for a CRAN submission build

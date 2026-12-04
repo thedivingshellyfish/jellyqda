@@ -6,8 +6,45 @@ name: R-CMD-check
 on:
   push:
     branches: [main, master]
+    paths-ignore:
+      # left out of the package by .Rbuildignore, so they cannot change the
+      # check: the website, the wiki, dev tools, files only for GitHub.
+      # A pull request that only touches these skips this workflow; if it
+      # is a required check in the branch rules, such a pull request would
+      # wait for it forever (then use a rule without it, or remove this).
+      # Keep the two lists the same.
+      - "website/**"
+      - "docs/**"
+      - "dev/**"
+      - "README.de.md"
+      - "CONTRIBUTING.md"
+      - "CODE_OF_CONDUCT.md"
+      - "CITATION.cff"
+      - "_pkgdown.yml"
+      - "install_jellyqda.R"
+      - ".github/workflows/website*.yml"
+      - ".github/workflows/depmap.yml"
   pull_request:
     branches: [main, master]
+    paths-ignore:                  # the same list as above
+      - "website/**"
+      - "docs/**"
+      - "dev/**"
+      - "README.de.md"
+      - "CONTRIBUTING.md"
+      - "CODE_OF_CONDUCT.md"
+      - "CITATION.cff"
+      - "_pkgdown.yml"
+      - "install_jellyqda.R"
+      - ".github/workflows/website*.yml"
+      - ".github/workflows/depmap.yml"
+  # weekly, whatever changed: catches new versions of the dependencies
+  # (shiny, officer, ...) that break jellyqda, also in weeks with only
+  # website changes
+  schedule:
+    - cron: "41 2 * * 1"   # Mondays
+  # by hand (Actions -> R-CMD-check -> Run workflow), e.g. before a CRAN submission
+  workflow_dispatch:
 
 jobs:
   R-CMD-check:

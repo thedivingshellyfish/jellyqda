@@ -26,6 +26,18 @@
   * **Privacy policy (EN/DE):** drift & play no longer loads webR and
     sql.js from jsDelivr / cdnjs, so the "exception" section now says that
     no page of the family loads anything from other servers.
+  * README (EN/DE): r-universe builds the development version anew after
+    every change on `main`; that takes about a quarter of an hour.
+  * **Releasing:** CONTRIBUTING.md has the steps (CITATION.cff, tag
+    `vX.Y.Z`, GitHub release, Zenodo DOI); the comment at the top of
+    CITATION.cff no longer says to keep it in sync with DESCRIPTION, which
+    contradicted the note below it.
+  * **R-CMD-check skips changes outside the package:** a push or pull
+    request that only touches the website, the wiki, `dev/` or other files
+    left out by `.Rbuildignore` no longer starts the check on all platforms.
+    Instead it now also runs every Monday (new versions of the dependencies
+    are noticed even in weeks without package changes) and can be started
+    by hand (*Run workflow*), e.g. before a CRAN submission.
   * **Website: a 404 page.** Wrong addresses no longer end on GitHub's
     page but on "Lost at sea": the jellyqda jellyfish says something about
     the project (sayings in `website/data/lost.yaml`, EN/DE), five jellyfish

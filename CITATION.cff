@@ -1,7 +1,8 @@
 # Citation metadata for GitHub ("Cite this repository") and Zenodo.
-# Keep version and date-released in sync with DESCRIPTION / NEWS.md
-# (set date-released to the day of the GitHub release, before publishing it);
-# the DOI below is the concept DOI that always resolves to the latest version.
+# version and date-released change only with a release (GitHub release +
+# Zenodo), not with every version in DESCRIPTION: set them on the day of the
+# release, before publishing it (steps: CONTRIBUTING.md, "Releasing").
+# The DOI below is the concept DOI that always resolves to the latest version.
 #
 # "version" is the latest RELEASED version (GitHub release + Zenodo version
 # DOI), not the development version on main. Status 4 December 2026:

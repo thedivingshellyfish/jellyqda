@@ -51,7 +51,8 @@ browser, with an **English and a German** user interface.
 > **0.10.0** (GitHub release and Zenodo DOI). **0.11.0** was submitted to
 > **CRAN on 30 November 2026** and is under review, so it is not released
 > yet. The install script and r-universe give you the **development version
-> 0.11.0.9003** from `main`, with all fixes since then.
+> 0.11.0.9003** from `main`, with all fixes since then (r-universe builds it
+> anew after every change, which takes about a quarter of an hour).
 > `packageVersion("jellyqda")` shows which one you have.
 
 **Detailed guide with screenshots for every function:**
