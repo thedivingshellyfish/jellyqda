@@ -32,6 +32,11 @@
     `vX.Y.Z`, GitHub release, Zenodo DOI); the comment at the top of
     CITATION.cff no longer says to keep it in sync with DESCRIPTION, which
     contradicted the note below it.
+  * **Security policy and pull request form.** `SECURITY.md` says how to
+    report a vulnerability privately (GitHub "Report a vulnerability" or
+    e-mail), what counts and which versions get fixes; the issue chooser
+    links to it. `.github/PULL_REQUEST_TEMPLATE.md` gives pull requests a
+    short bilingual form with the checklist from CONTRIBUTING.md.
   * **R-CMD-check skips changes outside the package:** a push or pull
     request that only touches the website, the wiki, `dev/` or other files
     left out by `.Rbuildignore` no longer starts the check on all platforms.
