@@ -92,7 +92,7 @@
         <h3>In short</h3>
         <ul class="facts-list">
           <li>No cookies, no tracking, no analytics, no ads.</li>
-          <li>The pages load nothing from other servers (no fonts, no scripts, no videos) – with one exception in jellyqda drift &amp; play, see <a href="#third-party">below</a>.</li>
+          <li>The pages load nothing from other servers (no fonts, no scripts, no videos), drift &amp; play included, see <a href="#third-party">below</a>.</li>
           <li>The jellyqda R package never connects to the internet – your interviews stay on your computer.</li>
         </ul>
 
@@ -119,17 +119,13 @@
           R and the packages it needs (about 40–60 MB) – from GitHub Pages, like the other
           pages.</p>
 
-        <h3 id="third-party">Exception: drift &amp; play loads two libraries from other servers</h3>
-        <!-- update this section when webR and sql.js are served by drift & play itself -->
-        <p>In jellyqda drift &amp; play, the <b>R console</b> and the <b>SQL lab</b> each load
-          a program library when you open them: webR (R in the browser) from <b>jsDelivr</b>
-          (cdn.jsdelivr.net) and sql.js (SQLite in the browser) from <b>cdnjs</b>
-          (cdnjs.cloudflare.com, run by Cloudflare, Inc., USA), or from jsDelivr as a
-          fallback. Your IP address is transferred to these services, including to the USA.
-          This only happens when you open the console or the lab, not when you visit the
-          other pages. The legal basis is my legitimate interest in offering these learning
-          tools (Art. 6(1)(f) GDPR). I am working on serving both libraries from
-          drift &amp; play itself.</p>
+        <h3 id="third-party">drift &amp; play: R console and SQL lab without other servers</h3>
+        <p>The <b>R console</b> and the <b>SQL lab</b> of jellyqda drift &amp; play use two
+          program libraries, webR (R in the browser) and sql.js (SQLite in the browser).
+          Since December 2026 both come from drift &amp; play itself on GitHub Pages, like
+          the other pages; before that, they were loaded from jsDelivr and cdnjs
+          (Cloudflare). No IP address goes to those services any more. On its first start
+          the R console downloads about 45 MB.</p>
 
         <h3>Sharing, GitHub and other services</h3>
         <p>The share buttons (Mastodon, Bluesky, LinkedIn) are plain links. Only when you
@@ -152,7 +148,7 @@
           protection supervisory authority (Art. 77), for example the
           <a href="https://www.datenschutz-berlin.de/">Berlin Commissioner for Data Protection and Freedom of Information</a>.</p>
 
-        <p class="small">Last updated: November 2026</p>
+        <p class="small">Last updated: December 2026</p>
       </section>
     </article>
   </div>

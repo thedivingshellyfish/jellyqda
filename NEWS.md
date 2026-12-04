@@ -23,6 +23,9 @@
     up (no change in behaviour). `man/jellyqda.Rd` regenerated (it lacked the
     ORCID from DESCRIPTION); a misplaced `@noRd` in `render.R` that hid part
     of an internal comment from roxygen removed.
+  * **Privacy policy (EN/DE):** drift & play no longer loads webR and
+    sql.js from jsDelivr / cdnjs, so the "exception" section now says that
+    no page of the family loads anything from other servers.
 
 ## Fixes from the audit of 3 December 2026 (0.11.0.9002)
 
