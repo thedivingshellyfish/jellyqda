@@ -27,7 +27,9 @@ participants – not in issues, not in Discussions, not in screenshots.
 | **make it look good** (design) | Screenshots, icons, the website, the badges – share sketches as an [idea](https://github.com/thedivingshellyfish/jellyqda/issues/new?template=3-idea.yml) |
 | **report a bug or wish for something** | [Bug form](https://github.com/thedivingshellyfish/jellyqda/issues/new?template=1-bug.yml) · [feature form](https://github.com/thedivingshellyfish/jellyqda/issues/new?template=2-feature.yml) |
 
-Code changes: keep them small, tested and dependency-light.
+Code changes: keep them small, tested and dependency-light; the pull request
+form has a short checklist. **Security problems** please report privately,
+not as an issue: see [SECURITY.md](SECURITY.md).
 
 ## How to work on it
 
