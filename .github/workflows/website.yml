@@ -8,8 +8,11 @@
 #   announcement -> box above the hero from website/announcements/update-{en,de}.md,
 #                   if they have text (built by Hugo with the start page)
 #   /dev/        -> pkgdown site (API docs, articles, news)
-#   /architecture/ -> interactive code map (German: /de/architektur/), rebuilt
-#                   from R/ on every push by dev/depmap/build_depmap.py
+#   /architecture/ -> code map of the R package (German: /de/architektur/)
+#   /maps/<name>/  -> code maps of the website, assistant, converter,
+#                   drift & play and demo (German: /de/karten/<name>/); all
+#                   maps are rebuilt by dev/depmap/build_depmap.py on every
+#                   push and once a day (the tools live in their own repositories)
 #
 # One-time setup after merging: Settings -> Pages -> Source: "GitHub Actions"
 
@@ -18,6 +21,8 @@ name: website
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 4 * * *"     # daily: the code maps follow the tool repositories
   workflow_dispatch:
 
 permissions:
@@ -36,6 +41,15 @@ jobs:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0       # full history: the code maps show when each file last changed
+
+      - name: Family repositories for the code maps
+        run: |
+          mkdir -p "$RUNNER_TEMP/family"
+          for r in jellyqda-assistant jellyqda-converter jellyqda-drift-and-play jellyqda-demo; do
+            git clone --quiet --filter=blob:none "https://github.com/thedivingshellyfish/$r.git" "$RUNNER_TEMP/family/$r"
+          done
 
       - uses: r-lib/actions/setup-pandoc@v2
 
@@ -79,8 +93,8 @@ jobs:
           mkdir -p site/dev
           mv docs/* site/dev/
 
-      - name: Code map (R/ -> /architecture/, /de/architektur/)
-        run: python3 dev/depmap/build_depmap.py . site --deps "$RUNNER_TEMP/pkgdeps.json"
+      - name: Code maps (/architecture/, /maps/<name>/ and German)
+        run: python3 dev/depmap/build_depmap.py . site --deps "$RUNNER_TEMP/pkgdeps.json" --repos "$RUNNER_TEMP/family"
 
       - name: Upload pages artifact
         uses: actions/upload-pages-artifact@v3

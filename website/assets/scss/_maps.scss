@@ -9,3 +9,5 @@
 .maplist h2 a::after { content: " →"; color: var(--blue); }
 .maplist li:hover { border-color: var(--blue); }
 .maplist p { color: var(--ink-2); font-size: .95rem; }
+.maplist p.maprepo { font-family: var(--mono); font-size: .8rem; margin-top: 6px; }
+.maplist p.maprepo a { color: var(--ink-2); }

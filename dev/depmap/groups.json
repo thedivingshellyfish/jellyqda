@@ -1,5 +1,5 @@
 {
-  "_comment": "Which column of the code map (dev/depmap) each file in R/ belongs to. Every file in R/ must be listed exactly once; the check in .github/workflows/depmap.yml fails otherwise.",
+  "_comment": "Which column of the R package map (dev/depmap) each file in R/ belongs to. Every file in R/ must be listed exactly once; the check in .github/workflows/depmap.yml fails otherwise.",
   "app": [
     "addins.R",
     "app.R",

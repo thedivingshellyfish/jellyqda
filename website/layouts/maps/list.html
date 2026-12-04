@@ -1,7 +1,8 @@
 {{- /* Overview of all maps (/maps/, /de/karten/): one card per Markdown file
      in content/{en/maps,de/karten}/, sorted by weight. A map's own page is
-     built elsewhere (front matter "link"), e.g. the code map by
-     dev/depmap/build_depmap.py. A new map = one new .md file. */ -}}
+     built elsewhere (front matter "link"): all of them by
+     dev/depmap/build_depmap.py. "repo": the repository the map shows.
+     A new map = one new .md file here and a map_*.py module there. */ -}}
 {{ define "main" }}
     <article class="maps">
       {{ with .Params.eyebrow }}<p class="eyebrow">{{ . }}</p>{{ end }}
@@ -12,6 +13,9 @@
         <li class="aboutcard">
           <h2><a href="{{ strings.TrimPrefix "/" .Params.link | relURL }}">{{ .Title }}</a></h2>
           <p>{{ .Summary }}</p>
+          {{- with .Params.repo }}
+          <p class="maprepo"><a href="https://github.com/{{ . }}">{{ . }}</a></p>
+          {{- end }}
         </li>
 {{- end }}
       </ul>

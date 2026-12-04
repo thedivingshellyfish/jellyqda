@@ -9,5 +9,10 @@ cascade:
   - type: maps
 ---
 
-Maps of jellyqda's code, rebuilt from the repository on every change. Each one
-answers a different question; more will follow.
+Maps of how jellyqda and its tools are built, rebuilt from the code on every
+change: one per project. Each shows the files of a repository in columns, the
+lines between them, and links every file to GitHub, its history and its page.
+
+New here? Each map has a row **Start here** and a part **Where do I change
+what?**. The guide for contributors is
+[CONTRIBUTING.md](https://github.com/thedivingshellyfish/jellyqda/blob/main/CONTRIBUTING.md).

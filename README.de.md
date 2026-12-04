@@ -281,7 +281,7 @@ jellyqda/
 ├── tests/testthat/                    # Tests (testthat 3)
 ├── data-raw/                          # Skripte, die inst/extdata/ und die Demo-Transkripte erzeugen
 ├── demo/                              # fiktive Demo-Transkripte + Demo-Skripte (README dort)
-├── dev/                               # Werkzeuge für Entwickler*innen: Stresstest (+ Ergebnisse), Website-Prüfung (dev/website/), Code-Karte (dev/depmap/)
+├── dev/                               # Werkzeuge für Entwickler*innen: Stresstest (+ Ergebnisse), Website-Prüfung (dev/website/), Code-Karten (dev/depmap/)
 └── docs/                              # Screenshots + Wiki (englisch; deutsch in de/)
 ```
 
@@ -297,9 +297,12 @@ Wichtigste Regel (getestet): Der im Browser angezeigte Text ist **Zeichen für
 Zeichen** identisch mit dem eingefrorenen Text, sonst würden Markierungen an
 falscher Stelle gespeichert.
 
-**Code-Karte:** Welche Datei welche aufruft, welche Pakete jede Datei nutzt und
-der ganze Paketbaum stehen auf einer interaktiven Seite, die bei jedem Push neu
-gebaut wird: [Code-Karte](https://thedivingshellyfish.github.io/jellyqda/de/architektur/)
+**Code-Karten:** eine interaktive Karte je Projekt, bei jedem Push neu gebaut: das
+[R-Paket](https://thedivingshellyfish.github.io/jellyqda/de/architektur/)
+(welche Datei welche aufruft, Tests, Wiki-Seiten, der ganze Paketbaum), die Website
+sowie Assistenz, Converter, drift & play und Demo. Jede Datei ist mit GitHub verlinkt;
+jede Karte hat „Hier anfangen“ und „Wo ändere ich was?“:
+[alle Code-Karten](https://thedivingshellyfish.github.io/jellyqda/de/karten/)
 (Generator in `dev/depmap/`).
 </details>
 
