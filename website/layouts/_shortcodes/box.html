@@ -1,0 +1,5 @@
+{{- /* A styled box around Markdown. class says which:
+     callout  (blue line, ethics)   counter  (grey box inside a card)
+     {{< box callout >}}**In short:** …{{< /box >}}
+     Optional second value: an id. Other blocks may be inside. */ -}}
+<div class="{{ .Get 0 }}"{{ with .Get 1 }} id="{{ . }}"{{ end }}>{{ .InnerDeindent | .Page.RenderString (dict "display" "block") }}</div>

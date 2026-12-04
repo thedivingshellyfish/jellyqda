@@ -1,0 +1,13 @@
+{{- /* E-mail box for people without a GitHub account ("Join the bloom",
+     feedback): the HTML only holds "jellyqda {@} systemli.org"; join.js puts
+     the real address together (against address harvesting bots), the copy
+     button is handled by main.js. {{< mailbox >}} */ -}}
+{{- $m := site.Data.project.mail -}}
+<div class="mailbox" data-user="{{ $m.user }}" data-domain="{{ $m.domain }}" data-subject="{{ T "mail_subject" }}">
+<p class="maillabel">{{ T "mail_label" }}</p>
+<div class="mailrow">
+<div class="install mini"><pre id="mailaddr">{{ $m.user }} {@} {{ $m.domain }}</pre><button class="copy" type="button" data-target="mailaddr" data-copy="{{ T "copy" }}" data-copied="{{ T "copied" }}" data-thanks>{{ partial "icon.html" "copy" }}<span>{{ T "copy" }}</span></button></div>
+<a class="btn" data-mailto href="#" hidden data-thanks>{{ partial "icon.html" "mail" }}{{ T "mail_write" }}</a>
+</div>
+<p class="bnote small">{{ T "mail_note" }}</p>
+</div>

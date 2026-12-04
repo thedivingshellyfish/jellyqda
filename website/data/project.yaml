@@ -9,3 +9,7 @@ address:                                         # postal address for the Impres
   - Franz-Mehring-Platz 1
   - 10243 Berlin
 country: { en: Germany, de: Deutschland }
+cite:                                            # APA citation ({{< cite >}}); update version with each release
+  author: Pröhl, S.
+  year: 2026
+  version: 0.10.0

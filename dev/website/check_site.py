@@ -28,6 +28,7 @@ class Page(HTMLParser):
         self.hugo = False
         self.lang = ""
         self.where = []          # stack: "nav" (header menu) / "footer"
+        self.in_header = False
         self.menu, self.footer = [], []
         self.href = None
         self.text = ""
@@ -39,7 +40,9 @@ class Page(HTMLParser):
             self.lang = a.get("lang", "")
         if tag == "meta" and a.get("name") == "generator" and "Hugo" in a.get("content", ""):
             self.hugo = True
-        if tag == "nav" and not self.where:
+        if tag == "header" and a.get("id") == "hdr":
+            self.in_header = True
+        if tag == "nav" and self.in_header and not self.where:
             self.where.append("nav")
         if tag == "footer":
             self.where.append("footer")
@@ -52,6 +55,8 @@ class Page(HTMLParser):
             self.loads.append((tag, a["href"]))
 
     def handle_endtag(self, tag):
+        if tag == "header":
+            self.in_header = False
         if tag in ("nav", "footer") and self.where and self.where[-1] == ("nav" if tag == "nav" else "footer"):
             self.where.pop()
         if tag == "a" and self.href is not None:

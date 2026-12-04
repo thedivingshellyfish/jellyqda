@@ -1,0 +1,8 @@
+# The five jellyfish badges of "Join the bloom" (content/{en/join,de/mitmachen}.md),
+# in this order in the row at the top. Images: assets/badges/<id>-<en|de>.svg
+# and .png (dev/badges/). The text of each step is in the Markdown.
+- tried
+- shared
+- bloom
+- feedback
+- crew

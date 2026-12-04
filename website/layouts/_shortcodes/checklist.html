@@ -1,0 +1,7 @@
+{{- /* A list with green ticks (ethics, "My position"):
+     {{< checklist >}}
+     - **Disclose:** every AI contribution is named.
+     {{< /checklist >}} */ -}}
+{{- $html := .InnerDeindent | .Page.RenderString (dict "display" "block") -}}
+{{- $html = replaceRE `<li>((?s).*?)</li>` `<li><span>$1</span></li>` $html -}}
+{{- replace $html "<ul>" `<ul class="conds">` 1 | safeHTML -}}

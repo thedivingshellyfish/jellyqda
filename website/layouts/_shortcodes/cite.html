@@ -1,0 +1,4 @@
+{{- /* How to cite jellyqda in APA style, from data/project.yaml (author,
+     year, version, DOI): {{< cite >}} */ -}}
+{{- $p := site.Data.project -}}
+<p class="cite">{{ $p.cite.author }} ({{ $p.cite.year }}). <i>jellyqda</i> (Version {{ $p.cite.version }}) [Computer software]. Zenodo. https://doi.org/{{ $p.doi }}</p>

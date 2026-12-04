@@ -70,12 +70,12 @@ defaultContentLanguageInSubdir = false
 [[languages.en.menus.main]]
   identifier = "join"
   name = "Get involved"
-  url = "/join/"
+  pageRef = "/join"
   weight = 70
 [[languages.en.menus.main]]
   identifier = "ethics"
   name = "Ethics"
-  url = "/ethics/"
+  pageRef = "/ethics"
   weight = 80
 
 [[languages.de.menus.main]]
@@ -111,12 +111,12 @@ defaultContentLanguageInSubdir = false
 [[languages.de.menus.main]]
   identifier = "join"
   name = "Mach mit"
-  url = "/de/mitmachen/"
+  pageRef = "/mitmachen"
   weight = 70
 [[languages.de.menus.main]]
   identifier = "ethics"
   name = "Ethik"
-  url = "/de/ethik/"
+  pageRef = "/ethik"
   weight = 80
 
 # ---------------------------------------------------------------------------
@@ -130,6 +130,8 @@ defaultContentLanguageInSubdir = false
 [markup.goldmark.renderer]
   unsafe = true                  # building blocks inside building blocks ({{< section >}} with
                                  # {{< mail >}}) are HTML; please use blocks, not raw HTML, in content/
+[markup.goldmark.extensions]
+  linkify = false                # a bare https://… in a citation stays text
 [markup.goldmark.extensions.typographer]
   disable = true                 # keep quotes and dashes exactly as written
 

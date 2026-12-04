@@ -1,9 +1,13 @@
-{{- /* Text pages (legal notice, later ethics and join): the Markdown from
-     content/ inside <article class="{{ .Params.article_class }}">. */ -}}
+{{- /* Text pages: eyebrow, h1, then the Markdown from content/.
+     article_class: wrap them in <article class="…"> (legal notice);
+     wrap_class (baseof.html): class of the page column (ethics: "eth"). */ -}}
 {{ define "main" }}
-    <article{{ with .Params.article_class }} class="{{ . }}"{{ end }}>
-      {{ with .Params.eyebrow }}<p class="eyebrow">{{ . }}</p>{{ end }}
-      <h1>{{ .Params.heading | default .Title }}</h1>
-{{ .Content }}
+{{- $body := printf "%s\n<h1>%s</h1>\n%s" (cond (isset .Params "eyebrow") (printf "<p class=\"eyebrow\">%s</p>" .Params.eyebrow) "") (.Params.heading | default .Title) .Content -}}
+{{- with .Params.article_class }}
+    <article class="{{ . }}">
+{{ $body | safeHTML }}
     </article>
+{{- else }}
+{{ $body | safeHTML }}
+{{- end }}
 {{ end }}

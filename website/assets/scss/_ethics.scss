@@ -1,7 +1,6 @@
-/* KI, Souveränität und Verantwortung / AI, sovereignty and responsibility
-   (website/de/ethik/, website/ethics/). Builds on style.css (tokens, header,
-   buttons, footer). One readable column for the text, cards and tables
-   where the page compares things side by side. */
+// AI, sovereignty and responsibility (content/en/ethics.md, content/de/ethik.md).
+// Built into /assets/ethics.css. Builds on style.css. One readable column for
+// the text, cards and tables where the page compares things side by side.
 .eth { max-width: 52em; padding-block: 56px 24px; }
 .eth h1 { margin-bottom: 18px; }
 .eth section { padding-block: 0; margin-top: 64px; scroll-margin-top: 80px; }

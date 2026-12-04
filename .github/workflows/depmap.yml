@@ -7,9 +7,9 @@ name: code-map
 on:
   push:
     branches: [main, master]
-    paths: ["R/**", "tests/**", "inst/app/www/**", "DESCRIPTION", "NAMESPACE", "dev/depmap/**", "website/ethics/**", "website/de/ethik/**", ".github/workflows/depmap.yml"]
+    paths: ["R/**", "tests/**", "inst/app/www/**", "DESCRIPTION", "NAMESPACE", "dev/depmap/**", ".github/workflows/depmap.yml"]
   pull_request:
-    paths: ["R/**", "tests/**", "inst/app/www/**", "DESCRIPTION", "NAMESPACE", "dev/depmap/**", "website/ethics/**", "website/de/ethik/**", ".github/workflows/depmap.yml"]
+    paths: ["R/**", "tests/**", "inst/app/www/**", "DESCRIPTION", "NAMESPACE", "dev/depmap/**", ".github/workflows/depmap.yml"]
   workflow_dispatch:
 
 permissions:

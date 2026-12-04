@@ -1,0 +1,22 @@
+{{- /* One step of "Join the bloom" with its badge (data/badges.yaml):
+     {{< badge id="try" badge="tried" step="Step 1" title="Try it out" name="Tried it" >}}
+     Markdown, buttons ({{< buttons >}}), notes …
+     {{< /badge >}}
+     The thank-you line and the badge downloads (SVG, PNG) are added here;
+     assets/join.js shows them when a button with data-thanks is clicked. */ -}}
+{{- $lang := site.Language.Lang -}}
+{{- $b := .Get "badge" -}}
+{{- $img := printf "assets/badges/%s-%s" $b $lang -}}
+{{- $name := .Get "name" -}}
+<article class="bcard" id="{{ .Get "id" }}" data-badge="{{ $b }}">
+<img class="bimg" src="{{ printf "%s.svg" $img | relURL }}" alt="{{ T "badge_alt" (dict "name" $name) }}" width="240" height="300" loading="lazy">
+<div class="bbody">
+<p class="bstep">{{ .Get "step" }}</p>
+<h2>{{ .Get "title" }}</h2>
+{{ .InnerDeindent | .Page.RenderString (dict "display" "block") }}
+<div class="thanks" role="status" aria-live="polite" hidden>{{ T "badge_thanks" }}</div>
+<p class="bdl"><span>{{ T "badge_dl" (dict "name" $name) }}</span>
+{{ range slice "svg" "png" }}<a class="pill" href="{{ printf "%s.%s" $img . | relURL }}" download="jellyqda-badge-{{ $b }}.{{ . }}">{{ partial "icon.html" "download" }}{{ upper . }}</a>
+{{ end }}</p>
+</div>
+</article>

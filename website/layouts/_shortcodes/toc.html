@@ -1,0 +1,7 @@
+{{- /* Row of links to the parts of the page (ethics), from front matter:
+     toc: [{id: two-questions, title: Two questions}, …]   {{< toc >}} */ -}}
+<nav class="toc" aria-label="{{ T "toc_label" }}">
+{{- range .Page.Params.toc }}
+<a href="#{{ .id }}">{{ .title }}</a>
+{{- end }}
+</nav>

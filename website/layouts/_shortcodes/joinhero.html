@@ -1,0 +1,12 @@
+{{- /* Top of "Join the bloom": eyebrow and title from the front matter, the
+     Markdown inside, the row of all badges (data/badges.yaml) on the right.
+     {{< joinhero >}} Markdown {{< /joinhero >}} */ -}}
+{{- $lang := site.Language.Lang -}}
+<div class="joinhero">
+<div>
+<p class="eyebrow">{{ .Page.Params.eyebrow }}</p>
+<h1>{{ .Page.Params.heading | default .Page.Title }}</h1>
+{{ .InnerDeindent | .Page.RenderString (dict "display" "block") }}
+</div>
+<div class="brow" aria-hidden="true">{{ range site.Data.badges }}<img src="{{ printf "assets/badges/%s-%s.svg" . $lang | relURL }}" alt="" width="72" height="90">{{ end }}</div>
+</div>

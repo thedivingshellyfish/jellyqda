@@ -6,7 +6,7 @@ packages each file uses, and the package tree of the Imports.
 
 | File | What |
 |---|---|
-| `build_depmap.py` | static analysis of `R/`, `tests/`, `inst/app/www/`, `NAMESPACE`, `DESCRIPTION` + the page (English and German). Menu and footer are taken from `website/ethics/` and `website/de/ethik/` |
+| `build_depmap.py` | static analysis of `R/`, `tests/`, `inst/app/www/`, `NAMESPACE`, `DESCRIPTION` + the page (English and German). Menu and footer are taken from the code maps overview that Hugo built (`maps/`, `de/karten/` in the site folder), so it runs after Hugo; with `--check` a bare header and footer stand in |
 | `template.html` | the page: layout, colours, map drawing, search, panel |
 | `groups.json` | which column each file in `R/` belongs to |
 | `package_deps.R` | writes the package tree from the installed packages (used by `website.yml`) |

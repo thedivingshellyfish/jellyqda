@@ -12,10 +12,13 @@ folder is still copied as it is (see the `static` mount in `hugo.toml`).
 |---|---|
 | Legal notice & privacy | `content/en/impressum.md`, `content/de/impressum.md` (German binding) |
 | Code maps (overview) | `content/en/maps/`, `content/de/karten/` (one `.md` per map) |
+| AI & ethics | `content/en/ethics.md`, `content/de/ethik.md` |
+| Join the bloom | `content/en/join.md`, `content/de/mitmachen.md` (badges: `data/badges.yaml`) |
 
-Still hand-written HTML: start page, ethics, get involved (`index.html`,
-`ethics/`, `join/` and their German pages in `de/`). The wiki and the code
-map are built by their own scripts (`dev/wiki/`, `dev/depmap/`).
+Still hand-written HTML: the start page (`index.html`, `de/index.html`).
+The wiki and the code map are built by their own scripts (`dev/wiki/`,
+`dev/depmap/`); the code map takes its menu and footer from the built
+code maps overview.
 
 ## Where things are
 
@@ -26,7 +29,7 @@ data/project.yaml  repository, DOI, e-mail, postal address
 data/footer.yaml   the four footer columns
 i18n/{en,de}.toml  short texts of header and footer
 layouts/           page frame (baseof.html), page types, _partials/, _shortcodes/
-assets/scss/       styles -> /assets/style.css (every page), legal.css, maps.css
+assets/scss/       styles -> /assets/style.css (every page), legal, maps, ethics, join .css
 assets/            everything else (JS, images, old CSS): copied unchanged
 ```
 
@@ -41,9 +44,30 @@ pages not on Hugo yet still have their own copy of the menu.
 | `{{< address >}}` | postal address from `data/project.yaml` |
 | `{{< mail >}}` | e-mail address, link made by `main.js` (no plain `mailto:` in the HTML) |
 | `{{< other-lang "German version" >}}` | link to this page in the other language |
+| `{{< toc >}}` | row of links to the parts of the page (list in the front matter, `toc:`) |
+| `{{< box callout >}} … {{< /box >}}` | box around Markdown: `callout`, `counter` |
+| `{{< group qpair >}} … {{< /group >}}` | row/grid of blocks: `qpair`, `levels`, `positions`, `disc`, `twocol`, `bcards` |
+| `{{< qcard yes "Question?" "Yes" >}}` | question card with a big yes/no (ethics) |
+| `{{< level scope=… title=… q=… rating=strong label=… >}}` | one level of sovereignty (ethics) |
+| `{{< position num=… stance=… title=… >}}` | numbered position card; `mine=true` highlighted |
+| `{{< checklist >}} - **Item:** … {{< /checklist >}}` | list with green ticks |
+| `{{< question label=… ask=… discussion="36" >}}` | discussion question with a button to GitHub Discussions |
+| `{{< copy conceptdoi >}}10.5281/…{{< /copy >}}` | text with a copy button |
+| `{{< cite >}}` | APA citation from `data/project.yaml` (update `cite.version` with each release) |
+| `{{< joinhero >}}` | top of "Join the bloom" with all badges |
+| `{{< badge id=… badge=tried step=… title=… name=… >}}` | one step with its badge, thank-you line and downloads |
+| `{{< buttons >}} {{< button href=… primary=true new=true >}}Text{{< /button >}} {{< /buttons >}}` | row of buttons (`new`: new tab with ↗) |
+| `{{< link "https://…" >}}Text{{< /link >}}` | link in a sentence that opens a new tab and counts for the badge |
+| `{{< note lock >}}` / `{{< note "🎁" >}}` | small note with an icon |
+| `{{< share on="#a #b" off="#c" >}}Text{{< /share >}}` | share box (Mastodon, Bluesky, LinkedIn, copy) |
+| `{{< mailbox >}}` | e-mail box for people without GitHub |
+| `{{< roles >}} {{< role icon=… title=… href=… >}}Text{{< /role >}} {{< /roles >}}` | roles to pick |
 
-Classes go under a paragraph or list: `{.small}`, `{.facts-list}`; an anchor
-after a heading: `### Heading {#anchor}`.
+Classes go under a paragraph or list: `{.small}`, `{.facts-list}`, `{.lede}`;
+an anchor after a heading: `### Heading {#anchor}`. Front matter of a page:
+`css: [ethics]` and `js: [join]` load its own styles and script, `og:` its
+link preview image (`assets/og/`), `wrap_class` / `article_class` the
+column it sits in.
 
 ## Build and look at it
 

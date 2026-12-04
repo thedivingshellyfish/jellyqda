@@ -1,0 +1,5 @@
+{{- /* Roles to pick ("Join the bloom", step 5):
+     {{< roles >}}
+     {{< role icon="💬" title="Community" href="https://…" >}}Answer questions.{{< /role >}}
+     {{< /roles >}}    href "#share": a card on the same page (no new tab) */ -}}
+<div class="roles">{{ trim .Inner "\n " | safeHTML }}</div>
