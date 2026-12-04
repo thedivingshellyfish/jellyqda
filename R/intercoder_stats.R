@@ -41,7 +41,7 @@
 # *that* shown value, never the unrounded one, so that number, word and colour
 # can never contradict each other, and the app and the report agree.
 # Why: Landis & Koch (1977) define their bands on two-decimal values
-# (0.00-0.20, 0.21-0.40, ...), Krippendorff (2004) states his limits as
+# (0.00-0.20, 0.21-0.40, ...), Krippendorff (2004, p. 241) states his limits as
 # .800 and .667 -- a reader checks the printed number against these limits.
 # Before 0.11.0.9001 the rating used the unrounded value (kappa = 1148/5600
 # = 0.205 was shown as "0.20" but rated "fair") and the report rounded twice

@@ -31,5 +31,5 @@
             .ic_num(v(o$alpha)), .ic_num(v(o$kappa_bp))),
     if (nzchar(rows)) paste0(.t("<table><thead><tr><th>Code</th><th>beide</th><th>nur A</th><th>nur B</th><th>\u00dcbereinst.</th><th>Kappa</th><th>Alpha</th></tr></thead><tbody>"),
                              rows, "</tbody></table>") else "",
-    .t('<p class="meta">Kappa nach Cohen (1960), Bewertung nach Landis &amp; Koch (1977); Alpha nach Krippendorff (2004), nominal. Werte vor einer Konsens-Kodierung.</p>'))
+    .t('<p class="meta">Kappa nach Cohen (1960), Bewertung nach Landis &amp; Koch (1977); Alpha nominal nach Hayes &amp; Krippendorff (2007), Grenzen nach Krippendorff (2004, S. 241). Werte vor einer Konsens-Kodierung.</p>'))
 }
