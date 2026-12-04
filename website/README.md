@@ -73,6 +73,15 @@ is built from data instead of Markdown, because it is mostly cards:
 - Screenshots of the gallery: file name in `img:`, taken from `/img/`
   (German page: `/img/de/`), copied there from `docs/screenshots/` by CI.
 
+**The 404 page** ("Lost at sea", `layouts/404.html`) is one self-contained
+file: GitHub Pages shows it at any wrong address, also deep ones, so its
+style (`assets/scss/lost.scss`) and script (`assets/lost.js`) are built into
+the page and its links are absolute (`params.siteURL`). The big jellyfish
+says sayings from `data/lost.yaml` (EN/DE, inline HTML allowed); the five
+jellyfish of the family swim around the pointer and link to their tools.
+German visitors (path, referrer or browser language) get German texts.
+With reduced motion or without JavaScript the jellyfish rest in a row.
+
 **Building blocks** for Markdown (`layouts/_shortcodes/`):
 
 | Block | Does |

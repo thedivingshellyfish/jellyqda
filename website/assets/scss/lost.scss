@@ -1,0 +1,119 @@
+// The 404 page ("Lost at sea"): built into the page itself (layouts/404.html),
+// because GitHub Pages shows it at any wrong address, also deep ones like
+// /jellyqda/wiki/x/y – relative links to style sheets would break there.
+// Five jellyfish of the family swim around the mouse pointer (assets/lost.js).
+@use "tokens";
+@use "base";
+
+body.lost { min-height: 100vh; overflow-x: hidden; }
+.sea {
+  position: relative; min-height: 100vh; display: grid; place-items: center; padding: 48px 20px;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, color-mix(in srgb, #38bdf8 22%, transparent), transparent 70%),
+    radial-gradient(900px 500px at 10% 110%, color-mix(in srgb, #a78bfa 20%, transparent), transparent 70%),
+    var(--bg);
+  overflow: hidden; isolation: isolate;
+}
+
+// rising bubbles in the background
+.bubbles span {
+  position: absolute; bottom: -20px; width: var(--s, 10px); height: var(--s, 10px); left: var(--x, 50%);
+  border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--blue) 45%, transparent);
+  background: color-mix(in srgb, #fff 18%, transparent);
+  animation: rise var(--d, 14s) linear infinite; animation-delay: var(--w, 0s); z-index: -1;
+}
+@keyframes rise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: .9; }
+  50% { transform: translate(14px, -55vh); }
+  100% { transform: translate(-8px, -110vh); opacity: 0; }
+}
+
+.card {
+  position: relative; z-index: 2; max-width: 640px; width: 100%; text-align: center;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 34px 30px 28px;
+}
+.code404 {
+  margin: 0; font: 800 clamp(4rem, 14vw, 7rem)/1 var(--font); letter-spacing: -.04em;
+  background: linear-gradient(120deg, #a78bfa, #38bdf8); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.card h1 { margin: 6px 0 8px; font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.2; letter-spacing: -.02em; }
+.card h1 span, .lede span { color: var(--ink-2); font-weight: 600; }
+.lede { margin: 0 auto 22px; max-width: 32em; color: var(--ink-2); }
+.lede span { display: block; font-weight: 400; }
+
+// the jellyfish speaks
+.says { margin: 0 0 22px; display: flex; gap: 14px; align-items: center; text-align: left; }
+.says svg { width: 64px; height: 80px; flex: none; animation: bob 3.2s ease-in-out infinite; }
+.bubble {
+  position: relative; flex: 1; margin: 0; background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 16px; padding: 12px 16px; min-height: 3.4em; display: flex; flex-direction: column; justify-content: center;
+}
+.bubble::before {
+  content: ""; position: absolute; left: -8px; top: 50%; width: 14px; height: 14px; margin-top: -7px;
+  background: var(--surface-2); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg);
+}
+.bubble p { margin: 0; }
+.bubble .who { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+.bubble .quip { transition: opacity .25s; }
+.bubble .quip.fade { opacity: 0; }
+.more {
+  margin-top: 6px; align-self: flex-start; border: 0; background: none; padding: 0; cursor: pointer;
+  color: var(--blue); font: 600 .82rem var(--font);
+}
+.more:hover { text-decoration: underline; }
+@keyframes bob { 50% { transform: translateY(-5px) scale(1.03, .97); } }
+
+.ctas { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 0; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 10px;
+  font-weight: 650; font-size: .95rem; text-decoration: none; border: 1px solid var(--line);
+  color: var(--ink); background: var(--surface);
+}
+.btn.primary { background: var(--blue); color: var(--blue-ink); border-color: var(--blue); }
+.btn:hover { filter: brightness(1.05); }
+.family { margin: 20px 0 0; font-size: .86rem; color: var(--ink-2); }
+.family a { white-space: nowrap; }
+.hint { margin: 6px 0 0; font-size: .78rem; color: var(--ink-2); opacity: .8; }
+
+// the swarm: five jellyfish, moved by lost.js (transform), each a link to its tool.
+// They swim behind the card (z-index 1 < 2): the text stays readable and
+// they shimmer through the frosted glass.
+.swarm { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.jelly {
+  position: absolute; left: 0; top: 0; width: 46px; height: 58px; pointer-events: auto;
+  will-change: transform; text-decoration: none;
+}
+.jelly.big { width: 58px; height: 72px; }
+.jelly .body { display: block; width: 100%; height: 100%; transform-origin: 50% 40%; }
+.jelly svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 6px 10px rgba(30, 40, 90, .25)); }
+.jelly .tent { animation: wiggle 1.4s ease-in-out infinite; transform-origin: 50% 0; transform-box: fill-box; }
+.jelly .tent:nth-of-type(2) { animation-delay: -.35s; }
+.jelly .tent:nth-of-type(3) { animation-delay: -.7s; }
+.jelly .tent:nth-of-type(4) { animation-delay: -1.05s; }
+@keyframes wiggle { 50% { transform: skewX(9deg) scaleY(.92); } }
+.jelly .tag {
+  position: absolute; left: 50%; top: -26px; transform: translateX(-50%); white-space: nowrap;
+  font: 700 .72rem var(--font); color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 999px; padding: 2px 9px; opacity: 0; transition: opacity .2s; pointer-events: none;
+}
+.jelly:hover .tag, .jelly:focus-visible .tag { opacity: 1; }
+
+// no JavaScript or reduced motion: the jellyfish rest in a row below the card
+.swarm.still { position: static; display: flex; flex-wrap: wrap; gap: 22px 40px; justify-content: center; margin-top: 26px; padding-bottom: 28px; pointer-events: auto; }
+.swarm.still .jelly { position: relative; }
+.swarm.still .jelly .tag { opacity: 1; top: auto; bottom: -24px; }
+.sea.still-mode { grid-template-rows: auto auto; align-content: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bubbles span, .says svg, .jelly .tent { animation: none; }
+  .bubbles { display: none; }
+}
+@media (max-width: 520px) {
+  .card { padding: 26px 18px 22px; }
+  .says { flex-direction: column; text-align: center; }
+  .bubble::before { left: 50%; top: -8px; margin: 0 0 0 -7px; transform: rotate(135deg); }
+  .more { align-self: center; }
+}

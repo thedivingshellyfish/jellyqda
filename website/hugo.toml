@@ -13,7 +13,8 @@ baseURL = "/"
 relativeURLs = true
 title = "jellyqda"
 disableDefaultLanguageRedirect = true   # no /en/ -> / redirect page
-disableKinds = ["taxonomy", "term", "rss", "sitemap", "robotstxt", "404"]
+disableKinds = ["taxonomy", "term", "rss", "sitemap", "robotstxt"]
+# 404: one page for both languages at /404.html (layouts/404.html, GitHub Pages)
 # sitemap.xml: still by hand (step 5)
 enableRobotsTXT = false
 timeZone = "Europe/Berlin"
@@ -32,6 +33,9 @@ defaultContentLanguageInSubdir = false
   languageName = "Deutsch"
   weight = 2
   contentDir = "content/de"
+  # GitHub Pages only uses /404.html (it speaks both); a per-language list
+  # replaces the one above, so it repeats it
+  disableKinds = ["taxonomy", "term", "rss", "sitemap", "robotstxt", "404"]
 
 # ---------------------------------------------------------------------------
 # Main menu: one list for every page (decided 4 December 2026). The wiki has
@@ -206,5 +210,5 @@ defaultContentLanguageInSubdir = false
   excludeFiles = [
     "hugo.toml", "README.md", "content", "layouts", "data", "i18n",
     "assets/scss", "resources", "public", ".hugo_build.lock",
-    "announcements",               # read by the start page (layouts/_partials/home/announcement.html)
+    "announcements", "assets/lost.js",   # built into the start page and the 404 page               # read by the start page (layouts/_partials/home/announcement.html)
   ]
