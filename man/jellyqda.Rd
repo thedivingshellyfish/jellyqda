@@ -40,7 +40,7 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Shelly Pröhl \email{jellyqda@systemli.org}
+\strong{Maintainer}: Shelly Pröhl \email{jellyqda@systemli.org} (\href{https://orcid.org/0009-0007-8371-9465}{ORCID})
 
 }
 \keyword{internal}

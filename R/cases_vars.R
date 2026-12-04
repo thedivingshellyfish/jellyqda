@@ -81,11 +81,12 @@ qda_case_del_var <- function(case, key) {
   m$variables[[key]] <- value
   before <- .snap("cases", cs$id)
   DBI::dbExecute(con, "UPDATE cases SET meta_json = ? WHERE id = ?", params = list(.to_json(m), cs$id))
+  changes <- list(.chg("cases", before, .snap("cases", cs$id)))
   if (is.null(value)) {
-    log_event("case_var_del", list(case_id = cs$id, key = key), changes = list(.chg("cases", before, .snap("cases", cs$id))),
+    log_event("case_var_del", list(case_id = cs$id, key = key), changes = changes,
               desc = sprintf(.t("Fallvariable gel\u00f6scht: %s (%s)"), key, cs$name))
   } else {
-    log_event("case_var_set", list(case_id = cs$id, key = key, value = value), changes = list(.chg("cases", before, .snap("cases", cs$id))),
+    log_event("case_var_set", list(case_id = cs$id, key = key, value = value), changes = changes,
               desc = sprintf(.t("Fallvariable gesetzt: %s = '%s' (%s)"), key, value, cs$name))
   }
   invisible(qda_case_vars(cs$id))

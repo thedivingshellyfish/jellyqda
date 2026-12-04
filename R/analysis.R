@@ -216,7 +216,11 @@ qda_autocode <- function(pattern, code, scope = c("match", "segment"), source = 
     }
     if (nrow(m)) ranges[[length(ranges) + 1]] <- data.frame(source_id = sid, start = m[, 1], end = m[, 2])
   }
-  ranges <- if (length(ranges)) do.call(rbind, ranges) else data.frame(source_id = integer(), start = integer(), end = integer())
+  ranges <- if (length(ranges)) {
+    do.call(rbind, ranges)
+  } else {
+    data.frame(source_id = integer(), start = integer(), end = integer())
+  }
   have <- DBI::dbGetQuery(con, "SELECT source_id, start, end FROM codings WHERE code_id = ?", params = list(cod$id))
   if (nrow(ranges) && nrow(have)) {
     ranges <- ranges[!paste(ranges$source_id, ranges$start, ranges$end) %in%
@@ -328,9 +332,16 @@ qda_words <- function(source = NULL, code = NULL, n = 50, min_chars = 3, stopwor
   w <- stringi::stri_extract_all_regex(stringi::stri_trans_tolower(texts), "\\p{L}[\\p{L}\\-']*\\p{L}|\\p{L}")
   df <- data.frame(word = unlist(w), doc = rep(doc, lengths(w)), stringsAsFactors = FALSE)
   df <- df[!is.na(df$word) & nchar(df$word) >= min_chars, , drop = FALSE]
-  stop_list <- if (isFALSE(stopwords)) character() else c(.STOPWORDS_DE, .STOPWORDS_EN, if (is.character(stopwords)) tolower(stopwords))  # R/stopwords.R
+  # built-in lists: R/stopwords.R; a character vector adds own words
+  stop_list <- if (isFALSE(stopwords)) {
+    character()
+  } else {
+    c(.STOPWORDS_DE, .STOPWORDS_EN, if (is.character(stopwords)) tolower(stopwords))
+  }
   # compare via ASCII escapes: works without a UTF-8 locale as well
-  df <- df[!stringi::stri_escape_unicode(df$word) %in% stringi::stri_escape_unicode(enc2utf8(stop_list)), , drop = FALSE]
+  is_stop <- stringi::stri_escape_unicode(df$word) %in%
+    stringi::stri_escape_unicode(enc2utf8(stop_list))
+  df <- df[!is_stop, , drop = FALSE]
   if (nrow(df) == 0) return(empty)
   cnt <- table(df$word)
   docs <- tapply(df$doc, df$word, function(x) length(unique(x)))
@@ -372,7 +383,10 @@ qda_kwic <- function(pattern, source = NULL, width = 50, ignore_case = TRUE, who
     flat <- function(x) gsub("\\s+", " ", x)
     out[[length(out) + 1]] <- tibble::tibble(
       source_id = sid, source = src$name,
-      segment = vapply(m[, 1], function(p) { i <- which(sg$start <= p & sg$end >= p); if (length(i)) as.integer(i[1]) else NA_integer_ }, integer(1)),
+      segment = vapply(m[, 1], function(p) {
+        i <- which(sg$start <= p & sg$end >= p)
+        if (length(i)) as.integer(i[1]) else NA_integer_
+      }, integer(1)),
       start = as.integer(m[, 1]), end = as.integer(m[, 2]),
       left = flat(substring(txt, pmax(1L, m[, 1] - width), m[, 1] - 1L)),
       match = substring(txt, m[, 1], m[, 2]),
@@ -430,12 +444,18 @@ qda_case_matrix <- function(by = NULL, percent = FALSE, unit = c("document", "ca
   if (unit == "document") {
     if (is.null(by)) stop("Give `by` (a document variable) or use unit = \"case\".", call. = FALSE)
     s <- qda_sources()
-    val <- vapply(s$id, function(i) { v <- qda_source_vars(i)[by]; if (is.na(v)) "(ohne)" else unname(v) }, character(1))
+    val <- vapply(s$id, function(i) {
+      v <- qda_source_vars(i)[by]
+      if (is.na(v)) "(ohne)" else unname(v)
+    }, character(1))
     pairs <- data.frame(i = seq_len(nrow(cd)), group = val[match(cd$source_id, s$id)], stringsAsFactors = FALSE)
     unit_groups <- val
   } else {
     cs <- qda_cases()
-    if (nrow(cs) == 0) stop("No cases yet (qda_case_add(), qda_cases_from_speakers(), qda_cases_from_variable()).", call. = FALSE)
+    if (nrow(cs) == 0) {
+      stop("No cases yet (qda_case_add(), qda_cases_from_speakers(), qda_cases_from_variable()).",
+           call. = FALSE)
+    }
     val <- if (is.null(by)) cs$name else {
       v <- if (by %in% names(cs)) cs[[by]] else rep(NA_character_, nrow(cs))
       ifelse(is.na(v), "(ohne)", v)

@@ -155,7 +155,13 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
   memos <- qda_memos()
   cods <- qda_codings()
   proj <- basename(project_path())
-  num <- function(x, d = 1) if (.lang() == "de") formatC(x, format = "f", digits = d, big.mark = ".", decimal.mark = ",") else formatC(x, format = "f", digits = d, big.mark = ",")
+  num <- function(x, d = 1) {
+    if (.lang() == "de") {
+      formatC(x, format = "f", digits = d, big.mark = ".", decimal.mark = ",")
+    } else {
+      formatC(x, format = "f", digits = d, big.mark = ",")
+    }
+  }
   path_lab <- function(p) gsub(" / ", " \u203a ", p, fixed = TRUE)
 
   css <- paste(

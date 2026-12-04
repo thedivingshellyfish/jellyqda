@@ -39,8 +39,10 @@
         id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
       }
       p <- plan[plan$case == nm, , drop = FALSE]
-      have <- DBI::dbGetQuery(con, "SELECT source_id, start, end FROM case_members WHERE case_id = ?", params = list(id))
-      p <- p[!paste(p$source_id, key(p$start, p$end)) %in% paste(have$source_id, key(have$start, have$end)), , drop = FALSE]
+      have <- DBI::dbGetQuery(con, "SELECT source_id, start, end FROM case_members WHERE case_id = ?",
+                              params = list(id))
+      is_new <- !paste(p$source_id, key(p$start, p$end)) %in% paste(have$source_id, key(have$start, have$end))
+      p <- p[is_new, , drop = FALSE]
       for (i in seq_len(nrow(p))) {
         DBI::dbExecute(con, "INSERT INTO case_members (case_id, source_id, start, end) VALUES (?, ?, ?, ?)",
                        params = list(id, p$source_id[i], p$start[i], p$end[i]))
@@ -108,7 +110,10 @@ qda_cases_from_speakers <- function(source, exclude = c("I", "Int", "Interviewer
                                            stringsAsFactors = FALSE)
   }
   plan <- do.call(rbind, plan)
-  if (is.null(plan)) stop("No speaker labels found. Segment the document by speaker turns first (qda_segments_set(source, \"speaker\")).", call. = FALSE)
+  if (is.null(plan)) {
+    stop("No speaker labels found. Segment the document by speaker turns first ",
+         "(qda_segments_set(source, \"speaker\")).", call. = FALSE)
+  }
   # where each speaker comes from (a variable, so it can be compared)
   vars <- lapply(stats::setNames(unique(plan$case), unique(plan$case)),
                  function(nm) c(document = paste(unique(plan$doc[plan$case == nm]), collapse = ", ")))

@@ -106,7 +106,9 @@ qda_case_add <- function(name, sources = NULL, description = "") {
     DBI::dbExecute(con, "INSERT INTO cases (name, description, meta_json) VALUES (?, ?, '{}')",
                    params = list(name, as.character(description %||% "")))
     cid <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
-    for (s in unique(sids)) DBI::dbExecute(con, "INSERT INTO case_members (case_id, source_id) VALUES (?, ?)", params = list(cid, s))
+    for (s in unique(sids)) {
+      DBI::dbExecute(con, "INSERT INTO case_members (case_id, source_id) VALUES (?, ?)", params = list(cid, s))
+    }
   })
   log_event("case_add", list(case_id = cid, name = name, documents = length(unique(sids))),
             changes = list(.chg("cases", .snap("cases", integer()), .snap("cases", cid)),
@@ -209,7 +211,8 @@ qda_case_assign <- function(case, source, start = NULL, end = NULL, segment = NU
     if (start < 1 || end < start || end > n) stop(sprintf("Invalid passage %s-%s (the document has %d characters).", start, end, n), call. = FALSE)
     data.frame(start = as.integer(start), end = as.integer(end))
   } else data.frame(start = NA_integer_, end = NA_integer_)
-  have <- DBI::dbGetQuery(con, "SELECT start, end FROM case_members WHERE case_id = ? AND source_id = ?", params = list(cs$id, src$id))
+  have <- DBI::dbGetQuery(con, "SELECT start, end FROM case_members WHERE case_id = ? AND source_id = ?",
+                          params = list(cs$id, src$id))
   key <- function(a, b) paste(ifelse(is.na(a), "-", a), ifelse(is.na(b), "-", b))
   ranges <- ranges[!key(ranges$start, ranges$end) %in% key(have$start, have$end), , drop = FALSE]
   if (nrow(ranges) == 0) return(invisible(qda_case_members(cs$id)))
