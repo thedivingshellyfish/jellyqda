@@ -26,6 +26,13 @@
   * **Privacy policy (EN/DE):** drift & play no longer loads webR and
     sql.js from jsDelivr / cdnjs, so the "exception" section now says that
     no page of the family loads anything from other servers.
+  * **Website: menu on phones and tablets.** Below 900 px the header menu
+    was hidden without a replacement, so small screens had no navigation
+    except the footer. A menu button now opens the same menu below the
+    header (all pages, the code map and the wiki; closes on a link, Escape,
+    a click outside). On phones (<= 520 px) the GitHub button leaves the
+    header to make room; GitHub stays linked in the footer. Desktop
+    unchanged (screenshots pixel-identical).
 
 ## Fixes from the audit of 3 December 2026 (0.11.0.9002)
 
