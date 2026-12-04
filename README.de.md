@@ -281,7 +281,7 @@ jellyqda/
 ├── tests/testthat/                    # Tests (testthat 3)
 ├── data-raw/                          # Skripte, die inst/extdata/ und die Demo-Transkripte erzeugen
 ├── demo/                              # fiktive Demo-Transkripte + Demo-Skripte (README dort)
-├── dev/                               # Werkzeuge für Entwickler*innen: Stresstest (+ Ergebnisse), Web-Wiki (dev/wiki/)
+├── dev/                               # Werkzeuge für Entwickler*innen: Stresstest (+ Ergebnisse), Web-Wiki (dev/wiki/), Code-Karte (dev/depmap/)
 └── docs/                              # Screenshots + Wiki (englisch; deutsch in de/)
 ```
 
@@ -296,6 +296,11 @@ in `events`; daraus entstehen Protokoll-Export, Rückgängig und Wiederholen.
 Wichtigste Regel (getestet): Der im Browser angezeigte Text ist **Zeichen für
 Zeichen** identisch mit dem eingefrorenen Text, sonst würden Markierungen an
 falscher Stelle gespeichert.
+
+**Code-Karte:** Welche Datei welche aufruft, welche Pakete jede Datei nutzt und
+der ganze Paketbaum stehen auf einer interaktiven Seite, die bei jedem Push neu
+gebaut wird: [Code-Karte](https://thedivingshellyfish.github.io/jellyqda/de/architektur/)
+(Generator in `dev/depmap/`).
 </details>
 
 <details>
