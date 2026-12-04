@@ -1,7 +1,7 @@
 # jellyqda website, built with Hugo (https://gohugo.io), see website/README.md.
 #
 # Migration in steps: pages already on Hugo come from content/ + layouts/
-# (so far: start page, legal notice, code maps, ethics, join the bloom);
+# (start page, legal notice, code maps, ethics, join the bloom, wiki);
 # every other file in website/ is still copied as it is (mount "." -> static
 # below). When a page moves to Hugo, its old index.html is deleted.
 
@@ -119,9 +119,42 @@ defaultContentLanguageInSubdir = false
   pageRef = "/ethik"
   weight = 80
 
+# The wiki has its own small menu (decided 4 December 2026), the same on
+# every wiki page; header.html takes it instead of menus.main there.
+[[languages.en.menus.wiki]]
+  identifier = "wiki"
+  name = "Wiki"
+  pageRef = "/wiki"
+  weight = 10
+[[languages.en.menus.wiki]]
+  identifier = "ref"
+  name = "R functions"
+  url = "/dev/reference/"
+  weight = 20
+[[languages.en.menus.wiki]]
+  identifier = "github"
+  name = "GitHub"
+  url = "https://github.com/thedivingshellyfish/jellyqda"
+  weight = 30
+[[languages.de.menus.wiki]]
+  identifier = "wiki"
+  name = "Wiki"
+  pageRef = "/wiki"
+  weight = 10
+[[languages.de.menus.wiki]]
+  identifier = "ref"
+  name = "R-Funktionen"
+  url = "/dev/reference/"
+  weight = 20
+[[languages.de.menus.wiki]]
+  identifier = "github"
+  name = "GitHub"
+  url = "https://github.com/thedivingshellyfish/jellyqda"
+  weight = 30
+
 # ---------------------------------------------------------------------------
 [markup.goldmark.renderHooks.link]
-  enableDefault = false          # "#impressum" stays "#impressum"
+  useEmbedded = "never"          # "#impressum" stays "#impressum"
 [markup.goldmark.parser]
   autoHeadingID = false          # ids only where the text sets one: {#third-party}
   [markup.goldmark.parser.attribute]
@@ -134,6 +167,8 @@ defaultContentLanguageInSubdir = false
   linkify = false                # a bare https://… in a citation stays text
 [markup.goldmark.extensions.typographer]
   disable = true                 # keep quotes and dashes exactly as written
+[markup.highlight]
+  codeFences = false             # ```r stays <pre><code class="language-r">, no inline colours
 
 [build]
   noJSConfigInAssets = true
@@ -154,6 +189,15 @@ defaultContentLanguageInSubdir = false
 [[module.mounts]]
   source = "assets/scss"
   target = "assets/scss"
+# the wiki: docs/wiki/ stays the only source (readable on GitHub as it is);
+# content/<language>/wiki/_content.gotmpl makes the pages from it
+[[module.mounts]]
+  source = "../docs/wiki"
+  target = "assets/wiki"
+# screenshots for the start page and the wiki, served at /img/
+[[module.mounts]]
+  source = "../docs/screenshots"
+  target = "static/img"
 # everything else in website/ is copied unchanged (pages not on Hugo yet,
 # images, scripts) – except Hugo's own files and the pages Hugo now builds
 [[module.mounts]]

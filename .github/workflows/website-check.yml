@@ -1,12 +1,13 @@
 # Quick check of website/ for pull requests (the full build with pkgdown and
 # the deploy run in website.yml, on main only): Hugo builds without warnings,
 # no page loads anything from another server, and every page built by Hugo
-# has the same main menu and footer (decided 4 December 2026).
+# has the same main menu (the wiki: its own) and footer (decided 4 December
+# 2026). The wiki is built from docs/wiki/, so changes there are checked too.
 name: website check
 
 on:
   pull_request:
-    paths: ["website/**", "dev/website/**", ".github/workflows/website*.yml"]
+    paths: ["website/**", "docs/wiki/**", "docs/screenshots/**", "dev/website/**", ".github/workflows/website*.yml"]
   workflow_dispatch:
 
 permissions:

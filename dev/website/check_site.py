@@ -3,7 +3,9 @@
 
 1. Same menu and footer: every page built by Hugo (it carries
    <meta name="generator" content="Hugo ...">) has the same main menu and the
-   same footer links as the other Hugo pages of its language. Links are
+   same footer links as the other Hugo pages of its language. The wiki
+   (<body class="wiki">) has its own small menu: wiki pages are compared
+   with each other, the footer is the same everywhere. Links are
    compared as resolved paths, so "../join/" and "../../join/" from a deeper
    page count as the same link. A link to the page itself or one of its
    sections ("./", #privacy, #privacy-policy) may stand where the other
@@ -27,6 +29,7 @@ class Page(HTMLParser):
         super().__init__()
         self.hugo = False
         self.lang = ""
+        self.wiki = False
         self.where = []          # stack: "nav" (header menu) / "footer"
         self.in_header = False
         self.menu, self.footer = [], []
@@ -38,6 +41,8 @@ class Page(HTMLParser):
         a = dict(attrs)
         if tag == "html":
             self.lang = a.get("lang", "")
+        if tag == "body" and "wiki" in (a.get("class") or "").split():
+            self.wiki = True
         if tag == "meta" and a.get("name") == "generator" and "Hugo" in a.get("content", ""):
             self.hugo = True
         if tag == "header" and a.get("id") == "hdr":
@@ -88,6 +93,7 @@ def main(site):
     site = Path(site)
     problems = []
     groups = {}
+    feet = {}
     for f in sorted(site.rglob("*.html")):
         rel = f.relative_to(site).as_posix()
         p = Page()
@@ -100,22 +106,30 @@ def main(site):
         if p.hugo:
             menu = [(t, resolve(url, h)) for t, h in p.menu]
             foot = [(t, resolve(url, h)) for t, h in p.footer]
-            groups.setdefault(p.lang, []).append((rel, url, menu, foot))
+            groups.setdefault((p.lang, "wiki" if p.wiki else "site"), []).append((rel, url, menu, foot))
+            feet.setdefault(p.lang, []).append((rel, foot))
     for f in sorted(site.rglob("*.css")):
         for m in re.finditer(r"""(?:@import\s+(?:url\()?|url\()\s*['"]?((?:https?:)?//[^'")\s]+)""", f.read_text(errors="replace")):
             problems.append(f"{f.relative_to(site)}: loads from another server: {m.group(1)}")
-    for lang, pages in groups.items():
-        ref_rel, _, ref_menu, ref_foot = pages[0]
+    def compare(name, ref_rel, a, rel, b, where):
+        same = len(a) == len(b) and all(
+            x == y or (x[0] == y[0] and "(this page)" in (x[1], y[1])) for x, y in zip(a, b))
+        if not same:
+            diff = [(x, y) for x, y in zip(a, b)
+                    if x != y and not (x[0] == y[0] and "(this page)" in (x[1], y[1]))]
+            diff = diff or [f"{len(a)} vs {len(b)} links"]
+            problems.append(f"{rel}: {name} differs from {ref_rel} ({where}): {diff}")
+
+    for (lang, kind), pages in sorted(groups.items()):
+        ref_rel, _, ref_menu, _ = pages[0]
         for rel, url, menu, foot in pages[1:]:
-            for name, a, b in (("menu", ref_menu, menu), ("footer", ref_foot, foot)):
-                same = len(a) == len(b) and all(
-                    x == y or (x[0] == y[0] and "(this page)" in (x[1], y[1])) for x, y in zip(a, b))
-                if not same:
-                    diff = [(x, y) for x, y in zip(a, b)
-                            if x != y and not (x[0] == y[0] and "(this page)" in (x[1], y[1]))]
-                    diff = diff or [f"{len(a)} vs {len(b)} links"]
-                    problems.append(f"{rel}: {name} differs from {ref_rel} ({lang}): {diff}")
-        print(f"{lang}: {len(pages)} Hugo pages, menu {len(ref_menu)} items, footer {len(ref_foot)} links")
+            compare("menu", ref_rel, ref_menu, rel, menu, f"{lang}, {kind}")
+        print(f"{lang} {kind}: {len(pages)} Hugo pages, menu {len(ref_menu)} items")
+    for lang, pages in sorted(feet.items()):
+        ref_rel, ref_foot = pages[0]
+        for rel, foot in pages[1:]:
+            compare("footer", ref_rel, ref_foot, rel, foot, lang)
+        print(f"{lang}: footer {len(ref_foot)} links on all {len(pages)} Hugo pages")
     if problems:
         print("\n".join(problems))
         return 1

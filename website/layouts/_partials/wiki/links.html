@@ -1,0 +1,25 @@
+{{- /* Links of a wiki page, from GitHub form to website form (before:
+     pandoc and dev/wiki/links.lua). Applies to Markdown links/images and raw HTML alike:
+       Page.md#anchor            -> Page.html#anchor
+       ../screenshots/x.png      -> ../img/x.png (CI copies the screenshots to /img/)
+       ../../demo/x.R            -> the file in the repository on GitHub
+     Input: the rendered HTML; output: the same HTML with the links fixed. */ -}}
+{{- $h := . -}}
+{{- $repo := printf "%s/blob/main/" site.Data.project.repo -}}
+{{- range uniq (findRESubmatch `(href|src)="([^"]*)"` $h) -}}
+  {{- $u := index . 2 -}}
+  {{- $new := $u -}}
+  {{- $md := findRESubmatch `^([^#]*)\.md(#?.*)$` $u -}}
+  {{- if or (findRE `^[a-zA-Z][a-zA-Z0-9+.-]*:` $u) (strings.HasPrefix $u "#") -}}
+  {{- else if $md -}}
+    {{- $new = printf "%s.html%s" (index (index $md 0) 1) (index (index $md 0) 2) -}}
+  {{- else if strings.Contains $u "screenshots/" -}}
+    {{- $new = replace $u "screenshots/" "img/" -}}
+  {{- else if strings.HasPrefix $u "../" -}}
+    {{- $new = printf "%s%s" $repo (replaceRE `^[./]+` "" $u) -}}
+  {{- end -}}
+  {{- if ne $new $u -}}
+    {{- $h = replace $h (index . 0) (printf `%s="%s"` (index . 1) $new) -}}
+  {{- end -}}
+{{- end -}}
+{{- $h | safeHTML -}}

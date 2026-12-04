@@ -1,5 +1,5 @@
 {{- /* Header of every page: logo, main menu (menus.main in hugo.toml, the
-     same 8 items everywhere), "Join the bloom", language, theme, GitHub.
+     same 8 items everywhere; in the wiki menus.wiki), "Join the bloom", language, theme, GitHub.
      Below 900px assets/nav.js turns the menu into a panel behind a button. */ -}}
 {{- $page := . -}}
 {{- $lang := site.Language.Lang -}}
@@ -10,8 +10,9 @@
       jellyqda
     </a>
     <nav aria-label="{{ T "menu_label" }}">
-{{- range site.Menus.main }}
-      <a href="{{ .URL | relURL }}"{{ if or ($page.IsMenuCurrent "main" .) ($page.HasMenuCurrent "main" .) }} aria-current="page"{{ end }}>{{ .Name }}</a>
+{{- $menu := cond (eq .Type "wiki") "wiki" "main" }}{{/* the wiki has its own small menu */}}
+{{- range index site.Menus $menu }}
+      <a href="{{ .URL | relURL }}"{{ if or ($page.IsMenuCurrent $menu .) ($page.HasMenuCurrent $menu .) }} aria-current="page"{{ end }}>{{ .Name }}</a>
 {{- end }}
     </nav>
     <div class="tools">

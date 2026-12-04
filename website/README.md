@@ -15,10 +15,30 @@ folder is still copied as it is (see the `static` mount in `hugo.toml`).
 | Code maps (overview) | `content/en/maps/`, `content/de/karten/` (one `.md` per map) |
 | AI & ethics | `content/en/ethics.md`, `content/de/ethik.md` |
 | Join the bloom | `content/en/join.md`, `content/de/mitmachen.md` (badges: `data/badges.yaml`) |
+| Wiki | `../docs/wiki/*.md`, `../docs/wiki/de/*.md` – stays where it is, see below |
 
-All pages of this folder are on Hugo now. The wiki and the code map are built by their own scripts (`dev/wiki/`,
-`dev/depmap/`); the code map takes its menu and footer from the built
-code maps overview.
+All pages are on Hugo now. Only the code map is built by its own script
+(`dev/depmap/`); it takes its menu and footer from the built code maps
+overview.
+
+**The wiki** stays in `docs/wiki/` (English) and `docs/wiki/de/` (German),
+plain Markdown that reads the same on GitHub: no front matter, links to
+other pages as `Coding.md`, screenshots as `../screenshots/x.png`. Hugo
+reads the folder directly (mount in `hugo.toml`) and makes one page per
+file (`content/<language>/wiki/_content.gotmpl` →
+`layouts/_partials/wiki/adapter.html`):
+
+- address `/wiki/<file>.html`, German `/wiki/de/<file>.html` (as before);
+- title from the first `# ` heading; headings get the same ids as on GitHub;
+- `Page.md` links become `Page.html`, screenshots `/img/…`, links to files
+  of the repository (`../../demo/x.R`) lead to GitHub;
+- the language switch in the header finds the other page through the line
+  `> 🌐 **English** · [Deutsch](de/Kodieren.md)` at the top of each page;
+- `_Sidebar.md` is the sidebar, `_Footer.md` the line under the page;
+  the wiki has its own small menu (`menus.wiki` in `hugo.toml`).
+
+A new wiki page is a new `.md` file plus a line in `_Sidebar.md` (both
+languages). Nothing else to do.
 
 ## Where things are
 
@@ -30,9 +50,10 @@ data/footer.yaml   the four footer columns
 data/home/         texts of the start page, one file per language
 data/install.yaml  install commands of the start page (both languages)
 announcements/     box above the hero of the start page (Markdown, empty = no box)
+../docs/wiki/      the wiki (read by Hugo, see above); ../docs/screenshots/ -> /img/
 i18n/{en,de}.toml  short texts of header and footer
 layouts/           page frame (baseof.html), page types, _partials/, _shortcodes/
-assets/scss/       styles -> /assets/style.css (every page), gallery, install, legal, maps, ethics, join .css
+assets/scss/       styles -> /assets/style.css (every page), gallery, install, legal, maps, ethics, join, wiki .css
 assets/            everything else (JS, images, old CSS): copied unchanged
 ```
 
@@ -99,8 +120,7 @@ hugo server --source website
 Then open http://localhost:1313/. On macOS or Windows install Hugo
 (0.152 or newer) and Dart Sass instead, see
 <https://gohugo.io/installation/> and <https://sass-lang.com/install/>.
-Links to `/dev/`, `/wiki/` and `/architecture/` only work in the deployed
-site.
+Links to `/dev/` and `/architecture/` only work in the deployed site.
 
 Before a pull request, the same check as CI (`website-check.yml`):
 

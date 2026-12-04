@@ -1,0 +1,25 @@
+{{- /* A wiki page: sidebar (_Sidebar.md of its language, current page marked)
+     and the page itself; below it the line from _Footer.md. Called by
+     wiki/single.html (doc = the page) and wiki/list.html (doc = Home.md). */ -}}
+{{- $p := .page -}}
+{{- $doc := .doc -}}
+{{- $dir := cond (eq site.Language.Lang "de") "wiki/de/" "wiki/" -}}
+{{- $here := printf "%s.html" $doc.Params.wiki_name -}}
+{{- $side := "" -}}
+{{- with resources.Get (printf "%s_Sidebar.md" $dir) -}}
+  {{- $side = partial "wiki/links.html" (string ($p.RenderString (dict "display" "block") .Content)) | string -}}
+  {{- $side = replace $side (printf `<a href="%s">` $here) (printf `<a href="%s" aria-current="page">` $here) -}}
+{{- end -}}
+<div class="wrap wikigrid">
+  <nav class="wikiside" aria-label="Wiki">
+{{ $side | safeHTML }}
+  </nav>
+  <main class="wikimain" id="top">
+{{ partial "wiki/links.html" (string $doc.Content) }}
+  </main>
+</div>
+{{- with resources.Get (printf "%s_Footer.md" $dir) }}
+<div class="wikifoot"><div class="wrap">
+{{ partial "wiki/links.html" (string ($p.RenderString (dict "display" "block") .Content)) }}
+</div></div>
+{{- end }}
