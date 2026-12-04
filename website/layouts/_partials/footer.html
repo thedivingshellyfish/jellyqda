@@ -1,0 +1,36 @@
+{{- /* Footer of every page: blurb, the four columns from data/footer.yaml and
+     the privacy note (#privacy). On the legal page (front matter
+     privacy_anchor) "Privacy" and the note lead to its privacy section. */ -}}
+{{- $page := . -}}
+{{- $lang := site.Language.Lang -}}
+{{- $p := site.Data.project -}}
+{{- $impressum := cond (eq $lang "de") "de/impressum/" "impressum/" | relURL -}}
+{{- $privacy := "#privacy" -}}
+{{- $details := $impressum -}}
+{{- with .Params.privacy_anchor }}{{ $privacy = printf "#%s" . }}{{ $details = $privacy }}{{ end -}}
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="brand" href="{{ "" | relLangURL }}">jellyqda</a>
+      <p>{{ T "foot_blurb" | safeHTML }} <a href="https://doi.org/{{ $p.doi }}">{{ $p.doi }}</a>.</p>
+    </div>
+{{- range site.Data.footer }}
+    <div><h4>{{ index .title $lang }}</h4><ul>
+{{- range .links -}}
+  {{- $text := index . $lang -}}
+  {{- $href := "" -}}{{- $current := false -}}
+  {{- if .privacy -}}{{- $href = $privacy -}}
+  {{- else if .page -}}
+    {{- $path := index .page $lang -}}
+    {{- $href = strings.TrimPrefix "/" $path | relURL -}}
+    {{- if eq (strings.TrimPrefix "/" $path | relURL) $page.RelPermalink }}{{ $href = "./" }}{{ $current = true }}{{ end -}}
+  {{- else -}}{{- $href = cond (and (eq $lang "de") .url_de) .url_de .url -}}
+  {{- end -}}
+<li><a href="{{ $href }}"{{ if $current }} aria-current="page"{{ end }}>{{ $text }}</a></li>
+{{- end -}}
+</ul></div>
+{{- end }}
+  </div>
+  <!-- privacy note: hosting (GitHub Pages logs), no cookies/tracking, demo in the browser (also on GitHub Pages) -->
+  <div class="wrap privfoot" id="privacy"><p>{{ printf (T "privfoot") $details | safeHTML }}</p></div>
+</footer>

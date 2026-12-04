@@ -1,0 +1,11 @@
+# Short texts of the page frame (header, footer). Page text lives in content/.
+home_label = "jellyqda home"
+menu_label = "Main"
+other_lang_title = "Deutsche Version"
+bloom_label = "Join the bloom: get involved with jellyqda"
+bloom_long = "Join the bloom"
+bloom_short = "Join"
+theme_label = "Dive: dark theme"
+github_label = "GitHub repository"
+foot_blurb = 'Free, offline qualitative data analysis for R. Cite it with <code>citation("jellyqda")</code> or DOI'
+privfoot = '''<b>Privacy:</b> this page sets no cookies and uses no tracking; it loads nothing from other servers. Only your light/dark choice is stored in your browser. The page is served by <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages#data-collection">GitHub Pages</a> (GitHub, Inc., USA): GitHub logs your IP address for security purposes when you open it – we have no influence on this (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>). The <b>live demo</b> is also on GitHub Pages and runs entirely in your browser; what you enter there is not sent anywhere. jellyqda itself, the R package, never connects to the internet. Questions: jellyqda {@} systemli.org. Full details: <a href="%s">legal notice &amp; privacy policy</a>.'''

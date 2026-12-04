@@ -1,0 +1,11 @@
+# Facts about the project, used by the header, the footer and the legal page.
+# Change them here once; every page built by Hugo follows.
+repo: https://github.com/thedivingshellyfish/jellyqda
+doi: 10.5281/zenodo.24657122
+mail: { user: jellyqda, domain: systemli.org }   # shown as "jellyqda {@} systemli.org", main.js makes the link
+address:                                         # postal address for the Impressum (§ 18 MStV)
+  - "Shelly Pröhl | jellyqda"                    # first line in bold
+  - c/o infinit access g.U.G.
+  - Franz-Mehring-Platz 1
+  - 10243 Berlin
+country: { en: Germany, de: Deutschland }

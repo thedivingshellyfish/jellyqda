@@ -1,0 +1,23 @@
+/* theme button = the diving jellyfish, taken from jellyqda drift & play
+   (css/16-logo-und-tauchknopf.css there; the app has the same one).
+   Light: the jellyfish floats near the surface of light water.
+   Dark (.down, set by main.js): it turns upside down and dives into deep
+   blue water. Bubbles rise all the time, the bell squashes a little to swim. */
+.divebtn { padding: 0; overflow: hidden; }
+.divebtn svg { width: 32px; height: 32px; }
+.divebtn .tw { fill: #bfeaf7; transition: fill .6s; }
+.divebtn .tbell { fill: #fff; stroke: #4c3fb0; stroke-width: 2; }
+.divebtn .ttent { stroke: #7a6ee0; stroke-width: 3; fill: none; stroke-linecap: round; }
+.divebtn .teye { fill: #4c3fb0; }
+.divebtn .tbubs circle { fill: none; stroke: #2a9ac6; stroke-width: 1.4; animation: tbub 2.6s linear infinite; }
+.divebtn .tbubs circle:nth-child(2) { animation-delay: -.9s; }
+.divebtn .tbubs circle:nth-child(3) { animation-delay: -1.7s; }
+@keyframes tbub { from { transform: translateY(8px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-46px); opacity: 0; } }
+.divebtn .tj { transform-box: view-box; transform-origin: 32px 32px; transition: transform .8s cubic-bezier(.5,-0.3,.4,1.4); transform: translateY(-3px); }
+.divebtn .tj-in { animation: tjswim 1.6s ease-in-out infinite; transform-box: view-box; transform-origin: 32px 32px; }
+@keyframes tjswim { 50% { transform: translateY(-2.5px) scale(1.04, .96); } }
+.divebtn.down .tj { transform: translateY(4px) rotate(180deg); }
+.divebtn.down .tw { fill: #0b2a4a; }
+.divebtn.down .tbubs circle { stroke: #6fc6ef; }
+.divebtn.down .tbell { fill: #e8e4ff; }
+@media (prefers-reduced-motion: reduce) { .divebtn .tbubs circle, .divebtn .tj-in { animation: none; } }

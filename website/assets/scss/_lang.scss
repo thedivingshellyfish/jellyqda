@@ -1,0 +1,2 @@
+/* German page: longer headline, slightly smaller h1 */
+html[lang="de"] h1 { font-size: clamp(1.9rem, 3.6vw, 2.55rem); hyphens: manual; }

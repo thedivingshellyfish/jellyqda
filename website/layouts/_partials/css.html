@@ -1,0 +1,5 @@
+{{- /* SCSS from assets/scss/<name>.scss -> /assets/<name>.css. Same address
+     as the old hand-written files, so the pages not on Hugo yet keep working. */ -}}
+{{- $opts := dict "transpiler" "dartsass" "outputStyle" "compressed" "targetPath" (printf "assets/%s.css" .name) -}}
+{{- $css := resources.Get (printf "scss/%s.scss" .name) | css.Sass $opts -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">

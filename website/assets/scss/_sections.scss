@@ -1,0 +1,33 @@
+// Sections, h2, script example, hint line, the family cards (#tools).
+/* ---------- sections ---------- */
+section { padding-block: 84px 0; }
+.sechead { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: end; margin-bottom: 34px; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.15rem); line-height: 1.18; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+.sechead p { margin: 0; color: var(--ink-2); }
+
+/* script example */
+.script { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: center; }
+.script p { color: var(--ink-2); margin: 14px 0 0; }
+.code { border-radius: var(--r); background: #121925; color: #dfe6f1; padding: 20px 22px; overflow-x: auto; font-size: .86rem; line-height: 1.7; margin: 0; border: 1px solid var(--line); }
+.code .c { color: #7d8aa2; } .code .f { color: #82b4ff; } .code .s { color: #a6dba0; } .code .n { color: #f5b971; }
+
+/* hint line (install section) */
+.hint { margin-top: 18px; font-size: .9rem; color: var(--ink-2); border-left: 3px solid var(--gold); padding: 2px 0 2px 14px; }
+
+/* the jellyqda family (#tools): four cards in a 2 x 2 grid, each with its
+   own coloured jellyfish (assets/family/*.svg; the demo uses the main logo) */
+#tools .sechead { margin-bottom: 22px; }
+.toolgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.tool { padding: 28px 28px 28px 0; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; border-bottom: 1px solid var(--line); scroll-margin-top: 72px; }
+.tool:nth-child(even) { padding: 28px 0 28px 28px; border-left: 1px solid var(--line); }
+.tool > .toollogo { width: 40px; height: 40px; border-radius: 11px; box-shadow: 0 4px 12px -6px rgba(0,0,0,.45); }
+.tool h3 { margin: 4px 0 0; font-size: 1.05rem; }
+.tool p { margin: 8px 0 0; font-size: .92rem; color: var(--ink-2); }
+.tool .toolnote { font-size: .84rem; margin-top: 14px; }
+.toolbtns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.toolbtns .btn { height: 38px; padding: 0 14px; font-size: .88rem; }
+.toolbtns .btn svg { width: 15px; height: 15px; }
+.install.mini { margin-top: 8px; }
+.install.mini pre { padding: 9px 12px; font-size: .8rem; }
+.install.mini .copy { padding: 0 12px; font-size: .8rem; }
+section[id] { scroll-margin-top: 72px; }

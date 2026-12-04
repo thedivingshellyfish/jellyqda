@@ -1,0 +1,7 @@
+/* ---------- fact strip ---------- */
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--line); margin-block: 24px 0; }
+.fact { padding: 22px 22px 22px 0; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; }
+.fact + .fact { padding-left: 22px; border-left: 1px solid var(--line); }
+.fact svg { width: 22px; height: 22px; color: var(--blue); margin-top: 2px; }
+.fact b { display: block; font-size: .98rem; }
+.fact span { font-size: .88rem; color: var(--ink-2); }

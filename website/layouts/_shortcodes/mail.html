@@ -1,0 +1,5 @@
+{{- /* The project's e-mail address, without a plain mailto: in the HTML
+     (main.js turns it into a link): {{< mail >}} */ -}}
+{{- $m := site.Data.project.mail -}}
+<a data-mail-user="{{ $m.user }}" data-mail-domain="{{ $m.domain }}">{{ $m.user }} {@} {{ $m.domain }}</a>
+{{- /**/ -}}

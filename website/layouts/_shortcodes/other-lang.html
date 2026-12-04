@@ -1,0 +1,5 @@
+{{- /* Link to the same page in the other language, with lang="…":
+     {{< other-lang "German version" >}} */ -}}
+{{- range first 1 .Page.Translations -}}
+<a href="{{ .RelPermalink }}" lang="{{ .Language.Lang }}">{{ $.Get 0 }}</a>
+{{- end -}}

@@ -1,0 +1,163 @@
+# jellyqda website, built with Hugo (https://gohugo.io), see website/README.md.
+#
+# Migration in steps: pages already on Hugo come from content/ + layouts/
+# (so far: legal notice, code maps overview); every other file in website/
+# is still copied as it is (mount "." -> static below). When a page moves to
+# Hugo, its old index.html is deleted.
+
+# baseURL "/" + relativeURLs: every link is written relative ("../join/"),
+# as in the hand-written pages, so the site works under /jellyqda/ on
+# GitHub Pages, in a fork and opened from disk. Absolute addresses (hreflang)
+# use params.siteURL.
+baseURL = "/"
+relativeURLs = true
+title = "jellyqda"
+disableDefaultLanguageRedirect = true   # no /en/ -> / redirect page
+disableKinds = ["home", "taxonomy", "term", "rss", "sitemap", "robotstxt", "404"]
+# home: still website/index.html; sitemap.xml: still by hand (step 5)
+enableRobotsTXT = false
+timeZone = "Europe/Berlin"
+
+[params]
+  siteURL = "https://thedivingshellyfish.github.io/jellyqda/"
+
+defaultContentLanguage = "en"
+defaultContentLanguageInSubdir = false
+
+[languages.en]
+  languageName = "English"
+  weight = 1
+  contentDir = "content/en"
+[languages.de]
+  languageName = "Deutsch"
+  weight = 2
+  contentDir = "content/de"
+
+# ---------------------------------------------------------------------------
+# Main menu: one list for every page (decided 4 December 2026). The wiki has
+# its own menu (menus.wiki, step 4). "url" points to pages that are not on
+# Hugo yet; when a page moves, its entry can become pageRef.
+[[languages.en.menus.main]]
+  identifier = "overview"
+  name = "Overview"
+  url = "/#overview"
+  weight = 10
+[[languages.en.menus.main]]
+  identifier = "tools"
+  name = "Tools"
+  url = "/#tools"
+  weight = 20
+[[languages.en.menus.main]]
+  identifier = "install"
+  name = "Install"
+  url = "/#install"
+  weight = 30
+[[languages.en.menus.main]]
+  identifier = "wiki"
+  name = "Wiki"
+  url = "/wiki/"
+  weight = 40
+[[languages.en.menus.main]]
+  identifier = "ref"
+  name = "R functions"
+  url = "/dev/reference/"
+  weight = 50
+[[languages.en.menus.main]]
+  identifier = "maps"
+  name = "Code maps"
+  pageRef = "/maps"
+  weight = 60
+[[languages.en.menus.main]]
+  identifier = "join"
+  name = "Get involved"
+  url = "/join/"
+  weight = 70
+[[languages.en.menus.main]]
+  identifier = "ethics"
+  name = "Ethics"
+  url = "/ethics/"
+  weight = 80
+
+[[languages.de.menus.main]]
+  identifier = "overview"
+  name = "Überblick"
+  url = "/de/#ueberblick"
+  weight = 10
+[[languages.de.menus.main]]
+  identifier = "tools"
+  name = "Tools"
+  url = "/de/#tools"
+  weight = 20
+[[languages.de.menus.main]]
+  identifier = "install"
+  name = "Installation"
+  url = "/de/#install"
+  weight = 30
+[[languages.de.menus.main]]
+  identifier = "wiki"
+  name = "Wiki"
+  url = "/wiki/de/"
+  weight = 40
+[[languages.de.menus.main]]
+  identifier = "ref"
+  name = "R-Funktionen"
+  url = "/dev/reference/"
+  weight = 50
+[[languages.de.menus.main]]
+  identifier = "maps"
+  name = "Code-Karten"
+  pageRef = "/karten"
+  weight = 60
+[[languages.de.menus.main]]
+  identifier = "join"
+  name = "Mach mit"
+  url = "/de/mitmachen/"
+  weight = 70
+[[languages.de.menus.main]]
+  identifier = "ethics"
+  name = "Ethik"
+  url = "/de/ethik/"
+  weight = 80
+
+# ---------------------------------------------------------------------------
+[markup.goldmark.renderHooks.link]
+  enableDefault = false          # "#impressum" stays "#impressum"
+[markup.goldmark.parser]
+  autoHeadingID = false          # ids only where the text sets one: {#third-party}
+  [markup.goldmark.parser.attribute]
+    block = true                 # {.small} under a paragraph or list
+    title = true
+[markup.goldmark.renderer]
+  unsafe = true                  # building blocks inside building blocks ({{< section >}} with
+                                 # {{< mail >}}) are HTML; please use blocks, not raw HTML, in content/
+[markup.goldmark.extensions.typographer]
+  disable = true                 # keep quotes and dashes exactly as written
+
+[build]
+  noJSConfigInAssets = true
+
+# ---------------------------------------------------------------------------
+# Folders. Hugo's own folders are listed explicitly, because website/assets/
+# is also a public folder (CSS, JS, images) that is copied as it is.
+[module]
+[[module.mounts]]
+  source = "layouts"
+  target = "layouts"
+[[module.mounts]]
+  source = "data"
+  target = "data"
+[[module.mounts]]
+  source = "i18n"
+  target = "i18n"
+[[module.mounts]]
+  source = "assets/scss"
+  target = "assets/scss"
+# everything else in website/ is copied unchanged (pages not on Hugo yet,
+# images, scripts) – except Hugo's own files and the pages Hugo now builds
+[[module.mounts]]
+  source = "."
+  target = "static"
+  excludeFiles = [
+    "hugo.toml", "README.md", "content", "layouts", "data", "i18n",
+    "assets/scss", "resources", "public", ".hugo_build.lock",
+  ]

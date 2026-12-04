@@ -1,0 +1,37 @@
+// Breakpoints for the parts above. The main menu has its own, wider one
+// ($menu-collapse): with 8 items the header needs about 1045px (German).
+$menu-collapse: 1080px;
+@media (max-width: $menu-collapse) {
+  .nav nav { display: none; }
+  /* menu button + panel below the header (assets/nav.js) */
+  .nav .navtoggle { display: inline-flex; }
+  .nav { position: relative; }
+  .nav.open nav {
+    display: flex; flex-direction: column; gap: 0;
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 50;
+    padding: 6px 18px 10px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 0 0 var(--r) var(--r); box-shadow: var(--shadow);
+  }
+  .nav.open nav a { padding: 12px 2px; font-size: 1rem; color: var(--ink); border-bottom: 1px solid var(--line); }
+  .nav.open nav a:last-child { border-bottom: 0; }
+  .nav.open nav a[aria-current="page"] { color: var(--blue); font-weight: 650; }
+}
+@media (max-width: 900px) {
+  .hero, .sechead, .script { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .hero { padding-top: 40px; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fact:nth-child(3) { border-left: 0; padding-left: 0; }
+  .fact:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .toolgrid { grid-template-columns: minmax(0, 1fr); }
+  .tool, .tool:nth-child(even) { padding: 26px 0; border-left: 0; }
+  .foot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  /* room for the menu button: GitHub stays in the footer (Project → GitHub) */
+  #hdr .tools a.pillbtn[href^="https://github.com/"] { display: none; }
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  .fact, .fact + .fact { padding-left: 0; border-left: 0; }
+  .fact + .fact { border-top: 1px solid var(--line); }
+  .copy span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }

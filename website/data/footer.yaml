@@ -1,0 +1,31 @@
+# The four footer columns, the same on every page (decided 4 December 2026).
+# Each link: text in en/de, and either
+#   page:  a path on this site per language (made relative by Hugo), or
+#   url:   a full address (the same for both languages unless url_de is set).
+# "Code maps" leads to the overview of all maps (/maps/, /de/karten/).
+- title: { en: Project, de: Projekt }
+  links:
+    - { en: Why jellyqda,  de: Warum jellyqda, page: { en: "/#about", de: "/de/#about" } }
+    - { en: Join the bloom, de: Tauch mit ein, page: { en: /join/, de: /de/mitmachen/ } }
+    - { en: AI & ethics,   de: KI & Ethik,     page: { en: /ethics/, de: /de/ethik/ } }
+    - { en: GitHub,        de: GitHub,         url: "https://github.com/thedivingshellyfish/jellyqda" }
+    - { en: Releases,      de: Releases,       url: "https://github.com/thedivingshellyfish/jellyqda/releases" }
+    - { en: Contributing,  de: Mitmachen,      url: "https://github.com/thedivingshellyfish/jellyqda/blob/main/CONTRIBUTING.md" }
+- title: { en: Tools, de: Tools }
+  links:
+    - { en: Live demo,     de: Live-Demo,      url: "https://thedivingshellyfish.github.io/jellyqda-demo/?lang=en", url_de: "https://thedivingshellyfish.github.io/jellyqda-demo/?lang=de" }
+    - { en: Assistant,     de: Assistenz,      url: "https://thedivingshellyfish.github.io/jellyqda-assistant/", url_de: "https://thedivingshellyfish.github.io/jellyqda-assistant/de/" }
+    - { en: Converter,     de: Converter,      url: "https://thedivingshellyfish.github.io/jellyqda-converter/", url_de: "https://thedivingshellyfish.github.io/jellyqda-converter/de/" }
+    - { en: drift & play,  de: drift & play,   url: "https://thedivingshellyfish.github.io/jellyqda-drift-and-play/", url_de: "https://thedivingshellyfish.github.io/jellyqda-drift-and-play/de/" }
+- title: { en: Docs, de: Doku }
+  links:
+    - { en: Wiki,          de: Wiki,           page: { en: /wiki/, de: /wiki/de/ } }
+    - { en: R functions,   de: R-Funktionen,   page: { en: /dev/reference/, de: /dev/reference/ } }
+    - { en: Code maps,     de: Code-Karten,    page: { en: /maps/, de: /de/karten/ } }
+    - { en: Changelog,     de: Änderungen,     page: { en: /dev/news/index.html, de: /dev/news/index.html } }
+- title: { en: Help, de: Hilfe }
+  links:
+    - { en: Privacy,       de: Datenschutz,    privacy: true }   # the note below the footer, on the legal page its section
+    - { en: Legal notice,  de: Impressum,      page: { en: /impressum/, de: /de/impressum/ } }
+    - { en: Report an issue, de: Problem melden, url: "https://github.com/thedivingshellyfish/jellyqda/issues" }
+    - { en: MIT licence,   de: MIT-Lizenz,     url: "https://github.com/thedivingshellyfish/jellyqda/blob/main/LICENSE" }

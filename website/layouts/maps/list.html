@@ -1,0 +1,19 @@
+{{- /* Overview of all maps (/maps/, /de/karten/): one card per Markdown file
+     in content/{en/maps,de/karten}/, sorted by weight. A map's own page is
+     built elsewhere (front matter "link"), e.g. the code map by
+     dev/depmap/build_depmap.py. A new map = one new .md file. */ -}}
+{{ define "main" }}
+    <article class="maps">
+      {{ with .Params.eyebrow }}<p class="eyebrow">{{ . }}</p>{{ end }}
+      <h1>{{ .Title }}</h1>
+      <div class="maps-intro">{{ .Content }}</div>
+      <ul class="maplist">
+{{- range .Pages.ByWeight }}
+        <li class="aboutcard">
+          <h2><a href="{{ strings.TrimPrefix "/" .Params.link | relURL }}">{{ .Title }}</a></h2>
+          <p>{{ .Summary }}</p>
+        </li>
+{{- end }}
+      </ul>
+    </article>
+{{ end }}
