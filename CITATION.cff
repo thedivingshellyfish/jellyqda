@@ -4,10 +4,10 @@
 # the DOI below is the concept DOI that always resolves to the latest version.
 #
 # "version" is the latest RELEASED version (GitHub release + Zenodo version
-# DOI), not the development version on main. Status 3 December 2026:
+# DOI), not the development version on main. Status 4 December 2026:
 #   released: 0.10.0 (28 November 2026, doi:10.5281/zenodo.24657123)
 #   0.11.0:   submitted to CRAN on 30 November 2026, under review
-#   main:     0.11.0.9002 (development version, also on r-universe)
+#   main:     0.11.0.9003 (development version, also on r-universe)
 # When 0.11.0 is published: set version and date-released, add its version
 # DOI under identifiers.
 cff-version: 1.2.0

@@ -1,5 +1,29 @@
 # jellyqda (development version)
 
+## Patch day 4 December 2026 (0.11.0.9003)
+
+  * **Krippendorff's limits cited from the right source.** The wiki page
+    "Intercoder agreement" (EN/DE) attributed alpha >= .800 / .667 to
+    Krippendorff (2004), but its reference list only had the 2004 article in
+    *Human Communication Research*; the limits are in the book *Content
+    analysis* (2nd ed., 2004, p. 241). As in the jellyqda assistant, the book
+    is now Krippendorff (2004a) and cited with p. 241 for the limits, the
+    article is Krippendorff (2004b). `?qda_intercoder` and the intercoder
+    report give p. 241 and name Hayes & Krippendorff (2007) for how alpha is
+    computed.
+  * **DESCRIPTION** cites Landis and Koch (1977) <doi:10.2307/2529310> and
+    Krippendorff (2004, ISBN) for the ratings of kappa and alpha, as the
+    documentation already did.
+  * **Code map** (`dev/depmap/build_depmap.py`): the opening sentence no
+    longer fails if fewer than two files are called by others, and `--check`
+    now reports a function defined at the top level of two files in `R/`
+    (R keeps only one of them; the map used to count it silently for the
+    alphabetically first file).
+  * Readability: long lines in `analysis.R` and in the case functions split
+    up (no change in behaviour). `man/jellyqda.Rd` regenerated (it lacked the
+    ORCID from DESCRIPTION); a misplaced `@noRd` in `render.R` that hid part
+    of an internal comment from roxygen removed.
+
 ## Fixes from the audit of 3 December 2026 (0.11.0.9002)
 
   * **`qda_matrix()` no longer stops when two subcodes share a label.** Two
