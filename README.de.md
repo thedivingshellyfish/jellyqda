@@ -43,13 +43,13 @@ Browser.
 - 🪼 **Dark Mode**, gut lesbar (geprüfter Kontrast): Die kleine Qualle oben rechts taucht ab.
 - 🌐 **Deutsch und Englisch:** Oberfläche und Bericht in beiden Sprachen, umschaltbar per Klick (**DE/EN**).
 
-> 🆕 **Neu in Version 0.10.0:** **Fälle** unabhängig von Dokumenten (mehrere
+> 🆕 **Neu in Version 0.11.0:** **Fälle** unabhängig von Dokumenten (mehrere
 > Interviews je Person, die Teilnehmenden eines Gruppeninterviews,
 > Fallvariablen, Fälle vergleichen), **Projekte zusammenführen** für die
 > Teamarbeit und **Pseudonymisieren beim Import**. Alle früheren Versionen: [NEWS.md](NEWS.md).
 
 > 📦 Welche Version ist welche? (Stand: 4. Dezember 2026)
-> 0.11.0 ist das neueste Release: auf GitHub veröffentlicht und seit dem 30. November 2026 bei CRAN zur Prüfung.
+> 0.11.0 ist das neueste Release vom 04.12.2026: auf GitHub veröffentlicht und seit dem 30. November 2026 bei CRAN zur Prüfung.
 > Die Entwicklungsversion 0.11.0.900x von main installierst du über r-universe oder das Installationsskript. Sie enthält alle Korrekturen seit 0.11.0;
 > Nach der Annahme bei CRAN erscheinen diese Korrekturen als 0.11.1 auf GitHub und CRAN als neues Release. r-universe liefert weiterhin die neueste Entwicklungsversion von main.
 
