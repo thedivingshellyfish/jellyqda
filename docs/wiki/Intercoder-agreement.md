@@ -75,7 +75,7 @@ then share the same units.
 |---|---|---|
 | **Percent agreement** | share of identical decisions | easy to understand, but too optimistic: segments that nobody coded (e.g. interviewer questions) always count as agreement |
 | **Cohen's kappa** | agreement **corrected for chance** | the most common value; rating after Landis & Koch (1977): up to 0.20 slight, up to 0.40 fair, up to 0.60 moderate, up to 0.80 substantial, above almost perfect. Rating and colour use the value **as shown** (two decimals), so number and word always match |
-| **Krippendorff's alpha** | chance-corrected, common in content analysis | 0.80 or more is usually considered reliable, 0.667–0.80 allows tentative conclusions (Krippendorff 2004). The card turns amber from the shown 0.67, because .667 is shown as 0.67 |
+| **Krippendorff's alpha** | chance-corrected, common in content analysis | 0.80 or more is usually considered reliable, 0.667–0.80 allows tentative conclusions (Krippendorff 2004a, p. 241). The card turns amber from the shown 0.67, because .667 is shown as 0.67 |
 | **Brennan & Prediger** | chance agreement fixed at 50 % | stable for **rare codes**, where Cohen's kappa is low despite high agreement |
 | **Mean kappa** | mean of the kappas of all codes | every code counts equally, regardless of how often it was used |
 
@@ -135,12 +135,13 @@ A complete example with three fictional interviews and two coders:
 
 ## References
 
-jellyqda computes Krippendorff's alpha as described by Hayes & Krippendorff (2007); the limits .800 and .667 follow Krippendorff (2004).
+jellyqda computes Krippendorff's alpha as described by Hayes & Krippendorff (2007); the limits .800 and .667 follow Krippendorff (2004a, p. 241). Krippendorff (2004b) explains why agreement coefficients are often misread.
 
 - Brennan, R. L. & Prediger, D. J. (1981). Coefficient kappa: Some uses, misuses, and alternatives. *Educational and Psychological Measurement, 41*(3), 687–699. <https://doi.org/10.1177/001316448104100307>
 - Cohen, J. (1960). A coefficient of agreement for nominal scales. *Educational and Psychological Measurement, 20*(1), 37–46. <https://doi.org/10.1177/001316446002000104>
 - Hayes, A. F. & Krippendorff, K. (2007). Answering the call for a standard reliability measure for coding data. *Communication Methods and Measures, 1*(1), 77–89. <https://doi.org/10.1080/19312450709336664>
-- Krippendorff, K. (2004). Reliability in content analysis: Some common misconceptions and recommendations. *Human Communication Research, 30*(3), 411–433. <https://doi.org/10.1111/j.1468-2958.2004.tb00738.x>
+- Krippendorff, K. (2004a). *Content analysis: An introduction to its methodology* (2nd ed.). Sage. (p. 241: α ≥ .800 for reliable, α ≥ .667 for tentative conclusions)
+- Krippendorff, K. (2004b). Reliability in content analysis: Some common misconceptions and recommendations. *Human Communication Research, 30*(3), 411–433. <https://doi.org/10.1111/j.1468-2958.2004.tb00738.x>
 - Landis, J. R. & Koch, G. G. (1977). The measurement of observer agreement for categorical data. *Biometrics, 33*(1), 159–174. <https://doi.org/10.2307/2529310>
 
 ---

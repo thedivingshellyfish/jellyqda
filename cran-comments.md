@@ -26,9 +26,9 @@ source folder.
 
 * This is a new submission.
 * Possibly misspelled words in DESCRIPTION: names and technical terms
-  (Mayring, Krippendorff, Krippendorff's, Prediger, Prediger's, Intercoder,
+  (Mayring, Krippendorff, Krippendorff's, Landis, Prediger, Prediger's, Intercoder,
   pseudonymised, subcodes, scriptable, tibbles) -- all spelled correctly:
-  Mayring, Krippendorff and Prediger are authors of the cited methods,
+  Mayring, Krippendorff, Landis and Prediger are authors of the cited methods,
   "intercoder" and "subcodes" are standard terms in qualitative research,
   "pseudonymised" is the British spelling of "pseudonymized".
 

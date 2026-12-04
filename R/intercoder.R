@@ -15,9 +15,10 @@
 #'   with the verbal rating after Landis & Koch (1977),
 #' * **Brennan & Prediger's kappa** -- chance agreement fixed at 1/2; stable
 #'   for rare codes, where Cohen's kappa is low despite high agreement,
-#' * **Krippendorff's alpha** (nominal) -- common in content analysis;
-#'   values from .800 are usually considered reliable, .667 to .800 allow
-#'   tentative conclusions (Krippendorff 2004).
+#' * **Krippendorff's alpha** (nominal, computed as in Hayes & Krippendorff
+#'   2007) -- common in content analysis; values from .800 are usually
+#'   considered reliable, .667 to .800 allow tentative conclusions
+#'   (Krippendorff 2004, p. 241).
 #'
 #' **Units of analysis** are the segments of the active project (e.g.
 #' speaker turns) or whole documents. A unit counts as coded with a code when
@@ -56,6 +57,10 @@
 #'
 #' Landis, J. R., & Koch, G. G. (1977). The measurement of observer agreement
 #' for categorical data. *Biometrics*, 33(1), 159--174.
+#'
+#' Hayes, A. F., & Krippendorff, K. (2007). Answering the call for a
+#' standard reliability measure for coding data. *Communication Methods and
+#' Measures*, 1(1), 77--89.
 #'
 #' Krippendorff, K. (2004). *Content Analysis: An Introduction to Its
 #' Methodology* (2nd ed.). Sage.
