@@ -1,9 +1,10 @@
-{{- /* A titled part of a text page, with an anchor:
+{{- /* A titled part of a text page:
      {{< section id="impressum" title="Legal notice (Impressum)" >}} Markdown {{< /section >}}
-     -> <section id="impressum"> with <h2 id="h-impressum"> (or h2id="…"). */ -}}
+     -> <section id="impressum"> with <h2 id="h-impressum"> (or h2id="…").
+     Without id: no anchor. class="box" / "box open": as a card (ethics). */ -}}
 {{- $id := .Get "id" -}}
-{{- $h := .Get "h2id" | default (printf "h-%s" $id) -}}
-<section id="{{ $id }}" aria-labelledby="{{ $h }}">
-        <h2 id="{{ $h }}">{{ .Get "title" | .Page.RenderString }}</h2>
+{{- $h := .Get "h2id" | default (cond (ne $id "") (printf "h-%s" $id) "") -}}
+<section{{ with $id }} id="{{ . }}"{{ end }}{{ with .Get "class" }} class="{{ . }}"{{ end }}{{ with $h }} aria-labelledby="{{ . }}"{{ end }}>
+<h2{{ with $h }} id="{{ . }}"{{ end }}>{{ .Get "title" | .Page.RenderString }}</h2>
 {{ .InnerDeindent | .Page.RenderString (dict "display" "block") }}
-      </section>
+</section>

@@ -1,0 +1,10 @@
+{{- /* A position in the field (ethics), numbered card:
+     {{< position num="1" stance="Avoid and strictly limit" title="*Qualitative Psychology* (APA)" >}}
+     Markdown; last line as source: {.src}
+     {{< /position >}}     mine=true: highlighted (your own position) */ -}}
+<article class="pos{{ if .Get "mine" }} mine{{ end }}">
+<span class="num" aria-hidden="true">{{ .Get "num" }}</span>
+<p class="stance">{{ .Get "stance" }}</p>
+<h3>{{ .Get "title" | .Page.RenderString }}</h3>
+{{ .InnerDeindent | .Page.RenderString (dict "display" "block") }}
+</article>

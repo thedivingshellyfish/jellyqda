@@ -1,0 +1,4 @@
+{{- /* One role, see roles.html */ -}}
+{{- $href := .Get "href" -}}
+<a class="role" href="{{ $href }}"{{ if not (hasPrefix $href "#") }} target="_blank" rel="noopener"{{ end }} data-thanks><span class="ri" aria-hidden="true">{{ .Get "icon" }}</span><b>{{ .Get "title" }}</b><span>{{ trim .Inner "\n " }}</span></a>
+{{- /**/ -}}

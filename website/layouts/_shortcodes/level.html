@@ -1,0 +1,9 @@
+{{- /* One level of sovereignty (ethics): label, title, question on the left,
+     Markdown in the middle, rating on the right (strong, weak, new):
+     {{< level scope="Concerns: using it" title="Data" q="Who holds the interviews?"
+               rating="strong" label="Strong" >}} Markdown {{< /level >}} */ -}}
+<div class="level">
+<div><p class="scope">{{ .Get "scope" }}</p><h3>{{ .Get "title" }}</h3><p class="q">{{ .Get "q" }}</p></div>
+<div>{{ .InnerDeindent | .Page.RenderString (dict "display" "block") }}</div>
+<span class="rating {{ .Get "rating" }}">{{ .Get "label" }}</span>
+</div>

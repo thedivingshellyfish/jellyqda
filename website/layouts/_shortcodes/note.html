@@ -1,0 +1,8 @@
+{{- /* Small note with an icon in a badge card: {{< note lock >}}Plain links: …{{< /note >}}
+     or with an emoji: {{< note "🎁" >}}**Using MAXQDA?** …{{< /note >}} */ -}}
+{{- $i := .Get 0 -}}
+{{- if eq $i "lock" -}}
+<p class="bnote">{{ partial "icon.html" "lock" }}<span>{{ trim .Inner "\n " | .Page.RenderString }}</span></p>
+{{- else -}}
+<p class="donline"><span aria-hidden="true">{{ $i }}</span><span>{{ trim .Inner "\n " | .Page.RenderString }}</span></p>
+{{- end -}}

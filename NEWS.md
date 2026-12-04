@@ -26,6 +26,14 @@
   * **Privacy policy (EN/DE):** drift & play no longer loads webR and
     sql.js from jsDelivr / cdnjs, so the "exception" section now says that
     no page of the family loads anything from other servers.
+  * **Website on Hugo, step 2: ethics and "Join the bloom".** Both pages
+    (EN/DE) are now Markdown with building blocks (`website/content/`,
+    listed in `website/README.md`), their styles SCSS; text, look and the
+    share/badge script are unchanged (page body pixel-identical, light and
+    dark, 4 widths). Both now have the common menu with "Code maps". The
+    code map takes its menu and footer from the built code maps overview
+    instead of copying them out of the ethics page. Only the start page is
+    still hand-written HTML.
   * **Website on Hugo, step 1: legal notice and code maps.** The legal
     notice & privacy policy (EN/DE) is now Markdown (`website/content/`),
     built by Hugo with Dart Sass; the styles are SCSS in

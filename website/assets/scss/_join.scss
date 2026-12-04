@@ -1,7 +1,5 @@
-/* Join the bloom / Tauch mit ein (website/join/, website/de/mitmachen/).
-   Builds on style.css (tokens, header, buttons, footer). Hero with a row of
-   all five badges, then one card per badge: badge left, text and actions
-   right; the thank-you line appears after a click (join.js). */
+// Join the bloom (content/en/join.md, content/de/mitmachen.md): badge cards,
+// share box, roles. Built into /assets/join.css. Builds on style.css.
 .joinhero { padding-block: 64px 36px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: center; }
 .joinhero h1 { margin-bottom: 18px; }
 .joinhero .lede { margin-bottom: 14px; }
@@ -41,7 +39,7 @@ button.btn { font-family: var(--font); cursor: pointer; }
 .bbody > .donline { display: flex; gap: 10px; margin-top: 16px; padding: 12px 14px; border-radius: 12px; font-size: .9rem;
   background: color-mix(in srgb, #a78bfa 12%, var(--surface)); border: 1px solid color-mix(in srgb, #a78bfa 35%, var(--line)); color: var(--ink-2); }
 .donline > span:first-child { font-size: 1.15rem; line-height: 1.3; }
-.donline b { color: var(--ink); }
+.donline b, .donline strong { color: var(--ink); }
 .donline a { font-weight: 650; white-space: nowrap; }
 
 /* e-mail box (feedback card) */

@@ -1,0 +1,3 @@
+{{- /* Text with a copy button (main.js): {{< copy conceptdoi >}}10.5281/zenodo.24657122{{< /copy >}}
+     The first value is the id of the text; it must be unique on the page. */ -}}
+<div class="install mini"><pre id="{{ .Get 0 }}">{{ trim .Inner "\n " }}</pre><button class="copy" type="button" data-target="{{ .Get 0 }}" data-copy="{{ T "copy" }}" data-copied="{{ T "copied" }}"{{ with .Get 1 }} {{ . | safeHTMLAttr }}{{ end }}>{{ partial "icon.html" "copy" }}<span>{{ T "copy" }}</span></button></div>

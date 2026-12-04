@@ -8,13 +8,13 @@
 {{ partial "header.html" . }}
 
 <main id="top">
-  <div class="wrap">
+  <div class="wrap{{ with .Params.wrap_class }} {{ . }}{{ end }}">
 {{ block "main" . }}{{ end }}
   </div>
 </main>
 
 {{ partial "footer.html" . }}
 
-{{ $js := slice "assets/main.js" "assets/nav.js" }}{{ range $js }}<script src="{{ . | relURL }}"></script>
+{{ $js := slice "assets/main.js" "assets/nav.js" }}{{ range .Params.js }}{{ $js = $js | append (printf "assets/%s.js" .) }}{{ end }}{{ range $js }}<script src="{{ . | relURL }}"></script>
 {{ end }}</body>
 </html>

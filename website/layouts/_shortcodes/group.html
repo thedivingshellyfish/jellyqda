@@ -1,0 +1,7 @@
+{{- /* A row or grid of building blocks, without text of its own:
+     {{< group qpair >}} {{< qcard … >}} {{< qcard … >}} {{< /group >}}
+     Used names (CSS in scss/): qpair, levels, positions, disc (ethics),
+     twocol (ethics, with an id), bcards (join). */ -}}
+<div class="{{ .Get 0 }}"{{ with .Get 1 }} id="{{ . }}"{{ end }}>
+{{ .Inner }}
+</div>

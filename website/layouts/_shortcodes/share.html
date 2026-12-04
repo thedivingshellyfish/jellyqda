@@ -1,0 +1,29 @@
+{{- /* The share box of "Join the bloom": the text to share (inside, as
+     plain text), hashtags to toggle, Mastodon / Bluesky / LinkedIn / copy.
+     {{< share on="#jellyqda #QDA" off="#OpenScience" >}}I just discovered …{{< /share >}}
+     on: hashtags that are in the text, off: further ideas. assets/join.js
+     keeps text, hashtags and links in step. Nothing is loaded from those
+     services: the buttons are plain links. (The line breaks of the text are
+     written as &#10; so that Markdown does not split the box; the comment
+     before the label keeps Markdown from wrapping the label in <p>.) */ -}}
+{{- $text := trim .Inner "\n" -}}
+{{- $url := printf "%s%s" site.Params.siteURL (cond (eq site.Language.Lang "de") "de/" "") -}}
+{{- $q := replace (replace (urlquery $text) "+" "%20") "%2F" "/" -}}
+{{ "<!-- text to share -->" | safeHTML }}<label class="vh" for="sharetext">{{ T "share_label" }}</label>
+<textarea id="sharetext" rows="4">{{ replace (htmlEscape $text) "\n" "&#10;" | safeHTML }}</textarea>
+<p class="tagline">{{ T "share_tagline" }}</p>
+<div class="tags">{{ range split (.Get "on") " " }}<button type="button" class="tag" aria-pressed="true">{{ . }}</button>{{ end }}{{ range split (.Get "off") " " }}<button type="button" class="tag" aria-pressed="false">{{ . }}</button>{{ end }}</div>
+<div class="sharebox" data-masto-err="{{ T "share_masto_err" }}" data-li-hint="{{ T "share_li_hint" }}" data-copy-hint="{{ T "share_copy_hint" }}" data-copied="{{ T "copied" }}" data-url="{{ $url }}">
+<div class="masto">
+<label for="mastoinst">{{ T "share_masto_label" }}</label>
+<div class="mastorow"><input id="mastoinst" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="{{ T "share_masto_placeholder" }}">
+<a class="btn primary" data-share="mastodon" href="{{ printf "https://mastodon.social/share?text=%s" $q | safeURL }}" target="_blank" rel="noopener" data-thanks>Mastodon</a></div>
+</div>
+<div class="bbtns">
+<a class="btn" data-share="bluesky" href="{{ printf "https://bsky.app/intent/compose?text=%s" $q | safeURL }}" target="_blank" rel="noopener" data-thanks>Bluesky</a>
+<a class="btn" data-share="linkedin" href="{{ printf "https://www.linkedin.com/sharing/share-offsite/?url=%s" (urlquery $url) | safeURL }}" target="_blank" rel="noopener" data-thanks>LinkedIn</a>
+<button class="btn" type="button" data-share="more" data-thanks hidden>{{ T "share_more" }}</button>
+<button class="btn" type="button" data-share="copy" data-thanks>{{ partial "icon.html" "copy" }}<span>{{ T "share_copy" }}</span></button>
+</div>
+<p class="sharehint" role="status" aria-live="polite"></p>
+</div>

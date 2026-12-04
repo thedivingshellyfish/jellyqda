@@ -17,7 +17,8 @@ SITE  the assembled website folder; writes SITE/architecture/index.html and
 Static analysis, no R needed: a function belongs to the file that defines it;
 a file uses another file when it names one of that file's functions; package
 use is counted from `pkg::fun` (NAMESPACE imports nothing, so that is
-complete). Menu and footer are taken from website/ethics/ (same folder depth).
+complete). Menu and footer are taken from the code maps overview that Hugo
+built into SITE_DIR (maps/, de/karten/: same folder depth), so run it after Hugo.
 """
 import collections
 import datetime
@@ -310,29 +311,27 @@ T = {
 }
 
 
-def site_chrome(root, lang):
-    """Menu (<header id="hdr">) and footer of the ethics page, which sits at the same depth."""
-    page = "website/ethics/index.html" if lang == "en" else "website/de/ethik/index.html"
-    t = open(os.path.join(root, page), encoding="utf-8").read()
+def site_chrome(site, lang):
+    """Menu (<header id="hdr">) and footer of the code maps overview built by
+    Hugo (/maps/, /de/karten/), which sits at the same depth as the map. Its
+    "Code maps" menu item stays marked: the map belongs to the maps. Without
+    a built site (--check) a bare header and footer stand in."""
+    page = os.path.join(site or "", "maps/index.html" if lang == "en" else "de/karten/index.html")
+    if not site or not os.path.exists(page):
+        return '<header id="hdr"></header>', "<footer></footer>"
+    t = open(page, encoding="utf-8").read()
     head = re.search(r'<header id="hdr">.*?</header>', t, re.S).group(0)
     foot = re.search(r"<footer>.*?</footer>", t, re.S).group(0)
-    me = "../architecture/" if lang == "en" else "../architektur/"
-    for part in ("head", "foot"):
-        s = head if part == "head" else foot
-        s = s.replace('<a href="./" aria-current="page">', '<a href="../ethics/">' if lang == "en" else '<a href="../ethik/">')
-        s = s.replace(f'<a href="{me}">', '<a href="./" aria-current="page">')
-        if part == "head":
-            # language switch: point to the other language of this page
-            s = re.sub(r'<a class="pillbtn" href="[^"]*" title="[^"]*" lang="[^"]*">[A-Z]{2}</a>',
-                       f'<a class="pillbtn" href="{T[lang]["other"]}" title="{T[lang]["other_title"]}" '
-                       f'lang="{T[lang]["other_lang"]}">{T[lang]["other_label"]}</a>', s, count=1)
-            head = s
-        else:
-            foot = s
+    # footer: "Code maps" links back to the overview instead of "this page"
+    foot = foot.replace('<a href="./" aria-current="page">', '<a href="../maps/">' if lang == "en" else '<a href="../karten/">')
+    # language switch: point to the other language of this page
+    head = re.sub(r'<a class="pillbtn" href="[^"]*" title="[^"]*" lang="[^"]*">[A-Z]{2}</a>',
+                  f'<a class="pillbtn" href="{T[lang]["other"]}" title="{T[lang]["other_title"]}" '
+                  f'lang="{T[lang]["other_lang"]}">{T[lang]["other_label"]}</a>', head, count=1)
     return head, foot
 
 
-def render(root, graph, lang, sha, date):
+def render(root, graph, lang, sha, date, site=None):
     t = T[lang]
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
     rf = [n for n in graph["nodes"] if n["id"].endswith(".R")]
@@ -347,7 +346,7 @@ def render(root, graph, lang, sha, date):
             (sum(n["de"] for n in rf), t["figs"][2].format(x=sum(len(n["ex"]) for n in rf))),
             (sum(1 for e in graph["edges"] if e[3] == "c"), t["figs"][3]),
             (sum(1 for n in graph["nodes"] if n["g"] == "browser"), t["figs"][4])]
-    head, foot = site_chrome(root, lang)
+    head, foot = site_chrome(site, lang)
     url = "https://thedivingshellyfish.github.io/jellyqda/"
     rep = {
         "LANG": lang, "TITLE": html.escape(t["title"]), "DESC": html.escape(t["desc"]),
@@ -414,7 +413,7 @@ def main(argv):
     tmp = tempfile.TemporaryDirectory() if is_check else None
     site = tmp.name if tmp else argv[1]
     for lang in ("en", "de"):
-        page = render(root, graph, lang, sha, date)
+        page = render(root, graph, lang, sha, date, None if is_check else site)
         if "%%" in re.sub(r"<script>.*?</script>", "", page, flags=re.S):
             print(f"unfilled placeholder in the {lang} page", file=sys.stderr)
             return 1

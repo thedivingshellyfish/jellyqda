@@ -1,0 +1,4 @@
+{{- /* A link inside a sentence that opens in a new tab and counts as an
+     action for the badge (join.js): {{< link "https://…" >}}Get the test kit →{{< /link >}} */ -}}
+<a href="{{ .Get 0 }}" target="_blank" rel="noopener" data-thanks>{{ .Inner | .Page.RenderString }}</a>
+{{- /**/ -}}

@@ -1,0 +1,9 @@
+{{- /* A button link:
+     {{< button href="https://…" primary=true new=true >}}Open the live demo{{< /button >}}
+     primary: filled · new: opens in a new tab, with the ↗ icon ·
+     thanks=false: does not count as an action for the badge (join.js).
+     href starting with "/" is a page of this site. */ -}}
+{{- $href := .Get "href" -}}
+{{- if hasPrefix $href "/" }}{{ $href = strings.TrimPrefix "/" $href | relURL }}{{ end -}}
+<a class="btn{{ if .Get "primary" }} primary{{ end }}" href="{{ $href }}"{{ if .Get "new" }} target="_blank" rel="noopener"{{ end }}{{ if ne (.Get "thanks") false }} data-thanks{{ end }}>{{ trim .Inner "\n " | .Page.RenderString }}{{ if .Get "new" }}{{ partial "icon.html" "external" }}{{ end }}</a>
+{{- /**/ -}}

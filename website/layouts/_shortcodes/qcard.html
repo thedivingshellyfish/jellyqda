@@ -1,0 +1,7 @@
+{{- /* Question card with a big yes/no (ethics, "Two questions"):
+     {{< qcard yes "Is the software built with AI?" "Yes" >}} Markdown {{< /qcard >}} */ -}}
+<div class="qcard {{ .Get 0 }}">
+<h3>{{ .Get 1 }}</h3>
+<p class="ans">{{ .Get 2 }}</p>
+{{ .InnerDeindent | .Page.RenderString (dict "display" "block") }}
+</div>

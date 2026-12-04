@@ -1,0 +1,13 @@
+{{- /* Discussion question (ethics): label, Markdown, the question in bold,
+     a button to the GitHub discussion (+ optional small note in Markdown):
+     {{< question label="Question 1 · Sovereignty" ask="What kind of …?"
+                  discussion="36" note="Food for thought: …" >}} Markdown {{< /question >}}
+     Keep the Markdown to one paragraph: label, text, question and button
+     line up across the two cards (CSS subgrid, 4 rows). */ -}}
+{{- $repo := site.Data.project.repo -}}
+<blockquote class="dq">
+<p class="lbl">{{ .Get "label" }}</p>
+{{ .InnerDeindent | .Page.RenderString (dict "display" "block") }}
+<p class="ask">{{ .Get "ask" }}</p>
+<div class="dact"><a class="btn primary" href="{{ $repo }}/discussions/{{ .Get "discussion" }}" target="_blank" rel="noopener">{{ T "join_discussion" (dict "n" (.Get "discussion")) }}{{ partial "icon.html" "external" }}</a>{{ with .Get "note" }}<span class="small">{{ . | $.Page.RenderString }}</span>{{ end }}</div>
+</blockquote>
