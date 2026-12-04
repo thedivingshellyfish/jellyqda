@@ -51,6 +51,11 @@ R CMD build . && R CMD check --as-cran jellyqda_*.tar.gz   # package check
   in `R/app_server.R` + `R/app_server_*.R` (one file per topic), look in
   `inst/app/www/css/`, browser logic in `inst/app/www/js/` (overview:
   `inst/app/www/README.md`) -- see the README section "Customising the look and the texts".
+- New file in `R/`? Give it a header comment (`# jellyqda :: name.R -- ...`)
+  and a column in `dev/depmap/groups.json`; the check `code-map`
+  (`python3 dev/depmap/build_depmap.py . --check`) fails otherwise. To find your
+  way around first, see the
+  [code map](https://thedivingshellyfish.github.io/jellyqda/architecture/).
 - Examples must run in a temporary folder (`file.path(tempfile(), "x.jellyqda")`)
   so that `R CMD check --as-cran` stays clean.
 

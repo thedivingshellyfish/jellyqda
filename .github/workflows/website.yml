@@ -5,6 +5,8 @@
 #                   built with pandoc by dev/wiki/build_wiki.sh
 #   announcement -> box above the hero from website/announcements/update-{en,de}.md,
 #                   if they have text (dev/announce/build_announcement.py, pandoc)
+#   /architecture/ -> interactive code map (German: /de/architektur/), rebuilt
+#                   from R/ on every push by dev/depmap/build_depmap.py
 # Screenshots from docs/screenshots/ are copied to /img/ for the landing page.
 #
 # One-time setup after merging: Settings -> Pages -> Source: "GitHub Actions"
@@ -46,6 +48,10 @@ jobs:
       - name: Install package
         run: R CMD INSTALL --no-multiarch --with-keep.source .
 
+      # dependency tree of the packages in Imports, for the code map
+      - name: Package tree (installed packages -> pkgdeps.json)
+        run: Rscript dev/depmap/package_deps.R "$RUNNER_TEMP/pkgdeps.json"
+
       # docs/ holds the offline wiki copy; pkgdown writes its site there,
       # so move the offline copy out of the way first (CI only, nothing
       # changes in the repo itself).
@@ -68,6 +74,9 @@ jobs:
       # announcement box above the hero, only if website/announcements/update-{en,de}.md has text
       - name: Announcement (website/announcements -> landing pages)
         run: python3 dev/announce/build_announcement.py website/announcements site
+
+      - name: Code map (R/ -> /architecture/, /de/architektur/)
+        run: python3 dev/depmap/build_depmap.py . site --deps "$RUNNER_TEMP/pkgdeps.json"
 
       - name: Build the wiki (docs/wiki -> /wiki/)
         run: bash dev/wiki/build_wiki.sh _docs_offline/wiki site/wiki

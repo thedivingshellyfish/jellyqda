@@ -1,0 +1,24 @@
+# Code map check (dev/depmap): every file in R/ must have a column in
+# dev/depmap/groups.json and a header comment, and the map must build.
+# Fast, no R needed. The map itself is rebuilt by website.yml on every push to main.
+
+name: code-map
+
+on:
+  push:
+    branches: [main, master]
+    paths: ["R/**", "tests/**", "inst/app/www/**", "DESCRIPTION", "NAMESPACE", "dev/depmap/**", "website/ethics/**", "website/de/ethik/**", ".github/workflows/depmap.yml"]
+  pull_request:
+    paths: ["R/**", "tests/**", "inst/app/www/**", "DESCRIPTION", "NAMESPACE", "dev/depmap/**", "website/ethics/**", "website/de/ethik/**", ".github/workflows/depmap.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check and build the code map
+        run: python3 dev/depmap/build_depmap.py . --check
