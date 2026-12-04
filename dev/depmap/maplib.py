@@ -42,8 +42,20 @@ OWNER = "thedivingshellyfish"
 # ---------------------------------------------------------------- files
 
 def read(path):
-    with open(path, encoding="utf-8", errors="replace") as f:
-        return f.read()
+    """A file's text. A tracked file that is not on disk (the website workflow
+    moves docs/ aside before pkgdown runs) is read from git (HEAD) instead."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except FileNotFoundError:
+        top = os.path.dirname(os.path.abspath(path))
+        while top != os.path.dirname(top) and not os.path.exists(os.path.join(top, ".git")):
+            top = os.path.dirname(top)
+        rel = os.path.relpath(os.path.abspath(path), top).replace(os.sep, "/")
+        r = subprocess.run(["git", "-C", top, "show", "HEAD:" + rel], capture_output=True)
+        if r.returncode != 0:
+            raise
+        return r.stdout.decode("utf-8", errors="replace")
 
 
 def git_files(root, exclude=()):

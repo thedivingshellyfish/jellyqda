@@ -173,17 +173,15 @@ def rd_topics(root):
 
 
 def wiki_pages(root):
-    """{lang: [(file name, title, text)]} of docs/wiki (pages, not _Sidebar/_Footer)."""
-    out = {}
-    for lang, sub in (("en", ""), ("de", "de")):
-        d = os.path.join(root, "docs", "wiki", sub)
-        pages = []
-        for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
-            if f.endswith(".md") and not f.startswith("_"):
-                t = maplib.read(os.path.join(d, f))
-                m = re.search(r"^#\s+(.+?)\s*$", t, re.M)
-                pages.append((f[:-3], m.group(1) if m else f[:-3], t))
-        out[lang] = pages
+    """{lang: [(file name, title, text)]} of docs/wiki (pages, not _Sidebar/_Footer).
+    From git's file list: in the website workflow docs/ is not on disk any more."""
+    out = {"en": [], "de": []}
+    for f in maplib.git_files(root):
+        m = re.match(r"docs/wiki/(de/)?([^/_][^/]*)\.md$", f)
+        if m:
+            t = maplib.read(os.path.join(root, f))
+            h = re.search(r"^#\s+(.+?)\s*$", t, re.M)
+            out["de" if m.group(1) else "en"].append((m.group(2), h.group(1) if h else m.group(2), t))
     return out
 
 
