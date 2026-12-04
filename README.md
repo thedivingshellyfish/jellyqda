@@ -42,14 +42,14 @@ browser, with an **English and a German** user interface.
 - 🌐 **English and German:** user interface and report in both languages, switchable with one click (**DE/EN**).
 - 🪼 **Dark mode**, easy to read (checked contrast): the little jellyfish at the top right dives in.
 
-> 🆕 **New in version 0.10.0:** **cases** independent of documents (several
+> 🆕 **New in version 0.11.0:** **cases** independent of documents (several
 > interviews per person, the participants of a group interview, case
 > variables, comparing cases), **merging projects** for team work and
 > **pseudonymising while importing**. All earlier versions: [NEWS.md](https://github.com/thedivingshellyfish/jellyqda/blob/main/NEWS.md).
 
 
 > 📦 Which version is which? (As of December 4, 2026)
-> 0.11.0 is the latest release: published on GitHub and under review on CRAN since November 30, 2026.
+> 0.11.0 is the latest release on 04.12.2026: published on GitHub and under review on CRAN since November 30, 2026.
 > You can install the development version 0.11.0.900x of the “main” branch via r-universe or the installation script. It includes all fixes since 0.11.0;
 > Once accepted by CRAN, these fixes will appear as version 0.11.1 on GitHub and CRAN as a new release. r-universe will continue to provide the latest development version of the “main” branch.
 
