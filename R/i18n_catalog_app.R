@@ -130,6 +130,8 @@
     " Report ",
   "Codiert: %s",
     "Coded: %s",
+  "Diese Stelle hat den Code schon: %s",
+    "This passage already has the code: %s",
 
   # --- App: documents, search, variables, segments (R/app_server_documents.R) ---
   "Noch keine Dokumente importiert.",

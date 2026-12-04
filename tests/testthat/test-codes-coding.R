@@ -102,3 +102,25 @@ test_that("new and renamed code labels: not empty, no ' / ' (path separator)", {
   expect_error(qda_code_add("A / B"), "must not contain", fixed = TRUE)
   expect_error(qda_code_add(" "), "must not be empty", fixed = TRUE)
 })
+
+test_that("the same code on exactly the same passage is stored once", {
+  new_project()
+  on.exit(qda_close(), add = TRUE)
+  qda_import(ext("interview_01.txt"))
+  qda_code_add("A"); qda_code_add("B")
+  first <- qda_code(1, "A", start = 10, end = 40, memo = "first")
+  n_events <- nrow(qda_events())
+  expect_message(again <- qda_code(1, "A", start = 10, end = 40, memo = "second"),
+                 "already has code 'A' at 10-40")
+  expect_equal(nrow(qda_codings()), 1)
+  expect_true(isTRUE(attr(again, "existing")))
+  expect_equal(again$id, first$id)
+  expect_equal(again$memo, "first")                 # the existing coding is kept as it is
+  expect_equal(nrow(qda_events()), n_events)        # nothing to undo
+  expect_null(attr(first, "existing"))
+  # another code on the same passage and the same code on another range are fine
+  qda_code(1, "B", start = 10, end = 40)
+  qda_code(1, "A", start = 10, end = 41)
+  expect_equal(nrow(qda_codings()), 3)
+  expect_equal(qda_codes()$n_codings[qda_codes()$label == "A"], 2L)
+})

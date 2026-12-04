@@ -59,6 +59,14 @@ test_that("qda_app server wiring works (shiny::testServer)", {
     frozen <- DBI::dbGetQuery(qda_con(), "SELECT frozen_text FROM sources WHERE id = 1")$frozen_text
     expect_equal(cod$text, substring(frozen, 10, 40))
 
+    # the same passage with the same code again: nothing new (no duplicate)
+    session$setInputs(selection = list(start = 10L, end = 40L, text = "..."), memo_field = "")
+    expect_false(is.null(rv$sel))
+    session$setInputs(assign_code = NULL); session$setInputs(assign_code = 2L)
+    expect_null(rv$sel)                       # the click was handled
+    expect_equal(nrow(qda_codings()), 1)
+    expect_equal(qda_codings()$memo, "Test-Memo")
+
     # memo-only button with text -> passage memo (own memos table, underlined);
     # no pseudo coding with a reserved "Memo" code any more
     session$setInputs(selection = list(start = 1L, end = 5L, text = "abc"), memo_field = "kurz")
