@@ -47,13 +47,12 @@ browser, with an **English and a German** user interface.
 > variables, comparing cases), **merging projects** for team work and
 > **pseudonymising while importing**. All earlier versions: [NEWS.md](https://github.com/thedivingshellyfish/jellyqda/blob/main/NEWS.md).
 
-> 📦 **Which version is which? (4 December 2026)** The latest **release** is
-> **0.10.0** (GitHub release and Zenodo DOI). **0.11.0** was submitted to
-> **CRAN on 30 November 2026** and is under review, so it is not released
-> yet. The install script and r-universe give you the **development version
-> 0.11.0.9003** from `main`, with all fixes since then (r-universe builds it
-> anew after every change, which takes about a quarter of an hour).
-> `packageVersion("jellyqda")` shows which one you have.
+
+> 📦 Which version is which? (As of December 4, 2026)
+> 0.11.0 is the latest release: published on GitHub and under review on CRAN since November 30, 2026.
+> You can install the development version 0.11.0.900x of the “main” branch via r-universe or the installation script. It includes all fixes since 0.11.0;
+> Once accepted by CRAN, these fixes will appear as version 0.11.1 on GitHub and CRAN as a new release. r-universe will continue to provide the latest development version of the “main” branch.
+
 
 **Detailed guide with screenshots for every function:**
 [📖 Wiki online](https://thedivingshellyfish.github.io/jellyqda/wiki/) · [in the repository](https://github.com/thedivingshellyfish/jellyqda/blob/main/docs/wiki/Home.md) (folder `docs/wiki/`; German: [`docs/wiki/de/`](https://github.com/thedivingshellyfish/jellyqda/blob/main/docs/wiki/de/Home.md))
