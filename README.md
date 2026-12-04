@@ -47,11 +47,11 @@ browser, with an **English and a German** user interface.
 > variables, comparing cases), **merging projects** for team work and
 > **pseudonymising while importing**. All earlier versions: [NEWS.md](https://github.com/thedivingshellyfish/jellyqda/blob/main/NEWS.md).
 
-> 📦 **Which version is which? (3 December 2026)** The latest **release** is
+> 📦 **Which version is which? (4 December 2026)** The latest **release** is
 > **0.10.0** (GitHub release and Zenodo DOI). **0.11.0** was submitted to
 > **CRAN on 30 November 2026** and is under review, so it is not released
 > yet. The install script and r-universe give you the **development version
-> 0.11.0.9002** from `main`, with all fixes since then.
+> 0.11.0.9003** from `main`, with all fixes since then.
 > `packageVersion("jellyqda")` shows which one you have.
 
 **Detailed guide with screenshots for every function:**
@@ -392,5 +392,5 @@ GitHub shows a ready-made reference under "Cite this repository" (from
 > https://doi.org/10.5281/zenodo.24657122
 
 Working with the development version? Then give the version that
-`packageVersion("jellyqda")` shows (e.g. 0.11.0.9002); `citation("jellyqda")`
+`packageVersion("jellyqda")` shows (e.g. 0.11.0.9003); `citation("jellyqda")`
 does this for you.
