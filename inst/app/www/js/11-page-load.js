@@ -15,6 +15,32 @@ $(function() {
   // Without a saved layout the page shows the default from R/app_ui.R.
   window.jellyqdaSaveLayout = function() { saveLayout(); };
 
+  // Column widths: only the two side columns have a width of their own (px,
+  // `side`, null = default from css/01-layout.css); the middle column always
+  // takes the rest (minmax(0,1fr)). BUGFIX: the whole computed template used
+  // to be saved ("300px 6px 1064px 6px 300px") -- also when a panel was only
+  // collapsed --, so the middle column kept the width of the window at that
+  // moment: in a narrower window the page was cut off on the right, in a
+  // wider one a gap stayed.
+  var side = null;
+  function sideNow() {
+    var c = getComputedStyle(grid).gridTemplateColumns.split(' ');
+    return { l: parseFloat(c[0]), r: parseFloat(c[c.length - 1]) };
+  }
+  function applyCols() {
+    if (!side) { grid.style.gridTemplateColumns = ''; return; }
+    var l = side.l, r = side.r;
+    // window narrower than when the widths were set: shrink both side
+    // columns for now (not saved), so that the middle keeps 320px
+    var room = grid.clientWidth - 12 - 320;
+    if (l + r > room) {
+      var f = Math.max(room, 400) / (l + r);
+      l = Math.max(200, Math.round(l * f)); r = Math.max(200, Math.round(r * f));
+    }
+    grid.style.gridTemplateColumns = l + 'px 6px minmax(0,1fr) 6px ' + r + 'px';
+  }
+  window.addEventListener('resize', applyCols);
+
   function saveLayout() {
     refreshRowHandles();   // panels moved / collapsed -> handles anew (11g)
     try {
@@ -27,7 +53,7 @@ $(function() {
         if (g) grow[el.id] = parseFloat(g);
       });
       localStorage.setItem('jellyqda_layout', JSON.stringify({
-        cols: grid.style.gridTemplateColumns || getComputedStyle(grid).gridTemplateColumns,
+        side: side,
         panes: panes,
         collapsed: Array.from(document.querySelectorAll('.panel.collapsed')).map(function(el) { return el.id; }),
         grow: grow
@@ -39,7 +65,13 @@ $(function() {
     try {
       var L = JSON.parse(localStorage.getItem('jellyqda_layout') || 'null');
       if (!L) return;
-      if (L.cols) grid.style.gridTemplateColumns = L.cols;
+      if (L.side && L.side.l > 0 && L.side.r > 0) side = { l: L.side.l, r: L.side.r };
+      else if (L.cols) {
+        // saved by an older version: keep only the two side widths
+        var c = String(L.cols).split(' '), l = parseFloat(c[0]), r = parseFloat(c[c.length - 1]);
+        if (/px$/.test(c[0]) && /px$/.test(c[c.length - 1]) && !(l === 300 && r === 300)) side = { l: l, r: r };
+      }
+      applyCols();
       ['left', 'center', 'right'].forEach(function(name) {
         var pane = document.querySelector('.pane[data-pane=' + name + ']');
         if (!pane) return;
@@ -121,21 +153,19 @@ $(function() {
   });
 
   // ---- 11d. Change column widths with the handles between the columns ----
-  // data-a / data-b = index of the left / right grid column of the handle.
-  // Minimum widths: 200px left, 300px or 0.5fr right.
+  // data-a = 0: the handle right of the left column, else the one left of
+  // the right column. Only that side column changes; the middle takes the
+  // rest. Minimum widths: 200px left, 300px right, 320px for the middle.
   document.querySelectorAll('.colhandle').forEach(function(h) {
     h.addEventListener('mousedown', function(e) {
       e.preventDefault();
-      var cols = (grid.style.gridTemplateColumns || getComputedStyle(grid).gridTemplateColumns).split(' ');
-      var a = parseInt(h.dataset.a, 10), b = parseInt(h.dataset.b, 10);
-      var startX = e.clientX, startA = parseFloat(cols[a]), startB = parseFloat(cols[b]);
-      var bPx = cols[b].indexOf('px') > -1;
+      var leftSide = parseInt(h.dataset.a, 10) === 0;
+      var start = sideNow(), startX = e.clientX;
       function move(ev) {
-        var dx = ev.clientX - startX;
-        cols[a] = Math.max(200, startA + dx) + 'px';
-        if (bPx) cols[b] = Math.max(300, startB - dx) + 'px';
-        else cols[b] = Math.max(0.5, startB - dx / 400) + 'fr';
-        grid.style.gridTemplateColumns = cols.join(' ');
+        var dx = ev.clientX - startX, max = grid.clientWidth - 12 - 320;
+        side = leftSide ? { l: Math.max(200, Math.min(max - start.r, start.l + dx)), r: start.r }
+                        : { l: start.l, r: Math.max(300, Math.min(max - start.l, start.r - dx)) };
+        applyCols();
       }
       function up() {
         document.removeEventListener('mousemove', move);

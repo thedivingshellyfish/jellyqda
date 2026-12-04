@@ -21,6 +21,15 @@
 
 ## Patch day 4 December 2026 (0.11.0.9003)
 
+  * **App: the page fits the window again.** Collapsing or moving a panel
+    saved the width of all columns, the middle one included, in pixels. At
+    the next start the page kept that width: in a narrower window it was cut
+    off on the right (e.g. the memo panel), in a wider one a gap stayed
+    (seen in the demo). Now only the widths of the two side columns are
+    remembered (and only once you drag a handle); the middle column takes
+    the rest and follows the window, also when it is resized, and the side
+    columns shrink for the moment in a narrow window. Layouts saved by older
+    versions are corrected when the app starts.
   * **The same code on the same passage only once.** `qda_code()` (and so
     coding in the app) stored a code again if the passage already had it
     with exactly the same start and end; the passage then counted twice in
