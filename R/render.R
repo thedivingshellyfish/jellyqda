@@ -57,7 +57,7 @@
 #'                   `memos` = data.frame(id, start, end) from .passage_memos_of
 #' (Regression: the old version wrote each coding with its full text, so
 #' overlapping text appeared twice and later offsets were shifted.)
-#' @noRd
+#'
 #' `anchors` (report only): list(cod = c("<coding id>" = number),
 #' memo = c("<memo id>" = number)). At the start of each coding / passage
 #' memo a small number badge is written as real text -- fine for the
