@@ -145,7 +145,7 @@ qda_cases_from_variable <- function(key) {
   key <- as.character(key)
   av <- .all_source_vars()
   val <- vapply(av, function(v) unname(v[key] %||% NA_character_), character(1))
-  val <- val[!is.na(val) & nzchar(val)]
+  val <- val[!.no_value(val)]
   if (length(val) == 0) stop(sprintf("No document has the variable '%s'.", key), call. = FALSE)
   plan <- data.frame(case = unname(val), source_id = as.integer(names(val)), start = NA_integer_, end = NA_integer_,
                      stringsAsFactors = FALSE)

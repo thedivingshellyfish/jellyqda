@@ -432,8 +432,9 @@ qda_kwic <- function(pattern, source = NULL, width = 50, ignore_case = TRUE, who
 #'
 #' Counts codings per code (rows, in code-tree order) and per value of a
 #' document variable (columns), e.g. `by = "Rolle"`. Codes count their
-#' subcodes as well (column `with_subcodes`). Documents without the variable
-#' are collected in the column `(ohne)`.
+#' subcodes as well (column `with_subcodes`). Documents without the variable,
+#' or with an empty value (`""` or only spaces), are collected in the column
+#' `(ohne)`.
 #'
 #' With `unit = "case"` the columns are cases instead of documents (see
 #' [qda_case_add()]): one column per case, or -- with `by` -- one column per
@@ -472,7 +473,7 @@ qda_case_matrix <- function(by = NULL, percent = FALSE, unit = c("document", "ca
     s <- qda_sources()
     val <- vapply(s$id, function(i) {
       v <- qda_source_vars(i)[by]
-      if (is.na(v)) "(ohne)" else unname(v)
+      if (.no_value(v)) "(ohne)" else unname(v)
     }, character(1))
     pairs <- data.frame(i = seq_len(nrow(cd)), group = val[match(cd$source_id, s$id)], stringsAsFactors = FALSE)
     unit_groups <- val
@@ -484,7 +485,7 @@ qda_case_matrix <- function(by = NULL, percent = FALSE, unit = c("document", "ca
     }
     val <- if (is.null(by)) cs$name else {
       v <- if (by %in% names(cs)) cs[[by]] else rep(NA_character_, nrow(cs))
-      ifelse(is.na(v), "(ohne)", v)
+      ifelse(.no_value(v), "(ohne)", v)
     }
     cc <- .coding_cases(cd)
     pairs <- unique(data.frame(i = cc$i, group = val[match(cc$case_id, cs$id)], stringsAsFactors = FALSE))

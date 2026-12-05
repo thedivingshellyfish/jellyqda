@@ -200,6 +200,11 @@
     }
     codes <- qda_codes(); sources <- qda_sources()
     clab <- codes$label[codes$id == sc$code]; slab <- sources$name[sources$id == sc$source]
+    # the code or document may be gone in the meantime (deleted, Ctrl+Z):
+    # then there is nothing to summarise (stress test ST-11)
+    if (length(clab) != 1 || length(slab) != 1) {
+      return(shiny::tags$div(class = "jq-hint", .t("Eine Zelle im Summary-Grid anklicken \u2026")))
+    }
     segs <- qda_codings()
     segs <- segs[segs$code_id == sc$code & segs$source_id == sc$source, , drop = FALSE]
     seg_rows <- if (nrow(segs) == 0) .t('<div class="jq-hint">keine codierten Stellen</div>') else {
@@ -219,7 +224,11 @@
   shiny::observeEvent(input$sum_save_btn, {
     shiny::req(rv$sum_cell)
     txt <- input$sum_text %||% ""
-    qda_summary_set(rv$sum_cell$code, rv$sum_cell$source, txt)
+    # an error here must not end the session (stress test ST-11: the code
+    # was deleted while the cell was open) -> message instead
+    ok <- tryCatch({ qda_summary_set(rv$sum_cell$code, rv$sum_cell$source, txt); TRUE },
+                   error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); FALSE })
+    if (!ok) { rv$sum_cell <- NULL; bump(); return() }
     rv$sum_text_val <- txt
     bump()
     shiny::showNotification(.t("Zusammenfassung gespeichert (Audit-Trail)."), type = "message")

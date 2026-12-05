@@ -4,7 +4,7 @@
 
 A robustness stress test (thousands of random action sequences with
 integrity checks after every step, undo/redo round trips, hostile input
-files, several processes and hard kills on one project file) found ten
+files, several processes and hard kills on one project file) found thirteen
 problems. None of them lost data; all are fixed and each has a regression
 test (`tests/testthat/test-stresstest-regressions.R`). What held: undo and
 redo restore exactly, also across restarts and automatic restore points;
@@ -60,6 +60,23 @@ hostile code names and document texts.
     can confuse screen readers. The area is now called `doc_view`; the
     document text keeps `id="doc"`, so selection, scrolling and colours work
     as before.
+  * **App crashed after Ctrl+Z or a delete** when a selection still pointed
+    at what was gone (ST-11): saving a summary whose code or document no
+    longer existed, saving a new code memo after its code was undone, or
+    saving or deleting a memo that was undone in the meantime. The
+    connection was lost, together with any unsaved input. Now the app
+    forgets such selections after every action (open document, selected
+    code, summary cell, memo being written or edited, case), and these
+    save buttons answer with a message instead.
+  * **Empty variable values** (a variable set without a value, or only
+    spaces) broke the case comparison in the code matrix ("Can't subset
+    columns … empty string"), and `qda_case_matrix()` returned a column
+    named `""` (ST-12). Empty values now count as "no value" and go to the
+    column `(ohne)`, as documents without the variable do;
+    `qda_cases_from_variable()` already skipped them and now skips values
+    with only spaces too.
+  * **Dragging selected text** in the document gave a JavaScript error in
+    the browser console ("e.target.closest is not a function") (ST-13).
 
 ## Release 4 December 2026 (0.11.0)
 

@@ -37,6 +37,7 @@
                               search = NULL, var_filter = "",
                               memo_filter = "all", memo_new = NULL, memo_focus = NULL)
   bump <- function() {
+    .drop_stale_refs(rv)
     rv$tick <- shiny::isolate(rv$tick) + 1
     rv$last_saved <- format(Sys.time(), "%H:%M:%S")
   }
@@ -123,4 +124,38 @@
   .srv_summary_grid(input, output, session, rv, shared)
   .srv_layout(input, output, session, rv, shared)
   .srv_close_app(input, output, session, rv, shared)
+}
+
+#' After every action (bump()): forget what the app still points at but is
+#' gone from the project -- deleted, or removed by Ctrl+Z. Otherwise the next
+#' click on "Save" etc. works on an id that no longer exists, and an error
+#' inside an observer ends the whole Shiny session (stress test ST-11).
+#' Never fails itself.
+#' @noRd
+.drop_stale_refs <- function(rv) {
+  has <- function(table, id) {
+    id <- suppressWarnings(as.integer(id))
+    length(id) == 1 && !is.na(id) &&
+      nrow(DBI::dbGetQuery(qda_con(), sprintf("SELECT 1 FROM %s WHERE id = ?", table), params = list(id))) > 0
+  }
+  tryCatch(shiny::isolate({
+    if (!is.null(rv$src) && !has("sources", rv$src)) {
+      rv$src <- NULL; rv$sel <- NULL; rv$caret <- NULL; rv$clicked <- NULL
+    }
+    if (!is.null(rv$clicked) && !has("codings", rv$clicked)) rv$clicked <- NULL
+    if (!is.null(rv$sel_code) && !has("codes", rv$sel_code)) rv$sel_code <- NULL
+    if (!is.null(rv$sel_memo) && !has("memos", rv$sel_memo)) rv$sel_memo <- NULL
+    if (!is.null(rv$case_sel) && !has("cases", rv$case_sel)) rv$case_sel <- NULL
+    sc <- rv$sum_cell
+    if (!is.null(sc) && !(has("codes", sc$code) && has("sources", sc$source))) rv$sum_cell <- NULL
+    nm <- rv$memo_new
+    if (!is.null(nm) && ((!is.null(nm$code) && !has("codes", nm$code)) ||
+                         (!is.null(nm$source) && !has("sources", nm$source)))) rv$memo_new <- NULL
+    ee <- rv$edit_entry
+    if (!is.null(ee)) {
+      parts <- strsplit(as.character(ee), "_", fixed = TRUE)[[1]]
+      if (length(parts) == 2 && !has(if (parts[1] == "cod") "codings" else "memos", parts[2])) rv$edit_entry <- NULL
+    }
+  }), error = function(e) NULL)
+  invisible()
 }
