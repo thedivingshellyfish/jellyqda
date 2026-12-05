@@ -65,7 +65,26 @@ Belastung ansprechen, nur von Pflege-Studierenden“ finden.
 In R: `qda_survey_columns("umfrage.csv")` und
 `qda_import_survey("umfrage.csv", code_questions = TRUE)`. Excel-Dateien
 brauchen das Paket `readxl` (`install.packages("readxl")`); CSV geht immer. Ein
-fiktives Beispiel: `system.file("extdata", "survey_demo.csv", package = "jellyqda")`.
+fiktives Beispiel: `system.file("extdata", "survey_demo.csv", package = "jellyqda")`
+(deutsch: `survey_demo_de.csv`; als Excel: `survey_demo.xlsx`).
+
+### Was der Fragebogen-Import erkennt
+
+| Export | Was jellyqda macht |
+|---|---|
+| **SoSci Survey** (CSV, Semikolon, UTF-8 mit BOM) | `CASE` ist die ID; `-9` („nicht beantwortet“) zählt als leer; ein Kommentarfeld, das nur wenige ausgefüllt haben, bleibt eine offene Frage |
+| **LimeSurvey** (CSV) | `id` ist die ID; das Freitextfeld einer „Sonstiges“-Option (`G01Q02[other]`) ist eine offene Frage; `N/A` zählt als leer |
+| **Qualtrics** (CSV mit drei Kopfzeilen) | die Zeile mit den Fragetexten wird zu den Spaltennamen, die Zeile `{"ImportId": …}` fällt weg; `Response ID` ist die ID |
+| **Google Forms** (CSV) | die Fragen sind die Spaltennamen; der Zeitstempel bleibt außen vor |
+| **Excel → „CSV (Trennzeichen-getrennt)“** (Windows-„ANSI“, Semikolon, Kommas in den Fragen) | Trennzeichen und Zeichenkodierung werden erkannt; `-99`, `k. A.` zählen als leer |
+| **Excel** `.xlsx` / `.xls` | bei mehreren Tabellenblättern fragt der Dialog nach dem **Tabellenblatt** (in R `sheet = `) |
+| LibreOffice `.ods`, SPSS `.sav` | nicht direkt lesbar: zuerst als CSV oder `.xlsx` speichern |
+
+Werte, die „keine Antwort“ bedeuten (`-9`, `-66`, `-77`, `-99`, `-999`, `N/A`,
+`k. A.`, `keine Angabe`, `no answer`, …), gelten als leere Zellen; in R ändert
+das Argument `missing = ` die Liste (`missing = character()` behält jeden Wert).
+Gleichnamige Spalten werden nummeriert („Was hilft dir? (2)“); hat die
+ID-Spalte Lücken oder Doppelte, nimmt jellyqda stattdessen die Zeilennummer.
 
 ## Pseudonymisieren beim Import
 

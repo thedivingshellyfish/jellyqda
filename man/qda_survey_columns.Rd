@@ -4,15 +4,25 @@
 \alias{qda_survey_columns}
 \title{Look at a survey file before importing it}
 \usage{
-qda_survey_columns(file, sheet = 1, name = NULL)
+qda_survey_columns(
+  file,
+  sheet = 1,
+  name = NULL,
+  missing = .survey_missing_default
+)
 }
 \arguments{
-\item{file}{Path to a \code{.csv} (comma, semicolon or tab separated) or
-\code{.xlsx} file (needs the package 'readxl').}
+\item{file}{Path to a \code{.csv} / \code{.tsv} (comma, semicolon or tab
+separated) or \code{.xlsx} / \code{.xls} file (needs the package 'readxl').
+LibreOffice \code{.ods} and SPSS \code{.sav}: save as CSV or \code{.xlsx} first.}
 
 \item{sheet}{Excel sheet (number or name).}
 
 \item{name}{File name to show (e.g. the original name of an upload).}
+
+\item{missing}{Values that mean "no answer" and count as empty cells,
+e.g. SoSci Survey's \code{-9} or \code{"k. A."} (compared case-insensitively).
+\code{character()} keeps every value.}
 }
 \value{
 A tibble, one row per column: \code{column}, \code{role}, \code{answers}
@@ -20,12 +30,18 @@ A tibble, one row per column: \code{column}, \code{role}, \code{answers}
 \code{"rows"}: number of respondents.
 }
 \description{
-Reads a survey export (CSV or Excel) and suggests a role for every
+Reads a survey export (CSV, TSV or Excel) and suggests a role for every
 column: the respondent \strong{id}, columns with \strong{open answers} (\code{"text"}),
 columns to keep as document \strong{variables} (few distinct values, e.g. age
 group or field of study) and columns to \strong{ignore} (time stamps, IP
 addresses, ...). Pass the suggestions -- or your own choice -- to
 \code{\link[=qda_import_survey]{qda_import_survey()}}.
+}
+\details{
+The separator of a CSV file (comma, semicolon, tab) and its encoding
+(UTF-8, Windows "ANSI") are recognised. Qualtrics exports with their two
+extra header rows are read with the question texts as column names;
+columns with the same name are numbered (\code{"question (2)"}).
 }
 \examples{
 f <- system.file("extdata", "survey_demo.csv", package = "jellyqda")

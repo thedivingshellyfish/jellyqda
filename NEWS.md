@@ -21,6 +21,26 @@
 
 ## Patch day 4 December 2026 (0.11.0.9003)
 
+  * **Survey import: tested with exports of five tools.** Fictional
+    exports of one survey ("Studium und Stress") from SoSci Survey,
+    LimeSurvey, Qualtrics, Google Forms and Excel, as CSV, TSV, `.xlsx` and
+    `.xls` (`tests/testthat/fixtures/surveys/`, written by
+    `data-raw/make_survey_fixtures.R`), showed six problems, now fixed:
+    a Qualtrics export got two extra "respondents" from its header rows and
+    "Q1" as the question (now the question texts are the column names); a
+    semicolon CSV from Excel with commas in the questions was split at the
+    commas (the separator is now the one that occurs equally often in every
+    line); `-9`, `-99`, `N/A`, `k. A.` and other "no answer" values became
+    answers (now they count as empty; new argument `missing` in
+    `qda_survey_columns()` and `qda_import_survey()`); an optional comment
+    field answered by only a few people, and the "Other" text field of
+    LimeSurvey, were offered as variables instead of open questions; the
+    Google Forms time stamp was offered as an open question; two columns
+    with the same name could not be chosen apart (now "question (2)").
+    The app asks for the sheet of an Excel file with several sheets; `.ods`
+    and `.sav` get a hint how to save them as CSV or `.xlsx`. New examples
+    `survey_demo_de.csv` and `survey_demo.xlsx` in `inst/extdata`; the wiki
+    ("Importing documents") has a table of what is recognised.
   * **Version 0.11.0 everywhere after the release:** the citation in the
     README (EN/DE) and on the website (and its JSON-LD) said 0.10.0, the
     0.11.0 entry in NEWS still "not yet released". CONTRIBUTING.md

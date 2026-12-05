@@ -351,6 +351,8 @@
     "Pre-code the answers by question (one code per question)",
   "Dokumentnamen beginnen mit",
     "Document names start with",
+  "Tabellenblatt",
+    "Sheet",
   "Mindestens eine offene Frage w\u00e4hlen.",
     "Choose at least one open question.",
   "Vorschau: Dokument \u201e%s\u201c",
