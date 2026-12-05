@@ -81,7 +81,7 @@ create_schema <- function(con) {
       details TEXT NOT NULL DEFAULT '{}',
       created_at TEXT NOT NULL
     )")
-  # V2: one summary text per (code, source) cell of the Summary Grid
+  # V2: one summary text per (code, source) cell of the summary grid
   DBI::dbExecute(con, "
     CREATE TABLE IF NOT EXISTS summaries (
       id INTEGER PRIMARY KEY AUTOINCREMENT,

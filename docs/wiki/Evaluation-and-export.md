@@ -24,19 +24,30 @@ context; a click jumps there. All hits can be coded at once, see
 ## Code matrix
 
 How often does which code occur in which document? The stronger the blue, the
-more often. Codes with subcodes show the sum incl. subcodes (Σ). A **click on
-a cell** opens the document and shows the codings of this code. With
-**Columns** the matrix becomes a [case comparison](Analysis.md#case-comparison).
+more often. Codes with subcodes show the sum incl. subcodes (Σ); hovering over
+a cell of such a code shows both numbers, "own 2 · with subcodes 7", as in the
+code system. A **click on a cell** opens the document and shows the codings of
+this code. With **Columns** the matrix becomes a
+[case comparison](Analysis.md#case-comparison). In R:
+`qda_matrix(subcodes = TRUE)` gives the numbers of this matrix,
+`qda_matrix()` the codings of each code alone.
 
-<img src="../screenshots/15-code-matrix.png" alt="Code matrix" width="298">
+<img src="../screenshots/15-code-matrix.png" alt="Code matrix" width="640">
 
 ## Summary grid
 
-For case-based summaries: a **click on a cell** (code × document) shows the
-passages and a field for your summary. **Save summary**. Cells with a summary
-have a yellow background.
+One **thematic summary per code and document** (Kuckartz): what does this
+person say about this topic? A **click on a cell** (code × document) shows the
+coded passages and a field for your summary; **Save summary**. A cell with a
+summary has a yellow background and a ✎; hovering shows the start of the text.
+The small grey number is the number of the code's own codings in the document
+(without its subcodes); for counting, use the code matrix.
 
-<img src="../screenshots/16-summary-grid.png" alt="Summary grid" width="298">
+The summary grid is not the summary after Mayring: that belongs to a single
+coding (paraphrase and generalisation, in the coding's details and under
+**Analysis → Summary (Mayring)**).
+
+<img src="../screenshots/16-summary-grid.png" alt="Summary grid" width="640">
 
 ## Export
 

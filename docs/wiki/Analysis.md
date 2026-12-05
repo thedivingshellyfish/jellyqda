@@ -111,9 +111,12 @@ Mayring's summarising content analysis works in steps: **paraphrase** (the
 content in short, in your own words) → **generalisation** (raised to the
 abstraction level of the analysis) → **reduction** (the category, here: the
 code).
+It works **per coding**. A thematic summary **per code and document**
+(Kuckartz) is written in the
+[summary grid](Evaluation-and-export.md#summary-grid).
 
 - **One by one:** click a coded passage, unfold "Mayring: paraphrase and
-  generalisation" in the coding bar, fill it in, **Enter**.
+  generalisation per coding" in the coding bar, fill it in, **Enter**.
 - **As a table:** **Analysis** → tab **Summary (Mayring)**. All codings
   (filterable by code and document) with the passage and one field each for
   paraphrase and generalisation. Saved when you leave a field. **Table for

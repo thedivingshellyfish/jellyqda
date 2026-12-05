@@ -4,7 +4,13 @@
 \alias{qda_matrix}
 \title{Code x source matrix (V1.5)}
 \usage{
-qda_matrix()
+qda_matrix(subcodes = FALSE)
+}
+\arguments{
+\item{subcodes}{Logical. \code{FALSE} (default): every code counts only its own
+codings (as the summary grid and \code{\link[=qda_codes]{qda_codes()}}\verb{$n_codings}). \code{TRUE}: a
+code also counts the codings of all its subcodes -- the numbers of the
+code matrix in the app (rows marked with a sigma there).}
 }
 \value{
 A tibble: \code{code} (the code path, e.g. \code{"Career path / SME"}, as in
@@ -27,5 +33,6 @@ qda_code_add("Motivation")
 qda_code(1, "Motivation", segment = 2)
 qda_code(2, "Motivation", segment = 1)
 qda_matrix()
+qda_matrix(subcodes = TRUE)
 qda_close()
 }

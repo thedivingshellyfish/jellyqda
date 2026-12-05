@@ -2,7 +2,7 @@
 % Please edit documentation in R/summary.R
 \name{qda_summary_set}
 \alias{qda_summary_set}
-\title{Set the summary text for a code x source cell (Summary Grid)}
+\title{Set the summary text for a code x source cell (summary grid)}
 \usage{
 qda_summary_set(code, source, text_)
 }
@@ -18,6 +18,15 @@ Invisibly, a one-row tibble with the stored summary.
 }
 \description{
 Creates or overwrites the summary of one cell. Empty text clears the cell.
+}
+\details{
+The summary grid holds one \strong{thematic summary per code and document}
+(Kuckartz): what this person says about this topic, in your words. It is
+not the summary after Mayring, which belongs to a single coding
+(paraphrase and generalisation, see \code{\link[=qda_coding_set_summary]{qda_coding_set_summary()}}). In the app a
+cell shows a pencil once its summary is written and, small and grey, the
+number of the code's own codings in the document (without its subcodes,
+as \code{qda_matrix()}); the code matrix is the place for counting.
 }
 \examples{
 qda_open(file.path(tempfile(), "example.jellyqda"))

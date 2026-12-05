@@ -97,8 +97,12 @@
     # Heatmap: opacity 0.12..0.67 -- stronger would push the number in the
     # cell (light and dark) below the WCAG contrast of 4.5:1
     bg <- ifelse(cnt > 0, sprintf(' style="background:rgba(44,111,187,%s)"', round(0.12 + 0.55 * cnt / maxn, 2)), "")
-    cell_m <- matrix(sprintf('<td class="mxcell" data-mxcode="%d" data-mxsrc="%d"%s>%s</td>',
-                             rep(tr$id, times = ncol(cnt)), rep(sources$id, each = nrow(cnt)), bg,
+    # tooltip: the same two numbers as the code tree ("own n, with subcodes N")
+    tip <- ifelse(rep(tr$has_children, times = ncol(cnt)),
+                  sprintf(.t("eigene %d \u00b7 mit Subcodes %d"), as.vector(own), as.vector(cnt)),
+                  sprintf(.t("%d Codings"), as.vector(cnt)))
+    cell_m <- matrix(sprintf('<td class="mxcell" data-mxcode="%d" data-mxsrc="%d"%s title="%s">%s</td>',
+                             rep(tr$id, times = ncol(cnt)), rep(sources$id, each = nrow(cnt)), bg, tip,
                              ifelse(cnt > 0, cnt, "")), nrow = nrow(cnt))
     row_cells <- apply(cell_m, 1, paste0, collapse = "")
     body_rows <- vapply(seq_len(nrow(tr)), function(i) {
@@ -115,7 +119,8 @@
     colsums <- vapply(seq_len(nrow(sources)), function(j) as.integer(sum(cnt[top, j])), integer(1))
     foot <- sprintf('<tr class="sumrow"><td>SUM</td>%s<td>%d</td></tr>',
                     paste0("<td>", colsums, "</td>", collapse = ""), as.integer(sum(cnt[top, ])))
-    shiny::HTML(paste0(sel, '<table class="mx">', head, paste0(body_rows, collapse = ""), foot, "</table>"))
+    shiny::HTML(paste0(sel, '<table class="mx">', head, paste0(body_rows, collapse = ""), foot, "</table>",
+                       .t('<p class="jq-sub mxnote">Zahl = Codings je Dokument; \u03a3 = der Code z\u00e4hlt seine Subcodes mit (Tooltip: eigene \u00b7 mit Subcodes, wie im Codesystem). In R: <code>qda_matrix(subcodes = TRUE)</code>.</p>')))
   })
   shiny::observeEvent(input$mx_by, { rv$mx_by <- input$mx_by %||% "" })
   shiny::observeEvent(input$mx_cell, {
@@ -154,10 +159,22 @@
       i <- match(cod$code_id, codes$id); j <- match(cod$source_id, sources$id)
       ok <- !is.na(i) & !is.na(j); cnt[cbind(i[ok], j[ok])] <- cod$n[ok]
     }
+    # a cell shows whether its summary is written (pencil; the start of the
+    # text on hover), the number of codings only small and grey: the grid is
+    # for summarising (Kuckartz), the code matrix is for counting. The number
+    # counts the codings of this code only, not of its subcodes.
     ci <- rep(codes$id, times = nrow(sources)); sj <- rep(sources$id, each = nrow(codes))
-    cls <- ifelse(paste(ci, sj, sep = "_") %in% has_keys, "sumcell has", "sumcell")
-    cell_m <- matrix(sprintf('<td class="%s" data-sumcode="%d" data-sumsrc="%d" title="%d Codings">%s</td>',
-                             cls, ci, sj, as.vector(cnt), ifelse(as.vector(cnt) > 0, as.vector(cnt), "")),
+    key <- paste(ci, sj, sep = "_"); has <- key %in% has_keys
+    stxt <- if (nrow(has_sum)) has_sum$text_[match(key, has_keys)] else rep(NA_character_, length(key))
+    stxt <- ifelse(is.na(stxt), "", gsub("\\s+", " ", stxt))
+    stxt <- ifelse(nchar(stxt) > 120, paste0(substr(stxt, 1, 119), "\u2026"), stxt)
+    n <- as.vector(cnt)
+    ntip <- sprintf(.t("%d direkte Codings (ohne Subcodes)"), n)
+    tip <- ifelse(has, paste0("\u270e ", stxt, " \u00b7 ", ntip), ntip)
+    cell_m <- matrix(sprintf('<td class="%s" data-sumcode="%d" data-sumsrc="%d" title="%s">%s%s</td>',
+                             ifelse(has, "sumcell has", "sumcell"), ci, sj, esc2(tip, attribute = TRUE),
+                             ifelse(has, '<span class="sumpen" aria-label="summary">\u270e</span>', ""),
+                             ifelse(n > 0, sprintf('<span class="sumn">%d</span>', n), "")),
                      nrow = nrow(codes))
     row_cells <- apply(cell_m, 1, paste0, collapse = "")
     body_rows <- vapply(seq_len(nrow(codes)), function(i) {
@@ -166,7 +183,8 @@
               codes$id[i], 0.3 + 0.9 * (codes$depth[i] - 1L), if (codes$depth[i] > 1L) " sub" else "",
               esc2(codes$root_color[i]), esc2(codes$label[i]), paste0(cells, collapse = ""))
     }, character(1))
-    shiny::HTML(paste0('<table class="mx">', head, paste0(body_rows, collapse = ""), "</table>"))
+    shiny::HTML(paste0('<table class="mx sumgrid">', head, paste0(body_rows, collapse = ""), "</table>",
+                       .t('<p class="jq-sub mxnote">\u270e = Zusammenfassung geschrieben (Text beim Dar\u00fcberfahren) \u00b7 kleine Zahl = direkte Codings dieses Codes, ohne Subcodes. Zum Z\u00e4hlen: Code-Matrix.</p>')))
   })
   shiny::observeEvent(input$sum_cell, {
     rv$sum_cell <- list(code = input$sum_cell$code, source = input$sum_cell$source)
@@ -178,13 +196,13 @@
     rv$tick
     sc <- rv$sum_cell
     if (is.null(sc)) {
-      return(shiny::tags$div(class = "jq-hint", .t("Zelle in der Summary-Grid anklicken ...")))
+      return(shiny::tags$div(class = "jq-hint", .t("Eine Zelle im Summary-Grid anklicken \u2026")))
     }
     codes <- qda_codes(); sources <- qda_sources()
     clab <- codes$label[codes$id == sc$code]; slab <- sources$name[sources$id == sc$source]
     segs <- qda_codings()
     segs <- segs[segs$code_id == sc$code & segs$source_id == sc$source, , drop = FALSE]
-    seg_rows <- if (nrow(segs) == 0) .t('<div class="jq-hint">keine Segmente</div>') else {
+    seg_rows <- if (nrow(segs) == 0) .t('<div class="jq-hint">keine codierten Stellen</div>') else {
       paste(vapply(seq_len(nrow(segs)), function(i) {
         snippet <- if (nchar(segs$text[i]) > 70) paste0(substr(segs$text[i], 1, 70), "...") else segs$text[i]
         sprintf('<div class="segrow" data-goto="%d"><span class="snippet">#%d (%d-%d) %s</span></div>',
@@ -192,10 +210,10 @@
       }, character(1)), collapse = "")
     }
     shiny::div(
-      shiny::tags$b(sprintf(.t("Zelle: %s x %s (%d Segmente)"), clab, slab, nrow(segs))),
+      shiny::tags$b(sprintf(.t("Zelle: %s \u00d7 %s \u00b7 codierte Stellen: %d"), clab, slab, nrow(segs))),
       shiny::div(class = "sumdetail-segs", shiny::HTML(seg_rows)),
-      shiny::textAreaInput("sum_text", .t("Summary (wird gespeichert)"), rows = 3, value = rv$sum_text_val %||% ""),
-      shiny::actionButton("sum_save_btn", .t("Summary speichern"), icon = .jq_ico("floppy-disk"), class = "btn-sm btn-primary")
+      shiny::textAreaInput("sum_text", .t("Zusammenfassung (wird gespeichert)"), rows = 3, value = rv$sum_text_val %||% ""),
+      shiny::actionButton("sum_save_btn", .t("Zusammenfassung speichern"), icon = .jq_ico("floppy-disk"), class = "btn-sm btn-primary")
     )
   })
   shiny::observeEvent(input$sum_save_btn, {
@@ -204,6 +222,6 @@
     qda_summary_set(rv$sum_cell$code, rv$sum_cell$source, txt)
     rv$sum_text_val <- txt
     bump()
-    shiny::showNotification(.t("Summary gespeichert (Audit-Trail)."), type = "message")
+    shiny::showNotification(.t("Zusammenfassung gespeichert (Audit-Trail)."), type = "message")
   })
 }

@@ -181,10 +181,10 @@
       lab <- codes$label[codes$id == rv$sel_code]
       if (length(lab) == 0) lab <- "?"
       ids <- .code_descendants(codes, rv$sel_code)
-      shiny::span(sprintf(.t("Retrieved Segments: %s%s (%d)"), lab, if (length(ids) > 1) .t(" + Subcodes") else "",
+      shiny::span(sprintf(.t("Codierte Stellen: %s%s (%d)"), lab, if (length(ids) > 1) .t(" + Subcodes") else "",
                           sum(qda_codings()$code_id %in% ids)))
     } else {
-      shiny::span(sprintf(.t("All Codings (%d)"),
+      shiny::span(sprintf(.t("Alle Codings (%d)"),
                           DBI::dbGetQuery(qda_con(), "SELECT COUNT(*) AS n FROM codings")$n))
     }
   })

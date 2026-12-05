@@ -11,7 +11,7 @@
 | **Top** | statistics (sources, codes, codings, % coded), "All saved · …", **Save**, undo, redo, **Report** (new tab), **Analysis**, **Export** menu and the toolbar |
 | **Left** | **Documents** (list, import, variables, segments) and **Code system** |
 | **Middle top** | **Document browser**: the text with segments, codings and memos |
-| **Middle bottom** | collapsed at first: **All Codings** (all passages of the selected code, project search, variable filter; opens by itself when you click a code), **Summary grid**, **Code matrix** |
+| **Middle bottom** | collapsed at first: **All codings** (all passages of the selected code, project search, variable filter; opens by itself when you click a code), **Summary grid**, **Code matrix** |
 | **Right** | **Memos** |
 
 ## Toolbar (top right)

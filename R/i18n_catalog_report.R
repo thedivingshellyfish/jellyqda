@@ -121,8 +121,8 @@
     "<div class=\"card mcard\"><span class=\"anc memo\">M%d</span><b>Memo</b>%s<div class=\"cmt\">%s</div></div>",
 
   # --- Messages of the qda_*() functions (other files in R/) ------------------
-  "Summary ge\u00e4ndert: '%s' x %s",
-    "Summary changed: '%s' x %s",
+  "Zusammenfassung ge\u00e4ndert (Summary-Grid): '%s' \u00d7 %s",
+    "Summary changed (summary grid): '%s' \u00d7 %s",
   "%s-Memo #%d gel\u00f6scht",
     "%s memo #%d deleted",
   "%s-Memo #%d ge\u00e4ndert",
@@ -271,7 +271,7 @@
     "Variable set",
   "Variable gel\u00f6scht",
     "Variable deleted",
-  "Summary ge\u00e4ndert",
+  "Zusammenfassung ge\u00e4ndert",
     "Summary changed",
   "Segmente neu eingeteilt",
     "Re-segmented",

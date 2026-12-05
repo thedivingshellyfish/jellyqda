@@ -220,7 +220,7 @@
         shiny::tags$input(type = "text", id = "cb_comment", class = "form-control form-control-sm",
                           value = row$memo, placeholder = .t("Kommentar zum Coding \u2026")),
         shiny::tags$details(class = "cbmayring", open = if (nzchar(row$paraphrase) || nzchar(row$generalization)) NA else NULL,
-          shiny::tags$summary(.t("Mayring: Paraphrase und Generalisierung")),
+          shiny::tags$summary(.t("Mayring: Paraphrase und Generalisierung je Coding")),
           shiny::tags$label(`for` = "cb_para", .t("Paraphrase")),
           shiny::tags$input(type = "text", id = "cb_para", class = "form-control form-control-sm",
                             value = row$paraphrase, placeholder = .t("Inhalt kurz in eigenen Worten")),

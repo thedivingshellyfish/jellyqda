@@ -28,6 +28,37 @@
     changed a CSS class, so an opened panel stayed empty (until the window
     was reloaded with the panel open). Opening and closing a panel now
     tells Shiny (`js/08-display.js`). Also in the demo, once it is rebuilt.
+  * **Code matrix and summary grid say what they count** (audit F-1). The
+    code tree shows a code's own codings and, with Σ, those with its
+    subcodes; the code matrix showed only the sum for codes with subcodes,
+    the summary grid only the own codings, and `qda_matrix()` counted like
+    the grid although it is named like the matrix. Now:
+    - the **summary grid** shows first of all whether a summary is written
+      (✎, the start of the text on hover); the number of the code's own
+      codings stays small and grey, with a note "direct codings (without
+      subcodes)". Its header says what it is for: one thematic summary per
+      code and document (Kuckartz);
+    - the **code matrix** shows, on hover over a cell of a code with
+      subcodes, both numbers: "own 2 · with subcodes 7", as the code tree,
+      and a note below the table;
+    - **`qda_matrix(subcodes = TRUE)`** gives exactly the numbers of the
+      app's code matrix; the default (`FALSE`) stays as it was. The help of
+      `qda_matrix()`, `qda_stats()` and `qda_summary_set()` names the rule;
+    - the **Mayring** fields and tab say "per coding" and point to the
+      summary grid for the summary per code and document.
+  * **One spelling, German words for actions** (German interface): the
+    panel header "Summary Grid" was fixed English text and is now
+    translated ("Summary-Grid" / "Summary grid"); "All Codings" →
+    "Alle Codings", "Retrieved Segments: …" → "Codierte Stellen: …"
+    ("Coded passages: …" in English), "Summary speichern" →
+    "Zusammenfassung speichern", and the summary grid detail counts "coded
+    passages", not "segments". Wiki (Evaluation & export, Analysis, User
+    interface, Team work), READMEs and the website follow.
+  * **New: screenshots by script.** `dev/screenshots/shoot.js` (Playwright)
+    builds a fictional demo project (`dev/screenshots/project.R`), starts
+    the app and takes screenshots 01, 02, 13, 15, 16 and 45 in English and
+    German; these are new in `docs/screenshots/`. See
+    `dev/screenshots/README.md`.
   * **Survey import: tested with exports of five tools.** Fictional
     exports of one survey ("Studium und Stress") from SoSci Survey,
     LimeSurvey, Qualtrics, Google Forms and Excel, as CSV, TSV, `.xlsx` and

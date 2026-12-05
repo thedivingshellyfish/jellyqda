@@ -12,9 +12,10 @@ A named list of tibbles:
 \item \code{overall}: one row -- number of sources, codes, codings, memos, events,
 total characters, coded characters (union of coding intervals) and
 \code{pct_coded}
-\item \code{per_code}: one row per code -- \code{n_codings}, coded \code{chars} (union of
-the code's coding intervals per document: overlapping codings of the
-same code count once, as in \code{per_source})
+\item \code{per_code}: one row per code -- \code{n_codings} (the code's own codings,
+without its subcodes, as in \code{\link[=qda_codes]{qda_codes()}} and \code{\link[=qda_matrix]{qda_matrix()}}), coded
+\code{chars} (union of the code's coding intervals per document:
+overlapping codings of the same code count once, as in \code{per_source})
 \item \code{per_source}: one row per source -- \code{chars}, \code{coded_chars}, \code{pct_coded}
 }
 }

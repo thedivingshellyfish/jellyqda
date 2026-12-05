@@ -17,7 +17,7 @@
 
 **Qualitative Inhaltsanalyse von Interviews in R & RStudio: kostenlos, komplett offline, ohne Cloud.**
 
-<img src="docs/screenshots/de/01-uebersicht.png" alt="jellyqda: Dokumente, Codesystem, Dokument-Browser mit Codings, Memos und Summary Grid" width="1440">
+<img src="docs/screenshots/de/01-uebersicht.png" alt="jellyqda: Dokumente, Codesystem, Dokument-Browser mit Codings, Memos und Summary-Grid" width="1440">
 
 jellyqda ist ein kleines Werkzeug für die **qualitative Analyse von Interviews
 und Feldnotizen**, entstanden für eine Masterarbeit. Du importierst
@@ -37,7 +37,7 @@ Browser.
 - 🔎 **Abfragen:** Stellen mit kombinierten Codes (UND / ODER / NICHT), auf Wunsch nach Gruppen (z. B. nur Pflegekräfte); Treffer als neuen Code speichern.
 - 🕸️ **Grafiken:** Code-Überschneidungen (Heatmap), Code-Netzwerk und Dokument-Portraits; Zelle, Linie oder Block anklicken führt zu den Textstellen. Einfaches SVG: in der App, im RStudio-Viewer, im Bericht oder gespeichert für die Arbeit.
 - 🔁 **Export als REFI-QDA-Projekt (.qdpx)** für MAXQDA, ATLAS.ti, NVivo, QualCoder, geprüft gegen das offizielle Schema des Standards; der Import aus anderer Software geht mit dem [Converter](https://thedivingshellyfish.github.io/jellyqda-converter/de/). Ihr Projekt ist nie eingesperrt.
-- 📊 **Auswerten:** Codings je Code, Volltextsuche, Code-Matrix mit **Fallvergleich**, Worthäufigkeiten, Stichwort im Kontext, Summary Grid, Export (CSV, Excel, Word).
+- 📊 **Auswerten:** Codings je Code, Volltextsuche, Code-Matrix mit **Fallvergleich**, Worthäufigkeiten, Stichwort im Kontext, Summary-Grid, Export (CSV, Excel, Word).
 - 🖨️ **Bericht** im eigenen Browser-Tab, druckfertig auf **A4** (ohne Hintergrundfarben), mit Häufigkeiten in Prozent und einer **Randspalte** neben jedem Interview: welche Codings, Kommentare und Memos an welcher Stelle stehen.
 - ↩️ **Rückgängig/Wiederholen** für alles (Strg+Z / Strg+Y) und ein lückenloses **Protokoll** für den Methodenteil.
 - 🪼 **Dark Mode**, gut lesbar (geprüfter Kontrast): Die kleine Qualle oben rechts taucht ab.
@@ -152,7 +152,7 @@ Webseite und im [Wiki](docs/wiki/de/Home.md).
 | **Kodieren** | Text markieren, die Kodier-Leiste erscheint; **Strg+1…9**, dann **1…9** für den Subcode; umkodieren, kommentieren, Ankerbeispiel | [Kodieren](docs/wiki/de/Kodieren.md) |
 | **Überlappungen** | Stellen mit mehreren Codings sind grau mit Zahl; Maus darüber zeigt alle | [Kodieren](docs/wiki/de/Kodieren.md) |
 | **Segmente** | Nach Absatz oder Sprecherwechsel; teilen und zusammenführen per Klick | [Segmente](docs/wiki/de/Segmente.md) |
-| **Memos & Summary Grid** | Vier Arten von Memos; eine Zusammenfassung je Code und Dokument | [Memos](docs/wiki/de/Memos.md) |
+| **Memos & Summary-Grid** | Vier Arten von Memos; eine thematische Zusammenfassung je Code und Dokument (Kuckartz) | [Memos](docs/wiki/de/Memos.md) |
 | **Analysieren** | Kodierleitfaden, In-vivo, Codes zusammenführen, Suchtreffer codieren, Abfragen, Fallvergleich, Worthäufigkeiten, Stichwort im Kontext, Mayring | [Analysieren](docs/wiki/de/Analysieren.md) |
 | **Fälle & Teamarbeit** | Fälle über Dokumente hinweg, Projekte im Team zusammenführen | [Fälle](docs/wiki/de/Faelle.md) · [Teamarbeit](docs/wiki/de/Teamarbeit.md) |
 | **Intercoder-Übereinstimmung** | Blind-Kopie für eine zweite Person; Kappa, Alpha, Abweichungen mit *Zeigen* und *Übernehmen* | [Intercoder](docs/wiki/de/Intercoder-Uebereinstimmung.md) |
@@ -257,7 +257,7 @@ jellyqda/
 │   ├── codes.R / coding.R / memos.R   #   Codesystem, Codings, Memos (4 Arten)
 │   ├── render.R / view.R              #   Text mit Markierungen als HTML (App, Bericht, Viewer)
 │   ├── history.R / undo.R / events.R  #   Rückgängig/Wiederholen, Protokoll
-│   ├── summary.R / stats.R            #   Summary Grid, Statistik, Matrix
+│   ├── summary.R / stats.R            #   Summary-Grid, Statistik, Matrix
 │   ├── analysis.R / stopwords.R       #   Leitfaden, Zusammenführen, Auto-Codieren, Mayring, Wörter, KWIC, Fallvergleich; Stoppwörter (EN/DE)
 │   ├── intercoder*.R                  #   Intercoder-Übereinstimmung, eine Datei je Funktion (Überblick: intercoder_stats.R)
 │   ├── report_intercoder.R            #   Bericht-Abschnitt „Intercoder-Übereinstimmung“

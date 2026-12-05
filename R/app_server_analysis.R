@@ -50,6 +50,7 @@
             sel("may_code", .t("Code (mit Subcodes)"), ch$codes),
             sel("may_src", .t("Dokument"), ch$docs),
             shiny::downloadButton("may_csv", .t("Tabelle f\u00fcr Excel (CSV)"), class = "btn-sm btn-outline-secondary")),
+          shiny::p(class = "jq-sub", .t("Je Coding: Paraphrase und Generalisierung (Mayring). Die thematische Zusammenfassung je Code und Dokument (Kuckartz) steht im Summary-Grid.")),
           shiny::p(class = "jq-sub", shiny::strong(.t("Paraphrase")), .t(" = Inhalt kurz in eigenen Worten \u00b7 "),
                    shiny::strong(.t("Generalisierung")), .t(" = auf das Abstraktionsniveau der Analyse gehoben \u00b7 "),
                    shiny::strong(.t("Reduktion")), .t(" = der Code. Gespeichert wird beim Verlassen eines Feldes.")),

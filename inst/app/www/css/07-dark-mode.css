@@ -175,6 +175,8 @@
 [data-bs-theme="dark"] td.mxcell { color:#fff; font-weight:700; }
 [data-bs-theme="dark"] td.sumcell { background:var(--jq-panel); }
 [data-bs-theme="dark"] td.sumcell.has { background:var(--jq-amberbg); }
+[data-bs-theme="dark"] td.sumcell .sumpen { color:var(--jq-gold); }
+[data-bs-theme="dark"] td.sumcell .sumn { color:var(--jq-subtle); }
 
 /* Benachrichtigungen + Dialoge (Shiny / Bootstrap) */
 [data-bs-theme="dark"] .shiny-notification { background:#1f3a5a; color:var(--jq-text); border-color:#3d6a9e; }

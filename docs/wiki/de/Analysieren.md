@@ -112,9 +112,12 @@ Die zusammenfassende Inhaltsanalyse nach Mayring arbeitet in Schritten:
 **Paraphrase** (Inhalt kurz in eigenen Worten) → **Generalisierung** (auf das
 Abstraktionsniveau der Analyse gehoben) → **Reduktion** (Kategorie, hier: der
 Code).
+Sie arbeitet **je Coding**. Eine thematische Zusammenfassung **je Code und
+Dokument** (Kuckartz) schreibst du im
+[Summary-Grid](Auswerten-und-Export.md#summary-grid).
 
 - **Einzeln:** eine kodierte Stelle anklicken, in der Coding-Leiste
-  „Mayring: Paraphrase und Generalisierung“ aufklappen, ausfüllen, **Enter**.
+  „Mayring: Paraphrase und Generalisierung je Coding“ aufklappen, ausfüllen, **Enter**.
 - **Als Tabelle:** **Analyse** → Reiter **Zusammenfassung (Mayring)**. Alle
   Codings (filterbar nach Code und Dokument) mit Textstelle und je einem Feld
   für Paraphrase und Generalisierung. Gespeichert wird beim Verlassen eines

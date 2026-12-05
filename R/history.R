@@ -236,7 +236,7 @@
   code_add = "Code angelegt", code_rename = "Code umbenannt", code_delete = "Code gel\u00f6scht",
   code_move = "Code verschoben", code_update = "Code ge\u00e4ndert", code_merge = "Codes zusammengef\u00fchrt",
   source_var_set = "Variable gesetzt", source_var_del = "Variable gel\u00f6scht",
-  summary_set = "Summary ge\u00e4ndert", segments_set = "Segmente neu eingeteilt",
+  summary_set = "Zusammenfassung ge\u00e4ndert", segments_set = "Segmente neu eingeteilt",
   segment_split = "Segment geteilt", segment_merge = "Segmente zusammengef\u00fchrt",
   segment_adjust = "Segmentgrenze verschoben")
 

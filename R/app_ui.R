@@ -91,11 +91,11 @@
         shiny::span(class = "symsep"),
         shiny::span(class = "symgroup",
           shiny::tags$button(class = "symbtn", `data-toggle` = "panel-browser", title = .t("Dokument-Browser ein-/ausklappen"), fa("file-lines")),
-          shiny::tags$button(class = "symbtn", `data-toggle` = "panel-segs", title = .t("All Codings ein-/ausklappen"), fa("highlighter"))),
+          shiny::tags$button(class = "symbtn", `data-toggle` = "panel-segs", title = .t("Alle Codings ein-/ausklappen"), fa("highlighter"))),
         shiny::span(class = "symsep"),
         shiny::span(class = "symgroup",
           shiny::tags$button(class = "symbtn", `data-toggle` = "panel-memos", title = .t("Memos ein-/ausklappen"), fa("note-sticky")),
-          shiny::tags$button(class = "symbtn", `data-toggle` = "panel-summary", title = .t("Summary Grid ein-/ausklappen"), fa("table-list"))),
+          shiny::tags$button(class = "symbtn", `data-toggle` = "panel-summary", title = .t("Summary-Grid ein-/ausklappen"), fa("table-list"))),
         shiny::span(class = "symsep"),
         # web extras (since 0.10.1): assistant + converter on the project
         # website, open in a new browser tab (plain links, R/app_helpers.R)
@@ -220,11 +220,11 @@ shiny::div(class = "panelhead", draggable = "true", fa("highlighter"), shiny::sp
         # browser (click the header to open them); both are wide tables, so
         # the middle column suits them best
         shiny::div(class = "panel summary collapsed", id = "panel-summary",
-          shiny::div(class = "panelhead", draggable = "true", fa("table-list"), shiny::span(class = "hlabel", "Summary Grid"),
+          shiny::div(class = "panelhead", draggable = "true", fa("table-list"), shiny::span(class = "hlabel", .t("Summary-Grid")),
                      .jq_toggler("panel-summary")),
           shiny::div(class = "panelbody",
             shiny::p(class = "jq-sub",
-                     .t("Zelle anklicken = Segmente + Summary bearbeiten.")),
+                     .t("Eine thematische Zusammenfassung je Code und Dokument (Kuckartz). Zelle anklicken = codierte Stellen ansehen und Zusammenfassung schreiben.")),
             shiny::uiOutput("sum_matrix"),
             shiny::hr(),
             shiny::uiOutput("sum_detail")

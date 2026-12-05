@@ -103,7 +103,7 @@ test_that("qda_app server wiring works (shiny::testServer)", {
     expect_true(grepl("data-goto", segp, fixed = TRUE))
     expect_true(grepl("Test-Memo", segp, fixed = TRUE))
     # segments header label (no code selected yet)
-    expect_true(grepl("All Codings", htmltools::renderTags(output$seg_head)$html, fixed = TRUE))
+    expect_true(grepl("Alle Codings", htmltools::renderTags(output$seg_head)$html, fixed = TRUE))
 
     # project memos (console API) show in the memo panel with edit + delete
     # buttons (icon + German text label, visible even if the icon font fails)
@@ -176,7 +176,7 @@ test_that("qda_app server wiring works (shiny::testServer)", {
     session$setInputs(selection = NULL)   # no marked text -> click only filters
     session$setInputs(sel_code = 1L)
     sh <- as_html(output$seg_head)
-    expect_true(grepl("Retrieved Segments", sh, fixed = TRUE))
+    expect_true(grepl("Codierte Stellen", sh, fixed = TRUE))
     sp <- as_html(output$seg_panel)
     expect_true(grepl("springt hierher", sp, fixed = TRUE))
     expect_false(grepl('data-codeid', sp, fixed = TRUE))
@@ -278,7 +278,7 @@ test_that("qda_app server wiring works (shiny::testServer)", {
     expect_true(grepl("mxcell", mtx, fixed = TRUE))
     expect_true(grepl("SUM", mtx, fixed = TRUE))
     session$setInputs(mx_cell = list(code = 1L, source = 2L))
-    expect_true(grepl("Retrieved Segments", as_html(output$seg_head), fixed = TRUE))
+    expect_true(grepl("Codierte Stellen", as_html(output$seg_head), fixed = TRUE))
 
     # summary grid: pick cell, write summary, save -> persisted
     smx <- as_html(output$sum_matrix)
@@ -288,6 +288,36 @@ test_that("qda_app server wiring works (shiny::testServer)", {
     expect_equal(qda_summaries(code = 1, source = 1)$text_, "Zellentext A")
     sd <- as_html(output$sum_detail)
     expect_true(grepl("Zellentext A", sd, fixed = TRUE))
+    expect_true(grepl("Zusammenfassung speichern", sd, fixed = TRUE))
+    # the cell now shows the pencil, the summary on hover and the direct
+    # count (F-1: the grid is for summarising, the matrix for counting)
+    smx <- as_html(output$sum_matrix)
+    expect_true(grepl('data-sumcode="1" data-sumsrc="1" title="\u270e Zellentext A', smx, fixed = TRUE))
+    expect_true(grepl("direkte Codings (ohne Subcodes)", smx, fixed = TRUE))
+  })
+})
+
+test_that("F-1: code matrix and summary grid say what they count; qda_matrix(subcodes)", {
+  skip_if_not_installed("shiny")
+  new_project(); on.exit(qda_close(), add = TRUE)
+  qda_import(ext("interview_01.txt"))
+  pid <- qda_code_add("Karriere")$id; sid <- qda_code_add("Wechsel", parent = pid)$id
+  qda_code(1, pid, segment = 1)
+  qda_code(1, sid, segment = 2)
+  qda_code(1, sid, segment = 3)
+  # R: own codings by default, with subcodes on request (= the app matrix)
+  expect_equal(qda_matrix()[[2]], c(1L, 2L))
+  expect_equal(qda_matrix(subcodes = TRUE)[[2]], c(3L, 2L))
+  expect_equal(qda_stats()$per_code$n_codings, c(1L, 2L))
+  as_html <- function(x) htmltools::renderTags(x)$html
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    mtx <- as_html(output$matrix_panel)
+    expect_true(grepl('title="eigene 1 \u00b7 mit Subcodes 3">3<', mtx, fixed = TRUE))
+    expect_true(grepl('title="2 Codings">2<', mtx, fixed = TRUE))
+    smx <- as_html(output$sum_matrix)
+    expect_true(grepl('<span class="sumn">1</span>', smx, fixed = TRUE))   # parent: own only
+    expect_false(grepl('<span class="sumn">3</span>', smx, fixed = TRUE))
+    expect_false(grepl("sumpen", smx, fixed = TRUE))
   })
 })
 

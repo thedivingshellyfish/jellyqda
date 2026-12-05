@@ -11,7 +11,7 @@
 | **Oben** | Statistik (Quellen, Codes, Codings, % codiert), „Alles gespeichert · …“, **Speichern**, Rückgängig, Wiederholen, **Bericht** (neuer Tab), **Export**-Menü und die Symbolleiste |
 | **Links** | **Dokumente** (Liste, Import, Variablen, Segmente) und **Code System** |
 | **Mitte oben** | **Dokument-Browser**: der Text mit Segmenten, Codings und Memos |
-| **Mitte unten** | zunächst eingeklappt: **All Codings** (alle Stellen des gewählten Codes, Projektsuche, Variablen-Filter; klappt beim Klick auf einen Code von selbst auf), **Summary Grid**, **Code-Matrix** |
+| **Mitte unten** | zunächst eingeklappt: **Alle Codings** (alle Stellen des gewählten Codes, Projektsuche, Variablen-Filter; klappt beim Klick auf einen Code von selbst auf), **Summary-Grid**, **Code-Matrix** |
 | **Rechts** | **Memos** |
 
 ## Symbolleiste (oben rechts)
@@ -20,7 +20,7 @@
 |---|---|
 | Ordner, Etiketten, Raster | Dokumente, Code System, Code-Matrix ein-/ausklappen |
 | Dokument, Textmarker | Dokument-Browser, Codings ein-/ausklappen |
-| Notizzettel, Liste | Memos, Summary Grid ein-/ausklappen |
+| Notizzettel, Liste | Memos, Summary-Grid ein-/ausklappen |
 | Kompass, Pfeile | öffnen die **Assistenz** (Auswertung planen) und den **Converter** (Projekt aus anderer QDA-Software mitnehmen) auf der jellyqda-Webseite, in einem neuen Browser-Tab; die App selbst bleibt offline |
 | 🪼 Qualle | Dark Mode an/aus: Die Qualle taucht ab (dunkel) und wieder auf (hell) |
 | ? | Hilfe: alle Symbole und Tastenkürzel |

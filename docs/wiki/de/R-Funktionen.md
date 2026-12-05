@@ -100,7 +100,7 @@ jeder Funktion: `?qda_code` usw. Eine kommentierte Vorlage liegt in
 |---|---|
 | `qda_stats()` | Fortschritt gesamt und je Dokument |
 | `qda_matrix()` | Codes × Dokumente |
-| `qda_summary_set()` / `qda_summaries()` | Summary Grid |
+| `qda_summary_set()` / `qda_summaries()` | Summary-Grid |
 | `qda_export(what, path)` | `"segments"`, `"codings"`, `"codebook"`, `"audit"`, `"report"`, `"all"` |
 | `qda_backup(path, keep = 10)` | ZIP-Backup |
 | `qda_undo()` / `qda_redo()` / `qda_history()` | Rückgängig / Wiederholen |
