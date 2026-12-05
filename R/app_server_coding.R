@@ -19,7 +19,9 @@
     rv$tick
     if (is.null(rv$src)) .t("Dokument-Browser") else .resolve_source(rv$src)$name
   })
-  output$doc <- shiny::renderUI({
+  # Output "doc_view" (not "doc"): the rendered HTML brings its own
+  # <div id="doc">, and an id must be unique (stress test ST-10).
+  output$doc_view <- shiny::renderUI({
     rv$tick
     id <- rv$src
     if (is.null(id)) return(shiny::tags$div(class = "jq-hint", .t("Links ein Dokument ausw\u00e4hlen ...")))

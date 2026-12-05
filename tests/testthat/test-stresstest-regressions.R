@@ -126,3 +126,13 @@ test_that("ST-9: moving a code next to a code with the same label gets a clear m
   qda_code_rename("Familie", "Familie")          # same label: no undo step (ST-6)
   expect_equal(qda_history()$n_undo, n)
 })
+
+test_that("ST-10: the id 'doc' exists once (the rendered text, not its Shiny output)", {
+  new_project(); on.exit(qda_close())
+  qda_import(ext("interview_01.txt"))
+  ui <- as.character(htmltools::renderTags(jellyqda:::.jellyqda_ui())$html)
+  expect_true(grepl('id="doc_view"', ui, fixed = TRUE))
+  expect_false(grepl('id="doc"', ui, fixed = TRUE))
+  html <- jellyqda:::.render_doc_html(1)
+  expect_equal(lengths(regmatches(html, gregexpr('id="doc"', html, fixed = TRUE))), 1L)
+})

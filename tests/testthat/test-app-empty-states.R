@@ -4,7 +4,7 @@
 # 1, 0", because paste0("memo_", integer(0)) returns "memo_", not
 # character(0).)
 
-app_outputs <- c("doc_tree", "doc", "doc_title", "actionbar", "segbar", "clicked_bar",
+app_outputs <- c("doc_tree", "doc_view", "doc_title", "actionbar", "segbar", "clicked_bar",
                  "code_tree", "seg_head", "seg_panel", "search_results", "var_list",
                  "doc_vars", "matrix_panel", "sum_matrix", "sum_detail", "memo_toolbar",
                  "memo_new_form", "memo_filters", "memos_list", "stats_line", "saved_line")

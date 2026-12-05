@@ -13,7 +13,7 @@
    that line breaks are kept and the character offsets in the browser match
    the text in the database 1:1.
    --jqzoom is set by the A-/A+ buttons. */
-#doc { font-family:Georgia,'Times New Roman',serif; font-size:calc(.95rem * var(--jqzoom, 1)); line-height:1.6;
+#doc, #doc_view { font-family:Georgia,'Times New Roman',serif; font-size:calc(.95rem * var(--jqzoom, 1)); line-height:1.6;
        white-space:pre-wrap; word-break:break-word; }
 
 /* One segment (= paragraph). Normal text cursor in the text area, to make

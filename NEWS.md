@@ -4,7 +4,7 @@
 
 A robustness stress test (thousands of random action sequences with
 integrity checks after every step, undo/redo round trips, hostile input
-files, several processes and hard kills on one project file) found nine
+files, several processes and hard kills on one project file) found ten
 problems. None of them lost data; all are fixed and each has a regression
 test (`tests/testthat/test-stresstest-regressions.R`). What held: undo and
 redo restore exactly, also across restarts and automatic restore points;
@@ -54,6 +54,12 @@ hostile code names and document texts.
     introduced by coercion", and `qda_open()` on a file that is not a
     project warned "Couldn't set synchronous mode" before its error; now
     one clear message each.
+  * **App: the id `doc` was used twice** (ST-10, found by the new browser
+    part of the stress test): the area of the document view and the
+    document text inside it both had `id="doc"`. That is invalid HTML and
+    can confuse screen readers. The area is now called `doc_view`; the
+    document text keeps `id="doc"`, so selection, scrolling and colours work
+    as before.
 
 ## Release 4 December 2026 (0.11.0)
 

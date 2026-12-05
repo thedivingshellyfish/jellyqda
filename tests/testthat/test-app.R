@@ -44,7 +44,7 @@ test_that("qda_app server wiring works (shiny::testServer)", {
   shiny::testServer(jellyqda:::.jellyqda_server, {
     # open document 1 -> doc output renders
     session$setInputs(open_source = 1)
-    expect_true(!is.null(output$doc))
+    expect_true(!is.null(output$doc_view))
 
     # simulate a text selection (chars 10..40) and assign code 2 ("KMU")
     session$setInputs(selection = list(start = 10L, end = 40L, text = "..."),
@@ -80,7 +80,7 @@ test_that("qda_app server wiring works (shiny::testServer)", {
     expect_false("Memo" %in% qda_codes()$label)
     # document renders it as underline mark; it stays highlighted (sel)
     session$setInputs(backup_btn = 1L)
-    doc_html <- htmltools::renderTags(output$doc)$html
+    doc_html <- htmltools::renderTags(output$doc_view)$html
     expect_true(grepl("memomark", doc_html, fixed = TRUE))
     expect_true(grepl("memomark sel", doc_html, fixed = TRUE))
     expect_true(grepl(sprintf('data-mid="%d"', pm$id), doc_html, fixed = TRUE))
@@ -249,7 +249,7 @@ test_that("qda_app server wiring works (shiny::testServer)", {
     pmid <- max(qda_memos(kind = "passage")$id)
     session$setInputs(open_source = 2L)
     session$setInputs(memo_jump = paste0("memo_", pmid))
-    doc_html2 <- as_html(output$doc)
+    doc_html2 <- as_html(output$doc_view)
     expect_true(grepl("memomark sel", doc_html2, fixed = TRUE))
     expect_true(grepl("data-memojump", as_html(output$memos_list), fixed = TRUE))
     # clicking the underline in the text focuses the card in the panel
@@ -466,7 +466,7 @@ test_that("code tree, coding bar, recode and report link (codes + subcodes)", {
     expect_true(grepl('data-mxrow="3" data-anc="2 1"', mx, fixed = TRUE))
 
     # subcode codings: tint + underline + label tag (data-tag, no DOM text)
-    d <- as_html(output$doc)
+    d <- as_html(output$doc_view)
     expect_true(grepl('class="sub tagstart"', d, fixed = TRUE))
     expect_true(grepl('data-tag="KMU"', d, fixed = TRUE))
     expect_true(grepl("rgba(230,159,0,0.3)", d, fixed = TRUE))
