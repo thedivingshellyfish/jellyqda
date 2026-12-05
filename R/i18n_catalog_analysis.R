@@ -131,7 +131,7 @@
     " - grey places with a number = several codings; hovering shows them, a click pins the list",
   "Strg+Z / Strg+Y",
     "Ctrl+Z / Ctrl+Y",
-  " - letzte Aktion r\u00fcckg\u00e4ngig machen / wiederholen (auch Code l\u00f6schen, Variablen, Summaries, Segmente)",
+  " - letzte Aktion r\u00fcckg\u00e4ngig machen / wiederholen (auch Code l\u00f6schen, Variablen, Zusammenfassungen, Segmente)",
     " - undo / redo the last action (also deleting a code, variables, summaries, segments)",
   "Seg-Badge",
     "Seg badge",

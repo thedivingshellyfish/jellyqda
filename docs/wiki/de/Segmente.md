@@ -9,6 +9,13 @@ Redebeiträge (Klick auf „Seg N“ markiert das ganze Segment).
 > **Wichtig:** Codings und Memos speichern die genaue Zeichenposition, nicht
 > die Segmentnummer. Segmente zu ändern verändert **nie** deine Codings.
 
+> **Segment oder Coding?** Ein *Segment* ist eine Einheit des Dokuments
+> (Absatz, Sprecherwechsel, Zeile). Eine Stelle, die einen Code bekommen hat,
+> ist ein *Coding* (eine codierte Stelle); ein Klick auf einen Code zeigt sie
+> unter **Codierte Stellen**. Eine Ausnahme in R: `qda_segments(code)` liefert
+> die Codings eines Codes; die Segmente eines Dokuments liefert
+> `qda_source_segments()`.
+
 ## Drei Regeln
 
 | Regel | Neues Segment beginnt … | Gut für |

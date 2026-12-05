@@ -42,7 +42,7 @@
 # own look (the concept explicitly forbids copying MAXQDA's colors/icons):
 #   left column   : Documents tree (top) + Code System tree (bottom)
 #   center        : Document Browser (top, select text -> code/memo buttons)
-#                   + Retrieved Segments for the selected code (bottom)
+#                   + coded passages of the selected code (bottom)
 #   right column  : Memos (memo of the clicked coding + free memos)
 # All data flows through the same qda_*() API into the same .jellyqda file.
 

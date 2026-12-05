@@ -21,6 +21,14 @@
 
 ## Patch day 4 December 2026 (0.11.0.9003)
 
+  * **"Segment" means one thing** (audit B1). A segment is a unit of a
+    document (paragraph, speaker turn); a passage with a code is a coding.
+    The code tree tooltip said "click: show segments" and the help listed
+    "Summaries" for undo; now "show coded passages" and "summaries". The
+    help of `qda_segments()` says what it returns: despite its name the
+    codings of a code (the name stays for compatibility; the segments of a
+    document are `qda_source_segments()`). The wiki pages "Segments" and
+    "R functions" (EN/DE) explain the two words.
   * **App: code matrix, summary grid and "All Codings" stayed empty when
     opened.** Since 0.10.1 these panels start collapsed. Shiny does not
     compute an output while it is hidden and learns that it is visible

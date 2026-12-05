@@ -1,6 +1,6 @@
 # jellyqda :: app_server_codes.R -- part of the Shiny server of qda_app()
 #
-# Server part codes: the code system tree, retrieved segments of the
+# Server part codes: the code system tree, coded passages of the
 # selected code and re-parenting codes by drag & drop.
 #
 # Every function here is called once per session from .jellyqda_server()
@@ -54,7 +54,7 @@
       } else ""
       row <- sprintf(paste0(
         '<div class="coderow" draggable="true" data-selcode="%d" data-codeid="%d" data-depth="%d" ',
-        .t('data-nsub="%d" data-ncod="%d" data-label="%s" data-path="%s" title="%s \u2013 Klick: Segmente zeigen (mit markiertem Text: codieren), Doppelklick: umbenennen">'),
+        .t('data-nsub="%d" data-ncod="%d" data-label="%s" data-path="%s" title="%s \u2013 Klick: codierte Stellen zeigen (mit markiertem Text: codieren), Doppelklick: umbenennen">'),
         .t('<button class="cchev%s" data-codetoggle="%d" title="Ein-/ausklappen" tabindex="-1"><i class="fa-solid fa-chevron-down"></i></button>'),
         '%s<span class="codelabel">%s</span>%s',
         .t('<span class="cacts">%s<button class="mini" data-renamecode="%d" title="Umbenennen (Doppelklick, F2)"><i class="fa-solid fa-pen"></i></button>'),
@@ -168,12 +168,12 @@
   })
 }
 
-# retrieved segments (center bottom)
+# coded passages (center bottom)
 #' @noRd
 .srv_retrieved_segments <- function(input, output, session, rv, shared) {
   esc <- shared$esc
 
-  # retrieved segments (center bottom) -----------------------------------------
+  # coded passages / all codings (center bottom) -----------------------------------------
   output$seg_head <- shiny::renderUI({
     rv$tick
     if (!is.null(rv$sel_code)) {

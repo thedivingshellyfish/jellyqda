@@ -9,6 +9,12 @@ text. They help with orientation and with quickly coding whole speaker turns
 > **Important:** codings and memos store the exact character position, not
 > the segment number. Changing segments **never** changes your codings.
 
+> **Segment or coding?** A *segment* is a unit of the document (paragraph,
+> speaker turn, line). A passage that received a code is a *coding* (a coded
+> passage); clicking a code shows them under **Coded passages**. One
+> exception in R: `qda_segments(code)` returns the codings of a code; the
+> segments of a document are `qda_source_segments()`.
+
 ## Three rules
 
 | Rule | A new segment starts … | Good for |

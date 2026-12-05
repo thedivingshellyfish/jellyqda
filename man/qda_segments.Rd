@@ -2,7 +2,7 @@
 % Please edit documentation in R/coding.R
 \name{qda_segments}
 \alias{qda_segments}
-\title{Retrieve all segments coded with a given code}
+\title{Retrieve all coded passages of a code}
 \usage{
 qda_segments(code)
 }
@@ -14,8 +14,15 @@ A tibble: \code{id}, \code{source_id}, \code{source}, \code{code_id}, \code{code
 \code{end}, \code{text}, \code{memo}.
 }
 \description{
-The "Retrieved Segments" view: every passage that received this code,
-with source, offsets, extracted text and memo.
+Every passage that received this code (its codings), with source,
+offsets, extracted text and memo -- in the app: click a code, the panel
+"Coded passages" below the text.
+}
+\details{
+Despite its name the function returns \strong{codings}, not segments: in
+jellyqda a segment is a unit of a document (paragraph, speaker turn; see
+\code{\link[=qda_source_segments]{qda_source_segments()}} and \code{\link[=qda_segments_set]{qda_segments_set()}}). The name stays for
+compatibility.
 }
 \examples{
 qda_open(file.path(tempfile(), "example.jellyqda"))

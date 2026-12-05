@@ -223,10 +223,16 @@ qda_coding_recode <- function(coding, code) {
                            start = row$start, end = row$end))
 }
 
-#' Retrieve all segments coded with a given code
+#' Retrieve all coded passages of a code
 #'
-#' The "Retrieved Segments" view: every passage that received this code,
-#' with source, offsets, extracted text and memo.
+#' Every passage that received this code (its codings), with source,
+#' offsets, extracted text and memo -- in the app: click a code, the panel
+#' "Coded passages" below the text.
+#'
+#' Despite its name the function returns **codings**, not segments: in
+#' jellyqda a segment is a unit of a document (paragraph, speaker turn; see
+#' [qda_source_segments()] and [qda_segments_set()]). The name stays for
+#' compatibility.
 #'
 #' @param code Code id or unique label.
 #' @return A tibble: `id`, `source_id`, `source`, `code_id`, `code`, `start`,

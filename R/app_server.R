@@ -6,7 +6,7 @@
 #
 #   R/app_server_documents.R -- document tree, search, variables, segments
 #   R/app_server_coding.R    -- document browser, coding bar, clicked coding
-#   R/app_server_codes.R     -- code system, retrieved segments, re-parenting
+#   R/app_server_codes.R     -- code system, coded passages, re-parenting
 #   R/app_server_memos.R     -- memo panel
 #   R/app_server_project.R   -- header, undo / redo, layout, closing the app
 #   R/app_server_analysis.R  -- analysis window
