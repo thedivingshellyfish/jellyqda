@@ -52,7 +52,7 @@ qda_intercoder_diff <- function(other, unit = c("segment", "document"), level = 
                         end = as.integer(u$end), code = cat,
                         coded_by = ifelse(by_a, "A", "B"),
                         coder = ifelse(by_a, x$coders[1], x$coders[2]),
-                        text = substring(txt, u$start, u$end), b_codings = nb)
+                        text = .substring0(txt, u$start, u$end), b_codings = nb)
   if (!is.null(code)) out <- out[out$code %in% as.character(code), , drop = FALSE]
   out
 }

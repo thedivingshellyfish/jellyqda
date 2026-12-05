@@ -45,6 +45,7 @@ qda_sources <- function() {
 #' id, name and meta_json of a source -- without the (possibly long) text.
 #' @noRd
 .source_meta <- function(x) {
+  .check_one(x, "source")
   con <- qda_con()
   row <- if (is.numeric(x)) DBI::dbGetQuery(con, "SELECT id, name, meta_json FROM sources WHERE id = ?", params = list(as.integer(x)))
          else DBI::dbGetQuery(con, "SELECT id, name, meta_json FROM sources WHERE name = ?", params = list(as.character(x)))
@@ -89,6 +90,8 @@ qda_source_vars <- function(source) {
 qda_source_set_var <- function(source, key, value) {
   con <- qda_con()
   src <- .source_meta(source)   # no need for the text
+  .check_string(key, "key"); .check_string(value, "value")
+  if (!nzchar(trimws(as.character(key)))) stop("A variable needs a name.", call. = FALSE)
   m <- jsonlite::fromJSON(src$meta_json)
   if (is.null(m$variables)) m$variables <- list()
   m$variables[[as.character(key)]] <- as.character(value)
@@ -117,8 +120,12 @@ qda_source_set_var <- function(source, key, value) {
 qda_source_del_var <- function(source, key) {
   con <- qda_con()
   src <- .source_meta(source)   # no need for the text
+  .check_string(key, "key")
   m <- jsonlite::fromJSON(src$meta_json)
-  if (!is.null(m$variables)) m$variables[[as.character(key)]] <- NULL
+  if (is.null(m$variables) || !as.character(key) %in% names(m$variables)) {   # nothing to delete: no undo step (ST-6)
+    return(invisible(qda_source_vars(src$id)))
+  }
+  m$variables[[as.character(key)]] <- NULL
   before <- .snap("sources", src$id)
   DBI::dbExecute(con, "UPDATE sources SET meta_json = ? WHERE id = ?",
                  params = list(.to_json(m), src$id))

@@ -64,8 +64,11 @@ qda_code_add <- function(label, parent = NULL, color = NULL, description = "") {
   label <- as.character(label)
   .check_code_label(label)
   parent_id <- if (is.null(parent)) NA_integer_ else .resolve_code(parent)$id
+  if (!is.null(color)) .check_color(color)
+  # IFNULL on both sides: a top-level code has parent_id NULL, and "x = NULL"
+  # is never true in SQL (stress test ST-1)
   dup <- DBI::dbGetQuery(
-    con, "SELECT id FROM codes WHERE label = ? AND IFNULL(parent_id, 0) = ?",
+    con, "SELECT id FROM codes WHERE label = ? AND IFNULL(parent_id, 0) = IFNULL(?, 0)",
     params = list(label, parent_id)
   )
   if (nrow(dup) > 0) {
@@ -116,6 +119,7 @@ qda_code_rename <- function(code, new_label) {
   row <- .resolve_code(code)
   new_label <- as.character(new_label)
   .check_code_label(new_label)
+  if (identical(new_label, row$label)) return(invisible(tibble::tibble(id = row$id, label = new_label)))   # no undo step (ST-6)
   dup <- DBI::dbGetQuery(
     con, "SELECT id FROM codes WHERE label = ? AND IFNULL(parent_id, 0) = IFNULL(?, 0) AND id != ?",
     params = list(new_label, row$parent_id, row$id)
@@ -204,9 +208,21 @@ qda_code_delete <- function(code) {
 qda_code_move <- function(code, parent = NULL) {
   con <- qda_con()
   row <- .resolve_code(code)
+  if (!is.null(parent)) .check_one(parent, "parent")
   parent_id <- if (is.null(parent) || parent == "") NA_integer_ else .resolve_code(parent)$id
+  if (identical(as.integer(parent_id), as.integer(row$parent_id))) {   # already there: no undo step (ST-6)
+    return(invisible(tibble::tibble(id = row$id, parent_id = parent_id)))
+  }
   if (!is.na(parent_id) && parent_id == row$id) {
     stop("A code cannot be its own parent.", call. = FALSE)
+  }
+  # the new parent must not have a code with the same label already
+  # (otherwise the unique index answers with an SQLite error, ST-9)
+  dup <- DBI::dbGetQuery(
+    con, "SELECT id FROM codes WHERE label = ? AND IFNULL(parent_id, 0) = IFNULL(?, 0) AND id != ?",
+    params = list(row$label, parent_id, row$id))
+  if (nrow(dup) > 0) {
+    stop(sprintf(.t("Unter dem neuen Parent gibt es schon einen Code '%s'; erst umbenennen oder zusammenf\u00fchren."), row$label), call. = FALSE)
   }
   if (!is.na(parent_id)) {
     # cycle check: walk up from the new parent; must never reach the moved code
@@ -251,10 +267,7 @@ qda_code_move <- function(code, parent = NULL) {
 qda_code_set_color <- function(code, color, family = TRUE) {
   con <- qda_con()
   row <- .resolve_code(code)
-  color <- as.character(color)
-  if (!grepl("^#[0-9A-Fa-f]{6}$", color)) {
-    stop("color must be a hex colour like '#E69F00'.", call. = FALSE)
-  }
+  color <- .check_color(color)
   ids <- row$id
   if (isTRUE(family)) {
     ids <- .code_descendants(DBI::dbGetQuery(con, "SELECT id, parent_id FROM codes"), row$id)

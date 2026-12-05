@@ -23,6 +23,7 @@
 #' Resolve a case argument (id or name) to its row.
 #' @noRd
 .resolve_case <- function(x) {
+  .check_one(x, "case")
   con <- qda_con()
   row <- if (is.numeric(x)) {
     DBI::dbGetQuery(con, "SELECT id, name, description, meta_json FROM cases WHERE id = ?", params = list(as.integer(x)))
@@ -96,6 +97,7 @@ qda_cases <- function() {
 #' qda_close()
 qda_case_add <- function(name, sources = NULL, description = "") {
   con <- qda_con()
+  .check_string(name, "name")
   name <- trimws(as.character(name))
   if (!nzchar(name)) stop("A case needs a name.", call. = FALSE)
   if (nrow(DBI::dbGetQuery(con, "SELECT id FROM cases WHERE name = ?", params = list(name)))) {
@@ -202,12 +204,15 @@ qda_case_assign <- function(case, source, start = NULL, end = NULL, segment = NU
   src <- .resolve_source(source)
   n <- nchar(src$frozen_text, type = "chars")
   ranges <- if (!is.null(segment)) {
+    if (!length(segment) || anyNA(segment)) stop("`segment` must be one or more segment numbers.", call. = FALSE)
     sg <- .segments_for(src)
     bad <- setdiff(as.integer(segment), sg$segment)
     if (length(bad)) stop(sprintf("No segment %s in '%s'.", paste(bad, collapse = ", "), src$name), call. = FALSE)
     sg[sg$segment %in% as.integer(segment), c("start", "end")]
   } else if (!is.null(start) || !is.null(end)) {
     if (is.null(start) || is.null(end)) stop("Give both `start` and `end` (or neither).", call. = FALSE)
+    .check_number(start, "start"); .check_number(end, "end")
+    start <- as.integer(start); end <- as.integer(end)
     if (start < 1 || end < start || end > n) stop(sprintf("Invalid passage %s-%s (the document has %d characters).", start, end, n), call. = FALSE)
     data.frame(start = as.integer(start), end = as.integer(end))
   } else data.frame(start = NA_integer_, end = NA_integer_)

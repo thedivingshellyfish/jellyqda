@@ -157,9 +157,60 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   stats::setNames(out, as.character(m$id))
 }
 
+#' Argument checks for the API: one value, not NA (found by the stress test,
+#' ST-7: without them, NA or vectors reached SQLite or `if ()` and failed
+#' with internal messages such as "NOT NULL constraint failed").
+#' @noRd
+.check_one <- function(x, what) {
+  if (length(x) != 1 || is.na(x)) {
+    stop(sprintf("`%s` must be a single value (not NA, not empty, not several).", what), call. = FALSE)
+  }
+  invisible(x)
+}
+
+#' A single string (not NA). With null_ok, NULL is accepted.
+#' @noRd
+.check_string <- function(x, what, null_ok = FALSE) {
+  if (null_ok && is.null(x)) return(invisible(x))
+  if (!is.character(x) && !is.numeric(x) && !is.logical(x)) {
+    stop(sprintf("`%s` must be text.", what), call. = FALSE)
+  }
+  .check_one(x, what)
+}
+
+#' A single whole number (not NA). With null_ok, NULL is accepted.
+#' @noRd
+.check_number <- function(x, what, null_ok = FALSE) {
+  if (null_ok && is.null(x)) return(invisible(x))
+  if (!is.numeric(x) && !(is.character(x) && length(x) == 1 && grepl("^\\s*-?[0-9]+\\s*$", x))) {
+    stop(sprintf("`%s` must be a number.", what), call. = FALSE)
+  }
+  .check_one(x, what)
+}
+
+#' A colour as "#RRGGBB" (as the colour picker of the app writes it). The
+#' graphics, the report and the app rely on this form (ST-4).
+#' @noRd
+.check_color <- function(color) {
+  if (length(color) != 1 || is.na(color) || !grepl("^#[0-9A-Fa-f]{6}$", as.character(color))) {
+    stop("color must be a hex colour like '#E69F00'.", call. = FALSE)
+  }
+  as.character(color)
+}
+
+#' substring() that also works for zero ranges: base R's substring(text,
+#' integer(0), integer(0)) is an error ("invalid substring arguments"), e.g.
+#' for an empty document (ST-3).
+#' @noRd
+.substring0 <- function(text, first, last) {
+  if (length(first) == 0) return(character())
+  substring(text, first, last)
+}
+
 #' Resolve a source argument (id or unique name) to its row.
 #' @noRd
 .resolve_source <- function(x) {
+  .check_one(x, "source")
   con <- qda_con()
   # the text comes from the cache (.texts), not with every query
   if (is.numeric(x)) {
@@ -178,6 +229,7 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
 #' Resolve a code argument (id or unique label) to its row.
 #' @noRd
 .resolve_code <- function(x) {
+  .check_one(x, "code")
   con <- qda_con()
   if (is.numeric(x)) {
     row <- DBI::dbGetQuery(con, "SELECT * FROM codes WHERE id = ?",
@@ -193,6 +245,7 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
 
 #' @noRd
 .resolve_coding <- function(x) {
+  .check_one(x, "coding")
   con <- qda_con()
   if (is.numeric(x)) {
     row <- DBI::dbGetQuery(con, "SELECT * FROM codings WHERE id = ?",
@@ -222,7 +275,7 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
     keep <- starts <= ends
     starts <- starts[keep]; ends <- ends[keep]
   }
-  keep <- trimws(substring(text, starts, ends)) != ""
+  keep <- trimws(.substring0(text, starts, ends)) != ""
   starts <- starts[keep]; ends <- ends[keep]
   tibble::tibble(segment = seq_along(starts), start = starts, end = ends)
 }

@@ -218,6 +218,7 @@
     ttl <- if (is.list(p)) p$title else input[[paste0("memo_title_", key)]]
     if (is.null(txt)) return()
     parts <- strsplit(key, "_", fixed = TRUE)[[1]]
+    n_before <- qda_history()$n_undo
     if (parts[1] == "cod") {
       qda_coding_set_memo(as.integer(parts[2]), txt)
     } else {
@@ -226,7 +227,11 @@
     rv$edit_entry <- NULL
     rv$memo_focus <- key
     bump()
-    shiny::showNotification(paste0(qda_history()$undo, .t(" (Strg+Z macht es r\u00fcckg\u00e4ngig)")), type = "message")
+    # an unchanged memo is not an undo step any more: then no "Ctrl+Z" hint
+    # that would name an older action
+    if (qda_history()$n_undo > n_before) {
+      shiny::showNotification(paste0(qda_history()$undo, .t(" (Strg+Z macht es r\u00fcckg\u00e4ngig)")), type = "message")
+    }
   })
   shiny::observeEvent(input$del_memo, {
     qda_memo_delete(input$del_memo)

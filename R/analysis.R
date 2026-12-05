@@ -69,6 +69,9 @@ qda_code_guide <- function(code, definition = NULL, anchor = NULL, rule = NULL,
 #' of `from` become subcodes of `into` (a subcode with the same label as an
 #' existing subcode of `into` is merged into it as well). The guideline texts
 #' are kept (appended where both codes have one). Finally `from` is deleted.
+#' Where both codes coded exactly the same passage, the two codings become
+#' one (memo, paraphrase and generalisation are appended), so that the
+#' passage is not counted twice.
 #' Typical step of inductive category building: two categories turn out to
 #' mean the same. Undo restores everything in one step.
 #'
@@ -100,9 +103,12 @@ qda_code_merge <- function(from, into) {
   in_a <- paste(fam_a, collapse = ",")
   in_all <- paste(code_ids, collapse = ",")
   cod_ids <- DBI::dbGetQuery(con, sprintf("SELECT id FROM codings WHERE code_id IN (%s)", in_a))$id
+  # snapshot also the codings of `into` (a coding of `into` on the same
+  # passage takes over the memo of its twin, see merge_rec)
+  snap_cod <- DBI::dbGetQuery(con, sprintf("SELECT id FROM codings WHERE code_id IN (%s)", in_all))$id
   memo_ids <- DBI::dbGetQuery(con, sprintf("SELECT id FROM memos WHERE code_id IN (%s)", in_a))$id
   sum_ids <- DBI::dbGetQuery(con, sprintf("SELECT id FROM summaries WHERE code_id IN (%s)", in_all))$id
-  before <- list(codes = .snap("codes", code_ids), codings = .snap("codings", cod_ids),
+  before <- list(codes = .snap("codes", code_ids), codings = .snap("codings", snap_cod),
                  memos = .snap("memos", memo_ids), summaries = .snap("summaries", sum_ids))
   join_txt <- function(x, y) {
     x <- if (is.na(x)) "" else x; y <- if (is.na(y)) "" else y
@@ -111,6 +117,22 @@ qda_code_merge <- function(from, into) {
   merge_rec <- function(fid, tid) {
     f <- DBI::dbGetQuery(con, "SELECT * FROM codes WHERE id = ?", params = list(fid))
     t <- DBI::dbGetQuery(con, "SELECT * FROM codes WHERE id = ?", params = list(tid))
+    # same passage coded with both codes: keep the coding of `tid`, append
+    # the texts of the twin and delete it -- otherwise the passage would be
+    # counted twice (stress test ST-2)
+    tw <- DBI::dbGetQuery(con, "
+      SELECT f.id AS fid, t.id AS tid, f.memo AS fm, t.memo AS tm, f.paraphrase AS fp,
+             t.paraphrase AS tp, f.generalization AS fg, t.generalization AS tg
+      FROM codings f JOIN codings t
+        ON t.source_id = f.source_id AND t.start = f.start AND t.end = f.end AND t.code_id = ?
+      WHERE f.code_id = ?", params = list(tid, fid))
+    tw <- tw[!duplicated(tw$fid), , drop = FALSE]
+    for (i in seq_len(nrow(tw))) {
+      DBI::dbExecute(con, "UPDATE codings SET memo = ?, paraphrase = ?, generalization = ? WHERE id = ?",
+                     params = list(join_txt(tw$tm[i], tw$fm[i]), join_txt(tw$tp[i], tw$fp[i]),
+                                   join_txt(tw$tg[i], tw$fg[i]), tw$tid[i]))
+      DBI::dbExecute(con, "DELETE FROM codings WHERE id = ?", params = list(tw$fid[i]))
+    }
     DBI::dbExecute(con, "UPDATE codings SET code_id = ? WHERE code_id = ?", params = list(tid, fid))
     DBI::dbExecute(con, "UPDATE memos SET code_id = ? WHERE code_id = ?", params = list(tid, fid))
     sf <- DBI::dbGetQuery(con, "SELECT id, source_id, text_ FROM summaries WHERE code_id = ?", params = list(fid))
@@ -141,7 +163,7 @@ qda_code_merge <- function(from, into) {
   log_event("code_merge", list(from = a$id, into = b$id, from_label = a$label, into_label = b$label,
                                codings = length(cod_ids)),
             changes = list(.chg("codes", before$codes, .snap("codes", code_ids)),
-                           .chg("codings", before$codings, .snap("codings", cod_ids)),
+                           .chg("codings", before$codings, .snap("codings", snap_cod)),
                            .chg("memos", before$memos, .snap("memos", memo_ids)),
                            .chg("summaries", before$summaries, .snap("summaries", sum_ids))),
             desc = sprintf(.t("Codes zusammengef\u00fchrt: '%s' -> '%s' (%d Codings)"),
@@ -273,6 +295,8 @@ qda_autocode <- function(pattern, code, scope = c("match", "segment"), source = 
 qda_coding_set_summary <- function(coding, paraphrase = NULL, generalization = NULL) {
   con <- qda_con()
   row <- .resolve_coding(coding)
+  .check_string(paraphrase, "paraphrase", null_ok = TRUE)
+  .check_string(generalization, "generalization", null_ok = TRUE)
   cur <- DBI::dbGetQuery(con, "SELECT paraphrase, generalization FROM codings WHERE id = ?",
                          params = list(row$id))
   nz <- function(x) if (is.null(x) || length(x) == 0 || is.na(x)) "" else as.character(x)
@@ -316,6 +340,7 @@ qda_coding_set_summary <- function(coding, paraphrase = NULL, generalization = N
 #' qda_words(code = "Career path")   # only within these codings
 #' qda_close()
 qda_words <- function(source = NULL, code = NULL, n = 50, min_chars = 3, stopwords = TRUE) {
+  .check_number(n, "n"); .check_number(min_chars, "min_chars")
   if (!is.null(code)) {
     codes <- qda_codes()
     ids <- .code_descendants(codes, .resolve_code(code)$id)
@@ -371,6 +396,7 @@ qda_words <- function(source = NULL, code = NULL, n = 50, min_chars = 3, stopwor
 #' qda_kwic("inform", whole_word = FALSE)   # also inside words ("informatics")
 #' qda_close()
 qda_kwic <- function(pattern, source = NULL, width = 50, ignore_case = TRUE, whole_word = TRUE) {
+  .check_string(pattern, "pattern"); .check_number(width, "width")
   s <- qda_sources()
   if (!is.null(source)) s <- s[s$id == .resolve_source(source)$id, , drop = FALSE]
   out <- list()
@@ -388,9 +414,9 @@ qda_kwic <- function(pattern, source = NULL, width = 50, ignore_case = TRUE, who
         if (length(i)) as.integer(i[1]) else NA_integer_
       }, integer(1)),
       start = as.integer(m[, 1]), end = as.integer(m[, 2]),
-      left = flat(substring(txt, pmax(1L, m[, 1] - width), m[, 1] - 1L)),
-      match = substring(txt, m[, 1], m[, 2]),
-      right = flat(substring(txt, m[, 2] + 1L, m[, 2] + width)))
+      left = flat(.substring0(txt, pmax(1L, m[, 1] - width), m[, 1] - 1L)),
+      match = .substring0(txt, m[, 1], m[, 2]),
+      right = flat(.substring0(txt, m[, 2] + 1L, m[, 2] + width)))
   }
   if (length(out) == 0) {
     return(tibble::tibble(source_id = integer(), source = character(), segment = integer(),

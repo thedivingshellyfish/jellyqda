@@ -397,5 +397,5 @@ GitHub shows a ready-made reference under "Cite this repository" (from
 > https://doi.org/10.5281/zenodo.24657122
 
 Working with the development version? Then give the version that
-`packageVersion("jellyqda")` shows (e.g. 0.11.0.9003); `citation("jellyqda")`
+`packageVersion("jellyqda")` shows (e.g. 0.11.0.9004); `citation("jellyqda")`
 does this for you.
