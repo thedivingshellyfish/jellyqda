@@ -18,6 +18,12 @@
     (10.5281/zenodo.24845786) was deleted the same evening and only a
     tombstone page remains. Please cite 10.5281/zenodo.24848329 or the
     concept DOI.
+  * **Known problem in 0.11.0:** code matrix, summary grid and "All
+    Codings" stay empty when opened (they start collapsed, and opening a
+    panel did not tell Shiny). Work-around: open the panel, then reload the
+    page (browser reload, in RStudio the refresh button of the viewer); the
+    layout is kept and the panel is filled. Fixed in the development
+    version (0.11.0.9003, see the patch day below) and in 0.11.1.
 
 ## Patch day 4 December 2026 (0.11.0.9003)
 
@@ -39,7 +45,7 @@
     document are `qda_source_segments()`). The wiki pages "Segments" and
     "R functions" (EN/DE) explain the two words.
   * **App: code matrix, summary grid and "All Codings" stayed empty when
-    opened.** Since 0.10.1 these panels start collapsed. Shiny does not
+    opened.** In 0.11.0 these panels start collapsed. Shiny does not
     compute an output while it is hidden and learns that it is visible
     again only from a "shown" event; collapsing and opening a panel only
     changed a CSS class, so an opened panel stayed empty (until the window

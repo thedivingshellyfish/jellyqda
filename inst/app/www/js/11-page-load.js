@@ -11,7 +11,7 @@ $(function() {
 
   // ---- 11a. Save / restore the layout -------------------------------------
   // Remembered: column widths, which panel is in which column, which panels
-  // are collapsed and (since 0.10.1) the height share of each panel.
+  // are collapsed and (since 0.11.0) the height share of each panel.
   // Without a saved layout the page shows the default from R/app_ui.R.
   window.jellyqdaSaveLayout = function() { saveLayout(); };
 
@@ -205,7 +205,7 @@ $(function() {
     });
   })();
 
-  // ---- 11g. Change the height of panels in a column (since 0.10.1) -------
+  // ---- 11g. Change the height of panels in a column (since 0.11.0) -------
   // Like the column handles (11d), only vertical: between two OPEN panels of
   // a column sits a handle (.rowhandle). Dragging it moves height from one
   // panel to the other; arrow keys do the same in steps of 24 px, a double

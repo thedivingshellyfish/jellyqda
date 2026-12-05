@@ -9,7 +9,7 @@
 #' @noRd
 .jq_ico <- function(name) shiny::tags$i(class = "jq-btnico", fontawesome::fa(name))
 
-# --- Chevron in a panel header: collapse / expand (since 0.10.1 a button) -------
+# --- Chevron in a panel header: collapse / expand (since 0.11.0 a button) -------
 # Keyboard: Tab to it, Enter or Space toggles. The whole header toggles on a
 # click as well (js/08-display.js), which keeps aria-expanded up to date.
 #' @noRd
@@ -51,7 +51,7 @@
   shiny::tags$link(rel = "icon", type = "image/svg+xml", href = uri)
 }
 
-# --- Dark mode button: the diving jellyfish (since 0.10.1) -----------------------
+# --- Dark mode button: the diving jellyfish (since 0.11.0) -----------------------
 # Same little jellyfish as the theme button of jellyqda drift & play
 # (css/16-logo-und-tauchknopf.css there) and of the landing page: in light
 # mode it floats near the surface, in dark mode it turns upside down and dives
@@ -73,7 +73,7 @@
     '</g></g></svg>'))
 }
 
-# --- Links to the web extras: assistant and converter (since 0.10.1) ----------
+# --- Links to the web extras: assistant and converter (since 0.11.0) ----------
 # Two free companion tools on the project website. The app itself still makes
 # NO network connection: these are plain links (<a target="_blank">) that the
 # user clicks on purpose; they open in the normal browser (from the RStudio

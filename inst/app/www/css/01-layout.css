@@ -62,7 +62,7 @@ body { background:#f4f6f8; }
 .toggler { display:inline-grid; place-items:center; border-radius:.3rem; padding:.05rem .15rem; }
 .toggler:focus-visible { outline:2px solid #2c6fbb; outline-offset:1px; }
 
-/* Height handle between two open panels of a column (since 0.10.1). It
+/* Height handle between two open panels of a column (since 0.11.0). It
    sits in the gap between the panels (negative margins), so the spacing
    stays as before; a thin line shows up on hover, blue while dragging. */
 .rowhandle { flex:none; height:10px; margin:-.55rem 0; position:relative; z-index:2;

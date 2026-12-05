@@ -61,6 +61,14 @@ schiefgeht: die Datei im Editor als **UTF-8** speichern und neu importieren
 **Strg+Z** bzw. `qda_undo()`, auch nach einem Neustart. Notfalls ein Backup aus
 `jellyqda-backups/` entpacken.
 
+### Code-Matrix, Summary-Grid oder „Alle Codings“ bleiben leer (0.11.0)
+
+Ein Fehler in Version 0.11.0: Diese Panels starten eingeklappt und bleiben
+beim Öffnen leer. Panel öffnen, dann die Seite neu laden (im Browser „Neu
+laden“, in RStudio der Aktualisieren-Knopf des Viewers): Das Panel bleibt
+offen und wird gefüllt. Behoben in der Entwicklungsversion und in 0.11.1;
+welche du hast, zeigt `packageVersion("jellyqda")`.
+
 ### Das Layout ist durcheinander
 
 Oben **Export ▾ → Layout zurücksetzen**.

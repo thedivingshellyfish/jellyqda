@@ -52,6 +52,8 @@ browser, with an **English and a German** user interface.
 > 0.11.0 is the latest release on 04.12.2026: published on GitHub and under review on CRAN since November 30, 2026.
 > You can install the development version 0.11.0.900x of the “main” branch via r-universe or the installation script. It includes all fixes since 0.11.0;
 > Once accepted by CRAN, these fixes will appear as version 0.11.1 on GitHub and CRAN as a new release. r-universe will continue to provide the latest development version of the “main” branch.
+>
+> ⚠️ **Known bug in 0.11.0:** code matrix, summary grid and “All Codings” stay empty when you open them. Open the panel, then reload the page (browser reload, in RStudio the refresh button of the viewer): the panel stays open and is filled. Fixed in the development version and in 0.11.1.
 
 
 **Detailed guide with screenshots for every function:**

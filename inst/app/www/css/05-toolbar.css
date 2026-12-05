@@ -16,11 +16,11 @@
 .symbolbar .symbtn.active { background:#2c6fbb; color:#fff; border-color:#2c6fbb; }
 .symbolbar .closeapp { color:#b03a2e; border-color:#e0b4ae; }
 
-/* Web extras (since 0.10.1): assistant + converter, plain links that open
+/* Web extras (since 0.11.0): assistant + converter, plain links that open
    the project website in a new browser tab (R/app_helpers.R .jq_weblink()) */
 .symbolbar a.weblink { display:inline-flex; align-items:center; text-decoration:none; }
 
-/* Dark mode button = the diving jellyfish (since 0.10.1), taken from
+/* Dark mode button = the diving jellyfish (since 0.11.0), taken from
    jellyqda drift & play (css/16-logo-und-tauchknopf.css there).
    Light mode: the jellyfish floats near the surface of light water.
    Dark mode (css/07-dark-mode.css): it turns upside down and dives into

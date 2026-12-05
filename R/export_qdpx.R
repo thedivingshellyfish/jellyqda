@@ -15,7 +15,7 @@
 #   passage memos                   -> PlainTextSelection with Description
 #                                      only (read as annotation by QualCoder)
 #   document / code / project memos -> Notes/Note + NoteRef, and (since
-#                                      0.10.1) also at the end of the
+#                                      0.11.0) also at the end of the
 #                                      Description of the document, code or
 #                                      project: QualCoder (and other programs)
 #                                      only read memos there. jellyqda-converter
