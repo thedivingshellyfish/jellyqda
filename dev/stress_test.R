@@ -134,7 +134,7 @@ for (n in sizes) {
   shiny::testServer(jellyqda:::.jellyqda_server, {
     note(n, "app: first page (all panels)", timeit(htmltools::renderTags(output$doc_tree), n = 1))
     note(n, "app: open the longest document", timeit({ session$setInputs(open_source = big)
-                                                       htmltools::renderTags(output$doc) }, n = 1),
+                                                       htmltools::renderTags(output$doc_view) }, n = 1),
          sprintf("%d characters", max(qda_sources()$chars)))
     note(n, "app: graphics window (3 graphics)", timeit({
       session$setInputs(viz_unit = "segment", viz_level = "code", viz_measure = "n", viz_min_n = 1, viz_layout = "circle")

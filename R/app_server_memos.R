@@ -119,11 +119,14 @@
     if (!nzchar(trimws(txt)) && !nzchar(trimws(ttl))) {
       shiny::showNotification(.t("Bitte Titel oder Text eingeben."), type = "warning"); return()
     }
-    res <- switch(nm$kind,
+    # the code or document may be gone meanwhile (Ctrl+Z): message, no crash (ST-11)
+    res <- tryCatch(switch(nm$kind,
       passage = qda_memo_add(txt, source = nm$source, start = nm$start, end = nm$end, title = ttl),
       document = qda_memo_add(txt, source = nm$source, title = ttl),
       code = qda_memo_add(txt, code = nm$code, title = ttl),
-      project = qda_memo_add(txt, title = ttl))
+      project = qda_memo_add(txt, title = ttl)),
+      error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
+    if (is.null(res)) { rv$memo_new <- NULL; bump(); return() }
     rv$memo_new <- NULL
     rv$memo_focus <- paste0("memo_", res$id)
     if (nm$kind == "passage") rv$sel_memo <- res$id
@@ -219,12 +222,16 @@
     if (is.null(txt)) return()
     parts <- strsplit(key, "_", fixed = TRUE)[[1]]
     n_before <- qda_history()$n_undo
-    if (parts[1] == "cod") {
-      qda_coding_set_memo(as.integer(parts[2]), txt)
-    } else {
-      qda_memo_update(as.integer(parts[2]), text_ = txt, title = ttl)
-    }
+    ok <- tryCatch({
+      if (parts[1] == "cod") {
+        qda_coding_set_memo(as.integer(parts[2]), txt)
+      } else {
+        qda_memo_update(as.integer(parts[2]), text_ = txt, title = ttl)
+      }
+      TRUE
+    }, error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); FALSE })
     rv$edit_entry <- NULL
+    if (!ok) { bump(); return() }
     rv$memo_focus <- key
     bump()
     # an unchanged memo is not an undo step any more: then no "Ctrl+Z" hint
@@ -234,7 +241,9 @@
     }
   })
   shiny::observeEvent(input$del_memo, {
-    qda_memo_delete(input$del_memo)
+    ok <- tryCatch({ qda_memo_delete(input$del_memo); TRUE },
+                   error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); FALSE })
+    if (!ok) { bump(); return() }
     if (identical(rv$sel_memo, input$del_memo)) rv$sel_memo <- NULL
     bump()
     shiny::showNotification(paste0(qda_history()$undo, .t(" (Strg+Z macht es r\u00fcckg\u00e4ngig)")), type = "message")

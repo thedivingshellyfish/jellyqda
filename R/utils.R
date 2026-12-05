@@ -400,3 +400,8 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   v <- strtoi(substring(h, c(1, 3, 5), c(2, 4, 6)), 16L)
   sprintf("rgba(%d,%d,%d,%s)", v[1], v[2], v[3], format(alpha))
 }
+
+#' TRUE for a variable value that counts as "no value": NA, "" or only
+#' white space (a column named "" breaks tibbles; stress test ST-12).
+#' @noRd
+.no_value <- function(v) is.na(v) | !nzchar(trimws(as.character(v)))

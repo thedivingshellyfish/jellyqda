@@ -202,7 +202,7 @@ shiny::div(class = "panelhead", draggable = "true", fa("tags"), shiny::span(clas
             shiny::uiOutput("actionbar"),
             shiny::uiOutput("segbar"),
             shiny::uiOutput("doc_vars"),
-            shiny::div(class = "docarea", shiny::uiOutput("doc"))
+            shiny::div(class = "docarea", shiny::uiOutput("doc_view"))
           )
         ),
         shiny::div(class = "panel segs collapsed", id = "panel-segs",

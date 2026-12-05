@@ -115,7 +115,7 @@
 
 /* Dokument-Browser */
 [data-bs-theme="dark"] .docarea { background:var(--jq-page); }
-[data-bs-theme="dark"] #doc { color:var(--jq-text); }
+[data-bs-theme="dark"] #doc, [data-bs-theme="dark"] #doc_view { color:var(--jq-text); }
 [data-bs-theme="dark"] .segtext::before { background:var(--jq-raised); border-color:var(--jq-border); color:var(--jq-muted); }
 [data-bs-theme="dark"] .segtext:hover::before { background:#2c6fbb; border-color:#2c6fbb; color:#fff; }
 /* Codings haben helle Code-Farben als Hintergrund -> dunkle Schrift */

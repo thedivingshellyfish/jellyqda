@@ -27,9 +27,9 @@ function jqEsc(s) {
 }
 
 function codingDetails() {
-  // Note: the Shiny output area is itself called "doc" (output$doc) and
-  // contains the rendered <div id="doc" data-codings=...>. Therefore look for
-  // the element WITH the attribute, not getElementById('doc').
+  // The Shiny output area is called "doc_view" (output$doc_view) and
+  // contains the rendered <div id="doc" data-codings=...>. Look for the
+  // element WITH the attribute: without an open document there is no #doc.
   var doc = document.querySelector('#doc[data-codings]');
   if (!doc) return {};
   try { return JSON.parse(doc.getAttribute('data-codings') || '{}'); } catch (e) { return {}; }
@@ -129,4 +129,4 @@ document.addEventListener('scroll', function(e) {
       e.target.classList.contains('docarea')) hideOverlapPopover();
 }, true);
 // the document is re-rendered (e.g. after delete/undo) -> close the popover
-$(document).on('shiny:value', function(e) { if (e.name === 'doc') hideOverlapPopover(); });
+$(document).on('shiny:value', function(e) { if (e.name === 'doc_view') hideOverlapPopover(); });

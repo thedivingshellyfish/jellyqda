@@ -117,8 +117,11 @@ $(function() {
   // The panel is inserted at the mouse position (before the panel over whose
   // upper half it is dropped).
   var dragEl = null;
+  // When a text selection is dragged, e.target is a text node, which has no
+  // .closest() (stress test ST-13): look from its parent element instead.
+  var elOf = function(t) { return t && t.nodeType === 1 ? t : (t && t.parentElement) || document.body; };
   document.addEventListener('dragstart', function(e) {
-    var h = e.target.closest('.panelhead');
+    var h = elOf(e.target).closest('.panelhead');
     if (h) { dragEl = h.closest('.panel'); dragEl.classList.add('dragging'); }
   });
   document.addEventListener('dragend', function() {
@@ -126,15 +129,15 @@ $(function() {
     dragEl = null; saveLayout();
   });
   document.addEventListener('dragover', function(e) {
-    var pane = e.target.closest('.pane');
+    var pane = elOf(e.target).closest('.pane');
     if (pane && dragEl) { e.preventDefault(); pane.classList.add('droptarget'); }
   });
   document.addEventListener('dragleave', function(e) {
-    var pane = e.target.closest('.pane');
+    var pane = elOf(e.target).closest('.pane');
     if (pane && !pane.contains(e.relatedTarget)) pane.classList.remove('droptarget');
   });
   document.addEventListener('drop', function(e) {
-    var pane = e.target.closest('.pane');
+    var pane = elOf(e.target).closest('.pane');
     if (!pane || !dragEl) return;
     // The document browser and segments always stay in the middle column, so
     // they cannot be hidden by accident with a side column.

@@ -23,8 +23,9 @@ case). Attribute \code{"n_units"}: number of documents (or cases) per column.
 \description{
 Counts codings per code (rows, in code-tree order) and per value of a
 document variable (columns), e.g. \code{by = "Rolle"}. Codes count their
-subcodes as well (column \code{with_subcodes}). Documents without the variable
-are collected in the column \code{(ohne)}.
+subcodes as well (column \code{with_subcodes}). Documents without the variable,
+or with an empty value (\code{""} or only spaces), are collected in the column
+\code{(ohne)}.
 }
 \details{
 With \code{unit = "case"} the columns are cases instead of documents (see

@@ -126,3 +126,74 @@ test_that("ST-9: moving a code next to a code with the same label gets a clear m
   qda_code_rename("Familie", "Familie")          # same label: no undo step (ST-6)
   expect_equal(qda_history()$n_undo, n)
 })
+
+test_that("ST-10: the id 'doc' exists once (the rendered text, not its Shiny output)", {
+  new_project(); on.exit(qda_close())
+  qda_import(ext("interview_01.txt"))
+  ui <- as.character(htmltools::renderTags(jellyqda:::.jellyqda_ui())$html)
+  expect_true(grepl('id="doc_view"', ui, fixed = TRUE))
+  expect_false(grepl('id="doc"', ui, fixed = TRUE))
+  html <- jellyqda:::.render_doc_html(1)
+  expect_equal(lengths(regmatches(html, gregexpr('id="doc"', html, fixed = TRUE))), 1L)
+})
+
+test_that("ST-11: saving a summary whose code is gone gives a message, not a crash", {
+  new_project(); on.exit(qda_close())
+  qda_import(ext("interview_01.txt")); qda_code_add("A"); qda_code(1, "A", segment = 2)
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    session$setInputs(sum_cell = list(code = 1L, source = 1L))
+    expect_false(is.null(rv$sum_cell))
+    qda_code_delete("A"); rv$tick <- rv$tick + 1; session$flushReact()   # as the app does after a delete
+    expect_match(as.character(output$sum_detail$html), "Summary-Grid|summary grid")   # cell gone -> hint
+    session$setInputs(sum_text = "Text", sum_save_btn = 1)
+    expect_null(rv$sum_cell)                       # observer finished, session alive
+    expect_equal(nrow(qda_summaries()), 0)
+  })
+})
+
+test_that("ST-12: empty variable values count as 'no value' in the case comparison", {
+  new_project(); on.exit(qda_close())
+  qda_import(ext(c("interview_01.txt", "interview_02.md")))
+  qda_code_add("A"); qda_code(1, "A", segment = 2); qda_code(2, "A", segment = 1)
+  for (val in c("", "   ")) {
+    qda_source_set_var(1, "v", val); qda_source_set_var(2, "v", "x")
+    cm <- qda_case_matrix("v")
+    groups <- setdiff(names(cm), c("code", "path", "depth"))
+    expect_identical(groups, c("x", "(ohne)"))
+    expect_equal(cm[["(ohne)"]][cm$code == "A"], 1L)
+    expect_no_error(cm[, groups, drop = FALSE])
+  }
+  qda_source_set_var(1, "w", "   "); qda_source_set_var(2, "w", "y")
+  qda_cases_from_variable("w")
+  expect_identical(qda_cases()$name, "y")          # no case named "   "
+  qda_case_set_var("y", "cv", "")
+  cm <- qda_case_matrix("cv", unit = "case")
+  expect_identical(setdiff(names(cm), c("code", "path", "depth")), "(ohne)")
+})
+
+test_that("ST-13: the panel drag handlers cope with text nodes as event target", {
+  js <- readLines(system.file("app", "www", "js", "11-page-load.js", package = "jellyqda"), warn = FALSE)
+  from <- grep("addEventListener('dragstart'", js, fixed = TRUE); to <- grep("addEventListener('drop'", js, fixed = TRUE)[1] + 2
+  expect_length(from, 1)
+  expect_false(any(grepl("e.target.closest(", js[from:to], fixed = TRUE)))
+  expect_true(any(grepl("elOf(e.target).closest(", js[from:to], fixed = TRUE)))
+})
+
+test_that("ST-11: after Ctrl+Z the app forgets selections that point at removed things", {
+  new_project(); on.exit(qda_close())
+  qda_import(ext("interview_01.txt"))
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    qda_code_add("Neu"); id <- qda_codes()$id[qda_codes()$label == "Neu"]
+    session$setInputs(sel_code = id)
+    session$setInputs(new_memo = list(kind = "code", t = 1))
+    expect_equal(rv$memo_new$code, id)
+    session$setInputs(sum_cell = list(code = id, source = 1L))
+    session$setInputs(undo_btn = 1)                 # removes the code "Neu"
+    expect_equal(nrow(qda_codes()), 0)
+    expect_null(rv$sel_code); expect_null(rv$memo_new); expect_null(rv$sum_cell)
+    session$setInputs(memo_new_save = list(text = "Memo", title = "", t = 2))   # nothing to save, no crash
+    session$setInputs(save_memo_entry = list(key = "memo_99", text = "x", title = ""))   # memo gone: message
+    session$setInputs(del_memo = 99L)
+    expect_equal(nrow(qda_memos()), 0)
+  })
+})
