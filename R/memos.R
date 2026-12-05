@@ -150,7 +150,7 @@ qda_memos <- function(kind = NULL, source = NULL, code = NULL) {
 #' qda_close()
 qda_memo_delete <- function(memo) {
   con <- qda_con()
-  id <- as.integer(memo)
+  id <- .memo_id(memo)
   row <- DBI::dbGetQuery(con, "SELECT id, kind, text_, created_at FROM memos WHERE id = ?",
                          params = list(id))
   if (nrow(row) == 0) stop(sprintf("No memo found with id '%s'.", memo), call. = FALSE)
@@ -178,10 +178,15 @@ qda_memo_delete <- function(memo) {
 #' qda_close()
 qda_memo_update <- function(memo, text_ = NULL, title = NULL) {
   con <- qda_con()
-  id <- as.integer(memo)
+  id <- .memo_id(memo)
+  .check_string(text_, "text_", null_ok = TRUE); .check_string(title, "title", null_ok = TRUE)
   row <- DBI::dbGetQuery(con, "SELECT id, kind, title, text_ FROM memos WHERE id = ?",
                          params = list(id))
   if (nrow(row) == 0) stop(sprintf("No memo found with id '%s'.", memo), call. = FALSE)
+  if (identical(as.character(text_ %||% row$text_), row$text_[1]) &&
+      identical(as.character(title %||% row$title), row$title[1])) {   # unchanged: no undo step (ST-6)
+    return(invisible(qda_memos()[qda_memos()$id == id, , drop = FALSE]))
+  }
   before <- .snap("memos", id)
   DBI::dbExecute(con, "UPDATE memos SET text_ = ?, title = ?, updated_at = ? WHERE id = ?",
                  params = list(as.character(text_ %||% row$text_), as.character(title %||% row$title),
@@ -191,6 +196,16 @@ qda_memo_update <- function(memo, text_ = NULL, title = NULL) {
             changes = list(.chg("memos", before, .snap("memos", id))),
             desc = sprintf(.t("%s-Memo #%d ge\u00e4ndert"), .t(.MEMO_KINDS[[row$kind[1]]]), id))
   invisible(qda_memos()[qda_memos()$id == id, , drop = FALSE])
+}
+
+#' A memo is given by its numeric id; anything else gets a clear message
+#' instead of the warning "NAs introduced by coercion" (ST-8).
+#' @noRd
+.memo_id <- function(memo) {
+  .check_one(memo, "memo")
+  id <- suppressWarnings(as.integer(memo))
+  if (is.na(id)) stop(sprintf("No memo found with id '%s' (memos are given by their number).", memo), call. = FALSE)
+  id
 }
 
 # Migration from older versions ----------------------------------------------------------

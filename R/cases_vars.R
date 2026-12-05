@@ -75,9 +75,14 @@ qda_case_del_var <- function(case, key) {
 .case_var_change <- function(case, key, value) {
   con <- qda_con()
   cs <- .resolve_case(case)
+  .check_string(key, "key")
+  if (!is.null(value)) .check_string(value, "value")
   if (!nzchar(trimws(key))) stop("A variable needs a name.", call. = FALSE)
   m <- tryCatch(jsonlite::fromJSON(cs$meta_json %||% "{}"), error = function(e) list())
   if (is.null(m$variables)) m$variables <- list()
+  if (is.null(value) && !key %in% names(m$variables)) {   # nothing to delete: no undo step (ST-6)
+    return(invisible(qda_case_vars(cs$id)))
+  }
   m$variables[[key]] <- value
   before <- .snap("cases", cs$id)
   DBI::dbExecute(con, "UPDATE cases SET meta_json = ? WHERE id = ?", params = list(.to_json(m), cs$id))

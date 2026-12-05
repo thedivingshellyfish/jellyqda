@@ -61,7 +61,7 @@
   starts <- c(1L, nl + 1L)
   ends <- c(nl - 1L, n)
   data.frame(start = starts, end = ends,
-             text = substring(text, starts, ends), stringsAsFactors = FALSE)
+             text = .substring0(text, starts, ends), stringsAsFactors = FALSE)
 }
 
 #' Compute segments of `text` by a rule. Returns tibble(segment, start, end).
@@ -170,7 +170,7 @@ qda_source_segments <- function(source) {
   stored <- DBI::dbGetQuery(qda_con(), "SELECT COUNT(*) AS n FROM segments WHERE source_id = ?",
                             params = list(src$id))$n > 0
   out <- tibble::tibble(segment = segs$segment, start = segs$start, end = segs$end,
-                        text = substring(src$frozen_text, segs$start, segs$end))
+                        text = .substring0(src$frozen_text, segs$start, segs$end))
   attr(out, "origin") <- if (stored) "gespeichert" else "automatisch"
   out
 }
@@ -263,6 +263,9 @@ qda_segments_set <- function(source, rule = c("blankline", "speaker", "line"),
 #' qda_close()
 qda_segments_reset <- function(source) {
   src <- .resolve_source(source)
+  stored <- DBI::dbGetQuery(qda_con(), "SELECT COUNT(*) AS n FROM segments WHERE source_id = ?",
+                            params = list(src$id))$n
+  if (stored == 0) return(invisible(.segments_for(src)))   # already automatic: no undo step (ST-6)
   .store_segments(src, data.frame(start = integer(), end = integer()), "segments_set",
                   desc = sprintf(.t("Segmente zur\u00fcckgesetzt (automatisch): %s"), src$name),
                   details = list(rule = "reset"))
@@ -314,6 +317,7 @@ qda_segment_split <- function(source, at) {
 #' qda_close()
 qda_segment_merge <- function(source, segment) {
   src <- .resolve_source(source)
+  .check_number(segment, "segment")
   segs <- .segments_for(src)
   i <- as.integer(segment)
   if (is.na(i) || i < 1 || i >= nrow(segs)) {
@@ -343,6 +347,7 @@ qda_segment_merge <- function(source, segment) {
 #' qda_close()
 qda_segment_define <- function(source, start, end) {
   src <- .resolve_source(source)
+  .check_number(start, "start"); .check_number(end, "end")
   text <- src$frozen_text
   r <- .trim_range(start, end, text)
   if (is.null(r)) stop(.t("Die Auswahl enth\u00e4lt keinen Text."), call. = FALSE)

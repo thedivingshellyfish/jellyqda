@@ -105,7 +105,7 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
       text <- ps$text[1]; nm <- ps$text[2]; n_pseudo <- sum(ps$counts)
     }
     warn <- isTRUE(extracted$warn)
-    if (warn) {
+    if (warn && fmt == "pdf") {   # a damaged .docx has already warned (.read_docx_file)
       warning(sprintf(
         "'%s': PDF has no usable text layer (only %d chars extracted). Original kept in originals/; consider manual OCR (tesseract) and re-import.",
         nm, nchar(text, type = "chars")), call. = FALSE)
@@ -207,7 +207,15 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
 #' Extract paragraph text from a .docx via officer.
 #' @noRd
 .read_docx_file <- function(path) {
-  s <- officer::docx_summary(officer::read_docx(path))
+  # a damaged or fake .docx (not a Word ZIP) is handled like a broken PDF:
+  # imported with a warning instead of an internal zip/xml error (ST-5)
+  s <- tryCatch(suppressWarnings(officer::docx_summary(officer::read_docx(path))),
+                error = function(e) NULL)
+  if (is.null(s)) {
+    warning(sprintf("'%s': not a readable Word file (.docx); is it damaged or another format?",
+                    basename(path)), call. = FALSE)
+    return(list(text = "", encoding = "UTF-8", pages = NA_integer_, warn = TRUE))
+  }
   txt <- paste(s$text[!is.na(s$text) & nzchar(s$text)], collapse = "\n\n")
   list(text = txt, encoding = "UTF-8", pages = NA_integer_)
 }

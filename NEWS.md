@@ -1,5 +1,60 @@
 # jellyqda (development version)
 
+## Stress test 5 December 2026 (0.11.0.9004)
+
+A robustness stress test (thousands of random action sequences with
+integrity checks after every step, undo/redo round trips, hostile input
+files, several processes and hard kills on one project file) found nine
+problems. None of them lost data; all are fixed and each has a regression
+test (`tests/testthat/test-stresstest-regressions.R`). What held: undo and
+redo restore exactly, also across restarts and automatic restore points;
+two processes writing to one project at the same time and `kill -9` in the
+middle of coding, deleting, merging, importing or a backup leave an intact
+file; the blind copy for the intercoder check contains nothing of the first
+coder, not even in the raw bytes of the file; report and graphics escape
+hostile code names and document texts.
+
+  * **Merging codes counted passages twice** (ST-2). If both codes had
+    coded exactly the same passage, `qda_code_merge()` (and "Merge" in the
+    code tree) kept both codings, so the passage counted twice in the code
+    tree, code matrix, statistics and report. Now the two become one coding;
+    memo, paraphrase and generalisation of the disappearing code are
+    appended. Undo restores both. Recoding a coding to a code that already
+    has this passage (`qda_coding_recode()`, "Re-code" in the app) is
+    refused with a message instead. Projects merged before keep their
+    duplicates; `qda_codings()` shows them (same `source_id`, `code_id`,
+    `start`, `end`), and `qda_coding_delete()` removes one.
+  * **A second top-level code with the same name** gave the SQLite message
+    "UNIQUE constraint failed" instead of "A code '…' already exists under
+    this parent" (ST-1): the check compared with `NULL`, which in SQL is
+    never equal. Moving a code (also by drag & drop in the code tree) next
+    to a code with the same name gave the same SQLite message and now says
+    so in plain words (ST-9).
+  * **Empty documents**: an empty file, or one with only spaces or blank
+    lines, was imported, but listing its segments (`qda_source_segments()`)
+    then failed with "invalid substring arguments" (ST-3). It now has zero
+    segments.
+  * **`qda_code_add(color = )`** is checked like `qda_code_set_color()`
+    (`"#RRGGBB"`); before, any text was stored as colour (ST-4).
+  * **A damaged or fake `.docx`** is imported with a clear warning, like a
+    damaged PDF, instead of failing with an internal zip or XML error (ST-5).
+  * **Actions that change nothing are no undo steps** (ST-6): deleting a
+    variable that does not exist (documents and cases), resetting segments
+    that are automatic anyway, moving a code to its current parent,
+    renaming a code to its own name, saving a memo unchanged. Before, such
+    a step was undone "without effect". The app shows the "Ctrl+Z" hint
+    after saving a memo only if something changed.
+  * **Wrong arguments give clear messages** (ST-7): `NA`, empty or several
+    values where one is expected (for example `qda_coding_set_memo(1, NA)`,
+    `qda_code(1, "A", segment = character(0))`, `qda_kwic(c("a", "b"))`)
+    stopped with internal R or SQLite errors; now with "`memo` must be a
+    single value …". The checks sit in the functions that look up
+    documents, codes, codings and cases, so they apply everywhere.
+  * **No stray warnings** (ST-8): `qda_memo_delete("text")` warned "NAs
+    introduced by coercion", and `qda_open()` on a file that is not a
+    project warned "Couldn't set synchronous mode" before its error; now
+    one clear message each.
+
 ## Release 4 December 2026 (0.11.0)
 
   * **0.11.0 is released** on GitHub and Zenodo with its own version DOI,

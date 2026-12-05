@@ -101,7 +101,7 @@ qda_cases_from_speakers <- function(source, exclude = c("I", "Int", "Interviewer
     src <- .resolve_source(s)
     sg <- .segments_for(src)
     if (nrow(sg) == 0) next
-    lab <- .speaker_of(substring(src$frozen_text, sg$start, sg$end))
+    lab <- .speaker_of(.substring0(src$frozen_text, sg$start, sg$end))
     ok <- !is.na(lab) & !tolower(lab) %in% tolower(exclude)
     if (!any(ok)) next
     nm <- sub("\\.[A-Za-z0-9]+$", "", .utf8(src$name))

@@ -31,6 +31,17 @@ qda_open <- function(path, auto_snapshot = 25) {
   if (qda_is_open()) qda_close()
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
   is_new <- !file.exists(path)
+  if (!is_new && dir.exists(path)) {
+    stop(sprintf("'%s' is a folder, not a jellyqda project file.", path), call. = FALSE)
+  }
+  if (!is_new && file.size(path) > 0) {
+    # every SQLite file starts with this header; check it before RSQLite
+    # warns "Couldn't set synchronous mode" (ST-8)
+    head <- readBin(path, "raw", 16L)
+    if (!identical(head, c(charToRaw("SQLite format 3"), as.raw(0)))) {
+      stop(sprintf("'%s' is not a jellyqda project file (not an SQLite database).", basename(path)), call. = FALSE)
+    }
+  }
   con <- DBI::dbConnect(RSQLite::SQLite(), path)
   DBI::dbExecute(con, "PRAGMA busy_timeout = 5000")
   DBI::dbExecute(con, "PRAGMA foreign_keys = ON")

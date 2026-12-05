@@ -35,6 +35,7 @@ qda_summary_set <- function(code, source, text_) {
   con <- qda_con()
   cod <- .resolve_code(code)
   src <- .resolve_source(source)
+  .check_string(text_, "text_")
   sum_id <- function() DBI::dbGetQuery(con,
     "SELECT id FROM summaries WHERE code_id = ? AND source_id = ?",
     params = list(cod$id, src$id))$id

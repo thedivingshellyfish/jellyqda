@@ -15,6 +15,7 @@
 #' top-level path with level = "top"). Accepts a path or a unique label.
 #' @noRd
 .resolve_category <- function(x, tr, level) {
+  .check_one(x, "code")
   x <- as.character(x)
   key <- if (level == "top") tr$root_path else tr$path
   if (x %in% key) return(x)
@@ -193,6 +194,6 @@ qda_cooccurrence_passages <- function(code_a, code_b, unit = c("segment", "docum
                           segment = as.integer(u$segment), start = as.integer(u$start),
                           end = as.integer(u$end))
   }
-  out$text <- substring(txt_of(out$source_id), out$start, out$end)
+  out$text <- .substring0(txt_of(out$source_id), out$start, out$end)
   out[order(out$source_id, out$start), , drop = FALSE]
 }

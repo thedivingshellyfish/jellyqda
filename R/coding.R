@@ -42,6 +42,7 @@ qda_code <- function(source, code, segment = NULL, start = NULL, end = NULL, mem
   src <- .resolve_source(source)
   cod <- .resolve_code(code)
   if (!is.null(segment)) {
+    .check_number(segment, "segment")
     if (!is.null(start) || !is.null(end)) {
       stop("Use either `segment` or `start`/`end`, not both.", call. = FALSE)
     }
@@ -56,6 +57,7 @@ qda_code <- function(source, code, segment = NULL, start = NULL, end = NULL, mem
   if (is.null(start) || is.null(end)) {
     stop("Provide either `segment` or both `start` and `end`.", call. = FALSE)
   }
+  .check_number(start, "start"); .check_number(end, "end")
   start <- as.integer(start); end <- as.integer(end)
   n <- nchar(src$frozen_text, type = "chars")
   if (is.na(start) || is.na(end) || start < 1L || end > n || start > end) {
@@ -148,6 +150,7 @@ qda_codings <- function(source = NULL, code = NULL) {
 qda_coding_set_memo <- function(coding, memo) {
   con <- qda_con()
   row <- .resolve_coding(coding)
+  .check_string(memo, "memo")
   before <- .snap("codings", row$id)
   DBI::dbExecute(con, "UPDATE codings SET memo = ? WHERE id = ?",
                  params = list(as.character(memo), row$id))
@@ -211,6 +214,14 @@ qda_coding_recode <- function(coding, code) {
   new <- .resolve_code(code)
   if (identical(as.integer(new$id), as.integer(row$code_id))) {
     return(invisible(tibble::tibble(id = row$id, code_id = row$code_id)))
+  }
+  # the new code already has exactly this passage: recoding would count it
+  # twice (stress test ST-2)
+  twin <- DBI::dbGetQuery(con, "SELECT id FROM codings WHERE source_id = ? AND code_id = ? AND start = ? AND end = ?",
+                          params = list(row$source_id, new$id, row$start, row$end))
+  if (nrow(twin)) {
+    stop(sprintf(.t("Diese Stelle hat den Code '%s' schon (Coding #%d); Coding #%d l\u00f6schen statt umkodieren."),
+                 new$label, twin$id[1], row$id), call. = FALSE)
   }
   before <- .snap("codings", row$id)
   DBI::dbExecute(con, "UPDATE codings SET code_id = ? WHERE id = ?",
