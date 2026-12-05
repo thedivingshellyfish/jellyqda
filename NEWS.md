@@ -21,6 +21,85 @@
 
 ## Patch day 4 December 2026 (0.11.0.9003)
 
+  * **Every action of the app checked** (audit B4): the new
+    `dev/ui-map/ui_actions.py` lists every action of the app with its R
+    function, whether it changes the project and whether it can be undone.
+    Result: 102 actions, 43 change the project, 40 of them can be undone;
+    the other 3 are explained (save, undo/redo, merge with backup first).
+    Every one has a `qda_*()` function. The code-map workflow now runs the
+    check, so a new action without undo is noticed. The wiki ("Importing
+    documents", EN/DE) now also says what **Switch off** does in the
+    pseudonymisation dialog.
+  * **"Segment" means one thing** (audit B1). A segment is a unit of a
+    document (paragraph, speaker turn); a passage with a code is a coding.
+    The code tree tooltip said "click: show segments" and the help listed
+    "Summaries" for undo; now "show coded passages" and "summaries". The
+    help of `qda_segments()` says what it returns: despite its name the
+    codings of a code (the name stays for compatibility; the segments of a
+    document are `qda_source_segments()`). The wiki pages "Segments" and
+    "R functions" (EN/DE) explain the two words.
+  * **App: code matrix, summary grid and "All Codings" stayed empty when
+    opened.** Since 0.10.1 these panels start collapsed. Shiny does not
+    compute an output while it is hidden and learns that it is visible
+    again only from a "shown" event; collapsing and opening a panel only
+    changed a CSS class, so an opened panel stayed empty (until the window
+    was reloaded with the panel open). Opening and closing a panel now
+    tells Shiny (`js/08-display.js`). Also in the demo, once it is rebuilt.
+  * **Code matrix and summary grid say what they count** (audit F-1). The
+    code tree shows a code's own codings and, with Σ, those with its
+    subcodes; the code matrix showed only the sum for codes with subcodes,
+    the summary grid only the own codings, and `qda_matrix()` counted like
+    the grid although it is named like the matrix. Now:
+    - the **summary grid** shows first of all whether a summary is written
+      (✎, the start of the text on hover); the number of the code's own
+      codings stays small and grey, with a note "direct codings (without
+      subcodes)". Its header says what it is for: one thematic summary per
+      code and document (Kuckartz);
+    - the **code matrix** shows, on hover over a cell of a code with
+      subcodes, both numbers: "own 2 · with subcodes 7", as the code tree,
+      and a note below the table;
+    - **`qda_matrix(subcodes = TRUE)`** gives exactly the numbers of the
+      app's code matrix; the default (`FALSE`) stays as it was. The help of
+      `qda_matrix()`, `qda_stats()` and `qda_summary_set()` names the rule;
+    - the **Mayring** fields and tab say "per coding" and point to the
+      summary grid for the summary per code and document.
+  * **One spelling, German words for actions** (German interface): the
+    panel header "Summary Grid" was fixed English text and is now
+    translated ("Summary-Grid" / "Summary grid"); "All Codings" →
+    "Alle Codings", "Retrieved Segments: …" → "Codierte Stellen: …"
+    ("Coded passages: …" in English), "Summary speichern" →
+    "Zusammenfassung speichern", and the summary grid detail counts "coded
+    passages", not "segments". Wiki (Evaluation & export, Analysis, User
+    interface, Team work), READMEs and the website follow.
+  * **New: screenshots by script.** `dev/screenshots/shoot.js` (Playwright)
+    builds a fictional demo project (`dev/screenshots/project.R`), starts
+    the app and takes screenshots 01, 02, 13, 15, 16 and 45 in English and
+    German; these are new in `docs/screenshots/`. See
+    `dev/screenshots/README.md`.
+  * **Survey import: tested with exports of five tools.** Fictional
+    exports of one survey ("Studium und Stress") from SoSci Survey,
+    LimeSurvey, Qualtrics, Google Forms and Excel, as CSV, TSV, `.xlsx` and
+    `.xls` (`tests/testthat/fixtures/surveys/`, written by
+    `data-raw/make_survey_fixtures.R`), showed six problems, now fixed:
+    a Qualtrics export got two extra "respondents" from its header rows and
+    "Q1" as the question (now the question texts are the column names); a
+    semicolon CSV from Excel with commas in the questions was split at the
+    commas (the separator is now the one that occurs equally often in every
+    line); `-9`, `-99`, `N/A`, `k. A.` and other "no answer" values became
+    answers (now they count as empty; new argument `missing` in
+    `qda_survey_columns()` and `qda_import_survey()`); an optional comment
+    field answered by only a few people, and the "Other" text field of
+    LimeSurvey, were offered as variables instead of open questions; the
+    Google Forms time stamp was offered as an open question; two columns
+    with the same name could not be chosen apart (now "question (2)").
+    The app asks for the sheet of an Excel file with several sheets; `.ods`
+    and `.sav` get a hint how to save them as CSV or `.xlsx`. New examples
+    `survey_demo_de.csv` and `survey_demo.xlsx` in `inst/extdata`; the wiki
+    ("Importing documents") has a table of what is recognised.
+  * **Version 0.11.0 everywhere after the release:** the citation in the
+    README (EN/DE) and on the website (and its JSON-LD) said 0.10.0, the
+    0.11.0 entry in NEWS still "not yet released". CONTRIBUTING.md
+    "Releasing" now lists these places.
   * **App: the page fits the window again.** Collapsing or moving a panel
     saved the width of all columns, the middle one included, in pixels. At
     the next start the page kept that width: in a narrower window it was cut
@@ -265,9 +344,9 @@ fixes concern rounding: what is shown, how it is rated and coloured.
 
 # jellyqda 0.11.0
 
-Submitted to CRAN on 30 November 2026, under review: not yet released on
-GitHub or Zenodo (the latest release is 0.10.0). Once accepted, this is the
-first release on CRAN.
+Released on 4 December 2026 on GitHub and Zenodo
+(doi:10.5281/zenodo.24848329). Submitted to CRAN on 30 November 2026, under
+review; once accepted, this is the first release on CRAN.
 
 ## REFI-QDA
 

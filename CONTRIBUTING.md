@@ -84,6 +84,11 @@ a GitHub release and a Zenodo DOI). Development versions on `main` end in
    release from the tag; Zenodo then makes the version DOI.
 3. On `main` (already `X.Y.Z.9000` or later): the same `version` and
    `date-released` in CITATION.cff, and the new DOI under `identifiers`.
+4. Also on `main`, the other places that name the released version: the
+   citation in README.md and README.de.md ("Version X.Y.Z"), `cite.version`
+   in `website/data/project.yaml` (citation and JSON-LD of the website), the
+   "Which version is which?" box in both READMEs and the website hero, and
+   the heading text of the version in NEWS.md.
 
 Tags are `vX.Y.Z` since v0.9.1; the older tags `jellyqda-v010`,
 `jellyqda-v042` and `jellyqda-v070` stay as they are: renaming them would

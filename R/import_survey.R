@@ -13,6 +13,69 @@
 # 'readxl' (suggested, not required); CSV works always. The app: dialog
 # "Fragebogen importieren" in the documents panel (R/app_server_survey.R).
 
+#' Values that mean "no answer" in survey exports (SoSci Survey -9, SPSS-style
+#' -99/-77/-66/-999, "N/A", "k. A.", ...): treated as empty cells in open
+#' answers and variables. Compared case-insensitively after trimming.
+#' @noRd
+.survey_missing_default <- c("-9", "-66", "-77", "-99", "-999", "N/A", "NA", "k. A.", "k.A.", "keine Angabe",
+                             "no answer", "not applicable", "nicht zutreffend")
+
+#' Blank out "no answer" values.
+#' @noRd
+.survey_blank <- function(x, missing) {
+  if (length(missing)) x[tolower(trimws(x)) %in% tolower(trimws(missing))] <- ""
+  x
+}
+
+#' Which character separates the columns of a delimited text: the candidate
+#' that occurs equally often (and at least once) in every line of the first
+#' ~50 KB, quoted fields removed -- so a header like "Was hat dich belastet,
+#' und warum?" in a semicolon file does not count. Falls back to the most
+#' frequent character in the first line.
+#' @noRd
+.survey_delim <- function(txt) {
+  cand <- c(",", ";", "\t", "|")
+  unq <- gsub("\"(?:[^\"]|\"\")*\"", "\"\"", txt, perl = TRUE)
+  lines <- strsplit(unq, "\r\n|\n|\r")[[1]]
+  if (nchar(txt) >= 50000 && length(lines) > 1) lines <- lines[-length(lines)]   # last line may be cut
+  lines <- lines[nzchar(trimws(lines))]
+  if (!length(lines)) return(",")
+  counts <- vapply(cand, function(ch) lengths(regmatches(lines, gregexpr(ch, lines, fixed = TRUE))), numeric(length(lines)))
+  counts <- matrix(counts, nrow = length(lines))
+  ok <- apply(counts, 2, function(k) k[1] > 0 && all(k == k[1]))
+  if (any(ok)) return(cand[ok][which.max(counts[1, ok])])
+  cand[which.max(counts[1, ])]
+}
+
+#' Qualtrics exports have two extra header rows: the question texts and
+#' {"ImportId": ...}. Drop them and use the question texts as column names.
+#' @noRd
+.survey_qualtrics <- function(df) {
+  if (nrow(df) < 2) return(df)
+  is_imp <- function(i) { x <- df[i, ]; x <- unlist(x[nzchar(unlist(x))]); length(x) && mean(grepl("^\\{\"ImportId\"", x)) >= 0.5 }
+  r <- which(vapply(1:2, is_imp, logical(1)))[1]
+  if (is.na(r)) return(df)
+  if (r == 2) {
+    lab <- unlist(df[1, ]); use <- nzchar(lab)
+    names(df)[use] <- gsub("\\s+", " ", lab[use])
+  }
+  df[-seq_len(r), , drop = FALSE]
+}
+
+#' Column names: trimmed, empty ones named "column 3", duplicates numbered
+#' "question (2)" -- so every column can be chosen on its own.
+#' @noRd
+.survey_names <- function(nm) {
+  nm <- enc2utf8(trimws(nm))
+  nm[!nzchar(nm) | is.na(nm)] <- sprintf("column %d", which(!nzchar(nm) | is.na(nm)))
+  for (i in seq_along(nm)[duplicated(nm)]) {
+    k <- 2L
+    while (paste0(nm[i], " (", k, ")") %in% nm) k <- k + 1L
+    nm[i] <- paste0(nm[i], " (", k, ")")
+  }
+  nm
+}
+
 #' Read a survey file into a data frame of character columns.
 #' @noRd
 .read_survey <- function(file, sheet = 1, name = NULL) {
@@ -24,22 +87,35 @@
     df <- as.data.frame(readxl::read_excel(file, sheet = sheet, col_types = "text", .name_repair = "minimal"),
                         stringsAsFactors = FALSE)
   } else if (ext %in% c("csv", "tsv", "txt")) {
-    first <- readLines(file, n = 1, warn = FALSE, encoding = "UTF-8")
-    count <- function(ch) lengths(regmatches(first, gregexpr(ch, first, fixed = TRUE)))
-    delim <- c(",", ";", "\t")[which.max(c(count(","), count(";"), count("\t")))]
     raw <- readBin(file, "raw", min(file.info(file)$size, 200000))
     enc <- tryCatch(readr::guess_encoding(raw)$encoding[1], error = function(e) NA)
     enc <- if (is.na(enc) || !nzchar(enc) || grepl("ASCII", enc)) "UTF-8" else enc
+    head <- rawToChar(raw[seq_len(min(length(raw), 50000))])
+    head <- iconv(head, enc, "UTF-8", sub = "?")
+    head <- sub("^\ufeff", "", if (is.na(head)) "" else head)
+    delim <- if (ext == "tsv") "\t" else .survey_delim(head)
     df <- as.data.frame(readr::read_delim(file, delim = delim, col_types = readr::cols(.default = "c"),
                                           locale = readr::locale(encoding = enc), na = c("", "NA"),
                                           trim_ws = TRUE, show_col_types = FALSE, name_repair = "minimal",
                                           progress = FALSE), stringsAsFactors = FALSE)
+  } else if (ext %in% c("ods", "sav", "por", "dta", "json", "xml")) {
+    stop(sprintf(paste("Unsupported survey format '.%s'. Save or export the survey as CSV or Excel (.xlsx)",
+                       "-- in LibreOffice: File > Save As; in SPSS: File > Export."), ext), call. = FALSE)
   } else {
     stop(sprintf("Unsupported survey format '.%s'. Use CSV or Excel (.xlsx).", ext), call. = FALSE)
   }
-  names(df) <- enc2utf8(trimws(names(df)))
   df[] <- lapply(df, function(x) { x <- enc2utf8(as.character(x)); x[is.na(x)] <- ""; trimws(x) })
+  names(df) <- enc2utf8(trimws(names(df)))
+  df <- .survey_qualtrics(df)
+  names(df) <- .survey_names(names(df))
+  rownames(df) <- NULL
   df
+}
+
+#' The cleaned open answers of respondent i.
+#' @noRd
+.survey_answers <- function(df, text, i, missing = .survey_missing_default) {
+  .survey_clean(.survey_blank(vapply(text, function(cl) df[[cl]][i], character(1)), missing))
 }
 
 #' Clean an answer: line breaks unified, no blank lines inside (a blank line
@@ -63,51 +139,67 @@
 }
 
 #' Guess the role of every column: "id", "text" (open answers), "variable"
-#' or "ignore".
+#' or "ignore". "No answer" values (`missing`) count as empty.
 #' @noRd
-.survey_roles <- function(df) {
+.survey_roles <- function(df, missing = .survey_missing_default) {
   n <- nrow(df)
+  when <- "^(\\d{4}[-/.]\\d{1,2}[-/.]\\d{1,2}|\\d{1,2}[./]\\d{1,2}[./]\\d{2,4})([ T]\\d{1,2}:\\d{2}.*)?$"
   info <- lapply(names(df), function(nm) {
-    x <- df[[nm]]; ne <- x[nzchar(x)]
+    x <- df[[nm]]; ne <- .survey_blank(x[nzchar(x)], missing); ne <- ne[nzchar(ne)]
     data.frame(column = nm, answers = length(ne), distinct = length(unique(ne)),
                mean_chars = if (length(ne)) mean(nchar(ne)) else 0,
                max_chars = if (length(ne)) max(nchar(ne)) else 0,
+               dates = length(ne) > 0 && mean(grepl(when, ne)) >= 0.8,
                example = if (length(ne)) substr(ne[which.max(nchar(ne))], 1, 80) else "",
                stringsAsFactors = FALSE)
   })
   info <- do.call(rbind, info)
   role <- rep("ignore", nrow(info))
-  id_name <- grepl("^(id|respondent|respondent_?id|case|caseid|lfdn|response_?id|participant|teilnehmer\\w*|fall|nr)$",
+  id_name <- grepl("^(id|respondent|respondent[ _]?id|case|caseid|lfdn|response[ _]?id|participant|teilnehmer\\w*|fall|nr)$",
                    info$column, ignore.case = TRUE)
   unique_full <- info$answers == n & info$distinct == n & n > 0
   id <- which(id_name & unique_full)[1]
   if (!is.na(id)) role[id] <- "id"
-  # open answers: long texts with more than a handful of different answers
-  # (a long category label with 3 values stays a variable)
-  text <- (info$mean_chars >= 25 | info$max_chars >= 80) & info$distinct > pmax(3, 0.3 * info$answers) & role == "ignore"
+  # open answers: long texts, mostly different from each other (a long
+  # category label with 3 values stays a variable; an optional comment
+  # field answered by only a few people is still text); dates never
+  long <- info$mean_chars >= 25 | info$max_chars >= 80
+  text <- long & !info$dates & (info$distinct > 3 | (info$answers > 0 & info$distinct >= 0.6 * info$answers)) &
+    info$distinct > 0.3 * info$answers & role == "ignore"
   role[text] <- "text"
   # variables: 2 to 30 different values, but not one per respondent (time
-  # stamps, IP addresses, e-mail ... are left out)
+  # stamps, IP addresses, e-mail ... are left out); an id-like column with
+  # gaps or doubles is no variable either
   per_row <- info$distinct == info$answers & info$answers > 3
-  var <- role == "ignore" & info$distinct >= 2 & info$distinct <= 30 & !per_row
+  var <- role == "ignore" & info$distinct >= 2 & info$distinct <= 30 & !per_row & !info$dates & !id_name
   role[var] <- "variable"
   info$role <- role
+  info$dates <- NULL
   info
 }
 
 #' Look at a survey file before importing it
 #'
-#' Reads a survey export (CSV or Excel) and suggests a role for every
+#' Reads a survey export (CSV, TSV or Excel) and suggests a role for every
 #' column: the respondent **id**, columns with **open answers** (`"text"`),
 #' columns to keep as document **variables** (few distinct values, e.g. age
 #' group or field of study) and columns to **ignore** (time stamps, IP
 #' addresses, ...). Pass the suggestions -- or your own choice -- to
 #' [qda_import_survey()].
 #'
-#' @param file Path to a `.csv` (comma, semicolon or tab separated) or
-#'   `.xlsx` file (needs the package 'readxl').
+#' The separator of a CSV file (comma, semicolon, tab) and its encoding
+#' (UTF-8, Windows "ANSI") are recognised. Qualtrics exports with their two
+#' extra header rows are read with the question texts as column names;
+#' columns with the same name are numbered (`"question (2)"`).
+#'
+#' @param file Path to a `.csv` / `.tsv` (comma, semicolon or tab
+#'   separated) or `.xlsx` / `.xls` file (needs the package 'readxl').
+#'   LibreOffice `.ods` and SPSS `.sav`: save as CSV or `.xlsx` first.
 #' @param sheet Excel sheet (number or name).
 #' @param name File name to show (e.g. the original name of an upload).
+#' @param missing Values that mean "no answer" and count as empty cells,
+#'   e.g. SoSci Survey's `-9` or `"k. A."` (compared case-insensitively).
+#'   `character()` keeps every value.
 #' @return A tibble, one row per column: `column`, `role`, `answers`
 #'   (non-empty cells), `distinct`, `mean_chars`, `example`. Attribute
 #'   `"rows"`: number of respondents.
@@ -115,9 +207,9 @@
 #' @examples
 #' f <- system.file("extdata", "survey_demo.csv", package = "jellyqda")
 #' qda_survey_columns(f)
-qda_survey_columns <- function(file, sheet = 1, name = NULL) {
+qda_survey_columns <- function(file, sheet = 1, name = NULL, missing = .survey_missing_default) {
   df <- .read_survey(file, sheet, name)
-  r <- .survey_roles(df)
+  r <- .survey_roles(df, missing)
   out <- tibble::tibble(column = r$column, role = r$role, answers = as.integer(r$answers),
                         distinct = as.integer(r$distinct), mean_chars = round(r$mean_chars, 1),
                         example = r$example)
@@ -136,7 +228,8 @@ qda_survey_columns <- function(file, sheet = 1, name = NULL) {
 #' a code for its question (all below one code "Fragen" / "Questions"), so
 #' you can filter and compare by question right away.
 #'
-#' Empty answers are left out; respondents without any open answer are
+#' Empty answers and "no answer" values (`missing`, e.g. `-9`, `"k. A."`) are
+#' left out; respondents without any open answer are
 #' skipped. Importing the same file again skips respondents already
 #' imported. The survey file is copied to `originals/`.
 #'
@@ -148,6 +241,8 @@ qda_survey_columns <- function(file, sheet = 1, name = NULL) {
 #' @param id Column with the respondent id; default as suggested, otherwise
 #'   the row number.
 #' @param sheet Excel sheet.
+#' @param missing Values that mean "no answer" (see [qda_survey_columns()]):
+#'   left out like empty answers.
 #' @param code_questions Logical; code every answer with a code for its
 #'   question.
 #' @param prefix Start of the document names (default: the file name), e.g.
@@ -171,7 +266,8 @@ qda_survey_columns <- function(file, sheet = 1, name = NULL) {
 #' qda_source_vars(1)
 #' qda_close()
 qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet = 1,
-                              code_questions = FALSE, prefix = NULL, name = NULL, pseudonyms = NULL) {
+                              code_questions = FALSE, prefix = NULL, name = NULL, pseudonyms = NULL,
+                              missing = .survey_missing_default) {
   con <- qda_con()
   key <- if (!is.null(pseudonyms)) qda_pseudonyms(pseudonyms) else NULL   # R/pseudonymise.R
   pz <- function(x) if (length(key)) .pseudo_apply(x, key)$text else x
@@ -179,7 +275,7 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
   file <- normalizePath(file, mustWork = TRUE)
   fname <- basename(name %||% file)
   df <- .read_survey(file, sheet, fname)
-  roles <- .survey_roles(df)
+  roles <- .survey_roles(df, missing)
   if (is.null(text)) text <- roles$column[roles$role == "text"]
   if (is.null(vars)) vars <- roles$column[roles$role == "variable"]
   if (is.null(id)) id <- roles$column[roles$role == "id"][1]
@@ -203,7 +299,7 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
   DBI::dbWithTransaction(con, {
     for (i in seq_len(nrow(df))) {
       if (paste(sha, pz(ids[i])) %in% known) { skipped <- skipped + 1L; next }
-      ans <- .survey_clean(vapply(text, function(cl) df[[cl]][i], character(1)))
+      ans <- .survey_answers(df, text, i, missing)
       if (length(key)) { ps <- .pseudo_apply(ans, key); ans <- ps$text; n_pseudo <- n_pseudo + sum(ps$counts) }
       has <- nzchar(ans)
       if (!any(has)) { skipped <- skipped + 1L; next }
@@ -211,6 +307,7 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
       body <- d$body; a_start <- d$a_start; a_end <- d$a_end
       nm <- .unique_name(pz(paste0(prefix, "_", ids[i])), taken); taken <- c(taken, nm)
       v <- if (length(vars)) stats::setNames(as.list(vapply(vars, function(cl) df[[cl]][i], character(1))), vars) else list()
+      v <- lapply(v, .survey_blank, missing)
       v <- lapply(v[nzchar(unlist(v))], pz)
       meta <- list(file = nm, original = if (length(key)) NULL else file.path("originals", orig), survey = fname,
                    survey_sha256 = sha, respondent = pz(ids[i]), format = "survey", imported_at = .now(), variables = v,

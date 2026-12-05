@@ -139,7 +139,7 @@ overview:
       img: 29-fallvergleich.png
       title: Code matrix and case comparison
       text: Codes against documents, values of a document variable, cases or case variables. Plus the
-        summary grid with one thematic summary per code and document.
+        summary grid with one thematic summary per code and document (Kuckartz).
       wiki: /wiki/Evaluation-and-export.html
     - id: cases
       button: Cases

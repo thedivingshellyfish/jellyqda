@@ -68,7 +68,7 @@ analyses. All functions return **tibbles**. Detailed help for every function:
 | `qda_coding_recode(coding, code)` | re-code a coding (e.g. to a subcode) |
 | `qda_coding_set_summary(coding, paraphrase, generalization)` | Mayring: paraphrase, generalisation |
 | `qda_coding_delete(coding)` | delete a coding |
-| `qda_segments(code)` | all passages of a code |
+| `qda_segments(code)` | all coded passages (codings) of a code; despite the name not the segments, those are `qda_source_segments()` |
 
 ## Memos
 

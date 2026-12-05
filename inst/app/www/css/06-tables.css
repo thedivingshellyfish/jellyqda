@@ -17,6 +17,10 @@ td.mxcell:hover { outline:2px solid #2c6fbb; }
 td.sumcell { cursor:pointer; min-width:2.2rem; background:#fbfcfe; }
 td.sumcell:hover { outline:2px solid #b58900; }
 td.sumcell.has { background:#fff8e1; }   /* cell already has a summary */
+/* summary grid: the pencil says "summary written"; the number of direct
+   codings stays small and grey (counting is the code matrix's job) */
+td.sumcell .sumpen { color:#7a5c00; font-weight:700; margin-right:.2rem; }
+td.sumcell .sumn { font-size:.72rem; color:#5f6b78; }
 tr.sumrow td { font-weight:700; background:#f4f6f8; }
 .sumdetail-segs { max-height:10rem; overflow:auto; margin-bottom:.4rem; }
 

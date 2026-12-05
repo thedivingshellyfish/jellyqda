@@ -64,7 +64,26 @@ mention workload, only from nursing students".
 In R: `qda_survey_columns("survey.csv")` and
 `qda_import_survey("survey.csv", code_questions = TRUE)`. Excel files need the
 package `readxl` (`install.packages("readxl")`); CSV works always. A fictional
-example: `system.file("extdata", "survey_demo.csv", package = "jellyqda")`.
+example: `system.file("extdata", "survey_demo.csv", package = "jellyqda")`
+(German: `survey_demo_de.csv`; as Excel: `survey_demo.xlsx`).
+
+### What the survey import recognises
+
+| Export | What jellyqda does |
+|---|---|
+| **SoSci Survey** (CSV, semicolon, UTF-8 with BOM) | `CASE` is the id; `-9` ("not answered") counts as empty; a comment field answered by only a few people is still an open question |
+| **LimeSurvey** (CSV) | `id` is the id; the free-text field of an "Other" option (`G01Q02[other]`) is an open question; `N/A` counts as empty |
+| **Qualtrics** (CSV with three header rows) | the row with the question texts becomes the column names, the `{"ImportId": …}` row is dropped; `Response ID` is the id |
+| **Google Forms** (CSV) | the questions are the column names; the time stamp is left out |
+| **Excel → "CSV (semicolon)"** (Windows "ANSI", semicolon, commas in the questions) | separator and encoding are recognised; `-99`, `k. A.` count as empty |
+| **Excel** `.xlsx` / `.xls` | with several sheets the dialog asks for the **sheet** (`sheet = ` in R) |
+| LibreOffice `.ods`, SPSS `.sav` | not read directly: save as CSV or `.xlsx` first |
+
+Values that mean "no answer" (`-9`, `-66`, `-77`, `-99`, `-999`, `N/A`, `k. A.`,
+`keine Angabe`, `no answer`, …) are treated as empty cells; in R the argument
+`missing = ` changes the list (`missing = character()` keeps every value).
+Columns with the same name are numbered (`"What helps you? (2)"`); if the id
+column has gaps or doubles, the row number is used instead.
 
 ## Pseudonymising while importing
 
@@ -84,7 +103,9 @@ name, e.g. "Schmidt" in "Anna Schmidt"; longer names are replaced first).
 Click **Apply**: as long as the green note *Pseudonymisation on* is shown,
 **Import** (and the survey import) replace the names in the text **and in the
 document name**. Options: whole words only (default: "Ina" does not hit
-"Martina"), ignore upper/lower case.
+"Martina"), ignore upper/lower case. **Switch off** (in the same dialog) ends
+it: the next imports keep the names. Documents already imported stay
+pseudonymised.
 
 What jellyqda does **not** keep: the key list (only for this app session),
 the original files (they are not copied to `originals/`) and the original

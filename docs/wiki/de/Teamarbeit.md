@@ -39,7 +39,7 @@ schreibt etwas.
 | Codings | Dokument + Code + Textstelle | kommen dazu, außer es gibt genau dasselbe Coding schon |
 | Memos | Art, Titel, Text, Bezug | kommen dazu, außer es gibt ein gleiches Memo schon |
 | Dokument- und Fallvariablen | Name | fehlende kommen dazu; ein **anderer Wert ist ein Konflikt** – dein Projekt behält seinen |
-| Summary Grid | Code + Dokument | wird ergänzt, wo deine Zelle leer ist; ein anderer Text ist ein Konflikt |
+| Summary-Grid | Code + Dokument | wird ergänzt, wo deine Zelle leer ist; ein anderer Text ist ein Konflikt |
 | Fälle | Name | fehlende Fälle werden angelegt; Dokumente, Stellen und Variablen wie oben |
 
 Wer dieselbe Kopie zweimal zusammenführt, bekommt beim zweiten Mal nichts

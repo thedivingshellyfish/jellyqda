@@ -33,7 +33,7 @@
   })
   table_html <- function(res) {
     lab <- c(documents = .t("Dokumente"), codes = .t("Codes"), codings = .t("Codings"), memos = .t("Memos"),
-             variables = .t("Variablen"), summaries = .t("Summary Grid"), cases = .t("F\u00e4lle"))
+             variables = .t("Variablen"), summaries = .t("Summary-Grid"), cases = .t("F\u00e4lle"))
     paste0('<table class="antable"><thead><tr><th></th><th>', .t("neu"), "</th><th>", .t("schon da"), "</th><th>", .t("Konflikte"),
            "</th></tr></thead><tbody>", paste(sprintf("<tr><td>%s</td><td><b>%d</b></td><td>%d</td><td>%s</td></tr>",
              lab[res$what], res$added, res$already, ifelse(res$conflicts > 0, sprintf("<b>%d</b>", res$conflicts), "0")), collapse = ""),
@@ -48,7 +48,7 @@
     shiny::tagList(
       shiny::p(shiny::strong(sprintf(.t("Vorschau f\u00fcr %s:"), m$name))),
       shiny::HTML(table_html(res)),
-      if (sum(res$conflicts)) shiny::p(class = "jq-sub", .t("Konflikte: Wo beide Projekte einen anderen Wert haben (Variable, Summary Grid), beh\u00e4lt dieses Projekt seinen Wert.")),
+      if (sum(res$conflicts)) shiny::p(class = "jq-sub", .t("Konflikte: Wo beide Projekte einen anderen Wert haben (Variable, Summary-Grid), beh\u00e4lt dieses Projekt seinen Wert.")),
       if (isTRUE(attr(res, "skipped_documents") > 0)) shiny::p(class = "jq-sub", sprintf(.t("%d Dokument(e) fehlen hier und werden mit ihren Codings ausgelassen."), attr(res, "skipped_documents"))),
       shiny::p(class = "jq-sub", .t("Vor dem Zusammenf\u00fchren legt jellyqda automatisch ein Backup an \u2013 r\u00fcckg\u00e4ngig machst du es, indem du dieses Backup wiederherstellst.")))
   })

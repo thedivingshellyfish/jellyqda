@@ -13,7 +13,8 @@ qda_import_survey(
   code_questions = FALSE,
   prefix = NULL,
   name = NULL,
-  pseudonyms = NULL
+  pseudonyms = NULL,
+  missing = .survey_missing_default
 )
 }
 \arguments{
@@ -42,6 +43,9 @@ the original name of an upload).}
 \item{pseudonyms}{Optional key list (see \code{\link[=qda_pseudonyms]{qda_pseudonyms()}}): names in the
 answers, the ids and the variable values are replaced before the text is
 frozen; the survey file is then not copied to \verb{originals/}.}
+
+\item{missing}{Values that mean "no answer" (see \code{\link[=qda_survey_columns]{qda_survey_columns()}}):
+left out like empty answers.}
 }
 \value{
 Invisibly, a tibble of the new documents (\code{id}, \code{name}, \code{format},
@@ -59,7 +63,8 @@ a code for its question (all below one code "Fragen" / "Questions"), so
 you can filter and compare by question right away.
 }
 \details{
-Empty answers are left out; respondents without any open answer are
+Empty answers and "no answer" values (\code{missing}, e.g. \code{-9}, \code{"k. A."}) are
+left out; respondents without any open answer are
 skipped. Importing the same file again skips respondents already
 imported. The survey file is copied to \verb{originals/}.
 }

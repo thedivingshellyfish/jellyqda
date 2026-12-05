@@ -25,6 +25,11 @@ function jqSetPanel(id, collapsed) {
   var p = document.getElementById(id);
   if (!p) return;
   p.classList.toggle('collapsed', collapsed);
+  // Shiny does not render an output while it is hidden (a panel collapsed at
+  // the start: code matrix, summary grid, all codings) and only learns of a
+  // change in visibility from a "shown" / "hidden" event -- without it the
+  // opened panel stayed empty.
+  $(p).trigger(p.classList.contains('collapsed') ? 'hidden' : 'shown');
   jqSyncTogglers();
   if (window.jellyqdaSaveLayout) window.jellyqdaSaveLayout();   // also redraws the height handles
 }

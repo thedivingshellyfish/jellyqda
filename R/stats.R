@@ -11,9 +11,10 @@
 #'   * `overall`: one row -- number of sources, codes, codings, memos, events,
 #'     total characters, coded characters (union of coding intervals) and
 #'     `pct_coded`
-#'   * `per_code`: one row per code -- `n_codings`, coded `chars` (union of
-#'     the code's coding intervals per document: overlapping codings of the
-#'     same code count once, as in `per_source`)
+#'   * `per_code`: one row per code -- `n_codings` (the code's own codings,
+#'     without its subcodes, as in [qda_codes()] and [qda_matrix()]), coded
+#'     `chars` (union of the code's coding intervals per document:
+#'     overlapping codings of the same code count once, as in `per_source`)
 #'   * `per_source`: one row per source -- `chars`, `coded_chars`, `pct_coded`
 #' @export
 #' @examples
@@ -71,6 +72,11 @@ qda_stats <- function() {
 #' label under different parents (e.g. `Career path / Positive` and
 #' `Team / Positive`) get separate rows.
 #'
+#' @param subcodes Logical. `FALSE` (default): every code counts only its own
+#'   codings (as the summary grid and [qda_codes()]`$n_codings`). `TRUE`: a
+#'   code also counts the codings of all its subcodes -- the numbers of the
+#'   code matrix in the app (rows marked with a sigma there).
+#'
 #' @return A tibble: `code` (the code path, e.g. `"Career path / SME"`, as in
 #'   [qda_cooccurrence()]) plus one column per source with the counts. One row
 #'   per code in the order of [qda_codes()], also for codes without codings.
@@ -82,8 +88,9 @@ qda_stats <- function() {
 #' qda_code(1, "Motivation", segment = 2)
 #' qda_code(2, "Motivation", segment = 1)
 #' qda_matrix()
+#' qda_matrix(subcodes = TRUE)
 #' qda_close()
-qda_matrix <- function() {
+qda_matrix <- function(subcodes = FALSE) {
   con <- qda_con()
   cod <- DBI::dbGetQuery(con, "SELECT code_id, source_id FROM codings")
   codes <- qda_codes()
@@ -91,6 +98,17 @@ qda_matrix <- function() {
   # count by id: labels repeat under different parents (idx_codes_label_parent
   # in R/schema.R only makes them unique per parent)
   m <- table(factor(cod$code_id, levels = codes$id), factor(cod$source_id, levels = sources$id))
+  m <- matrix(as.integer(m), nrow = nrow(codes), ncol = nrow(sources),
+              dimnames = list(as.character(codes$id), NULL))
+  if (isTRUE(subcodes) && nrow(codes)) {
+    # as the code matrix of the app (R/app_server_tables.R): a code counts
+    # the codings of all its subcodes too
+    own <- m
+    for (i in seq_len(nrow(codes))) {
+      ids <- as.character(.code_descendants(codes, codes$id[i]))
+      m[i, ] <- colSums(own[ids, , drop = FALSE])
+    }
+  }
   out <- tibble::tibble(code = as.character(codes$path))
   for (j in seq_len(nrow(sources))) out[[sources$name[j]]] <- as.integer(m[, j])
   out

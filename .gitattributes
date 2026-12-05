@@ -43,6 +43,8 @@ inst/extdata/*.txt  text eol=lf
 inst/extdata/*.md   text eol=lf
 inst/extdata/interview_latin1.txt -text -diff
 demo/*.txt          text eol=lf
+# survey test exports: CRLF, Windows-1252 and BOM are what is tested
+tests/testthat/fixtures/surveys/* -text -diff
 
 # ---------------------------------------------------------------
 # Binarydata
@@ -55,6 +57,8 @@ demo/*.txt          text eol=lf
 *.pdf      binary
 *.docx     binary
 *.xlsx     binary
+*.xls      binary
+*.ods      binary
 *.rds      binary
 *.rda      binary
 *.RData    binary

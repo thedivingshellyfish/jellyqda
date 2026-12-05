@@ -153,7 +153,7 @@ website and the [wiki](https://github.com/thedivingshellyfish/jellyqda/blob/main
 | **Coding** | Mark text, the coding bar appears; **Ctrl+1…9**, then **1…9** for a subcode; re-code, comment, anchor example | [Coding](https://github.com/thedivingshellyfish/jellyqda/blob/main/docs/wiki/Coding.md) |
 | **Overlaps** | Passages with several codings are grey with a number; hover to see them all | [Coding](https://github.com/thedivingshellyfish/jellyqda/blob/main/docs/wiki/Coding.md) |
 | **Segments** | By paragraph or speaker turn; split and merge with a click | [Segments](https://github.com/thedivingshellyfish/jellyqda/blob/main/docs/wiki/Segments.md) |
-| **Memos & summary grid** | Four kinds of memos; one summary per code and document | [Memos](https://github.com/thedivingshellyfish/jellyqda/blob/main/docs/wiki/Memos.md) |
+| **Memos & summary grid** | Four kinds of memos; one thematic summary per code and document (Kuckartz) | [Memos](https://github.com/thedivingshellyfish/jellyqda/blob/main/docs/wiki/Memos.md) |
 | **Analysis** | Coding guideline, in vivo, merging codes, auto-coding, queries, case comparison, word frequencies, keyword in context, Mayring | [Analysis](https://github.com/thedivingshellyfish/jellyqda/blob/main/docs/wiki/Analysis.md) |
 | **Cases & team work** | Cases across documents, merging the projects of a team | [Cases](https://github.com/thedivingshellyfish/jellyqda/blob/main/docs/wiki/Cases.md) · [Team work](https://github.com/thedivingshellyfish/jellyqda/blob/main/docs/wiki/Team-work.md) |
 | **Intercoder agreement** | Blind copy for a second coder; kappa, alpha, disagreements with *Show* and *Take over* | [Intercoder](https://github.com/thedivingshellyfish/jellyqda/blob/main/docs/wiki/Intercoder-agreement.md) |
@@ -391,7 +391,7 @@ GitHub shows a ready-made reference under "Cite this repository" (from
 [CITATION.cff](https://github.com/thedivingshellyfish/jellyqda/blob/main/CITATION.cff)).
 
 > Pröhl, S. (2026). *jellyqda: RStudio-Native, Fully Offline Coding of Interview
-> Transcripts* (Version 0.10.0) [R package]. Zenodo.
+> Transcripts* (Version 0.11.0) [R package]. Zenodo.
 > https://doi.org/10.5281/zenodo.24657122
 
 Working with the development version? Then give the version that

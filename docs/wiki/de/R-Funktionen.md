@@ -83,7 +83,7 @@ jeder Funktion: `?qda_code` usw. Eine kommentierte Vorlage liegt in
 | `qda_intercoder(other, unit, level)` | Intercoder-Übereinstimmung: Prozent, Cohens Kappa, Brennan & Prediger, Krippendorffs Alpha |
 | `qda_intercoder_diff(other)` | Einheiten, bei denen die beiden abweichen |
 | `qda_intercoder_adopt(other, source, start, end, code)` | Konsens: Coding der anderen Person übernehmen |
-| `qda_segments(code)` | alle Stellen eines Codes |
+| `qda_segments(code)` | alle codierten Stellen (Codings) eines Codes; trotz des Namens nicht die Segmente, die liefert `qda_source_segments()` |
 
 ## Memos
 
@@ -100,7 +100,7 @@ jeder Funktion: `?qda_code` usw. Eine kommentierte Vorlage liegt in
 |---|---|
 | `qda_stats()` | Fortschritt gesamt und je Dokument |
 | `qda_matrix()` | Codes × Dokumente |
-| `qda_summary_set()` / `qda_summaries()` | Summary Grid |
+| `qda_summary_set()` / `qda_summaries()` | Summary-Grid |
 | `qda_export(what, path)` | `"segments"`, `"codings"`, `"codebook"`, `"audit"`, `"report"`, `"all"` |
 | `qda_backup(path, keep = 10)` | ZIP-Backup |
 | `qda_undo()` / `qda_redo()` / `qda_history()` | Rückgängig / Wiederholen |

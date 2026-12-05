@@ -2,12 +2,20 @@
 # One summary text per (code, source); UNIQUE constraint in schema.R.
 
 # Summary grid (V2) ------------------------------------------------------------
-# One editable summary text per (code, source) cell -- the "Summary Grid" of
+# One editable summary text per (code, source) cell -- the "Summary-Grid" of
 # the concept (section 6, V2). Stored in the `summaries` table, audited.
 
-#' Set the summary text for a code x source cell (Summary Grid)
+#' Set the summary text for a code x source cell (summary grid)
 #'
 #' Creates or overwrites the summary of one cell. Empty text clears the cell.
+#'
+#' The summary grid holds one **thematic summary per code and document**
+#' (Kuckartz): what this person says about this topic, in your words. It is
+#' not the summary after Mayring, which belongs to a single coding
+#' (paraphrase and generalisation, see [qda_coding_set_summary()]). In the app a
+#' cell shows a pencil once its summary is written and, small and grey, the
+#' number of the code's own codings in the document (without its subcodes,
+#' as `qda_matrix()`); the code matrix is the place for counting.
 #'
 #' @param code Code id or unique label.
 #' @param source Source id or unique name.
@@ -40,7 +48,7 @@ qda_summary_set <- function(code, source, text_) {
   log_event("summary_set", list(code_id = cod$id, source_id = src$id,
                                 text = as.character(text_)),
             changes = list(.chg("summaries", before, .snap("summaries", sum_id()))),
-            desc = sprintf(.t("Summary ge\u00e4ndert: '%s' x %s"), cod$label, src$name))
+            desc = sprintf(.t("Zusammenfassung ge\u00e4ndert (Summary-Grid): '%s' \u00d7 %s"), cod$label, src$name))
   invisible(tibble::tibble(code_id = cod$id, source_id = src$id,
                            text_ = as.character(text_), updated_at = .now()))
 }

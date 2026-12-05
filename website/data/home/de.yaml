@@ -143,8 +143,8 @@ overview:
       button: Code-Matrix
       img: 29-fallvergleich.png
       title: Code-Matrix und Fallvergleich
-      text: Codes gegen Dokumente, Werte einer Dokumentvariable, Fälle oder Fallvariablen. Dazu das Summary
-        Grid mit einer thematischen Zusammenfassung je Code und Dokument.
+      text: Codes gegen Dokumente, Werte einer Dokumentvariable, Fälle oder Fallvariablen. Dazu das
+        Summary-Grid mit einer thematischen Zusammenfassung je Code und Dokument (Kuckartz).
       wiki: /wiki/de/Auswerten-und-Export.html
     - id: cases
       button: Fälle

@@ -23,18 +23,31 @@ Umgebung; ein Klick springt hin.
 ## Code-Matrix
 
 Wie oft kommt welcher Code in welchem Dokument vor? Je kräftiger das Blau,
-desto häufiger. Ein **Klick auf eine Zelle** öffnet das Dokument und zeigt
-die Codings dieses Codes.
+desto häufiger. Codes mit Subcodes zeigen die Summe mit Subcodes (Σ); fährst du
+über eine Zelle eines solchen Codes, stehen dort beide Zahlen, „eigene 2 · mit
+Subcodes 7“, wie im Codesystem. Ein **Klick auf eine Zelle** öffnet das
+Dokument und zeigt die Codings dieses Codes. Mit **Spalten** wird die Matrix
+zum [Fallvergleich](Analysieren.md#fallvergleich). In R liefert
+`qda_matrix(subcodes = TRUE)` die Zahlen dieser Matrix, `qda_matrix()` die
+Codings jedes Codes für sich.
 
-<img src="../../screenshots/de/15-code-matrix.png" alt="Code-Matrix" width="298">
+<img src="../../screenshots/de/15-code-matrix.png" alt="Code-Matrix" width="640">
 
-## Summary Grid
+## Summary-Grid
 
-Für die fallbezogene Zusammenfassung: Ein **Klick auf eine Zelle**
-(Code × Dokument) zeigt die zugehörigen Textstellen und ein Feld für deine
-Zusammenfassung. **Summary speichern**. Zellen mit Zusammenfassung sind gelb hinterlegt.
+Eine **thematische Zusammenfassung je Code und Dokument** (Kuckartz): Was sagt
+diese Person zu diesem Thema? Ein **Klick auf eine Zelle** (Code × Dokument)
+zeigt die codierten Stellen und ein Feld für deine Zusammenfassung;
+**Zusammenfassung speichern**. Eine Zelle mit Zusammenfassung ist gelb
+hinterlegt und trägt ein ✎; beim Darüberfahren steht der Anfang des Textes da.
+Die kleine graue Zahl ist die Zahl der eigenen Codings des Codes im Dokument
+(ohne Subcodes); zum Zählen ist die Code-Matrix da.
 
-<img src="../../screenshots/de/16-summary-grid.png" alt="Summary Grid" width="298">
+Das Summary-Grid ist nicht die Zusammenfassung nach Mayring: Die gehört zu
+einem einzelnen Coding (Paraphrase und Generalisierung, in den Details des
+Codings und unter **Analyse → Zusammenfassung (Mayring)**).
+
+<img src="../../screenshots/de/16-summary-grid.png" alt="Summary-Grid" width="640">
 
 ## Export
 
@@ -131,7 +144,7 @@ mit echten Dateien getestet – Rückmeldungen sind sehr willkommen.
 
 | Enthalten | Nicht enthalten (im Format nicht vorgesehen) |
 |---|---|
-| Dokumente (Text), Codesystem mit Farben, Kodierleitfaden (in der Code-Beschreibung), Codings mit Kommentar und Mayring-Feldern, alle Memos, Dokument-Variablen | Segmente, Summary Grid, Audit-Trail |
+| Dokumente (Text), Codesystem mit Farben, Kodierleitfaden (in der Code-Beschreibung), Codings mit Kommentar und Mayring-Feldern, alle Memos, Dokument-Variablen | Segmente, Summary-Grid, Audit-Trail |
 
 **Memos im Beschreibungsfeld:** Dokument-, Code- und Projekt-Memos werden
 doppelt geschrieben – als Notiz, die mit dem Dokument, dem Code oder dem

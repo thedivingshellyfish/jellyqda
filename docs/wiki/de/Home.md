@@ -27,7 +27,7 @@ erklärt alle Funktionen Schritt für Schritt mit Screenshots.
 | [Grafiken](Grafiken.md) | Code-Überschneidungen (Heatmap), Code-Netzwerk, Dokument-Portraits |
 | [Fälle](Faelle.md) | Fälle unabhängig von Dokumenten: mehrere Interviews je Person, die Teilnehmenden eines Gruppeninterviews, Fallvariablen, Fälle vergleichen |
 | [Teamarbeit](Teamarbeit.md) | das Kodieren im Team aufteilen und die Kopien wieder zu einem Projekt zusammenführen |
-| [Auswerten & Export](Auswerten-und-Export.md) | Codings je Code, Suche, Code-Matrix, Summary Grid, Export, HTML-Bericht |
+| [Auswerten & Export](Auswerten-und-Export.md) | Codings je Code, Suche, Code-Matrix, Summary-Grid, Export, HTML-Bericht |
 | [Rückgängig & Datensicherheit](Rueckgaengig-und-Datensicherheit.md) | Strg+Z/Strg+Y, Protokoll, Backups, Datenschutz |
 
 ## Nachschlagen
