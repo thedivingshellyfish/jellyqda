@@ -12,4 +12,4 @@ country: { en: Germany, de: Deutschland }
 cite:                                            # APA citation ({{< cite >}}); update version with each release
   author: Pröhl, S.
   year: 2026
-  version: 0.10.0
+  version: 0.11.0

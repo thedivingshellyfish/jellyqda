@@ -391,7 +391,7 @@ GitHub shows a ready-made reference under "Cite this repository" (from
 [CITATION.cff](https://github.com/thedivingshellyfish/jellyqda/blob/main/CITATION.cff)).
 
 > Pröhl, S. (2026). *jellyqda: RStudio-Native, Fully Offline Coding of Interview
-> Transcripts* (Version 0.10.0) [R package]. Zenodo.
+> Transcripts* (Version 0.11.0) [R package]. Zenodo.
 > https://doi.org/10.5281/zenodo.24657122
 
 Working with the development version? Then give the version that

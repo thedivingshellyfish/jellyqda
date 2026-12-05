@@ -21,6 +21,10 @@
 
 ## Patch day 4 December 2026 (0.11.0.9003)
 
+  * **Version 0.11.0 everywhere after the release:** the citation in the
+    README (EN/DE) and on the website (and its JSON-LD) said 0.10.0, the
+    0.11.0 entry in NEWS still "not yet released". CONTRIBUTING.md
+    "Releasing" now lists these places.
   * **App: the page fits the window again.** Collapsing or moving a panel
     saved the width of all columns, the middle one included, in pixels. At
     the next start the page kept that width: in a narrower window it was cut
@@ -265,9 +269,9 @@ fixes concern rounding: what is shown, how it is rated and coloured.
 
 # jellyqda 0.11.0
 
-Submitted to CRAN on 30 November 2026, under review: not yet released on
-GitHub or Zenodo (the latest release is 0.10.0). Once accepted, this is the
-first release on CRAN.
+Released on 4 December 2026 on GitHub and Zenodo
+(doi:10.5281/zenodo.24848329). Submitted to CRAN on 30 November 2026, under
+review; once accepted, this is the first release on CRAN.
 
 ## REFI-QDA
 
