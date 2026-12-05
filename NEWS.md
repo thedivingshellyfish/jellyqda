@@ -21,6 +21,15 @@
 
 ## Patch day 4 December 2026 (0.11.0.9003)
 
+  * **Every action of the app checked** (audit B4): the new
+    `dev/ui-map/ui_actions.py` lists every action of the app with its R
+    function, whether it changes the project and whether it can be undone.
+    Result: 102 actions, 43 change the project, 40 of them can be undone;
+    the other 3 are explained (save, undo/redo, merge with backup first).
+    Every one has a `qda_*()` function. The code-map workflow now runs the
+    check, so a new action without undo is noticed. The wiki ("Importing
+    documents", EN/DE) now also says what **Switch off** does in the
+    pseudonymisation dialog.
   * **"Segment" means one thing** (audit B1). A segment is a unit of a
     document (paragraph, speaker turn); a passage with a code is a coding.
     The code tree tooltip said "click: show segments" and the help listed

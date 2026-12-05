@@ -106,7 +106,9 @@ ersetzt).
 Klick **Übernehmen**: Solange der grüne Hinweis *Pseudonymisierung aktiv* zu
 sehen ist, ersetzen **Importieren** (und der Fragebogen-Import) die Namen im
 Text **und im Dokumentnamen**. Optionen: nur ganze Wörter (Standard: „Ina“
-trifft nicht „Martina“), Groß-/Kleinschreibung ignorieren.
+trifft nicht „Martina“), Groß-/Kleinschreibung ignorieren. **Ausschalten** (im
+selben Dialog) beendet sie: Die nächsten Importe behalten die Namen. Schon
+importierte Dokumente bleiben pseudonymisiert.
 
 Was jellyqda **nicht** aufbewahrt: die Zuordnungsliste (nur für diese
 App-Sitzung), die Originaldateien (sie werden nicht nach `originals/`

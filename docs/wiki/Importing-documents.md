@@ -103,7 +103,9 @@ name, e.g. "Schmidt" in "Anna Schmidt"; longer names are replaced first).
 Click **Apply**: as long as the green note *Pseudonymisation on* is shown,
 **Import** (and the survey import) replace the names in the text **and in the
 document name**. Options: whole words only (default: "Ina" does not hit
-"Martina"), ignore upper/lower case.
+"Martina"), ignore upper/lower case. **Switch off** (in the same dialog) ends
+it: the next imports keep the names. Documents already imported stay
+pseudonymised.
 
 What jellyqda does **not** keep: the key list (only for this app session),
 the original files (they are not copied to `originals/`) and the original
