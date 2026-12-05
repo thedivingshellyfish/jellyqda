@@ -97,7 +97,7 @@
           shiny::tags$button(class = "symbtn", `data-toggle` = "panel-memos", title = .t("Memos ein-/ausklappen"), fa("note-sticky")),
           shiny::tags$button(class = "symbtn", `data-toggle` = "panel-summary", title = .t("Summary-Grid ein-/ausklappen"), fa("table-list"))),
         shiny::span(class = "symsep"),
-        # web extras (since 0.10.1): assistant + converter on the project
+        # web extras (since 0.11.0): assistant + converter on the project
         # website, open in a new browser tab (plain links, R/app_helpers.R)
         shiny::span(class = "symgroup",
           .jq_weblink("assistant", lang),
@@ -189,7 +189,7 @@ shiny::div(class = "panelhead", draggable = "true", fa("tags"), shiny::span(clas
       shiny::div(class = "colhandle", `data-a` = "0", `data-b` = "2"),
       # center: document browser (top); below it, collapsed at first: retrieved
       # segments ("All Codings"), summary grid, code matrix. Default layout since
-      # 0.10.1; a layout the user arranged is kept (js/11-page-load.js)
+      # 0.11.0; a layout the user arranged is kept (js/11-page-load.js)
       shiny::div(class = "pane center", `data-pane` = "center",
         shiny::div(class = "panel browser", id = "panel-browser",
           shiny::div(class = "panelhead", draggable = "true", fa("file-lines"), shiny::span(class = "hlabel", shiny::textOutput("doc_title", inline = TRUE)),

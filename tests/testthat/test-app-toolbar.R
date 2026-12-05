@@ -1,4 +1,4 @@
-# Toolbar of qda_app() (since 0.10.1): links to the web extras (assistant,
+# Toolbar of qda_app() (since 0.11.0): links to the web extras (assistant,
 # converter) and the dark mode button with the diving jellyfish.
 
 test_that("toolbar links to assistant and converter: new tab, no referrer, page language", {

@@ -52,6 +52,8 @@ Browser.
 > 0.11.0 ist das neueste Release vom 04.12.2026: auf GitHub veröffentlicht und seit dem 30. November 2026 bei CRAN zur Prüfung.
 > Die Entwicklungsversion 0.11.0.900x von main installierst du über r-universe oder das Installationsskript. Sie enthält alle Korrekturen seit 0.11.0;
 > Nach der Annahme bei CRAN erscheinen diese Korrekturen als 0.11.1 auf GitHub und CRAN als neues Release. r-universe liefert weiterhin die neueste Entwicklungsversion von main.
+>
+> ⚠️ **Bekannter Fehler in 0.11.0:** Code-Matrix, Summary-Grid und „Alle Codings“ bleiben beim Öffnen leer. Panel öffnen, dann die Seite neu laden (im Browser „Neu laden“, in RStudio der Aktualisieren-Knopf des Viewers): Das Panel bleibt offen und wird gefüllt. Behoben in der Entwicklungsversion und in 0.11.1.
 
 **Ausführliche Anleitung mit Screenshots zu allen Funktionen:**
 [📖 Wiki online](https://thedivingshellyfish.github.io/jellyqda/wiki/de/) · [im Repository](docs/wiki/de/Home.md) (Ordner `docs/wiki/de/`)

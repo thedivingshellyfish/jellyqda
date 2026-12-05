@@ -64,6 +64,14 @@ still goes wrong: save the file as **UTF-8** in an editor and import it again
 **Ctrl+Z** or `qda_undo()`, even after a restart. If necessary, unzip a
 backup from `jellyqda-backups/`.
 
+### Code matrix, summary grid or "All Codings" stay empty (0.11.0)
+
+A bug in version 0.11.0: these panels start collapsed and stay empty when
+opened. Open the panel, then reload the page (browser reload, in RStudio
+the refresh button of the viewer); the panel stays open and is filled.
+Fixed in the development version and in 0.11.1: `packageVersion("jellyqda")`
+shows which one you have.
+
 ### The layout is messed up
 
 At the top **Export ▾ → Reset layout**.

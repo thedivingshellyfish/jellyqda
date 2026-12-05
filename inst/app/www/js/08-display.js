@@ -8,7 +8,7 @@
    -------------------------------------------------------------------------- */
 
 // ---- Collapse / expand panels ----------------------------------------------
-// Three ways (since 0.10.1): the toolbar buttons, the chevron in the panel
+// Three ways (since 0.11.0): the toolbar buttons, the chevron in the panel
 // header (also with Enter / Space) and a click anywhere on the header itself.
 // Buttons inside a header ("+ Code", A- / A+) keep their own function, and
 // dragging the header still moves the panel (a drag fires no click).
@@ -65,7 +65,7 @@ $(document).on('click', '[data-dark]', function(e) {
   jqDiveLabel();
 });
 
-// The dark mode button is a little jellyfish (since 0.10.1, same as in
+// The dark mode button is a little jellyfish (since 0.11.0, same as in
 // jellyqda drift & play): it dives in dark mode and surfaces in light mode.
 // The animation is pure CSS (css/05-toolbar.css, css/07-dark-mode.css);
 // here only the tooltip, the screen reader label and aria-pressed follow

@@ -41,19 +41,19 @@
     "Show/hide memos",
   "Summary-Grid ein-/ausklappen",
     "Show/hide summary grid",
-  # panels: header click / chevron, height handles (since 0.10.1, js/08 + js/11)
+  # panels: header click / chevron, height handles (since 0.11.0, js/08 + js/11)
   "Ein-/ausklappen",
     "Collapse / expand",
   "Klicken: ein-/ausklappen \u00b7 Ziehen: in eine andere Spalte verschieben",
     "Click: collapse / expand \u00b7 Drag: move to another column",
   "Ziehen oder Pfeiltasten: H\u00f6he \u00e4ndern \u00b7 Doppelklick: gleich hoch",
     "Drag or arrow keys: change the height \u00b7 Double click: equal heights",
-  # dark mode button = diving jellyfish (since 0.10.1); titles set by js/08-display.js
+  # dark mode button = diving jellyfish (since 0.11.0); titles set by js/08-display.js
   "Abtauchen: Dark Mode einschalten",
     "Dive: switch dark mode on",
   "Auftauchen: Dark Mode ausschalten",
     "Surface: switch dark mode off",
-  # toolbar links to the web extras (since 0.10.1, R/app_helpers.R)
+  # toolbar links to the web extras (since 0.11.0, R/app_helpers.R)
   "Assistenz: Analyse planen (Webseite, \u00f6ffnet im Browser)",
     "Assistant: plan your analysis (website, opens in your browser)",
   "Converter: Projekt aus anderer QDA-Software (.qdpx) \u00fcbernehmen (Webseite, \u00f6ffnet im Browser)",
