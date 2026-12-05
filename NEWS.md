@@ -21,6 +21,13 @@
 
 ## Patch day 4 December 2026 (0.11.0.9003)
 
+  * **App: code matrix, summary grid and "All Codings" stayed empty when
+    opened.** Since 0.10.1 these panels start collapsed. Shiny does not
+    compute an output while it is hidden and learns that it is visible
+    again only from a "shown" event; collapsing and opening a panel only
+    changed a CSS class, so an opened panel stayed empty (until the window
+    was reloaded with the panel open). Opening and closing a panel now
+    tells Shiny (`js/08-display.js`). Also in the demo, once it is rebuilt.
   * **Survey import: tested with exports of five tools.** Fictional
     exports of one survey ("Studium und Stress") from SoSci Survey,
     LimeSurvey, Qualtrics, Google Forms and Excel, as CSV, TSV, `.xlsx` and
