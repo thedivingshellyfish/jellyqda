@@ -4,6 +4,8 @@
 
 > 🤖 **Mit KI-Unterstützung entwickelt** (Claude, Mistral Vibe) – wie und warum: [Wie jellyqda entstanden ist](#wie-jellyqda-entstanden-ist)
 
+> Künftig werden höchstens einmal im Monat neue Versionen veröffentlicht, Fehlerbehebungen werden jedoch direkt in die aktuelle Entwicklungsversion 900x integriert.
+
 > Kontakt: jellyqda {@} systemli.org · Fragen & Ideen: [Discussions](https://github.com/thedivingshellyfish/jellyqda/discussions) · 🪼 [Tauch mit ein](https://thedivingshellyfish.github.io/jellyqda/de/mitmachen/) – alle Wege mitzumachen, mit oder ohne Code
 
 - **Demo:** [thedivingshellyfish.github.io/jellyqda-demo](https://thedivingshellyfish.github.io/jellyqda-demo/?lang=de) (fiktive Beispieldaten; läuft komplett im Browser, der erste Start dauert ein, zwei Minuten)
