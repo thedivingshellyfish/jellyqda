@@ -4,6 +4,8 @@
 
 > 🤖 **Developed with AI assistance** (Claude, Mistral Vibe) – how and why: [How jellyqda came about](#how-jellyqda-came-about)
 
+> New releases will be issued at most once a month going forward, but bug fixes will be applied directly to the current development version, 900x.
+
 > Contact: jellyqda {@} systemli.org · Questions & ideas: [Discussions](https://github.com/thedivingshellyfish/jellyqda/discussions) · 🪼 [Join the bloom](https://thedivingshellyfish.github.io/jellyqda/join/) – all ways to help, with or without code
 
 - **Demo:** [thedivingshellyfish.github.io/jellyqda-demo](https://thedivingshellyfish.github.io/jellyqda-demo/?lang=en) (fictitious sample data; runs completely in your browser, the first start takes a minute or two)
