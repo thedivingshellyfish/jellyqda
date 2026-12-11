@@ -110,10 +110,6 @@ qda_code_merge <- function(from, into) {
   sum_ids <- DBI::dbGetQuery(con, sprintf("SELECT id FROM summaries WHERE code_id IN (%s)", in_all))$id
   before <- list(codes = .snap("codes", code_ids), codings = .snap("codings", snap_cod),
                  memos = .snap("memos", memo_ids), summaries = .snap("summaries", sum_ids))
-  join_txt <- function(x, y) {
-    x <- if (is.na(x)) "" else x; y <- if (is.na(y)) "" else y
-    if (!nzchar(x)) y else if (!nzchar(y) || identical(x, y)) x else paste(x, y, sep = "\n")
-  }
   merge_rec <- function(fid, tid) {
     f <- DBI::dbGetQuery(con, "SELECT * FROM codes WHERE id = ?", params = list(fid))
     t <- DBI::dbGetQuery(con, "SELECT * FROM codes WHERE id = ?", params = list(tid))
@@ -121,16 +117,20 @@ qda_code_merge <- function(from, into) {
     # the texts of the twin and delete it -- otherwise the passage would be
     # counted twice (stress test ST-2)
     tw <- DBI::dbGetQuery(con, "
-      SELECT f.id AS fid, t.id AS tid, f.memo AS fm, t.memo AS tm, f.paraphrase AS fp,
-             t.paraphrase AS tp, f.generalization AS fg, t.generalization AS tg
+      SELECT f.id AS fid, t.id AS tid, f.memo AS fm, f.paraphrase AS fp, f.generalization AS fg
       FROM codings f JOIN codings t
         ON t.source_id = f.source_id AND t.start = f.start AND t.end = f.end AND t.code_id = ?
       WHERE f.code_id = ?", params = list(tid, fid))
     tw <- tw[!duplicated(tw$fid), , drop = FALSE]
     for (i in seq_len(nrow(tw))) {
+      # read the twin's texts fresh: in projects from before 0.11.0.9003 two
+      # codings of `fid` can share one twin, and the second must append to
+      # what the first wrote (audit A-7)
+      cur <- DBI::dbGetQuery(con, "SELECT memo, paraphrase, generalization FROM codings WHERE id = ?",
+                             params = list(tw$tid[i]))
       DBI::dbExecute(con, "UPDATE codings SET memo = ?, paraphrase = ?, generalization = ? WHERE id = ?",
-                     params = list(join_txt(tw$tm[i], tw$fm[i]), join_txt(tw$tp[i], tw$fp[i]),
-                                   join_txt(tw$tg[i], tw$fg[i]), tw$tid[i]))
+                     params = list(.join_txt(cur$memo, tw$fm[i]), .join_txt(cur$paraphrase, tw$fp[i]),
+                                   .join_txt(cur$generalization, tw$fg[i]), tw$tid[i]))
       DBI::dbExecute(con, "DELETE FROM codings WHERE id = ?", params = list(tw$fid[i]))
     }
     DBI::dbExecute(con, "UPDATE codings SET code_id = ? WHERE code_id = ?", params = list(tid, fid))
@@ -141,15 +141,15 @@ qda_code_merge <- function(from, into) {
                             params = list(tid, sf$source_id[i]))
       if (nrow(st)) {
         DBI::dbExecute(con, "UPDATE summaries SET text_ = ? WHERE id = ?",
-                       params = list(join_txt(st$text_[1], sf$text_[i]), st$id[1]))
+                       params = list(.join_txt(st$text_[1], sf$text_[i]), st$id[1]))
         DBI::dbExecute(con, "DELETE FROM summaries WHERE id = ?", params = list(sf$id[i]))
       } else {
         DBI::dbExecute(con, "UPDATE summaries SET code_id = ? WHERE id = ?", params = list(tid, sf$id[i]))
       }
     }
     DBI::dbExecute(con, "UPDATE codes SET description = ?, anchor = ?, coding_rule = ? WHERE id = ?",
-                   params = list(join_txt(t$description, f$description), join_txt(t$anchor, f$anchor),
-                                 join_txt(t$coding_rule, f$coding_rule), tid))
+                   params = list(.join_txt(t$description, f$description), .join_txt(t$anchor, f$anchor),
+                                 .join_txt(t$coding_rule, f$coding_rule), tid))
     kids <- DBI::dbGetQuery(con, "SELECT id, label FROM codes WHERE parent_id = ?", params = list(fid))
     for (k in seq_len(nrow(kids))) {
       clash <- DBI::dbGetQuery(con, "SELECT id FROM codes WHERE parent_id = ? AND label = ?",

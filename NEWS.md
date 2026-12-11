@@ -1,5 +1,21 @@
 # jellyqda (development version)
 
+## Fixes from the audit of 11 December 2026
+
+  * **Merging codes could lose memos in older projects** (A-7). In a
+    project from before 0.11.0.9003 one code can have two codings of the
+    same passage. If the other code also had this passage,
+    `qda_code_merge()` kept only the memo, paraphrase and generalisation of
+    the last of these duplicates; the others were lost (Ctrl+Z brought them
+    back). Now all are appended. Texts that are already there are not
+    repeated.
+  * **`qda_code(memo = )` on a passage that already has the code** dropped
+    the memo silently ("nothing added") (A-9). The existing coding still
+    stays as it is, but the message now says that the memo was not saved
+    and how to add it (`qda_coding_set_memo()`).
+  * The audit trail entry of an intercoder check wrote "Kappa = 0.21" also
+    in German; now "0,21" as in the app and the report (A-8).
+
 ## Stress test 5 December 2026 (0.11.0.9004)
 
 A robustness stress test (thousands of random action sequences with

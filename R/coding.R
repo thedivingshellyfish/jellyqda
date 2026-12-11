@@ -23,7 +23,9 @@
 #' @param segment Segment number (see [qda_view()]). Mutually exclusive with
 #'   `start`/`end`.
 #' @param start,end 1-based inclusive character offsets into the frozen text.
-#' @param memo Optional memo attached to this coding.
+#' @param memo Optional memo attached to this coding. If the passage already
+#'   has this code, nothing is added and the memo is not saved (the message
+#'   says so); use [qda_coding_set_memo()] for that coding.
 #' @return Invisibly, a one-row tibble describing the new coding (or the
 #'   existing one, with attribute `existing = TRUE`).
 #' @export
@@ -71,8 +73,13 @@ qda_code <- function(source, code, segment = NULL, start = NULL, end = NULL, mem
     WHERE source_id = ? AND code_id = ? AND start = ? AND end = ?
     ORDER BY id LIMIT 1", params = list(src$id, cod$id, start, end))
   if (nrow(have) > 0) {
-    message(sprintf("'%s' already has code '%s' at %d-%d (coding %d); nothing added.",
-                    src$name, cod$label, start, end, have$id))
+    # the existing coding stays as it is; a memo given here is not saved,
+    # and the message says so instead of dropping it silently (audit A-9)
+    old_memo <- if (is.na(have$memo)) "" else have$memo
+    lost <- nzchar(trimws(as.character(memo))) && !identical(.join_txt(old_memo, as.character(memo)), old_memo)
+    message(sprintf("'%s' already has code '%s' at %d-%d (coding %d); nothing added.%s",
+                    src$name, cod$label, start, end, have$id,
+                    if (lost) sprintf(" The memo was not saved; to add it: qda_coding_set_memo(%d, ...).", have$id) else ""))
     out <- tibble::tibble(id = have$id, source_id = src$id, code_id = cod$id,
                           start = start, end = end, memo = have$memo)
     attr(out, "existing") <- TRUE
