@@ -197,3 +197,55 @@ test_that("ST-11: after Ctrl+Z the app forgets selections that point at removed 
     expect_equal(nrow(qda_memos()), 0)
   })
 })
+
+test_that("A-7: merging keeps the memos of all duplicate codings of an old project", {
+  new_project(); on.exit(qda_close())
+  qda_import(ext("interview_01.txt"))
+  qda_code_add("A"); qda_code_add("B")
+  qda_code(1, "A", segment = 2, memo = "Memo A")
+  qda_code(1, "B", segment = 2, memo = "Memo B1")
+  b <- qda_codings(); b <- b[b$code == "B", ]
+  # a duplicate as projects from before 0.11.0.9003 can contain it
+  DBI::dbExecute(qda_con(), "INSERT INTO codings (source_id, code_id, start, end, memo, paraphrase) VALUES (?, ?, ?, ?, ?, ?)",
+                 params = list(b$source_id, b$code_id, b$start, b$end, "Memo B2", "Para B2"))
+  qda_code_merge("B", "A")
+  cod <- qda_codings()
+  expect_equal(nrow(cod), 1)
+  expect_identical(cod$memo, "Memo A\nMemo B1\nMemo B2")
+  expect_identical(DBI::dbGetQuery(qda_con(), "SELECT paraphrase FROM codings")$paraphrase, "Para B2")
+  qda_undo()
+  expect_setequal(qda_codings()$memo, c("Memo A", "Memo B1", "Memo B2"))
+})
+
+test_that("A-7: identical memos of duplicates are not repeated", {
+  expect_identical(jellyqda:::.join_txt("x\ny", "y"), "x\ny")
+  expect_identical(jellyqda:::.join_txt(NA, "y"), "y")
+  expect_identical(jellyqda:::.join_txt("x", ""), "x")
+  expect_identical(jellyqda:::.join_txt("x", "z"), "x\nz")
+})
+
+test_that("A-8: the audit trail of the intercoder check uses the decimal comma in German", {
+  x <- ic_setup(); on.exit(qda_close(), add = TRUE)
+  code_seg("KMU", 2)
+  qda_close(); qda_open(x$pb); code_seg("KMU", 2); code_seg("KMU", 3); qda_close(); qda_open(x$pa)
+  old <- getOption("jellyqda.lang"); options(jellyqda.lang = "de"); on.exit(options(jellyqda.lang = old), add = TRUE)
+  qda_intercoder(x$pb)
+  ev <- DBI::dbGetQuery(qda_con(), "SELECT * FROM events ORDER BY id DESC LIMIT 1")
+  txt <- paste(unlist(ev), collapse = " ")
+  expect_match(txt, "Kappa = (-?[0-9]+,[0-9]{2}|–)")
+  expect_false(grepl("Kappa = -?[0-9]+\\.[0-9]", txt))
+})
+
+test_that("A-9: qda_code(memo =) on an already coded passage says that the memo was not saved", {
+  new_project(); on.exit(qda_close())
+  qda_import(ext("interview_01.txt")); qda_code_add("A")
+  id <- qda_code(1, "A", segment = 2, memo = "erstes")$id
+  n <- qda_history()$n_undo
+  expect_message(qda_code(1, "A", segment = 2, memo = "zweites"),
+                 sprintf("memo was not saved; to add it: qda_coding_set_memo\\(%d", id))
+  expect_identical(qda_codings()$memo, "erstes")            # the existing coding stays as it is
+  expect_equal(qda_history()$n_undo, n)
+  # no memo, or the same memo: no hint
+  expect_message(qda_code(1, "A", segment = 2), "nothing added\\.\\s*$")
+  expect_message(qda_code(1, "A", segment = 2, memo = "erstes"), "nothing added\\.\\s*$")
+})

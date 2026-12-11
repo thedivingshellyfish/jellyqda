@@ -127,8 +127,8 @@ qda_intercoder <- function(other, unit = c("segment", "document"), level = c("co
                          agreement = sx$agreement, kappa = sx$kappa,
                          alpha = sx$alpha, stringsAsFactors = FALSE),
       desc = sprintf(.t("Intercoder-\u00dcbereinstimmung mit %s: Kappa = %s, %s %% \u00fcbereinstimmend (%d Einheiten)"),
-                     basename(x$path_b), if (is.na(so$kappa)) "-" else formatC(sox$kappa, format = "f", digits = 2),
-                     if (is.na(so$agreement)) "-" else formatC(100 * sox$agreement, format = "f", digits = 1),
+                     basename(x$path_b), .ic_num(sox$kappa, 2),        # decimal comma in German (audit A-8)
+                     .ic_num(100 * sox$agreement, 1),
                      nrow(x$units)))))
   }
   res

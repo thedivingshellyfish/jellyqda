@@ -405,3 +405,13 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
 #' white space (a column named "" breaks tibbles; stress test ST-12).
 #' @noRd
 .no_value <- function(v) is.na(v) | !nzchar(trimws(as.character(v)))
+
+#' Join two texts (memo, paraphrase, ...) with a line break; NA counts as
+#' empty, and a text that is already one of the lines of `x` is not added
+#' again (two duplicate codings often carry the same memo).
+#' @noRd
+.join_txt <- function(x, y) {
+  x <- if (length(x) == 0 || is.na(x)) "" else x; y <- if (length(y) == 0 || is.na(y)) "" else y
+  if (!nzchar(y) || identical(x, y) || y %in% strsplit(x, "\n", fixed = TRUE)[[1]]) x
+  else if (!nzchar(x)) y else paste(x, y, sep = "\n")
+}
