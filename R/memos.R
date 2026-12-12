@@ -50,6 +50,7 @@
 qda_memo_add <- function(text_, source = NULL, start = NULL, end = NULL, code = NULL,
                          title = "", kind = NULL) {
   con <- qda_con()
+  .check_string(text_, "text_"); .check_string(title, "title")   # stress test ST-14
   if (is.null(kind)) {
     kind <- if (!is.null(start) || !is.null(end)) "passage"
             else if (!is.null(source)) "document"

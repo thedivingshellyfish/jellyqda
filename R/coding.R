@@ -41,6 +41,7 @@
 #' qda_close()
 qda_code <- function(source, code, segment = NULL, start = NULL, end = NULL, memo = "") {
   con <- qda_con()
+  .check_string(memo, "memo")   # stress test ST-14
   src <- .resolve_source(source)
   cod <- .resolve_code(code)
   if (!is.null(segment)) {
