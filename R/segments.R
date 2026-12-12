@@ -289,6 +289,7 @@ qda_segments_reset <- function(source) {
 qda_segment_split <- function(source, at) {
   src <- .resolve_source(source)
   segs <- .segments_for(src)
+  .check_number(at, "at")   # several positions or text stopped with an R error (ST-14)
   at <- as.integer(at)
   i <- which(segs$start <= at & segs$end >= at)
   if (length(i) == 0) stop(.t("An dieser Stelle liegt kein Segment."), call. = FALSE)

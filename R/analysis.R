@@ -221,6 +221,9 @@ qda_autocode <- function(pattern, code, scope = c("match", "segment"), source = 
                          ignore_case = TRUE, whole_word = FALSE, memo = "") {
   con <- qda_con()
   scope <- match.arg(scope)
+  # NA as pattern found nothing without a word, NA as memo stopped in SQLite (ST-14)
+  .check_string(pattern, "pattern"); .check_string(memo, "memo")
+  .check_one(ignore_case, "ignore_case"); .check_one(whole_word, "whole_word")
   pattern <- as.character(pattern)
   if (!nzchar(trimws(pattern))) stop("pattern must not be empty.", call. = FALSE)
   cod <- .resolve_code(code)

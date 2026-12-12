@@ -1,5 +1,15 @@
 # jellyqda (development version)
 
+## Stress test 11 December 2026
+
+  * **Functions that create things check their arguments too** (ST-14;
+    ST-7 had covered the functions that change things). `NA`, empty or
+    several values in `qda_memo_add()` (`text_`, `title`), `qda_code(memo
+    = )`, `qda_autocode()` (`pattern`, `memo`, `ignore_case`,
+    `whole_word`) and `qda_segment_split(at = )` stopped with internal R or
+    SQLite errors, or leaked a warning; `qda_autocode(NA, ...)` even
+    returned no matches without a word. Now each gives a clear message.
+
 ## Fixes from the audit of 11 December 2026
 
   * **Merging codes could lose memos in older projects** (A-7). In a

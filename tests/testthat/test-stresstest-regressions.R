@@ -249,3 +249,24 @@ test_that("A-9: qda_code(memo =) on an already coded passage says that the memo 
   expect_message(qda_code(1, "A", segment = 2), "nothing added\\.\\s*$")
   expect_message(qda_code(1, "A", segment = 2, memo = "erstes"), "nothing added\\.\\s*$")
 })
+
+test_that("ST-14: functions that create things check their arguments", {
+  new_project(); on.exit(qda_close())
+  qda_import(ext("interview_01.txt")); qda_code_add("A")
+  msg <- "must be a single value"
+  expect_error(qda_memo_add(NA), msg)
+  expect_error(qda_memo_add("x", title = NA), msg)
+  expect_error(qda_memo_add(c("a", "b")), msg)
+  expect_error(qda_memo_add(character(0)), msg)
+  expect_error(qda_code(1, "A", segment = 2, memo = NA), msg)
+  expect_error(qda_autocode("the", "A", memo = NA), msg)
+  expect_error(qda_autocode("the", "A", memo = c("a", "b")), msg)
+  expect_error(qda_autocode(NA, "A"), msg)                     # before: silently 0 matches
+  expect_error(qda_autocode("the", "A", ignore_case = NA), msg)
+  expect_error(qda_segment_split(1, c(5, 30)), msg)
+  expect_no_warning(expect_error(qda_segment_split(1, "x"), "must be a number"))
+  expect_equal(nrow(qda_codings()), 0); expect_equal(nrow(qda_memos()), 0)
+  # normal calls still work
+  expect_equal(nrow(qda_memo_add("ok", title = "")), 1)
+  expect_gt(nrow(qda_autocode("the", "A")), 0)
+})
