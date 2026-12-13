@@ -1,6 +1,9 @@
 # jellyqda (development version)
 
-## Stress test 13 December 2026
+## Stress test 13 December 2026 (0.11.0.9005)
+
+0.11.0.9005 brings the fixes of this section and of the two below
+(stress test and audit of 11 December 2026).
 
   * **More argument checks** (ST-15): `qda_code_add(description = )` and
     `qda_code_guide()` (`definition`, `anchor`, `rule`) stopped with SQLite
