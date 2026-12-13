@@ -317,3 +317,51 @@ test_that("ST-16: in the app, saving unchanged summary or guideline adds no step
     expect_equal(qda_history()$n_undo, n + 1)
   })
 })
+
+test_that("ST-17: every setter called twice with the same values adds no second undo step", {
+  new_project(); on.exit(qda_close())
+  # turns over two lines, so the segment rules give different segments
+  f <- tempfile(fileext = ".txt")
+  writeLines(c("I: Erste Frage", "geht weiter", "", "B: Erste Antwort", "auch weiter", "", "I: Zweite Frage"), f)
+  qda_import(f)
+  qda_code_add("A"); qda_code_add("B"); qda_code_add("F")
+  qda_code(1, "A", segment = 1); qda_case_add("Fall"); m <- qda_memo_add("Memo")
+  setters <- list(
+    code_rename      = function() qda_code_rename("B", "B2"),
+    code_set_color   = function() qda_code_set_color("A", "#112233"),
+    code_move        = function() qda_code_move("B2", parent = "F"),
+    code_guide       = function() qda_code_guide("A", definition = "D", rule = "R"),
+    coding_set_memo  = function() qda_coding_set_memo(1, "m"),
+    coding_summary   = function() qda_coding_set_summary(1, paraphrase = "p", generalization = "g"),
+    coding_recode    = function() qda_coding_recode(1, "F"),
+    memo_update      = function() qda_memo_update(m$id, text_ = "Memo neu", title = "T"),
+    source_set_var   = function() qda_source_set_var(1, "v", "x"),
+    case_set_var     = function() qda_case_set_var("Fall", "v", "x"),
+    case_update      = function() qda_case_update("Fall", description = "d"),
+    case_assign      = function() qda_case_assign("Fall", 1),
+    summary_set      = function() qda_summary_set("A", 1, "Text"),
+    segments_set     = function() qda_segments_set(1, "line"),
+    segment_define   = function() qda_segment_define(1, 1, 5),
+    segments_reset   = function() qda_segments_reset(1),
+    segment_split    = function() qda_segment_split(1, 3)
+  )
+  for (nm in names(setters)) {
+    expect_no_error(suppressMessages(setters[[nm]]()), message = nm)
+    n <- qda_history()$n_undo
+    try(suppressMessages(setters[[nm]]()), silent = TRUE)   # a no-op or a clear refusal, both fine
+    expect_equal(qda_history()$n_undo, n, label = paste0(nm, ": n_undo after the 2nd call"))
+  }
+})
+
+test_that("ST-17: the central check keeps real changes and their undo", {
+  new_project(); on.exit(qda_close())
+  qda_import(ext("interview_01.txt")); qda_code_add("A"); qda_code(1, "A", segment = 2)
+  qda_code_set_color("A", "#112233"); qda_coding_set_memo(1, "m")
+  n <- qda_history()$n_undo
+  qda_code_set_color("A", "#445566"); qda_coding_set_memo(1, "neu")
+  expect_equal(qda_history()$n_undo, n + 2)
+  qda_undo(); qda_undo()
+  expect_identical(qda_codes()$color, "#112233"); expect_identical(qda_codings()$memo, "m")
+  expect_false(jellyqda:::.no_change(NULL))                            # events without snapshots are kept
+  expect_false(jellyqda:::.no_change(list()))
+})

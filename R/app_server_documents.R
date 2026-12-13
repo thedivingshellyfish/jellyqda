@@ -236,6 +236,7 @@
     act <- input$seg_action$act
     if (identical(act, "close")) { rv$caret <- NULL; return() }
     cs <- caret_segment()
+    n_before <- qda_history()$n_undo
     res <- tryCatch({
       if (act %in% c("split", "prev", "next") && is.null(cs)) {
         stop(.t("An der Cursorposition liegt kein Segment."), call. = FALSE)
@@ -254,8 +255,10 @@
     if (isTRUE(res)) {
       rv$caret <- NULL; rv$sel <- NULL
       bump()
-      shiny::showNotification(paste0(qda_history()$undo, .t("  (Strg+Z macht es r\u00fcckg\u00e4ngig)")),
-                              type = "message")
+      if (qda_history()$n_undo > n_before) {   # no hint after a no-op (ST-17)
+        shiny::showNotification(paste0(qda_history()$undo, .t("  (Strg+Z macht es r\u00fcckg\u00e4ngig)")),
+                                type = "message")
+      }
     }
   })
   # re-segment the whole document by a rule (documents panel)
@@ -264,10 +267,13 @@
       shiny::showNotification(.t("Bitte zuerst ein Dokument \u00f6ffnen."), type = "warning")
       return()
     }
+    n_before <- qda_history()$n_undo
     qda_segments_set(rv$src, input$seg_rule %||% "speaker")
     rv$caret <- NULL; rv$sel <- NULL
     bump()
-    shiny::showNotification(paste0(qda_history()$undo, .t("  (Strg+Z macht es r\u00fcckg\u00e4ngig)")),
-                            type = "message")
+    if (qda_history()$n_undo > n_before) {   # same rule again: no step, no hint (ST-17)
+      shiny::showNotification(paste0(qda_history()$undo, .t("  (Strg+Z macht es r\u00fcckg\u00e4ngig)")),
+                              type = "message")
+    }
   })
 }

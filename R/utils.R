@@ -69,6 +69,10 @@ default_backup_dir <- function() {
 #' @noRd
 log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   con <- qda_con()
+  # An action whose snapshots show no change at all (same value set again)
+  # is no event and so no undo step -- otherwise Ctrl+Z seems to do nothing
+  # (stress test ST-6, ST-16, ST-17). Central, so every setter is covered.
+  if (.no_change(changes)) return(invisible(NULL))
   # undo/redo: optional before/after snapshot of the affected rows
   # (see history.R) and a German one-line description for the UI
   if (!is.null(desc)) details$desc <- desc
@@ -414,4 +418,24 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   x <- if (length(x) == 0 || is.na(x)) "" else x; y <- if (length(y) == 0 || is.na(y)) "" else y
   if (!nzchar(y) || identical(x, y) || y %in% strsplit(x, "\n", fixed = TRUE)[[1]]) x
   else if (!nzchar(x)) y else paste(x, y, sep = "\n")
+}
+
+#' TRUE if `changes` (a list of .chg() entries) has at least one entry and
+#' no entry differs between before and after. Timestamps (created_at,
+#' updated_at) are ignored; ids are compared, so rows that were re-created
+#' with new ids count as a change (older undo steps refer to the old ids).
+#' Events without snapshots (export, import, intercoder, ...) never count
+#' as "no change".
+#' @noRd
+.no_change <- function(changes) {
+  if (!is.list(changes) || length(changes) == 0) return(FALSE)
+  same <- function(ch) {
+    b <- ch$before; a <- ch$after
+    if (!is.data.frame(b) || !is.data.frame(a)) return(FALSE)
+    drop <- c("created_at", "updated_at")
+    b <- b[, setdiff(names(b), drop), drop = FALSE]; a <- a[, setdiff(names(a), drop), drop = FALSE]
+    rownames(b) <- NULL; rownames(a) <- NULL
+    isTRUE(all.equal(b, a, check.attributes = FALSE)) && nrow(b) == nrow(a) && identical(names(b), names(a))
+  }
+  all(vapply(changes, function(ch) is.list(ch) && same(ch), logical(1)))
 }

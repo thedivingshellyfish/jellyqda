@@ -153,9 +153,11 @@
   })
   # colour of a code family (colour dot on the code)
   shiny::observeEvent(input$code_color, {
+    n_before <- qda_history()$n_undo
     res <- tryCatch(qda_code_set_color(as.integer(input$code_color$id), input$code_color$color),
                     error = function(e) { shiny::showNotification(conditionMessage(e), type = "warning"); NULL })
-    if (!is.null(res)) { bump(); notify_undo(.t("Farbe ge\u00e4ndert.")) }
+    # the same colour again is no step (ST-17): then no "Undo" link that would undo an older action
+    if (!is.null(res)) { bump(); if (qda_history()$n_undo > n_before) notify_undo(.t("Farbe ge\u00e4ndert.")) }
   })
   # delete (after the confirmation in the tree, js/15-code-tree.js)
   shiny::observeEvent(input$del_code_id, {

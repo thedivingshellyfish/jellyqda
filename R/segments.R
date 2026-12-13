@@ -191,8 +191,14 @@ qda_source_segments <- function(source) {
   if (length(s) > 1 && any(s[-1] <= e[-length(e)])) {
     stop(.t("Segmente d\u00fcrfen sich nicht \u00fcberlappen."), call. = FALSE)
   }
-  old_ids <- DBI::dbGetQuery(con, "SELECT id FROM segments WHERE source_id = ?",
-                             params = list(src$id))$id
+  old <- DBI::dbGetQuery(con, "SELECT id, start, end FROM segments WHERE source_id = ? ORDER BY start",
+                         params = list(src$id))
+  # the same segments again (e.g. the same rule twice): keep the rows and
+  # their ids, no undo step (ST-17). Rewriting them would give new ids.
+  if (nrow(old) == length(s) && identical(as.integer(old$start), s) && identical(as.integer(old$end), e)) {
+    return(invisible(.segments_for(src)))
+  }
+  old_ids <- old$id
   before <- .snap("segments", old_ids)
   DBI::dbWithTransaction(con, {
     DBI::dbExecute(con, "DELETE FROM segments WHERE source_id = ?", params = list(src$id))
