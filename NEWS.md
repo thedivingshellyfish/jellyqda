@@ -1,5 +1,20 @@
 # jellyqda (development version)
 
+## Stress test 13 December 2026
+
+  * **More argument checks** (ST-15): `qda_code_add(description = )` and
+    `qda_code_guide()` (`definition`, `anchor`, `rule`) stopped with SQLite
+    errors on `NA` or several values, or stored `NA` silently; several
+    names in `qda_code_add()` gave the misleading message "must not be
+    empty". Now each gives a clear message.
+  * **Setting the same value again is no undo step any more** (ST-16):
+    `qda_source_set_var()`, `qda_case_set_var()`, `qda_summary_set()`
+    (in the app: "Save summary" without a change) and `qda_code_guide()`.
+    Before, Ctrl+Z then seemed to do nothing. In the app, saving an
+    unchanged summary, guideline or case variable no longer shows a
+    "saved"/"Undo" message whose Undo link would have undone an older
+    action.
+
 ## Stress test 11 December 2026
 
   * **Functions that create things check their arguments too** (ST-14;

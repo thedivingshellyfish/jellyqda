@@ -19,8 +19,11 @@
   bump <- shared$bump; esc <- shared$esc; notify_undo <- shared$notify_undo
   rv$case_sel <- NULL          # id of the case shown in the dialog
   run <- function(expr, ok = NULL) {
+    n_before <- qda_history()$n_undo
     res <- tryCatch({ force(expr); TRUE }, error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); FALSE })
-    if (res) { bump(); if (!is.null(ok)) notify_undo(ok) }
+    # "Undo" only if the action made a step: after a no-op (same value again,
+    # ST-16) the link would undo an older action
+    if (res) { bump(); if (!is.null(ok) && qda_history()$n_undo > n_before) notify_undo(ok) }
     invisible(res)
   }
 

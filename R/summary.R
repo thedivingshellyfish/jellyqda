@@ -39,6 +39,14 @@ qda_summary_set <- function(code, source, text_) {
   sum_id <- function() DBI::dbGetQuery(con,
     "SELECT id FROM summaries WHERE code_id = ? AND source_id = ?",
     params = list(cod$id, src$id))$id
+  # unchanged text (or an empty text for a cell without summary): no undo
+  # step (ST-16; in the app: "Save summary" without a change)
+  cur <- DBI::dbGetQuery(con, "SELECT text_, updated_at FROM summaries WHERE code_id = ? AND source_id = ?",
+                         params = list(cod$id, src$id))
+  if ((nrow(cur) && identical(cur$text_[1], as.character(text_))) || (!nrow(cur) && !nzchar(as.character(text_)))) {
+    return(invisible(tibble::tibble(code_id = cod$id, source_id = src$id, text_ = as.character(text_),
+                                    updated_at = if (nrow(cur)) cur$updated_at[1] else NA_character_)))
+  }
   before <- .snap("summaries", sum_id())
   DBI::dbExecute(con, "
     INSERT INTO summaries (code_id, source_id, text_, updated_at)
