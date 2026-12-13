@@ -14,6 +14,14 @@
     unchanged summary, guideline or case variable no longer shows a
     "saved"/"Undo" message whose Undo link would have undone an older
     action.
+  * **No empty undo steps from any setter** (ST-17): the check now sits
+    centrally in the undo history, so an action whose before and after
+    snapshots are equal is not recorded at all. This closes the remaining
+    cases, among them `qda_coding_set_memo()`, `qda_coding_set_summary()`,
+    `qda_code_set_color()`, `qda_code_rename()` with the same name and
+    `qda_segments_set()` with the same rule (same segments are no longer
+    rewritten). In the app, choosing the same colour or applying the same
+    segment rule no longer shows a message with an Undo link.
 
 ## Stress test 11 December 2026
 
