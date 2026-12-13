@@ -19,9 +19,10 @@ R neu starten (RStudio: *Session → Restart R*) und dann
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**Neue Entwicklungsversion 0.11.0.9004 (5. Dezember 2026)** mit den Korrekturen
-aus dem Stresstest (u. a. doppelt gezählte Codings nach dem Zusammenführen von
-Codes); 0.11.0 liegt bei CRAN zur Prüfung. Bitte jellyqda aktualisieren:
+**Neue Entwicklungsversion 0.11.0.9005 (13. Dezember 2026)** mit den Korrekturen
+aus Stresstest und Audit (u. a. klare Meldungen bei falschen Eingaben, keine leeren
+Rückgängig-Schritte mehr, beim Zusammenführen von Codes gehen in älteren Projekten
+keine Memos verloren); 0.11.0 liegt bei CRAN zur Prüfung. Bitte jellyqda aktualisieren:
 R neu starten (RStudio: *Session → Restart R*) und dann
 
     install.packages("jellyqda",
