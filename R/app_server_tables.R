@@ -224,6 +224,7 @@
   shiny::observeEvent(input$sum_save_btn, {
     shiny::req(rv$sum_cell)
     txt <- input$sum_text %||% ""
+    n_before <- qda_history()$n_undo
     # an error here must not end the session (stress test ST-11: the code
     # was deleted while the cell was open) -> message instead
     ok <- tryCatch({ qda_summary_set(rv$sum_cell$code, rv$sum_cell$source, txt); TRUE },
@@ -231,6 +232,9 @@
     if (!ok) { rv$sum_cell <- NULL; bump(); return() }
     rv$sum_text_val <- txt
     bump()
-    shiny::showNotification(.t("Zusammenfassung gespeichert (Audit-Trail)."), type = "message")
+    # unchanged text is no step any more (ST-16): then no "saved" hint, as for memos (ST-6)
+    if (qda_history()$n_undo > n_before) {
+      shiny::showNotification(.t("Zusammenfassung gespeichert (Audit-Trail)."), type = "message")
+    }
   })
 }

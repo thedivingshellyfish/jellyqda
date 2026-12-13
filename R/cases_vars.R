@@ -83,6 +83,9 @@ qda_case_del_var <- function(case, key) {
   if (is.null(value) && !key %in% names(m$variables)) {   # nothing to delete: no undo step (ST-6)
     return(invisible(qda_case_vars(cs$id)))
   }
+  if (!is.null(value) && identical(as.character(m$variables[[key]] %||% NA), as.character(value))) {
+    return(invisible(qda_case_vars(cs$id)))                 # same value again: no undo step (ST-16)
+  }
   m$variables[[key]] <- value
   before <- .snap("cases", cs$id)
   DBI::dbExecute(con, "UPDATE cases SET meta_json = ? WHERE id = ?", params = list(.to_json(m), cs$id))

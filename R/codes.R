@@ -61,6 +61,8 @@ qda_codes <- function() {
 #' qda_close()
 qda_code_add <- function(label, parent = NULL, color = NULL, description = "") {
   con <- qda_con()
+  # several names gave "must not be empty", NA as description a SQLite error (ST-15)
+  .check_string(label, "label"); .check_string(description, "description")
   label <- as.character(label)
   .check_code_label(label)
   parent_id <- if (is.null(parent)) NA_integer_ else .resolve_code(parent)$id

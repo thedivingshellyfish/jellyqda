@@ -270,3 +270,50 @@ test_that("ST-14: functions that create things check their arguments", {
   expect_equal(nrow(qda_memo_add("ok", title = "")), 1)
   expect_gt(nrow(qda_autocode("the", "A")), 0)
 })
+
+test_that("ST-15: qda_code_add() and qda_code_guide() check their text arguments", {
+  new_project(); on.exit(qda_close())
+  qda_code_add("A")
+  msg <- "must be a single value"
+  expect_error(qda_code_add("B", description = NA), msg)
+  expect_error(qda_code_add("B", description = c("a", "b")), msg)
+  expect_error(qda_code_add(c("E", "F")), msg)                     # before: "must not be empty"
+  expect_error(qda_code_add(character(0)), msg)
+  expect_error(qda_code_guide("A", definition = NA), msg)
+  expect_error(qda_code_guide("A", anchor = NA), msg)              # before: silently stored as NULL
+  expect_error(qda_code_guide("A", rule = c("a", "b")), msg)
+  expect_equal(nrow(qda_codes()), 1)
+  expect_error(qda_code_add(""), "leer|empty")                     # the label check still applies
+  qda_code_guide("A", definition = "D")                            # normal calls work
+  expect_identical(qda_codes()$description, "D")
+})
+
+test_that("ST-16: setting the same value again is no undo step", {
+  new_project(); on.exit(qda_close())
+  qda_import(ext("interview_01.txt")); qda_code_add("A"); qda_case_add("Fall")
+  same_twice <- function(f) { f(); n <- qda_history()$n_undo; f(); qda_history()$n_undo - n }
+  expect_equal(same_twice(function() qda_source_set_var(1, "v", "x")), 0)
+  expect_equal(same_twice(function() qda_case_set_var("Fall", "v", "x")), 0)
+  expect_equal(same_twice(function() qda_summary_set("A", 1, "Text")), 0)
+  expect_equal(same_twice(function() qda_code_guide("A", definition = "D", rule = "R")), 0)
+  n <- qda_history()$n_undo; qda_summary_set("A", 1, ""); expect_equal(qda_history()$n_undo, n + 1)  # emptying is a change
+  n <- qda_history()$n_undo; qda_code_add("Z"); qda_summary_set("Z", 1, "")
+  expect_equal(qda_history()$n_undo, n + 1)                       # empty text on an empty cell: nothing to save
+  qda_source_set_var(1, "v", "y"); qda_undo()                      # a real change is still undoable
+  expect_identical(qda_source_vars(1)[["v"]], "x")
+})
+
+test_that("ST-16: in the app, saving unchanged summary or guideline adds no step", {
+  new_project(); on.exit(qda_close())
+  qda_import(ext("interview_01.txt")); qda_code_add("A"); qda_summary_set("A", 1, "Text")
+  qda_code_guide("A", definition = "D")
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    n <- qda_history()$n_undo
+    session$setInputs(sum_cell = list(code = 1L, source = 1L))
+    session$setInputs(sum_text = "Text", sum_save_btn = 1)
+    session$setInputs(guide_save = list(id = 1L, def = "D", anchor = "", rule = ""))
+    expect_equal(qda_history()$n_undo, n)
+    session$setInputs(sum_text = "Neu", sum_save_btn = 2)
+    expect_equal(qda_history()$n_undo, n + 1)
+  })
+})

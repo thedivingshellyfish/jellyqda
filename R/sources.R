@@ -94,6 +94,10 @@ qda_source_set_var <- function(source, key, value) {
   if (!nzchar(trimws(as.character(key)))) stop("A variable needs a name.", call. = FALSE)
   m <- jsonlite::fromJSON(src$meta_json)
   if (is.null(m$variables)) m$variables <- list()
+  # the same value again: nothing changes, no undo step (ST-16)
+  if (identical(as.character(m$variables[[as.character(key)]] %||% NA), as.character(value))) {
+    return(invisible(qda_source_vars(src$id)))
+  }
   m$variables[[as.character(key)]] <- as.character(value)
   before <- .snap("sources", src$id)
   DBI::dbExecute(con, "UPDATE sources SET meta_json = ? WHERE id = ?",

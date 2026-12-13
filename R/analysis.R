@@ -45,12 +45,22 @@ qda_code_guide <- function(code, definition = NULL, anchor = NULL, rule = NULL,
                            append_anchor = FALSE) {
   con <- qda_con()
   row <- .resolve_code(code)
+  # NA or several values: clear message instead of a SQLite error (ST-15)
+  .check_string(definition, "definition", null_ok = TRUE); .check_string(anchor, "anchor", null_ok = TRUE)
+  .check_string(rule, "rule", null_ok = TRUE)
   old_anchor <- if (is.na(row$anchor %||% NA)) "" else row$anchor
   new_def <- if (is.null(definition)) row$description else as.character(definition)
   new_anchor <- if (is.null(anchor)) old_anchor else if (isTRUE(append_anchor) && nzchar(old_anchor)) {
     paste(old_anchor, as.character(anchor), sep = "\n")
   } else as.character(anchor)
   new_rule <- if (is.null(rule)) (if (is.na(row$coding_rule %||% NA)) "" else row$coding_rule) else as.character(rule)
+  # nothing changes: no undo step (ST-16)
+  na0 <- function(x) if (length(x) == 0 || is.na(x)) "" else as.character(x)
+  if (identical(na0(new_def), na0(row$description)) && identical(na0(new_anchor), old_anchor) &&
+      identical(na0(new_rule), na0(row$coding_rule))) {
+    return(invisible(tibble::tibble(id = row$id, label = row$label, definition = na0(row$description),
+                                    anchor = old_anchor, rule = na0(row$coding_rule))))
+  }
   before <- .snap("codes", row$id)
   DBI::dbExecute(con, "UPDATE codes SET description = ?, anchor = ?, coding_rule = ? WHERE id = ?",
                  params = list(new_def, new_anchor, new_rule, row$id))

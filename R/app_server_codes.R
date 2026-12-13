@@ -126,11 +126,16 @@
   })
   shiny::observeEvent(input$guide_save, {
     g <- input$guide_save
+    n_before <- qda_history()$n_undo
     res <- tryCatch(qda_code_guide(as.integer(g$id), definition = g$def %||% "", anchor = g$anchor %||% "",
                                    rule = g$rule %||% ""),
                     error = function(e) { shiny::showNotification(conditionMessage(e), type = "warning"); NULL })
     shiny::removeModal()
-    if (!is.null(res)) { bump(); notify_undo(sprintf(.t("Kodierleitfaden von \u201e%s\u201c gespeichert."), res$label)) }
+    # unchanged guideline: no step, so no "Undo" link that would undo an older action (ST-16)
+    if (!is.null(res)) {
+      bump()
+      if (qda_history()$n_undo > n_before) notify_undo(sprintf(.t("Kodierleitfaden von \u201e%s\u201c gespeichert."), res$label))
+    }
   })
   # merge two codes (selection in the tree, js/16-analysis-tools.js) -> {from, into}
   shiny::observeEvent(input$merge_code, {
