@@ -146,7 +146,7 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
   # progress(value 0..1, detail): optional callback for a progress bar (the
   # app shows it in the report dialog, R/app_server_report.R)
   step <- function(v, detail) if (is.function(progress)) progress(v, detail)
-  step(0.02, .t("Codesystem und H\u00e4ufigkeiten"))
+  step(0.02, .t("Code-System und H\u00e4ufigkeiten"))
   con <- qda_con()
   esc <- htmltools::htmlEscape
   st <- qda_stats()$overall
@@ -430,7 +430,7 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
     '<div class="kpis"><span><b>', st$n_sources, .t("</b>Dokumente</span><span><b>"), st$n_codes,
     .t("</b>Codes</span><span><b>"), st$n_codings, .t("</b>Codings</span><span><b>"), st$n_memos,
     .t("</b>Memos</span><span><b>"), num(st$pct_coded), .t(" %</b>codiert</span></div>\n"),
-    h2(.t("Codesystem und H\u00e4ufigkeiten")), freq_html, "\n",
+    h2(.t("Code-System und H\u00e4ufigkeiten")), freq_html, "\n",
     if (nzchar(case_html)) paste0(h2(.t("Fallvergleich")),
       .t('<p class="meta">Codings je Gruppe von Dokumenten (Dokument-Variablen); Codes z\u00e4hlen ihre Subcodes mit.</p>'), case_html, "\n"),
     if (nzchar(cases_html)) paste0(h2(.t("F\u00e4lle")),

@@ -56,7 +56,7 @@
       title = .t("Bericht erstellen"), easyClose = FALSE,
       shiny::radioButtons("report_kind", NULL, selected = if (big) "overview" else "full",
         choiceNames = list(
-          choice(.t("\u00dcbersicht"), sprintf(.t("Codesystem, Grafiken, Codebuch, Memos, codierte Textstellen, Intercoder \u2013 ohne die Dokumente. Dauer: %s"),
+          choice(.t("\u00dcbersicht"), sprintf(.t("Code-System, Grafiken, Codebuch, Memos, codierte Textstellen, Intercoder \u2013 ohne die Dokumente. Dauer: %s"),
                                        .fmt_seconds(est$overview))),
           choice(.t("Vollst\u00e4ndig (A4)"), sprintf(.t("Dazu alle %d Dokumente mit Markierungen und Randspalte. Dauer: %s"),
                                           est$docs, .fmt_seconds(est$full)))),

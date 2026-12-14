@@ -80,13 +80,23 @@
   assign_sel <- function(code_id) {
     s <- rv$sel
     n <- nchar(.resolve_source(rv$src)$frozen_text, type = "chars")
+    memo <- trimws(shiny::isolate(input$memo_field) %||% "")
     res <- suppressMessages(qda_code(rv$src, as.integer(code_id), start = s$start, end = min(s$end, n),
-                                     memo = shiny::isolate(input$memo_field) %||% ""))
+                                     memo = memo))
     rv$recent <- utils::head(unique(c(as.integer(code_id), rv$recent)), 3)
     rv$sel <- NULL
     bump()
     path <- gsub(" / ", " \u203a ", qda_codes()$path[qda_codes()$id == code_id], fixed = TRUE)
-    if (isTRUE(attr(res, "existing"))) {   # nothing stored, so nothing to undo
+    if (isTRUE(attr(res, "existing")) && nzchar(memo)) {
+      # F-3 (audit 11 Dec 2026, app side of A-9): the existing coding stays as
+      # it is, so the typed memo was not saved. It must not vanish with the
+      # popover: open the existing coding in the clicked bar with the memo in
+      # its comment field (after an existing comment), "Save" keeps it.
+      rv$cb_prefill <- list(id = res$id[1], memo = memo)
+      rv$clicked <- res$id[1]
+      shiny::showNotification(sprintf(.t("Diese Stelle hat den Code schon: %s. Das Memo ist noch nicht gespeichert: unten als Kommentar zum Coding speichern."), path),
+                              type = "warning", duration = 10)
+    } else if (isTRUE(attr(res, "existing"))) {   # nothing stored, so nothing to undo
       shiny::showNotification(sprintf(.t("Diese Stelle hat den Code schon: %s"), path), type = "message")
     } else {
       notify_undo(sprintf(.t("Codiert: %s"), path))

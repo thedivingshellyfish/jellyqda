@@ -19,7 +19,7 @@
 
 **Qualitative Inhaltsanalyse von Interviews in R & RStudio: kostenlos, komplett offline, ohne Cloud.**
 
-<img src="docs/screenshots/de/01-uebersicht.png" alt="jellyqda: Dokumente, Codesystem, Dokument-Browser mit Codings, Memos und Summary-Grid" width="1440">
+<img src="docs/screenshots/de/01-uebersicht.png" alt="jellyqda: Dokumente, Code-System, Dokument-Browser mit Codings, Memos und Summary-Grid" width="1440">
 
 jellyqda ist ein kleines Werkzeug für die **qualitative Analyse von Interviews
 und Feldnotizen**, entstanden für eine Masterarbeit. Du importierst
@@ -130,7 +130,7 @@ qda_app()
 ```
 
 3. In der App links bei **Dokumente** deine Transkripte importieren (oder
-   per Drag & Drop hineinziehen), im **Code System** mit **„+ Code“** erste
+   per Drag & Drop hineinziehen), im **Code-System** mit **„+ Code“** erste
    Codes anlegen (und mit **„+ Subcode“** darunter), im Text markieren und auf
    einen Code klicken.
 
@@ -258,7 +258,7 @@ jellyqda/
 │   ├── import.R / sources.R           #   Import + Einfrieren, Dokumente + Variablen
 │   ├── import_survey.R                #   Fragebogen-Import (CSV / Excel)
 │   ├── segments.R                     #   Segmente (Regeln, teilen, zusammenführen)
-│   ├── codes.R / coding.R / memos.R   #   Codesystem, Codings, Memos (4 Arten)
+│   ├── codes.R / coding.R / memos.R   #   Code-System, Codings, Memos (4 Arten)
 │   ├── render.R / view.R              #   Text mit Markierungen als HTML (App, Bericht, Viewer)
 │   ├── history.R / undo.R / events.R  #   Rückgängig/Wiederholen, Protokoll
 │   ├── summary.R / stats.R            #   Summary-Grid, Statistik, Matrix

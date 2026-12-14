@@ -1,5 +1,23 @@
 # jellyqda (development version)
 
+## Fixes from the audit of 11 to 14 December 2026
+
+  * **A memo typed in the app no longer vanishes** (F-3, app side of A-9):
+    coding a passage that already has the code stores nothing, so a memo
+    typed in the coding bar was lost with it. Now the existing coding opens
+    with the memo in its comment field (after an existing comment), and
+    one click on "Save" keeps it.
+  * **"Code-System" throughout the German interface** (F-4): the panel,
+    tooltips, report and dialogs wrote "Code System" and "Codesystem".
+    The German wiki and README follow.
+  * **Mayring cited in the wiki** (B-9): the summary after Mayring now
+    names its source (Mayring 2014, open access via SSOAR), as DESCRIPTION
+    already did.
+  * **QualCoder round trip described exactly** (C-3): the ethics page and
+    the wiki said every change was tested automatically with QualCoder.
+    The round trip runs in the tests of jellyqda-converter (when the
+    converter changes, or by hand); the pages now say so.
+
 ## Stress test 13 December 2026 (0.11.0.9005)
 
 0.11.0.9005 brings the fixes of this section and of the two below

@@ -2,11 +2,11 @@
 
 # Kodieren
 
-## Das Codesystem
+## Das Code-System
 
 <img src="../../screenshots/de/05-codesystem.png" alt="Codebaum mit Codes und Subcodes" width="290">
 
-Das Codesystem ist ein **Baum**: Codes auf oberster Ebene, darunter Subcodes
+Das Code-System ist ein **Baum**: Codes auf oberster Ebene, darunter Subcodes
 (bis zu drei Ebenen). Ein Code ist **voll gefärbt**; seine Subcodes tragen nur
 einen **Rahmen in derselben Farbe** und hängen an einer Linie in dieser Farbe,
 dem „Faden“. So erkennt man auf einen Blick, was zu welcher Code-Familie gehört.

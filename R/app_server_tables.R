@@ -120,7 +120,7 @@
     foot <- sprintf('<tr class="sumrow"><td>SUM</td>%s<td>%d</td></tr>',
                     paste0("<td>", colsums, "</td>", collapse = ""), as.integer(sum(cnt[top, ])))
     shiny::HTML(paste0(sel, '<table class="mx">', head, paste0(body_rows, collapse = ""), foot, "</table>",
-                       .t('<p class="jq-sub mxnote">Zahl = Codings je Dokument; \u03a3 = der Code z\u00e4hlt seine Subcodes mit (Tooltip: eigene \u00b7 mit Subcodes, wie im Codesystem). In R: <code>qda_matrix(subcodes = TRUE)</code>.</p>')))
+                       .t('<p class="jq-sub mxnote">Zahl = Codings je Dokument; \u03a3 = der Code z\u00e4hlt seine Subcodes mit (Tooltip: eigene \u00b7 mit Subcodes, wie im Code-System). In R: <code>qda_matrix(subcodes = TRUE)</code>.</p>')))
   })
   shiny::observeEvent(input$mx_by, { rv$mx_by <- input$mx_by %||% "" })
   shiny::observeEvent(input$mx_cell, {

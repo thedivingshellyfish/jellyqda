@@ -4,7 +4,7 @@
 
 ## Alle Stellen eines Codes
 
-Einen Code im **Codesystem anklicken**: Das Panel **Codings** zeigt alle
+Einen Code im **Code-System anklicken**: Das Panel **Codings** zeigt alle
 Stellen mit diesem Code aus allen Dokumenten, mit Kommentaren. Ein Klick auf
 eine Zeile springt zur Stelle im Text.
 
@@ -25,7 +25,7 @@ Umgebung; ein Klick springt hin.
 Wie oft kommt welcher Code in welchem Dokument vor? Je kräftiger das Blau,
 desto häufiger. Codes mit Subcodes zeigen die Summe mit Subcodes (Σ); fährst du
 über eine Zelle eines solchen Codes, stehen dort beide Zahlen, „eigene 2 · mit
-Subcodes 7“, wie im Codesystem. Ein **Klick auf eine Zelle** öffnet das
+Subcodes 7“, wie im Code-System. Ein **Klick auf eine Zelle** öffnet das
 Dokument und zeigt die Codings dieses Codes. Mit **Spalten** wird die Matrix
 zum [Fallvergleich](Analysieren.md#fallvergleich). In R liefert
 `qda_matrix(subcodes = TRUE)` die Zahlen dieser Matrix, `qda_matrix()` die
@@ -58,7 +58,7 @@ Menü **Export ▾** oben → **Alles exportieren** (oder `qda_export("all")`): 
 |---|---|---|
 | `segments` | CSV + Excel (`.xlsx`) | alle Codings mit Text, Code, Dokument, Kommentar |
 | `codings` | CSV | Codings-Tabelle (Positionen) |
-| `codebook` | CSV + Word (`.docx`) | das Codesystem in Baum-Reihenfolge, mit Ebene, Beschreibung und Code-Memos |
+| `codebook` | CSV + Word (`.docx`) | das Code-System in Baum-Reihenfolge, mit Ebene, Beschreibung und Code-Memos |
 | `audit` | CSV | das vollständige Protokoll aller Aktionen |
 | `report` | HTML | Bericht (A4): Häufigkeiten mit Anteil in %, Codebuch, Memos, codierte Textstellen, alle Dokumente mit Markierungen |
 
@@ -73,7 +73,7 @@ qda_export("audit")      # für den Methodenteil
 Button **Bericht** oben öffnet *(seit 0.9.1)* einen kleinen Dialog mit zwei
 Möglichkeiten und der Dauer für Ihr Projekt:
 
-- **Übersicht**: Codesystem, Grafiken, Codebuch, Memos, codierte
+- **Übersicht**: Code-System, Grafiken, Codebuch, Memos, codierte
   Textstellen, Intercoder-Übereinstimmung – ohne die Dokumente. Auch bei
   großen Projekten in wenigen Sekunden fertig.
 - **Vollständig (A4)**: dazu alle Dokumente mit Markierungen und Randspalte.
@@ -105,7 +105,7 @@ PDF, mit Seitenzahlen. Farben stehen nur in Linien, Rahmen und Unterstreichungen
 nie als Hintergrundfläche, deshalb muss beim Drucken die Option
 „Hintergrundgrafiken“ **nicht** eingeschaltet werden.
 
-1. **Codesystem und Häufigkeiten:** jeder Code und Subcode je Dokument, Summe
+1. **Code-System und Häufigkeiten:** jeder Code und Subcode je Dokument, Summe
    und **Anteil in Prozent** an allen Codings (mit Balken). Codes zählen ihre
    Subcodes mit; die Codes der obersten Ebene ergeben zusammen 100 %. Bei
    vielen oder langen Dokumentnamen heißen die Spalten D1, D2 … mit Legende.
@@ -138,13 +138,13 @@ Datenanalyse. **MAXQDA, ATLAS.ti, NVivo, QualCoder** und andere Programme
 können sie importieren. So können Sie woanders weiterarbeiten, mit Kolleg*innen
 mit anderer Software zusammenarbeiten oder das Projekt in einem offenen
 Format archivieren.
-*Bisher getestet mit QualCoder* (ein automatischer Hin-und-zurück-Test prüft
-jede Änderung); den Import in MAXQDA, ATLAS.ti und NVivo haben wir noch nicht
+*Bisher getestet mit QualCoder* (ein Hin-und-zurück-Test in den Tests von
+jellyqda-converter, wenn sich der Converter ändert oder von Hand); den Import in MAXQDA, ATLAS.ti und NVivo haben wir noch nicht
 mit echten Dateien getestet – Rückmeldungen sind sehr willkommen.
 
 | Enthalten | Nicht enthalten (im Format nicht vorgesehen) |
 |---|---|
-| Dokumente (Text), Codesystem mit Farben, Kodierleitfaden (in der Code-Beschreibung), Codings mit Kommentar und Mayring-Feldern, alle Memos, Dokument-Variablen | Segmente, Summary-Grid, Audit-Trail |
+| Dokumente (Text), Code-System mit Farben, Kodierleitfaden (in der Code-Beschreibung), Codings mit Kommentar und Mayring-Feldern, alle Memos, Dokument-Variablen | Segmente, Summary-Grid, Audit-Trail |
 
 **Memos im Beschreibungsfeld:** Dokument-, Code- und Projekt-Memos werden
 doppelt geschrieben – als Notiz, die mit dem Dokument, dem Code oder dem

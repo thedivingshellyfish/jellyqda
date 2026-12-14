@@ -38,12 +38,12 @@ Links im Panel **Dokumente**:
 
 ## 3. Erste Codes anlegen
 
-Im Panel **Code System** oben rechts auf **„+ Code“** klicken, Namen tippen,
+Im Panel **Code-System** oben rechts auf **„+ Code“** klicken, Namen tippen,
 **Enter**. Für einen Subcode mit der Maus über einen Code fahren und
 **„+ Subcode“** anklicken. Die Farbe wird automatisch vergeben (Subcodes
 erben die Farbe ihres Codes) und lässt sich über den Farbpunkt ändern.
 
-<img src="../../screenshots/de/05-codesystem.png" alt="Codesystem" width="298">
+<img src="../../screenshots/de/05-codesystem.png" alt="Code-System" width="298">
 
 ## 4. Kodieren
 

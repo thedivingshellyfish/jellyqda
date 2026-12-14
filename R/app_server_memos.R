@@ -76,7 +76,7 @@
     shiny::div(class = "memotoolbar",
       b("passage", !is.null(rv$sel), .t("Zuerst Text im Dokument markieren")),
       b("document", !is.null(rv$src), .t("Zuerst ein Dokument \u00f6ffnen")),
-      b("code", !is.null(rv$sel_code), .t("Zuerst einen Code im Code System anklicken")),
+      b("code", !is.null(rv$sel_code), .t("Zuerst einen Code im Code-System anklicken")),
       b("project", TRUE, ""))
   })
   shiny::observeEvent(input$new_memo, {

@@ -365,3 +365,43 @@ test_that("ST-17: the central check keeps real changes and their undo", {
   expect_false(jellyqda:::.no_change(NULL))                            # events without snapshots are kept
   expect_false(jellyqda:::.no_change(list()))
 })
+
+test_that("F-3: a memo typed in the app for an already coded passage is offered, not lost", {
+  skip_if_not_installed("shiny")
+  new_project(); on.exit(qda_close(), add = TRUE)
+  qda_import(ext("interview_01.txt")); qda_code_add("A")
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    session$setInputs(open_source = 1)
+    session$setInputs(selection = list(start = 10L, end = 40L, text = "..."), memo_field = "")
+    session$setInputs(assign_code = 1L)
+    id <- qda_codings()$id
+    n <- qda_history()$n_undo
+    # same passage, same code, now with a memo: nothing stored (A-9) ...
+    session$setInputs(selection = list(start = 10L, end = 40L, text = "..."), memo_field = "  neues Memo ")
+    session$setInputs(assign_code = NULL); session$setInputs(assign_code = 1L)
+    expect_equal(nrow(qda_codings()), 1); expect_identical(qda_codings()$memo, "")
+    expect_equal(qda_history()$n_undo, n)
+    # ... but the existing coding opens with the memo in its comment field
+    expect_equal(rv$clicked, id)
+    bar <- as.character(output$clicked_bar$html)
+    expect_match(bar, 'id="cb_comment"[^>]*value="neues Memo"')
+    # one click on "Save" keeps it as the comment
+    session$setInputs(save_coding_fields = list(id = id, memo = "neues Memo", paraphrase = "", generalization = ""))
+    expect_identical(qda_codings()$memo, "neues Memo")
+    # an existing comment is kept in front of the new memo
+    session$setInputs(selection = list(start = 10L, end = 40L, text = "..."), memo_field = "zweites")
+    session$setInputs(assign_code = NULL); session$setInputs(assign_code = 1L)
+    bar <- as.character(output$clicked_bar$html)
+    expect_match(bar, 'value="neues Memo zweites"')
+    # the offer is used once: the next redraw shows the stored comment again
+    rv$tick <- rv$tick + 1; session$flushReact()
+    expect_match(as.character(output$clicked_bar$html), 'value="neues Memo"')
+  })
+})
+
+test_that("F-4: the German interface writes Code-System throughout", {
+  de <- unlist(lapply(ls(asNamespace("jellyqda"), pattern = "^\\.I18N_PAIRS", all.names = TRUE),
+                      function(n) { p <- get(n, asNamespace("jellyqda")); p[seq(1, length(p), 2)] }))
+  expect_false(any(grepl("Code System|Codesystem", de)))
+  expect_true(any(grepl("Code-System", de)))
+})

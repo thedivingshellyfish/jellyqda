@@ -136,8 +136,8 @@ need to be switched on.
 *New in version 0.9.0.* **Export → REFI-QDA Project (.qdpx)** writes the whole project
 into one `.qdpx` file in the open exchange format of qualitative data
 analysis. **MAXQDA, ATLAS.ti, NVivo, QualCoder** and other programs import it.
-*Tested so far with QualCoder* (an automatic round trip checks every
-change); imports into MAXQDA, ATLAS.ti and NVivo are not yet tested with real
+*Tested so far with QualCoder* (a round trip in the tests of
+jellyqda-converter, run when the converter changes or by hand); imports into MAXQDA, ATLAS.ti and NVivo are not yet tested with real
 files – feedback is very welcome.
 Use it to continue elsewhere, to work with colleagues who use other software,
 or to archive the project in an open format.

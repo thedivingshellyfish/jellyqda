@@ -86,7 +86,7 @@
       shiny::div(class = "symbolbar",
         shiny::span(class = "symgroup",
           shiny::tags$button(class = "symbtn", `data-toggle` = "panel-docs", title = .t("Dokumente ein-/ausklappen"), fa("folder-tree")),
-          shiny::tags$button(class = "symbtn", `data-toggle` = "panel-codes", title = .t("Code System ein-/ausklappen"), fa("tags")),
+          shiny::tags$button(class = "symbtn", `data-toggle` = "panel-codes", title = .t("Code-System ein-/ausklappen"), fa("tags")),
           shiny::tags$button(class = "symbtn", `data-toggle` = "panel-matrix", title = .t("Code-Matrix ein-/ausklappen"), fa("table-cells"))),
         shiny::span(class = "symsep"),
         shiny::span(class = "symgroup",
@@ -165,7 +165,7 @@ shiny::div(class = "panelhead", draggable = "true", fa("folder-tree"), shiny::sp
           )
         ),
         shiny::div(class = "panel codes", id = "panel-codes",
-shiny::div(class = "panelhead", draggable = "true", fa("tags"), shiny::span(class = "hlabel", "Code System"),
+shiny::div(class = "panelhead", draggable = "true", fa("tags"), shiny::span(class = "hlabel", .t("Code-System")),
                      # "+ Code": new top-level code, directly in the tree (js/15-code-tree.js)
                      shiny::tags$button(class = "addroot", `data-addroot` = "1",
                                         title = .t("Neuen Code anlegen"), "+ Code"),

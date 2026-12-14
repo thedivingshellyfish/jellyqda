@@ -19,7 +19,7 @@
   shiny::tabPanel(.t("Intercoder"), value = "intercoder",
     shiny::div(class = "icsteps",
       step("1", .t("Blind-Kopie weitergeben"),
-        shiny::p(class = "jq-sub", .t("Gleiche Dokumente, Segmente und Codesystem mit Kodierleitfaden \u2013 aber ohne Ihre Codings.")),
+        shiny::p(class = "jq-sub", .t("Gleiche Dokumente, Segmente und Code-System mit Kodierleitfaden \u2013 aber ohne Ihre Codings.")),
         shiny::downloadButton("ic_copy", .t("Blind-Kopie herunterladen"), class = "btn-sm btn-outline-secondary")),
       step("2", .t("Unabh\u00e4ngig kodieren"),
         shiny::p(class = "jq-sub", .t("Die zweite Person \u00f6ffnet die Kopie in jellyqda (qda_open(), qda_app()) und kodiert, ohne Ihre Codings zu sehen."))),

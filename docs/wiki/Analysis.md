@@ -107,10 +107,10 @@ A click on a row jumps to the place in the document.
 
 ## Summary after Mayring
 
-Mayring's summarising content analysis works in steps: **paraphrase** (the
-content in short, in your own words) → **generalisation** (raised to the
-abstraction level of the analysis) → **reduction** (the category, here: the
-code).
+Mayring's summarising content analysis (Mayring, 2014) works in steps:
+**paraphrase** (the content in short, in your own words) →
+**generalisation** (raised to the abstraction level of the analysis) →
+**reduction** (the category, here: the code).
 It works **per coding**. A thematic summary **per code and document**
 (Kuckartz) is written in the
 [summary grid](Evaluation-and-export.md#summary-grid).
@@ -170,3 +170,7 @@ qda_words(n = 30, code = "Motivation")
 qda_kwic("family")
 qda_case_matrix("role")
 ```
+
+## References
+
+- Mayring, P. (2014). *Qualitative content analysis: Theoretical foundation, basic procedures and software solution*. Klagenfurt. Open access (SSOAR): <https://nbn-resolving.org/urn:nbn:de:0168-ssoar-395173>

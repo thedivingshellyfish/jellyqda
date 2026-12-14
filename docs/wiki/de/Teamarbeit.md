@@ -11,10 +11,10 @@ sie mit **Projekt zusammenführen** wieder zusammen.
 ## Der Ablauf
 
 1. **Eine Person legt das Projekt an**: importiert die Dokumente (oder einen
-   Teil), baut das Codesystem auf und schreibt den Kodierleitfaden.
+   Teil), baut das Code-System auf und schreibt den Kodierleitfaden.
 2. **Kopien weitergeben.** Entweder einfach die `.jellyqda`-Datei kopieren
    oder **Analyse → Intercoder → Blind-Kopie herunterladen** – dieselben
-   Dokumente und dasselbe Codesystem, aber ohne Codings (siehe
+   Dokumente und dasselbe Code-System, aber ohne Codings (siehe
    [Intercoder-Übereinstimmung](Intercoder-Uebereinstimmung.md)).
 3. **Alle kodieren ihren Teil** – z. B. Interviews 1–10, 11–20, 21–30.
    Teammitglieder dürfen auch **eigene** Interviews importieren und kodieren,
@@ -54,7 +54,7 @@ Zum Rückgängigmachen stellst du dieses Backup wieder her.
 
 ## Tipps
 
-- Einigt euch **vor** dem Weitergeben auf das Codesystem. Neue Codes sind
+- Einigt euch **vor** dem Weitergeben auf das Code-System. Neue Codes sind
   kein Problem, aber wenn zwei Leute „Unterstützung“ und „unterstützung“
   anlegen, gibt es zwei Codes – danach mit *Codes zusammenführen* aufräumen.
 - Prüft erst an wenigen Interviews die

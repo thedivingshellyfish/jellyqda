@@ -25,7 +25,7 @@ passenden Bezug gibt:
 |---|---|
 | **+ Textstelle** | Text im Dokument markiert |
 | **+ Dokument** | ein Dokument ist geöffnet |
-| **+ Code** | ein Code im Codesystem ist angeklickt |
+| **+ Code** | ein Code im Code-System ist angeklickt |
 | **+ Projekt** | immer |
 
 Titel (optional) und Text eingeben, **Speichern** oder **Strg+Enter**.
@@ -64,7 +64,7 @@ zeigt das Memo im Panel.
   Dokument, in Textreihenfolge.
 - **Bezug anklicken** (blaue Zeile in der Karte) springt zur Textstelle, öffnet
   das Dokument oder wählt den Code.
-- Notizzettel-Symbole in **Dokumentenliste** und **Codesystem** zeigen, wo es
+- Notizzettel-Symbole in **Dokumentenliste** und **Code-System** zeigen, wo es
   Dokument- bzw. Code-Memos gibt; ein Klick darauf zeigt sie an.
 
 ## Bearbeiten und löschen

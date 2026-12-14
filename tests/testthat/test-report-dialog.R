@@ -18,7 +18,7 @@ test_that("report: overview leaves out the documents, progress is reported", {
   ov <- jellyqda:::.report_html(documents = FALSE)
   expect_false(grepl('section class="doc"', ov, fixed = TRUE))
   expect_true(grepl("\u00dcbersicht ohne die 2 Dokumente", ov, fixed = TRUE))
-  expect_true(grepl("Codesystem und H\u00e4ufigkeiten", ov, fixed = TRUE))
+  expect_true(grepl("Code-System und H\u00e4ufigkeiten", ov, fixed = TRUE))
   expect_lt(nchar(ov), nchar(full))
   ex <- qda_export("report", report_documents = FALSE)
   expect_false(grepl('section class="doc"', paste(readLines(ex$file, warn = FALSE), collapse = ""), fixed = TRUE))
