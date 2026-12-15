@@ -4,16 +4,26 @@
 # helpers several parts share, then registers the parts. Each part lives in
 # its own file, grouped by topic:
 #
-#   R/app_server_documents.R -- document tree, search, variables, segments
-#   R/app_server_coding.R    -- document browser, coding bar, clicked coding
-#   R/app_server_codes.R     -- code system, coded passages, re-parenting
-#   R/app_server_memos.R     -- memo panel
-#   R/app_server_project.R   -- header, undo / redo, layout, closing the app
-#   R/app_server_analysis.R  -- analysis window
-#   R/app_server_tables.R    -- code matrix and summary grid
+#   R/app_server_documents.R  -- document tree, search, variables, segments
+#   R/app_server_coding.R     -- document browser, coding bar, clicked coding
+#   R/app_server_codes.R      -- code system, coded passages, re-parenting
+#   R/app_server_memos.R      -- memo panel
+#   R/app_server_project.R    -- header, undo / redo, layout, closing the app
+#   R/app_server_analysis.R   -- analysis window
+#   R/app_server_intercoder.R -- tab "Intercoder" in the analysis window
+#   R/app_server_query.R      -- tab "Abfrage" (code query), analysis window
+#   R/app_server_visuals.R    -- window "Grafiken" (co-occurrence, network ...)
+#   R/app_server_report.R     -- dialog "Bericht" (overview or complete)
+#   R/app_server_survey.R     -- dialog "Fragebogen importieren" (CSV / Excel)
+#   R/app_server_cases.R      -- dialog "Faelle" (create and fill cases)
+#   R/app_server_merge.R      -- dialog "Projekt zusammenfuehren"
+#   R/app_server_pseudonyms.R -- dialog "Pseudonymisieren" (key list for import)
+#   R/app_server_tables.R     -- code matrix and summary grid
 #
-# The parts are registered in a fixed order (the order of the former single
-# server function), so observers are created in the same order as before.
+# The parts are registered in a fixed order (the calls at the end of
+# .jellyqda_server()), so observers are always created in the same order;
+# the code matrix, summary grid, layout and closing parts come last. A new
+# part goes into this list and into those calls (audit B-10).
 
 # --- server -------------------------------------------------------------------
 #' @noRd
