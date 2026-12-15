@@ -306,7 +306,8 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
   vars <- sort(unique(unlist(lapply(srcs$id, function(i) names(qda_source_vars(i))))))
   case_html <- if (length(vars) == 0 || nrow(codes) == 0) "" else paste(vapply(vars, function(v) {
     cmx <- qda_case_matrix(v)
-    groups <- setdiff(names(cmx), c("code", "path", "depth"))
+    gl <- .cm_groups(cmx)                  # audit A-10 / F-5
+    groups <- gl$cols
     nd <- attr(cmx, "n_documents")
     rows <- vapply(seq_len(nrow(codes)), function(i) {
       sub <- codes$depth[i] > 1L
@@ -317,7 +318,7 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
                      "</td>", collapse = ""))
     }, character(1))
     paste0("<h3>", esc(v), "</h3><table><thead><tr><th>Code</th>",
-           paste0("<th>", esc(groups), "<br>(", nd[groups], " Dok.)</th>", collapse = ""),
+           paste0("<th>", esc(gl$labels), "<br>(", nd[groups], .t(" Dok.)"), "</th>", collapse = ""),
            "</tr></thead><tbody>", paste(rows, collapse = ""), "</tbody></table>")
   }, character(1)), collapse = "\n")
 

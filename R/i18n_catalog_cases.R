@@ -162,6 +162,8 @@
     " cases)",
   " Dok.)",
     " docs)",
+  "(ohne)",
+    "(none)",
   "Projekt zusammenf\u00fchren \u2026",
     "Merge projects \u2026",
   "Pseudonymisieren \u2026",

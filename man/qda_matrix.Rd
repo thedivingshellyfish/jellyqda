@@ -14,7 +14,8 @@ code matrix in the app (rows marked with a sigma there).}
 }
 \value{
 A tibble: \code{code} (the code path, e.g. \code{"Career path / SME"}, as in
-\code{\link[=qda_cooccurrence]{qda_cooccurrence()}}) plus one column per source with the counts. One row
+\code{\link[=qda_cooccurrence]{qda_cooccurrence()}}) plus one column per source with the counts (a
+source called \code{code} gets the column \code{"code 1"}). One row
 per code in the order of \code{\link[=qda_codes]{qda_codes()}}, also for codes without codings.
 }
 \description{

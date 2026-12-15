@@ -52,12 +52,13 @@
       var <- if (unit == "case") { v <- sub("^@case:?", "", by); if (nzchar(v)) v else NULL } else by
       cm <- qda_case_matrix(var, unit = unit)
       by <- var %||% .t("Fall")
-      groups <- setdiff(names(cm), c("code", "path", "depth"))
+      gl <- .cm_groups(cm)                 # audit A-10 / F-5
+      groups <- gl$cols
       nd <- attr(cm, "n_units")
       nlab <- if (unit == "case") ifelse(nd[groups] == 1, .t(" Fall)"), .t(" F\u00e4lle)")) else .t(' Dok.)')
       maxn <- max(1, as.matrix(cm[, groups, drop = FALSE]))
       head <- paste0('<tr><th>Code \\ ', esc2(by), '</th>',
-                     paste0('<th>', esc2(groups), if (unit == "case" && is.null(var)) "" else paste0(' <span class="jq-sub">(', nd[groups], nlab, '</span>'),
+                     paste0('<th>', esc2(gl$labels), if (unit == "case" && is.null(var)) "" else paste0(' <span class="jq-sub">(', nd[groups], nlab, '</span>'),
                             '</th>', collapse = ""),
                      '</tr>')
       body <- vapply(seq_len(nrow(tr)), function(i) {
