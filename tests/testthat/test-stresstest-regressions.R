@@ -430,6 +430,27 @@ test_that("A-10: a group or document called code, path or depth does not overwri
   expect_equal(m[["code 1"]], 1L)
 })
 
+test_that("A-10: a group called code next to the (ohne) group keeps all counts", {
+  new_project(); on.exit(qda_close())
+  qda_import(ext(c("interview_01.txt", "interview_02.md")))
+  qda_code_add("A"); qda_code(1, "A", segment = 2); qda_code(2, "A", segment = 1)
+  qda_source_set_var(1, "v", "code")                       # document 2 has no value
+  cm <- qda_case_matrix("v")
+  expect_identical(cm$code, "A")
+  expect_identical(attr(cm, "groups"), c("code 1", "(ohne)"))
+  expect_identical(attr(cm, "no_value"), "(ohne)")
+  n <- attr(cm, "n_units")[attr(cm, "groups")]
+  expect_false(anyNA(n))
+  expect_equal(unname(n), c(1L, 1L))
+  qda_case_add("code", sources = 1); qda_case_add("B", sources = 2)
+  qda_case_set_var("B", "w", "code")                       # case "code" has no value
+  cc <- qda_case_matrix("w", unit = "case")
+  expect_identical(attr(cc, "groups"), c("code 1", "(ohne)"))
+  n <- attr(cc, "n_units")[attr(cc, "groups")]
+  expect_false(anyNA(n))
+  expect_equal(unname(n), c(1L, 1L))
+})
+
 test_that("F-5: the column for missing values is shown in the user's language", {
   new_project(); on.exit({ qda_close(); options(jellyqda.lang = "de") })
   qda_import(ext(c("interview_01.txt", "interview_02.md")))
