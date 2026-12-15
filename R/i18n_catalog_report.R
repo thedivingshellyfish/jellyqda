@@ -89,7 +89,7 @@
     "</b>memos</span><span><b>",
   " %</b>codiert</span></div>\n",
     " %</b>coded</span></div>\n",
-  "Codesystem und H\u00e4ufigkeiten",
+  "Code-System und H\u00e4ufigkeiten",
     "Code system and frequencies",
   "Fallvergleich",
     "Case comparison",

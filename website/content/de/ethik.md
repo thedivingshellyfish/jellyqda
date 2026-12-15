@@ -65,9 +65,13 @@ geändert wurde. Für all das braucht es weder GitHub noch ein Konto noch KI.
 Eure Daten sind nicht eingesperrt: Das ganze Projekt lässt sich im offenen
 Austauschformat REFI-QDA (.qdpx) exportieren, Tabellen und Berichte als CSV,
 Excel oder Word. Der REFI-QDA-Export wird bei jeder Änderung gegen das
-offizielle Schema geprüft und automatisch mit QualCoder hin und zurück
-getestet. Mit echten Importen in MAXQDA, ATLAS.ti oder NVivo ist er noch nicht
-erprobt. Segmente, das Summary-Grid und der Audit-Trail haben im Format keinen
+offizielle Schema geprüft. Ein Test hin und zurück mit QualCoder (Export,
+Import in QualCoder, Vergleich) läuft in den Tests von jellyqda-converter,
+sobald sich der Converter ändert oder wenn er von Hand gestartet wird, gegen die
+aktuelle Entwicklungsversion von jellyqda. Er ist eine Frühwarnung, keine
+Garantie: Wie gut QualCoder das Format unterstützt, ändert sich von Version zu
+Version. Mit echten Importen in MAXQDA, ATLAS.ti oder NVivo ist der Export noch
+nicht erprobt. Segmente, das Summary-Grid und der Audit-Trail haben im Format keinen
 Platz und bleiben in jellyqda.
 
 Die Grenze: Was auf eurem Rechner mit der Datei passiert, liegt bei euch. Wer

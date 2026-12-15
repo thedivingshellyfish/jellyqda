@@ -217,7 +217,7 @@
     "own %d \u00b7 with subcodes %d",
   "%d Codings",
     "%d codings",
-  "<p class=\"jq-sub mxnote\">Zahl = Codings je Dokument; \u03a3 = der Code z\u00e4hlt seine Subcodes mit (Tooltip: eigene \u00b7 mit Subcodes, wie im Codesystem). In R: <code>qda_matrix(subcodes = TRUE)</code>.</p>",
+  "<p class=\"jq-sub mxnote\">Zahl = Codings je Dokument; \u03a3 = der Code z\u00e4hlt seine Subcodes mit (Tooltip: eigene \u00b7 mit Subcodes, wie im Code-System). In R: <code>qda_matrix(subcodes = TRUE)</code>.</p>",
     "<p class=\"jq-sub mxnote\">Number = codings per document; \u03a3 = the code counts its subcodes too (tooltip: own \u00b7 with subcodes, as in the code system). In R: <code>qda_matrix(subcodes = TRUE)</code>.</p>",
 
   # --- Browser code: jqT() / jqF() (inst/app/www/js/) -------------------------

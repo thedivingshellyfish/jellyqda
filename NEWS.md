@@ -1,5 +1,35 @@
 # jellyqda (development version)
 
+## Audit 11 to 15 December 2026 (0.11.0.9006)
+
+  * **Case comparison and code matrix keep their label columns** (A-10):
+    a document, case or variable value called `code`, `path` or `depth`
+    overwrote the label column of the same name in `qda_case_matrix()` and
+    `qda_matrix()` -- and with it the table in the app, the report and the
+    export. Such a column is now called `code 1` (and so on).
+    `qda_case_matrix()` has two new attributes: `"groups"` (the names of the
+    value columns) and `"no_value"` (the column of documents or cases
+    without a value).
+  * **"(ohne)" in English** (F-5): the column for documents or cases without
+    a value reads "(none)" in the English app, report and export.
+    `qda_case_matrix()` itself still names it `(ohne)`. The case comparison
+    in the export showed "Dok." in English as well; now "docs".
+  * **A memo typed in the app no longer vanishes** (F-3, app side of A-9):
+    coding a passage that already has the code stores nothing, so a memo
+    typed in the coding bar was lost with it. Now the existing coding opens
+    with the memo in its comment field (after an existing comment), and
+    one click on "Save" keeps it.
+  * **"Code-System" throughout the German interface** (F-4): the panel,
+    tooltips, report and dialogs wrote "Code System" and "Codesystem".
+    The German wiki and README follow.
+  * **Mayring cited in the wiki** (B-9): the summary after Mayring now
+    names its source (Mayring 2014, open access via SSOAR), as DESCRIPTION
+    already did.
+  * **QualCoder round trip described exactly** (C-3): the ethics page and
+    the wiki said every change was tested automatically with QualCoder.
+    The round trip runs in the tests of jellyqda-converter (when the
+    converter changes, or by hand); the pages now say so.
+
 ## Stress test 13 December 2026 (0.11.0.9005)
 
 0.11.0.9005 brings the fixes of this section and of the two below

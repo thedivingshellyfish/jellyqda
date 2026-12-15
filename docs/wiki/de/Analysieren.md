@@ -108,7 +108,7 @@ Ein Klick auf eine Zeile springt zur Stelle im Dokument.
 
 ## Zusammenfassung nach Mayring
 
-Die zusammenfassende Inhaltsanalyse nach Mayring arbeitet in Schritten:
+Die zusammenfassende Inhaltsanalyse nach Mayring (2014) arbeitet in Schritten:
 **Paraphrase** (Inhalt kurz in eigenen Worten) → **Generalisierung** (auf das
 Abstraktionsniveau der Analyse gehoben) → **Reduktion** (Kategorie, hier: der
 Code).
@@ -172,3 +172,7 @@ qda_words(n = 30, code = "Motivation")
 qda_kwic("Familie")
 qda_case_matrix("Rolle")
 ```
+
+## Literatur
+
+- Mayring, P. (2014). *Qualitative content analysis: Theoretical foundation, basic procedures and software solution*. Klagenfurt. Open Access (SSOAR, englische Fassung): <https://nbn-resolving.org/urn:nbn:de:0168-ssoar-395173>

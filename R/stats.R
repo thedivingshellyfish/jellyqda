@@ -78,7 +78,8 @@ qda_stats <- function() {
 #'   code matrix in the app (rows marked with a sigma there).
 #'
 #' @return A tibble: `code` (the code path, e.g. `"Career path / SME"`, as in
-#'   [qda_cooccurrence()]) plus one column per source with the counts. One row
+#'   [qda_cooccurrence()]) plus one column per source with the counts (a
+#'   source called `code` gets the column `"code 1"`). One row
 #'   per code in the order of [qda_codes()], also for codes without codings.
 #' @export
 #' @examples
@@ -110,6 +111,9 @@ qda_matrix <- function(subcodes = FALSE) {
     }
   }
   out <- tibble::tibble(code = as.character(codes$path))
-  for (j in seq_len(nrow(sources))) out[[sources$name[j]]] <- as.integer(m[, j])
+  # audit A-10: a document called "code" gets the column "code 1" instead of
+  # overwriting the code column
+  cols <- .group_cols("code", sources$name)
+  for (j in seq_len(nrow(sources))) out[[cols[j]]] <- as.integer(m[, j])
   out
 }

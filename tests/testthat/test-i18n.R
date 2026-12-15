@@ -99,7 +99,7 @@ test_that("English UI, app outputs and report", {
   expect_true(grepl('<html lang="en">', html, fixed = TRUE))
   expect_true(grepl("Code system and frequencies", html, fixed = TRUE))
   expect_true(grepl("Page ' counter(page)", html, fixed = TRUE))
-  expect_false(grepl("Codesystem und", html, fixed = TRUE))
+  expect_false(grepl("Code-System und", html, fixed = TRUE))
   # audit-trail descriptions follow the language of the moment
   qda_code_add("B")
   expect_true(grepl("^Code created", utils::tail(qda_events()$details, 1)) ||

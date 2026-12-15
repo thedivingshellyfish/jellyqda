@@ -55,7 +55,7 @@ jeder Funktion: `?qda_code` usw. Eine kommentierte Vorlage liegt in
 
 | Funktion | Zweck |
 |---|---|
-| `qda_codes()` | Codesystem (mit Pfad und Anzahl) |
+| `qda_codes()` | Code-System (mit Pfad und Anzahl) |
 | `qda_code_add(label, parent, color, description)` | Code anlegen |
 | `qda_code_rename()` / `qda_code_move()` / `qda_code_delete()` | umbenennen, umhängen (Subcode machen), löschen |
 | `qda_code_set_color(code, color)` | Farbe einer Code-Familie ändern |

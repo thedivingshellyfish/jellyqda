@@ -365,3 +365,84 @@ test_that("ST-17: the central check keeps real changes and their undo", {
   expect_false(jellyqda:::.no_change(NULL))                            # events without snapshots are kept
   expect_false(jellyqda:::.no_change(list()))
 })
+
+test_that("F-3: a memo typed in the app for an already coded passage is offered, not lost", {
+  skip_if_not_installed("shiny")
+  new_project(); on.exit(qda_close(), add = TRUE)
+  qda_import(ext("interview_01.txt")); qda_code_add("A")
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    session$setInputs(open_source = 1)
+    session$setInputs(selection = list(start = 10L, end = 40L, text = "..."), memo_field = "")
+    session$setInputs(assign_code = 1L)
+    id <- qda_codings()$id
+    n <- qda_history()$n_undo
+    # same passage, same code, now with a memo: nothing stored (A-9) ...
+    session$setInputs(selection = list(start = 10L, end = 40L, text = "..."), memo_field = "  neues Memo ")
+    session$setInputs(assign_code = NULL); session$setInputs(assign_code = 1L)
+    expect_equal(nrow(qda_codings()), 1); expect_identical(qda_codings()$memo, "")
+    expect_equal(qda_history()$n_undo, n)
+    # ... but the existing coding opens with the memo in its comment field
+    expect_equal(rv$clicked, id)
+    bar <- as.character(output$clicked_bar$html)
+    expect_match(bar, 'id="cb_comment"[^>]*value="neues Memo"')
+    # one click on "Save" keeps it as the comment
+    session$setInputs(save_coding_fields = list(id = id, memo = "neues Memo", paraphrase = "", generalization = ""))
+    expect_identical(qda_codings()$memo, "neues Memo")
+    # an existing comment is kept in front of the new memo
+    session$setInputs(selection = list(start = 10L, end = 40L, text = "..."), memo_field = "zweites")
+    session$setInputs(assign_code = NULL); session$setInputs(assign_code = 1L)
+    bar <- as.character(output$clicked_bar$html)
+    expect_match(bar, 'value="neues Memo zweites"')
+    # the offer is used once: the next redraw shows the stored comment again
+    rv$tick <- rv$tick + 1; session$flushReact()
+    expect_match(as.character(output$clicked_bar$html), 'value="neues Memo"')
+  })
+})
+
+test_that("F-4: the German interface writes Code-System throughout", {
+  de <- unlist(lapply(ls(asNamespace("jellyqda"), pattern = "^\\.I18N_PAIRS", all.names = TRUE),
+                      function(n) { p <- get(n, asNamespace("jellyqda")); p[seq(1, length(p), 2)] }))
+  expect_false(any(grepl("Code System|Codesystem", de)))
+  expect_true(any(grepl("Code-System", de)))
+})
+
+test_that("A-10: a group or document called code, path or depth does not overwrite a label column", {
+  new_project(); on.exit(qda_close())
+  qda_import(ext(c("interview_01.txt", "interview_02.md")))
+  qda_code_add("A"); qda_code(1, "A", segment = 2); qda_code(2, "A", segment = 1)
+  qda_source_set_var(1, "v", "code"); qda_source_set_var(2, "v", "depth")
+  cm <- qda_case_matrix("v")
+  expect_identical(cm$code, "A")
+  expect_identical(cm$depth, 1L)
+  expect_identical(attr(cm, "groups"), c("code 1", "depth 1"))
+  expect_equal(cm[["code 1"]], 1L)
+  expect_equal(cm[["depth 1"]], 1L)
+  expect_equal(unname(attr(cm, "n_units")[attr(cm, "groups")]), c(1L, 1L))
+  qda_case_add("path", sources = 1); qda_case_add("code", sources = 2)
+  cc <- qda_case_matrix(unit = "case")
+  expect_identical(cc$path, "A")
+  expect_setequal(attr(cc, "groups"), c("path 1", "code 1"))
+  # qda_matrix(): a document called "code"
+  DBI::dbExecute(qda_con(), "UPDATE sources SET name = 'code' WHERE id = 1")
+  m <- qda_matrix()
+  expect_identical(m$code, "A")
+  expect_identical(names(m), c("code", "code 1", "interview_02.md"))
+  expect_equal(m[["code 1"]], 1L)
+})
+
+test_that("F-5: the column for missing values is shown in the user's language", {
+  new_project(); on.exit({ qda_close(); options(jellyqda.lang = "de") })
+  qda_import(ext(c("interview_01.txt", "interview_02.md")))
+  qda_code_add("A"); qda_code(1, "A", segment = 2); qda_code(2, "A", segment = 1)
+  qda_source_set_var(2, "v", "x")
+  cm <- qda_case_matrix("v")
+  expect_identical(attr(cm, "no_value"), "(ohne)")     # the API keeps the constant
+  options(jellyqda.lang = "en")
+  expect_identical(jellyqda:::.cm_groups(cm)$labels, c("x", "(none)"))
+  rep <- qda_export("report", file.path(tempdir(), "f5"))
+  txt <- paste(readLines(rep$file[1], warn = FALSE), collapse = "\n")
+  expect_true(grepl("(none)<br>(1 docs)", txt, fixed = TRUE))
+  expect_false(grepl("(ohne)", txt, fixed = TRUE))
+  options(jellyqda.lang = "de")
+  expect_identical(jellyqda:::.cm_groups(cm)$labels, c("x", "(ohne)"))
+})

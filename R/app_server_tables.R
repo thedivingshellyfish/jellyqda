@@ -52,12 +52,13 @@
       var <- if (unit == "case") { v <- sub("^@case:?", "", by); if (nzchar(v)) v else NULL } else by
       cm <- qda_case_matrix(var, unit = unit)
       by <- var %||% .t("Fall")
-      groups <- setdiff(names(cm), c("code", "path", "depth"))
+      gl <- .cm_groups(cm)                 # audit A-10 / F-5
+      groups <- gl$cols
       nd <- attr(cm, "n_units")
       nlab <- if (unit == "case") ifelse(nd[groups] == 1, .t(" Fall)"), .t(" F\u00e4lle)")) else .t(' Dok.)')
       maxn <- max(1, as.matrix(cm[, groups, drop = FALSE]))
       head <- paste0('<tr><th>Code \\ ', esc2(by), '</th>',
-                     paste0('<th>', esc2(groups), if (unit == "case" && is.null(var)) "" else paste0(' <span class="jq-sub">(', nd[groups], nlab, '</span>'),
+                     paste0('<th>', esc2(gl$labels), if (unit == "case" && is.null(var)) "" else paste0(' <span class="jq-sub">(', nd[groups], nlab, '</span>'),
                             '</th>', collapse = ""),
                      '</tr>')
       body <- vapply(seq_len(nrow(tr)), function(i) {
@@ -120,7 +121,7 @@
     foot <- sprintf('<tr class="sumrow"><td>SUM</td>%s<td>%d</td></tr>',
                     paste0("<td>", colsums, "</td>", collapse = ""), as.integer(sum(cnt[top, ])))
     shiny::HTML(paste0(sel, '<table class="mx">', head, paste0(body_rows, collapse = ""), foot, "</table>",
-                       .t('<p class="jq-sub mxnote">Zahl = Codings je Dokument; \u03a3 = der Code z\u00e4hlt seine Subcodes mit (Tooltip: eigene \u00b7 mit Subcodes, wie im Codesystem). In R: <code>qda_matrix(subcodes = TRUE)</code>.</p>')))
+                       .t('<p class="jq-sub mxnote">Zahl = Codings je Dokument; \u03a3 = der Code z\u00e4hlt seine Subcodes mit (Tooltip: eigene \u00b7 mit Subcodes, wie im Code-System). In R: <code>qda_matrix(subcodes = TRUE)</code>.</p>')))
   })
   shiny::observeEvent(input$mx_by, { rv$mx_by <- input$mx_by %||% "" })
   shiny::observeEvent(input$mx_cell, {

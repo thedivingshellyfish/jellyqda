@@ -16,7 +16,7 @@ Server oder ein Konto.
 
 Jede Person kodiert in **ihrer eigenen Projektdatei**. Sie (Person A) geben
 der zweiten Person (B) eine **Blind-Kopie**: dieselben Dokumente, Segmente und
-dasselbe Codesystem mit Kodierleitfaden, aber **ohne Ihre Codings**. B kodiert
+dasselbe Code-System mit Kodierleitfaden, aber **ohne Ihre Codings**. B kodiert
 unabhängig. Danach laden Sie die Datei von B in Ihr Projekt, und jellyqda
 vergleicht. Die Datei von B wird dabei **nur gelesen, nie verändert**.
 
@@ -27,7 +27,7 @@ vergleicht. Die Datei von B wird dabei **nur gelesen, nie verändert**.
 1. **Blind-Kopie weitergeben.** **Blind-Kopie herunterladen** anklicken und
    die Datei speichern, z. B. als `ben.jellyqda`. Weitergeben (USB-Stick,
    verschlüsselte Mail …).
-   *Tipp:* Die Kopie anlegen, wenn Codesystem und Kodierleitfaden stehen, und
+   *Tipp:* Die Kopie anlegen, wenn Code-System und Kodierleitfaden stehen, und
    **bevor** Sie kodieren – oder zumindest ohne über Ihre Codings zu sprechen.
 2. **Unabhängig kodieren.** B installiert jellyqda und öffnet die Kopie:
    ```r

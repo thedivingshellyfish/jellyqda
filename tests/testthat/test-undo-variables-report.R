@@ -116,7 +116,7 @@ test_that("HTML report is A4-printable: no colour backgrounds, shares in percent
   expect_true(grepl("50,0 %", html, fixed = TRUE))   # A incl. A1 = 2 of 4
   expect_true(grepl("25,0 %", html, fixed = TRUE))   # A1 = 1 of 4
   expect_true(grepl("100,0 %", html, fixed = TRUE))  # total row
-  expect_true(grepl("Codesystem und Häufigkeiten", html, fixed = TRUE))
+  expect_true(grepl("Code-System und Häufigkeiten", html, fixed = TRUE))
   expect_true(grepl("Codierte Textstellen", html, fixed = TRUE))
   # no filled colour areas in the report's own markup (only borders/lines)
   css <- regmatches(html, regexpr("<style>.*</style>", html))

@@ -410,6 +410,27 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
 #' @noRd
 .no_value <- function(v) is.na(v) | !nzchar(trimws(as.character(v)))
 
+#' Column names for the value columns of a table whose first columns are
+#' `fixed` (e.g. code, path, depth): unique among themselves and never equal
+#' to a fixed column ("code" -> "code 1"). Audit A-10.
+#' @noRd
+.group_cols <- function(fixed, groups) {
+  groups <- as.character(groups)
+  if (length(groups) == 0) return(character())
+  make.unique(c(fixed, groups), sep = " ")[-seq_along(fixed)]
+}
+
+#' Value columns of a qda_case_matrix() result and their labels for display:
+#' the "(ohne)" column in the user's language (audit F-5).
+#' @noRd
+.cm_groups <- function(cm) {
+  g <- attr(cm, "groups") %||% setdiff(names(cm), c("code", "path", "depth"))
+  lab <- g
+  nv <- attr(cm, "no_value")
+  if (length(nv)) lab[g == nv] <- .t("(ohne)")
+  list(cols = g, labels = lab)
+}
+
 #' Join two texts (memo, paraphrase, ...) with a line break; NA counts as
 #' empty, and a text that is already one of the lines of `x` is not added
 #' again (two duplicate codings often carry the same memo).

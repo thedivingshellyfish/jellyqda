@@ -462,7 +462,10 @@ qda_kwic <- function(pattern, source = NULL, width = 50, ignore_case = TRUE, who
 #'   group) instead of counts.
 #' @param unit `"document"` (default) or `"case"`.
 #' @return A tibble: `code`, `path`, `depth`, then one column per value (or
-#'   case). Attribute `"n_units"`: number of documents (or cases) per column.
+#'   case). A value that is itself called `code`, `path` or `depth` gets a
+#'   unique column name (`"code 1"`). Attributes: `"groups"` (the names of
+#'   the value columns), `"n_units"` (number of documents or cases per
+#'   column) and `"no_value"` (the name of the `(ohne)` column, or `NULL`).
 #' @export
 #' @examples
 #' qda_open(file.path(tempfile(), "example.jellyqda"))
@@ -507,16 +510,24 @@ qda_case_matrix <- function(by = NULL, percent = FALSE, unit = c("document", "ca
   groups <- if (unit == "case" && is.null(by)) unique(val) else sort(unique(val))
   if ("(ohne)" %in% groups) groups <- c(setdiff(groups, "(ohne)"), "(ohne)")
   out <- tibble::tibble(code = tr$label, path = tr$path, depth = tr$depth)
+  # audit A-10: a group called "code", "path" or "depth" must not overwrite
+  # the label columns -- its column gets a unique name ("code 1")
+  cols <- .group_cols(names(out), groups)
   code_of <- cd$code_id[pairs$i]
-  for (g in groups) {
-    in_g <- pairs$group == g
-    out[[g]] <- vapply(tr$id, function(i) sum(code_of[in_g] %in% .code_descendants(tr, i)), integer(1))
+  for (k in seq_along(groups)) {
+    in_g <- pairs$group == groups[k]
+    cnt <- vapply(tr$id, function(i) sum(code_of[in_g] %in% .code_descendants(tr, i)), integer(1))
     if (isTRUE(percent)) {
       tot <- sum(in_g)
-      out[[g]] <- if (tot > 0) round(100 * out[[g]] / tot, 1) else 0
+      cnt <- if (tot > 0) round(100 * cnt / tot, 1) else rep(0, length(cnt))
     }
+    out[[cols[k]]] <- cnt
   }
-  n <- stats::setNames(as.integer(table(factor(unit_groups, levels = groups))), groups)
+  n <- stats::setNames(as.integer(table(factor(unit_groups, levels = groups))), cols)
+  attr(out, "groups") <- cols
+  # the column of documents/cases without a value ("(ohne)"), for display
+  # in the user's language (audit F-5); NULL if there is none
+  attr(out, "no_value") <- if ("(ohne)" %in% groups) cols[groups == "(ohne)"] else NULL
   attr(out, "n_units") <- n
   attr(out, "n_documents") <- if (unit == "document") n else NULL   # kept for older code
   attr(out, "unit") <- unit

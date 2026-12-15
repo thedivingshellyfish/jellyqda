@@ -146,7 +146,7 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
   # progress(value 0..1, detail): optional callback for a progress bar (the
   # app shows it in the report dialog, R/app_server_report.R)
   step <- function(v, detail) if (is.function(progress)) progress(v, detail)
-  step(0.02, .t("Codesystem und H\u00e4ufigkeiten"))
+  step(0.02, .t("Code-System und H\u00e4ufigkeiten"))
   con <- qda_con()
   esc <- htmltools::htmlEscape
   st <- qda_stats()$overall
@@ -306,7 +306,8 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
   vars <- sort(unique(unlist(lapply(srcs$id, function(i) names(qda_source_vars(i))))))
   case_html <- if (length(vars) == 0 || nrow(codes) == 0) "" else paste(vapply(vars, function(v) {
     cmx <- qda_case_matrix(v)
-    groups <- setdiff(names(cmx), c("code", "path", "depth"))
+    gl <- .cm_groups(cmx)                  # audit A-10 / F-5
+    groups <- gl$cols
     nd <- attr(cmx, "n_documents")
     rows <- vapply(seq_len(nrow(codes)), function(i) {
       sub <- codes$depth[i] > 1L
@@ -317,7 +318,7 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
                      "</td>", collapse = ""))
     }, character(1))
     paste0("<h3>", esc(v), "</h3><table><thead><tr><th>Code</th>",
-           paste0("<th>", esc(groups), "<br>(", nd[groups], " Dok.)</th>", collapse = ""),
+           paste0("<th>", esc(gl$labels), "<br>(", nd[groups], .t(" Dok.)"), "</th>", collapse = ""),
            "</tr></thead><tbody>", paste(rows, collapse = ""), "</tbody></table>")
   }, character(1)), collapse = "\n")
 
@@ -430,7 +431,7 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
     '<div class="kpis"><span><b>', st$n_sources, .t("</b>Dokumente</span><span><b>"), st$n_codes,
     .t("</b>Codes</span><span><b>"), st$n_codings, .t("</b>Codings</span><span><b>"), st$n_memos,
     .t("</b>Memos</span><span><b>"), num(st$pct_coded), .t(" %</b>codiert</span></div>\n"),
-    h2(.t("Codesystem und H\u00e4ufigkeiten")), freq_html, "\n",
+    h2(.t("Code-System und H\u00e4ufigkeiten")), freq_html, "\n",
     if (nzchar(case_html)) paste0(h2(.t("Fallvergleich")),
       .t('<p class="meta">Codings je Gruppe von Dokumenten (Dokument-Variablen); Codes z\u00e4hlen ihre Subcodes mit.</p>'), case_html, "\n"),
     if (nzchar(cases_html)) paste0(h2(.t("F\u00e4lle")),

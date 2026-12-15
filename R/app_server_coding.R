@@ -195,6 +195,13 @@
     df <- qda_codings()
     row <- df[df$id == cid, , drop = FALSE]
     if (nrow(row) == 0) { rv$clicked <- NULL; return(NULL) }
+    # F-3: memo typed for a passage that already had the code -> offered here
+    pre <- shiny::isolate(rv$cb_prefill)
+    comment_val <- row$memo
+    if (!is.null(pre) && identical(as.integer(pre$id), as.integer(cid))) {
+      comment_val <- if (!nzchar(row$memo)) pre$memo else if (grepl(pre$memo, row$memo, fixed = TRUE)) row$memo else paste(row$memo, pre$memo)
+      rv$cb_prefill <- NULL
+    }
     # re-code: all codes of the same family (code + subcodes) as chips
     tr <- .code_tree(qda_codes())
     k <- match(row$code_id, tr$id)
@@ -220,7 +227,7 @@
       shiny::div(class = "cbfields", `data-cbid` = row$id,
         shiny::tags$label(`for` = "cb_comment", .t("Kommentar")),
         shiny::tags$input(type = "text", id = "cb_comment", class = "form-control form-control-sm",
-                          value = row$memo, placeholder = .t("Kommentar zum Coding \u2026")),
+                          value = comment_val, placeholder = .t("Kommentar zum Coding \u2026")),
         shiny::tags$details(class = "cbmayring", open = if (nzchar(row$paraphrase) || nzchar(row$generalization)) NA else NULL,
           shiny::tags$summary(.t("Mayring: Paraphrase und Generalisierung je Coding")),
           shiny::tags$label(`for` = "cb_para", .t("Paraphrase")),

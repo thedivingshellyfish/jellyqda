@@ -19,7 +19,7 @@ erklärt alle Funktionen Schritt für Schritt mit Screenshots.
 | Thema | Worum es geht |
 |---|---|
 | [Dokumente importieren](Dokumente-importieren.md) | Transkripte laden (txt, md, docx, pdf), offene Antworten aus Fragebögen (CSV, Excel), Pseudonymisieren beim Import, Variablen wie Alter oder Rolle |
-| [Kodieren](Kodieren.md) | Codesystem aufbauen, Text markieren, Codes vergeben, Überlappungen |
+| [Kodieren](Kodieren.md) | Code-System aufbauen, Text markieren, Codes vergeben, Überlappungen |
 | [Segmente](Segmente.md) | Absätze oder Sprecherwechsel, Segmente teilen und zusammenführen |
 | [Memos](Memos.md) | Textstellen-, Dokument-, Code- und Projekt-Memos, Kommentare |
 | [Analysieren](Analysieren.md) | Kodierleitfaden, In vivo, Codes zusammenführen, Suchtreffer codieren, Fallvergleich, Worthäufigkeiten, Stichwort im Kontext, Mayring, Abfragen (UND / ODER / NICHT) |
