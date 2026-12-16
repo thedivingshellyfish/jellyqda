@@ -6,8 +6,10 @@
 
 <img src="../../screenshots/de/05-codesystem.png" alt="Codebaum mit Codes und Subcodes" width="290">
 
-Das Code-System ist ein **Baum**: Codes auf oberster Ebene, darunter Subcodes
-(bis zu drei Ebenen). Ein Code ist **voll gefärbt**; seine Subcodes tragen nur
+Das Code-System ist ein **Baum**: Codes auf oberster Ebene, darunter Subcodes.
+**„+ Subcode“** bietet bis zu drei Ebenen an; Codes, die per Drag & Drop oder
+mit `qda_code_add(parent = )` tiefer liegen, bleiben erhalten, werden aber wie
+die dritte Ebene eingerückt. Ein Code ist **voll gefärbt**; seine Subcodes tragen nur
 einen **Rahmen in derselben Farbe** und hängen an einer Linie in dieser Farbe,
 dem „Faden“. So erkennt man auf einen Blick, was zu welcher Code-Familie gehört.
 
@@ -71,7 +73,7 @@ Beschreibung oder das neueste [Code-Memo](Memos.md). So bleibt die
 Kodierregel beim Kodieren im Blick.
 
 Optional vor dem Klick einen **Kommentar zum Coding** ins Textfeld schreiben.
-Er erscheint in der Codings-Liste und im Memo-Panel.
+Er erscheint in der Codings-Liste, im Memo-Panel und im Bericht.
 
 Weitere Buttons in der Kodier-Leiste:
 
@@ -120,7 +122,9 @@ erhalten zusätzlich einen gestrichelten pinken Rahmen.
 
 **Derselbe Code** auf genau derselben Stelle wird nur einmal gespeichert: Gibst
 du ihn noch einmal, meldet jellyqda „Diese Stelle hat den Code schon“ und legt
-nichts an, damit die Stelle nicht doppelt zählt. Ein anderer Code auf derselben
+nichts an, damit die Stelle nicht doppelt zählt. Hast du einen Kommentar
+getippt, öffnet sich das vorhandene Coding mit ihm im Kommentarfeld; mit
+**Speichern** bleibt er erhalten. Ein anderer Code auf derselben
 Stelle oder derselbe Code auf einem etwas anderen Bereich geht weiterhin.
 
 ## Per R-Skript

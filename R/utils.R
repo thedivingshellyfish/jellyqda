@@ -421,13 +421,23 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
 }
 
 #' Value columns of a qda_case_matrix() result and their labels for display:
-#' the "(ohne)" column in the user's language (audit F-5).
+#' the value itself (not the column name, which can be "code 1", audit
+#' A-10), and for the column without a value "(ohne)" in the user's language
+#' (audit F-5) -- or "(kein Wert)" if a real value already reads like that
+#' (stress test ST-18).
 #' @noRd
 .cm_groups <- function(cm) {
   g <- attr(cm, "groups") %||% setdiff(names(cm), c("code", "path", "depth"))
-  lab <- g
-  nv <- attr(cm, "no_value")
-  if (length(nv)) lab[g == nv] <- .t("(ohne)")
+  v <- attr(cm, "values")
+  lab <- if (length(v) == length(g)) unname(v) else g
+  none <- is.na(lab)
+  if (!any(none) && length(attr(cm, "no_value"))) none <- g == attr(cm, "no_value")   # older objects
+  if (any(none)) {
+    real <- lab[!none]
+    nl <- .t("(ohne)")
+    if (nl %in% real) nl <- .t("(kein Wert)")
+    lab[none] <- utils::tail(make.unique(c(real, nl), sep = " "), 1)
+  }
   list(cols = g, labels = lab)
 }
 

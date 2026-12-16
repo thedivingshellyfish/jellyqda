@@ -23,11 +23,13 @@ text. They help with orientation and with quickly coding whole speaker turns
 | **Speaker turns** | at every line like `[00:01:12] P: …`, `I: …`, `Interviewee: …` | interview transcripts |
 | **Every line** | in every non-empty line | lists, line-by-line transcripts |
 
-For **speaker turns**: if a transcript contains **time stamps**, only lines
-with a time stamp count; a header like "Project: …, pseudonym: …" thus stays
-one segment. Without time stamps, speaker names (one word before the colon)
-are recognised. Lines without a speaker, e.g. "(inaudible)", belong to the
-previous turn.
+For **speaker turns**: if a transcript contains **time stamps** (at least
+two lines with one), only lines with a time stamp count; a header like
+"Project: …, pseudonym: …" thus stays one segment. Without time stamps,
+speaker names (one word before the colon) are recognised. A **blank line**
+also ends a segment. Lines without a speaker, e.g. "(inaudible)", belong to
+the previous turn as long as no blank line stands before them. With your own
+pattern (`qda_segments_set(pattern = )`), the time-stamp rule does not apply.
 
 ## Choosing the rule
 

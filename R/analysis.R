@@ -463,9 +463,12 @@ qda_kwic <- function(pattern, source = NULL, width = 50, ignore_case = TRUE, who
 #' @param unit `"document"` (default) or `"case"`.
 #' @return A tibble: `code`, `path`, `depth`, then one column per value (or
 #'   case). A value that is itself called `code`, `path` or `depth` gets a
-#'   unique column name (`"code 1"`). Attributes: `"groups"` (the names of
-#'   the value columns), `"n_units"` (number of documents or cases per
-#'   column) and `"no_value"` (the name of the `(ohne)` column, or `NULL`).
+#'   unique column name (`"code 1"`); the column without a value is `(ohne)`,
+#'   or `(ohne) 1` if a document or case really has the value `(ohne)`.
+#'   Attributes: `"groups"` (the names of the value columns), `"values"`
+#'   (the value behind each column, `NA` for no value), `"n_units"` (number
+#'   of documents or cases per column) and `"no_value"` (the name of the
+#'   column without a value, or `NULL`).
 #' @export
 #' @examples
 #' qda_open(file.path(tempfile(), "example.jellyqda"))
@@ -487,12 +490,13 @@ qda_case_matrix <- function(by = NULL, percent = FALSE, unit = c("document", "ca
   if (unit == "document") {
     if (is.null(by)) stop("Give `by` (a document variable) or use unit = \"case\".", call. = FALSE)
     s <- qda_sources()
+    # stress test ST-18: "no value" is NA here, never the text "(ohne)", so a
+    # real value "(ohne)" (or "(none)") stays a group of its own
     val <- vapply(s$id, function(i) {
       v <- qda_source_vars(i)[by]
-      if (.no_value(v)) "(ohne)" else unname(v)
+      if (.no_value(v)) NA_character_ else unname(v)
     }, character(1))
     pairs <- data.frame(i = seq_len(nrow(cd)), group = val[match(cd$source_id, s$id)], stringsAsFactors = FALSE)
-    unit_groups <- val
   } else {
     cs <- qda_cases()
     if (nrow(cs) == 0) {
@@ -501,21 +505,25 @@ qda_case_matrix <- function(by = NULL, percent = FALSE, unit = c("document", "ca
     }
     val <- if (is.null(by)) cs$name else {
       v <- if (by %in% names(cs)) cs[[by]] else rep(NA_character_, nrow(cs))
-      ifelse(.no_value(v), "(ohne)", v)
+      ifelse(.no_value(v), NA_character_, as.character(v))
     }
     cc <- .coding_cases(cd)
     pairs <- unique(data.frame(i = cc$i, group = val[match(cc$case_id, cs$id)], stringsAsFactors = FALSE))
-    unit_groups <- val
   }
-  groups <- if (unit == "case" && is.null(by)) unique(val) else sort(unique(val))
-  if ("(ohne)" %in% groups) groups <- c(setdiff(groups, "(ohne)"), "(ohne)")
+  # the values in order, then "no value" (NA) last
+  values <- unique(val[!is.na(val)])
+  if (!(unit == "case" && is.null(by))) values <- sort(values)
+  has_none <- anyNA(val)
   out <- tibble::tibble(code = tr$label, path = tr$path, depth = tr$depth)
-  # audit A-10: a group called "code", "path" or "depth" must not overwrite
-  # the label columns -- its column gets a unique name ("code 1")
-  cols <- .group_cols(names(out), groups)
+  # audit A-10: a value called "code", "path" or "depth" must not overwrite
+  # the label columns -- its column gets a unique name ("code 1"); the
+  # column of "no value" is "(ohne)", or "(ohne) 1" if a value is "(ohne)"
+  cols <- .group_cols(names(out), c(values, if (has_none) "(ohne)"))
+  values <- c(values, if (has_none) NA_character_)
+  pair_g <- match(pairs$group, values)   # match() also finds the NA group
   code_of <- cd$code_id[pairs$i]
-  for (k in seq_along(groups)) {
-    in_g <- pairs$group == groups[k]
+  for (k in seq_along(values)) {
+    in_g <- !is.na(pair_g) & pair_g == k
     cnt <- vapply(tr$id, function(i) sum(code_of[in_g] %in% .code_descendants(tr, i)), integer(1))
     if (isTRUE(percent)) {
       tot <- sum(in_g)
@@ -523,11 +531,14 @@ qda_case_matrix <- function(by = NULL, percent = FALSE, unit = c("document", "ca
     }
     out[[cols[k]]] <- cnt
   }
-  n <- stats::setNames(as.integer(table(factor(unit_groups, levels = groups))), cols)
+  n <- stats::setNames(tabulate(match(val, values), nbins = length(values)), cols)
   attr(out, "groups") <- cols
-  # the column of documents/cases without a value ("(ohne)"), for display
-  # in the user's language (audit F-5); NULL if there is none
-  attr(out, "no_value") <- if ("(ohne)" %in% groups) cols[groups == "(ohne)"] else NULL
+  # the value behind each column (NA = no value): the column name can differ
+  # from the value (A-10), so labels are taken from here (stress test ST-18)
+  attr(out, "values") <- stats::setNames(values, cols)
+  # the column of documents/cases without a value, for display in the
+  # user's language (audit F-5); NULL if there is none
+  attr(out, "no_value") <- if (has_none) cols[length(cols)] else NULL
   attr(out, "n_units") <- n
   attr(out, "n_documents") <- if (unit == "document") n else NULL   # kept for older code
   attr(out, "unit") <- unit

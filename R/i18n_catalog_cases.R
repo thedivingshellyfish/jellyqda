@@ -164,6 +164,8 @@
     " docs)",
   "(ohne)",
     "(none)",
+  "(kein Wert)",
+    "(no value)",
   "Projekt zusammenf\u00fchren \u2026",
     "Merge projects \u2026",
   "Pseudonymisieren \u2026",

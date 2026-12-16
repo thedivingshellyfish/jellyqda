@@ -24,11 +24,14 @@ Redebeiträge (Klick auf „Seg N“ markiert das ganze Segment).
 | **Sprecherwechsel** | bei jeder Zeile wie `[00:01:12] P: …`, `I: …`, `Befragte: …` | Interview-Transkripte |
 | **Jede Zeile** | in jeder nicht leeren Zeile | Listen, Zeilen-Transkripte |
 
-Bei **Sprecherwechsel** gilt: Enthält ein Transkript **Zeitmarken**, zählen
-nur Zeilen mit Zeitmarke; so bleibt ein Kopfbereich wie „Projekt: …,
-Pseudonym: …“ ein einziges Segment. Ohne Zeitmarken werden Sprechernamen
-(ein Wort vor dem Doppelpunkt) erkannt. Zeilen ohne Sprecher, z. B.
-„(Unverständliche Stelle)“, gehören zum vorherigen Redebeitrag.
+Bei **Sprecherwechsel** gilt: Enthält ein Transkript **Zeitmarken** (in
+mindestens zwei Zeilen), zählen nur Zeilen mit Zeitmarke; so bleibt ein
+Kopfbereich wie „Projekt: …, Pseudonym: …“ ein einziges Segment. Ohne
+Zeitmarken werden Sprechernamen (ein Wort vor dem Doppelpunkt) erkannt. Auch
+eine **Leerzeile** beendet ein Segment. Zeilen ohne Sprecher, z. B.
+„(Unverständliche Stelle)“, gehören zum vorherigen Redebeitrag, solange keine
+Leerzeile davor steht. Mit einem eigenen Muster
+(`qda_segments_set(pattern = )`) gilt die Zeitmarken-Regel nicht.
 
 ## Regel wählen
 

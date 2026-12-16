@@ -19,9 +19,12 @@ group) instead of counts.}
 \value{
 A tibble: \code{code}, \code{path}, \code{depth}, then one column per value (or
 case). A value that is itself called \code{code}, \code{path} or \code{depth} gets a
-unique column name (\code{"code 1"}). Attributes: \code{"groups"} (the names of
-the value columns), \code{"n_units"} (number of documents or cases per
-column) and \code{"no_value"} (the name of the \code{(ohne)} column, or \code{NULL}).
+unique column name (\code{"code 1"}); the column without a value is \code{(ohne)},
+or \verb{(ohne) 1} if a document or case really has the value \code{(ohne)}.
+Attributes: \code{"groups"} (the names of the value columns), \code{"values"}
+(the value behind each column, \code{NA} for no value), \code{"n_units"} (number
+of documents or cases per column) and \code{"no_value"} (the name of the
+column without a value, or \code{NULL}).
 }
 \description{
 Counts codings per code (rows, in code-tree order) and per value of a
