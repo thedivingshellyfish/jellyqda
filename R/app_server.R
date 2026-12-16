@@ -4,16 +4,26 @@
 # helpers several parts share, then registers the parts. Each part lives in
 # its own file, grouped by topic:
 #
-#   R/app_server_documents.R -- document tree, search, variables, segments
-#   R/app_server_coding.R    -- document browser, coding bar, clicked coding
-#   R/app_server_codes.R     -- code system, coded passages, re-parenting
-#   R/app_server_memos.R     -- memo panel
-#   R/app_server_project.R   -- header, undo / redo, layout, closing the app
-#   R/app_server_analysis.R  -- analysis window
-#   R/app_server_tables.R    -- code matrix and summary grid
+#   R/app_server_documents.R  -- document tree, search, variables, segments
+#   R/app_server_coding.R     -- document browser, coding bar, clicked coding
+#   R/app_server_codes.R      -- code system, coded passages, re-parenting
+#   R/app_server_memos.R      -- memo panel
+#   R/app_server_project.R    -- header, undo / redo, layout, closing the app
+#   R/app_server_analysis.R   -- analysis window
+#   R/app_server_intercoder.R -- tab "Intercoder" in the analysis window
+#   R/app_server_query.R      -- tab "Abfrage" (code query), analysis window
+#   R/app_server_visuals.R    -- window "Grafiken" (co-occurrence, network ...)
+#   R/app_server_report.R     -- dialog "Bericht" (overview or complete)
+#   R/app_server_survey.R     -- dialog "Fragebogen importieren" (CSV / Excel)
+#   R/app_server_cases.R      -- dialog "Faelle" (create and fill cases)
+#   R/app_server_merge.R      -- dialog "Projekt zusammenfuehren"
+#   R/app_server_pseudonyms.R -- dialog "Pseudonymisieren" (key list for import)
+#   R/app_server_tables.R     -- code matrix and summary grid
 #
-# The parts are registered in a fixed order (the order of the former single
-# server function), so observers are created in the same order as before.
+# The parts are registered in a fixed order (the calls at the end of
+# .jellyqda_server()), so observers are always created in the same order;
+# the code matrix, summary grid, layout and closing parts come last. A new
+# part goes into this list and into those calls (audit B-10).
 
 # --- server -------------------------------------------------------------------
 #' @noRd
@@ -107,6 +117,36 @@
   # helpers shared by the server parts (R/app_server_*.R)
   shared <- list(bump = bump, esc = esc, notify_undo = notify_undo,
                  code_defs = code_defs, code_agg = code_agg, assign_sel = assign_sel)
+
+  # stress test ST-20: the project file was deleted or moved while open.
+  # Every 2 s check that it is still there; if not, a dialog that cannot be
+  # closed explains it and offers to rescue the project into a new file
+  # (qda_rescue(): the open connection still holds everything).
+  gone_shown <- shiny::reactiveVal(FALSE)
+  shiny::observe({
+    shiny::invalidateLater(2000)
+    if (!shiny::isolate(gone_shown()) && .project_gone()) {
+      gone_shown(TRUE)
+      shiny::showModal(shiny::modalDialog(
+        title = .t("Projektdatei nicht mehr da"), easyClose = FALSE,
+        shiny::p(sprintf(.t("Die Datei %s wurde gel\u00f6scht oder verschoben, w\u00e4hrend jellyqda sie offen hatte (z. B. vom Dateimanager oder einer Cloud-Synchronisation). Ab jetzt wird nichts mehr gespeichert."),
+                         basename(.jellyqda_env$path %||% ""))),
+        shiny::p(.t("Das Projekt ist aber noch vollst\u00e4ndig im Speicher. \u201eProjekt retten\u201c schreibt es in eine neue Datei neben der alten und arbeitet dort weiter.")),
+        shiny::uiOutput("rescue_msg"),
+        footer = shiny::actionButton("rescue_btn", .t("Projekt retten"), class = "btn-primary")))
+    }
+  })
+  shiny::observeEvent(input$rescue_btn, {
+    res <- tryCatch(suppressMessages(qda_rescue()), error = function(e) e)
+    if (inherits(res, "error")) {
+      output$rescue_msg <- shiny::renderUI(shiny::p(class = "text-danger", conditionMessage(res)))
+    } else {
+      gone_shown(FALSE)
+      shiny::removeModal()
+      shiny::showNotification(sprintf(.t("Projekt gerettet: %s"), res), type = "message", duration = NULL)
+      session$reload()
+    }
+  })
 
   # server parts, in this order
   .srv_document_tree(input, output, session, rv, shared)

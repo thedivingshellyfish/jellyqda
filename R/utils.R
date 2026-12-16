@@ -29,7 +29,24 @@ qda_con <- function() {
   if (!qda_is_open()) {
     stop("No jellyqda project is open. Call qda_open(path) first.", call. = FALSE)
   }
+  # stress test ST-20: the file was deleted or moved while open (file
+  # manager, cloud sync). SQLite would go on reading and then fail with
+  # "attempt to write a readonly database"; say what happened instead.
+  # The open connection still holds everything: qda_rescue() saves it.
+  if (.project_gone()) {
+    stop(structure(class = c("jellyqda_project_gone", "error", "condition"),
+                   list(message = sprintf(.t("Die Projektdatei wurde gel\u00f6scht oder verschoben: %s. \u00c4nderungen werden nicht mehr gespeichert. qda_rescue() sichert das offene Projekt in eine neue Datei."),
+                                          .jellyqda_env$path),
+                        call = NULL)))
+  }
   .jellyqda_env$con
+}
+
+#' TRUE if a project is open but its file is no longer there (ST-20).
+#' @noRd
+.project_gone <- function() {
+  p <- .jellyqda_env$path
+  !is.null(.jellyqda_env$con) && !is.null(p) && !file.exists(p)
 }
 
 #' @noRd
@@ -421,13 +438,23 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
 }
 
 #' Value columns of a qda_case_matrix() result and their labels for display:
-#' the "(ohne)" column in the user's language (audit F-5).
+#' the value itself (not the column name, which can be "code 1", audit
+#' A-10), and for the column without a value "(ohne)" in the user's language
+#' (audit F-5) -- or "(kein Wert)" if a real value already reads like that
+#' (stress test ST-18).
 #' @noRd
 .cm_groups <- function(cm) {
   g <- attr(cm, "groups") %||% setdiff(names(cm), c("code", "path", "depth"))
-  lab <- g
-  nv <- attr(cm, "no_value")
-  if (length(nv)) lab[g == nv] <- .t("(ohne)")
+  v <- attr(cm, "values")
+  lab <- if (length(v) == length(g)) unname(v) else g
+  none <- is.na(lab)
+  if (!any(none) && length(attr(cm, "no_value"))) none <- g == attr(cm, "no_value")   # older objects
+  if (any(none)) {
+    real <- lab[!none]
+    nl <- .t("(ohne)")
+    if (nl %in% real) nl <- .t("(kein Wert)")
+    lab[none] <- utils::tail(make.unique(c(real, nl), sep = " "), 1)
+  }
   list(cols = g, labels = lab)
 }
 

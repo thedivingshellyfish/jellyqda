@@ -46,11 +46,18 @@ test_that("qda_query_to_code(): new code, one undo step, no duplicates", {
   expect_true("A and B" %in% qda_codes()$label)
   expect_equal(nrow(qda_codings()), n0 + 2)
   expect_equal(nrow(qda_query_to_code(h, "A and B")), 0)       # already coded
-  qda_undo()                                                   # the codings
+  qda_undo()                                     # codings AND new code (ST-19)
   expect_equal(nrow(qda_codings()), n0)
+  expect_false("A and B" %in% qda_codes()$label)
+  qda_redo()                                     # both come back
   expect_true("A and B" %in% qda_codes()$label)
+  expect_equal(nrow(qda_codings()), n0 + 2)
+  qda_undo()
   r2 <- qda_query_to_code(h, "C")                              # existing code
   expect_equal(unique(r2$code_id), qda_codes()$id[qda_codes()$label == "C"])
+  n_codes <- nrow(qda_codes()); qda_undo()                     # existing code: only the codings go
+  expect_equal(nrow(qda_codes()), n_codes)
+  expect_equal(nrow(qda_codings()), n0)
 })
 
 test_that("qda_query_to_code(): no hits -> no new code; a path creates a subcode", {
@@ -69,9 +76,10 @@ test_that("qda_query_to_code(): no hits -> no new code; a path creates a subcode
   expect_equal(unique(r$code_id), cs$id[cs$path == "A / Neu"])
   expect_error(qda_query_to_code(h, "Gibt es nicht / Neu"), "not found")
   expect_error(qda_query_to_code(h, "X / Y", parent = "A"), " / ", fixed = TRUE)
-  # documented undo: the codings are one step, the new code a second one
-  qda_undo(); expect_true("A / Neu" %in% qda_codes()$path)
+  # one undo step removes the codings and the new code (ST-19)
+  n <- nrow(qda_codings())
   qda_undo(); expect_false("A / Neu" %in% qda_codes()$path)
+  expect_equal(nrow(qda_codings()), n - nrow(r))
 })
 
 test_that("app: query tab, hits, save as code, CSV", {

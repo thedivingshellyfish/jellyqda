@@ -1,5 +1,35 @@
 # jellyqda (development version)
 
+## Stress test and audit 15 to 16 December 2026 (0.11.0.9007)
+
+  * **Saving query hits as a new code is one undo step** (ST-19): "Save
+    hits as code" created the code and the codings as two steps, so one
+    Ctrl+Z left an empty code behind. Now one Ctrl+Z removes both, as the
+    message in the app and the NEWS of 0.9.x promised.
+  * **Project file deleted or moved while open** (ST-20): jellyqda went on
+    reading and then stopped with the SQLite message "attempt to write a
+    readonly database"; after closing, the project was gone. Now it says
+    what happened, the app shows a dialog with **Rescue project**, and the
+    new function `qda_rescue()` writes the open project (with audit trail
+    and undo history) into a new file and continues there. Also usable as
+    "save as".
+  * **A real value "(ohne)" is no longer counted as "no value"** (ST-18):
+    in the case comparison, documents or cases whose variable really had
+    the value `(ohne)` were added to the column of documents or cases
+    without a value; in English a real value "(none)" could not be told
+    apart from it. Now "no value" is kept apart: its column is `(ohne)`, or
+    `(ohne) 1` next to a real value `(ohne)`, and the app, report and
+    export then call it "(kein Wert)" / "(no value)". Column headings show
+    the value itself, also when the column name had to change (A-10).
+    `qda_case_matrix()` has a new attribute `"values"` (the value behind
+    each column, `NA` for no value).
+  * **Wiki** (audit C-4 to C-7): the code system allows deeper levels than
+    three (shown like the third); a blank line also ends a speaker turn,
+    and the time-stamp rule needs two time stamps and the standard
+    pattern; coding a passage again with a typed comment is described; the
+    German page names the report as a place of the coding comment.
+  * The header of `R/app_server.R` lists all 15 server parts (audit B-10).
+
 ## Audit 11 to 15 December 2026 (0.11.0.9006)
 
   * **Case comparison and code matrix keep their label columns** (A-10):

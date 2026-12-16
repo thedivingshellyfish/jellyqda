@@ -58,6 +58,60 @@ qda_open <- function(path, auto_snapshot = 25) {
   invisible(qda_project())
 }
 
+#' Rescue the open project into a new file
+#'
+#' Writes the open project, with everything in it (documents, codes,
+#' codings, memos, audit trail, undo history), into a new project file and
+#' continues there. Meant for the case that the project file was deleted or
+#' moved while jellyqda had it open (file manager, cloud sync): jellyqda
+#' then stops saving and says so, but the open connection can still read
+#' the whole project. Works as "save as" too, when the file is still there.
+#'
+#' @param path Path of the new file. Default: next to the old file, named
+#'   `"<name> (gerettet).jellyqda"` (English session: `"(rescued)"`); if
+#'   that folder is gone too, in the home folder. Must not exist yet.
+#' @return Invisibly, the path of the new file, which is now the open
+#'   project.
+#' @export
+#' @examples
+#' qda_open(file.path(tempfile(), "example.jellyqda"))
+#' qda_code_add("Motivation")
+#' new <- qda_rescue()                 # also works while the old file still exists
+#' basename(new)
+#' qda_codes()$label
+#' qda_close()
+qda_rescue <- function(path = NULL) {
+  if (!qda_is_open()) stop("No jellyqda project is open.", call. = FALSE)
+  old <- .jellyqda_env$path
+  if (is.null(path)) {
+    dir <- if (dir.exists(dirname(old))) dirname(old) else path.expand("~")
+    stem <- sub("\\.jellyqda$", "", basename(old), ignore.case = TRUE)
+    # rescuing a rescued project: "x (gerettet) (2)", not "x (gerettet) (gerettet)"
+    stem <- sub(sprintf(" \\(%s\\)( \\([0-9]+\\))?$", .t("gerettet")), "", stem)
+    path <- file.path(dir, .unique_name(sprintf("%s (%s).jellyqda", stem, .t("gerettet")),
+                                        list.files(dir)))
+  } else {
+    path <- normalizePath(as.character(path), mustWork = FALSE)
+    if (!grepl("\\.jellyqda$", path, ignore.case = TRUE)) path <- paste0(path, ".jellyqda")
+  }
+  if (file.exists(path)) stop(sprintf("'%s' exists already; choose another path.", path), call. = FALSE)
+  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+  # the open connection still sees every page, even if the file is gone
+  DBI::dbExecute(.jellyqda_env$con, "VACUUM INTO ?", params = list(path))
+  auto <- .jellyqda_env$auto_snapshot
+  # leave the old file alone: no close event into a file that may be gone
+  try(DBI::dbDisconnect(.jellyqda_env$con), silent = TRUE)
+  .jellyqda_env$con <- NULL
+  .jellyqda_env$path <- NULL
+  qda_open(path, auto_snapshot = auto)
+  # the path as qda_open() stored it (normalised once the file exists: on
+  # macOS /var/... becomes /private/var/...)
+  path <- project_path()
+  log_event("project_rescue", list(from = old, to = path))
+  message(sprintf("Project saved to %s; it is the open project now.", path))
+  invisible(path)
+}
+
 #' Close the active project
 #'
 #' Writes a final `project_close` event and disconnects from the SQLite file.

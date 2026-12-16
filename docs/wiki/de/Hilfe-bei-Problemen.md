@@ -61,6 +61,16 @@ schiefgeht: die Datei im Editor als **UTF-8** speichern und neu importieren
 **Strg+Z** bzw. `qda_undo()`, auch nach einem Neustart. Notfalls ein Backup aus
 `jellyqda-backups/` entpacken.
 
+### „Die Projektdatei wurde gelöscht oder verschoben“
+
+Die `.jellyqda`-Datei ist verschwunden, während jellyqda sie offen hatte, z. B.
+im Dateimanager gelöscht oder von einer Cloud-Synchronisation (OneDrive,
+Dropbox, iCloud) verschoben. Ab dann wird nichts mehr gespeichert. Das Projekt
+ist aber noch vollständig im Speicher: In der App im Dialog **Projekt retten**
+anklicken, in R `qda_rescue()` aufrufen. Beides schreibt es in eine neue Datei
+neben der alten („… (gerettet).jellyqda“) und arbeitet dort weiter. Vorher die
+App bzw. R nicht schließen. *Neu in 0.11.0.9007.*
+
 ### Code-Matrix, Summary-Grid oder „Alle Codings“ bleiben leer (0.11.0)
 
 Ein Fehler in Version 0.11.0: Diese Panels starten eingeklappt und bleiben

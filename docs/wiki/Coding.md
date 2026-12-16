@@ -6,8 +6,10 @@
 
 <img src="../screenshots/05-codesystem.png" alt="Code tree with codes and subcodes" width="290">
 
-The code system is a **tree**: codes on the top level, subcodes below them
-(up to three levels). A code is shown in **full colour**; its subcodes only
+The code system is a **tree**: codes on the top level, subcodes below them.
+**"+ Subcode"** offers up to three levels; codes moved deeper by drag & drop
+or created with `qda_code_add(parent = )` are kept, but shown indented like
+the third level. A code is shown in **full colour**; its subcodes only
 carry a **border in the same colour** and hang on a line in that colour, the
 "thread". You see at a glance what belongs to which code family.
 
@@ -121,7 +123,8 @@ additionally get a dashed pink outline.
 
 The **same code** on exactly the same place is stored only once: if you give
 it again, jellyqda says "This passage already has the code" and adds
-nothing, so the passage is not counted twice. Another code on the same place,
+nothing, so the passage is not counted twice. If you typed a comment, the
+existing coding opens with it in its comment field; click **Save** to keep it. Another code on the same place,
 or the same code on a slightly different range, is fine.
 
 ## As an R script
