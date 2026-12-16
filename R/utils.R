@@ -29,7 +29,24 @@ qda_con <- function() {
   if (!qda_is_open()) {
     stop("No jellyqda project is open. Call qda_open(path) first.", call. = FALSE)
   }
+  # stress test ST-20: the file was deleted or moved while open (file
+  # manager, cloud sync). SQLite would go on reading and then fail with
+  # "attempt to write a readonly database"; say what happened instead.
+  # The open connection still holds everything: qda_rescue() saves it.
+  if (.project_gone()) {
+    stop(structure(class = c("jellyqda_project_gone", "error", "condition"),
+                   list(message = sprintf(.t("Die Projektdatei wurde gel\u00f6scht oder verschoben: %s. \u00c4nderungen werden nicht mehr gespeichert. qda_rescue() sichert das offene Projekt in eine neue Datei."),
+                                          .jellyqda_env$path),
+                        call = NULL)))
+  }
   .jellyqda_env$con
+}
+
+#' TRUE if a project is open but its file is no longer there (ST-20).
+#' @noRd
+.project_gone <- function() {
+  p <- .jellyqda_env$path
+  !is.null(.jellyqda_env$con) && !is.null(p) && !file.exists(p)
 }
 
 #' @noRd

@@ -2,6 +2,17 @@
 
 ## Stress test and audit 15 to 16 December 2026 (0.11.0.9007)
 
+  * **Saving query hits as a new code is one undo step** (ST-19): "Save
+    hits as code" created the code and the codings as two steps, so one
+    Ctrl+Z left an empty code behind. Now one Ctrl+Z removes both, as the
+    message in the app and the NEWS of 0.9.x promised.
+  * **Project file deleted or moved while open** (ST-20): jellyqda went on
+    reading and then stopped with the SQLite message "attempt to write a
+    readonly database"; after closing, the project was gone. Now it says
+    what happened, the app shows a dialog with **Rescue project**, and the
+    new function `qda_rescue()` writes the open project (with audit trail
+    and undo history) into a new file and continues there. Also usable as
+    "save as".
   * **A real value "(ohne)" is no longer counted as "no value"** (ST-18):
     in the case comparison, documents or cases whose variable really had
     the value `(ohne)` were added to the column of documents or cases

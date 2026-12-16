@@ -496,3 +496,62 @@ test_that("ST-18: a real value '(ohne)' or '(none)' is not mixed with 'no value'
   expect_equal(cm[[attr(cm, "groups")[1]]], 1L)
   expect_identical(cm$code, "A")
 })
+
+test_that("ST-19: saving query hits as a new code is one undo step", {
+  new_project(); on.exit(qda_close())
+  qda_import(ext("interview_01.txt"))
+  qda_code_add("A"); qda_code(1, "A", segment = 2); qda_code(1, "A", segment = 3)
+  n_undo <- qda_history()$n_undo
+  qda_query_to_code(qda_query(any = "A"), "Abfrage")
+  expect_equal(qda_history()$n_undo, n_undo + 1)
+  qda_undo()
+  expect_false("Abfrage" %in% qda_codes()$label)
+  expect_equal(nrow(qda_codings()), 2)
+  qda_redo()
+  expect_true("Abfrage" %in% qda_codes()$label)
+  expect_equal(nrow(qda_codings()), 4)
+})
+
+test_that("ST-20: a project file deleted while open gives a clear message and can be rescued", {
+  skip_on_os("windows")                          # an open file cannot be deleted there
+  p <- new_project(); on.exit(qda_close())
+  qda_import(ext("interview_01.txt"))
+  qda_code_add("Vorher"); qda_code(1, "Vorher", segment = 2)
+  file.remove(p)
+  err <- tryCatch(qda_code_add("Weg"), error = function(e) e)
+  expect_s3_class(err, "jellyqda_project_gone")
+  expect_match(conditionMessage(err), "gelöscht oder verschoben", fixed = TRUE)
+  expect_no_match(conditionMessage(err), "readonly")
+  new <- suppressMessages(qda_rescue())
+  expect_identical(basename(new), "testprojekt (gerettet).jellyqda")
+  expect_identical(jellyqda:::project_path(), new)
+  expect_identical(qda_codes()$label, "Vorher")
+  expect_equal(nrow(qda_codings()), 1)
+  expect_equal(nrow(qda_sources()), 1)
+  qda_code_add("Danach")                         # saving works again
+  qda_undo(); qda_undo()                         # the history came along
+  expect_equal(nrow(qda_codings()), 0)
+  expect_true("project_rescue" %in% qda_events()$action)
+  # a second rescue next to it gets another name; an existing path is refused
+  expect_identical(basename(suppressMessages(qda_rescue())), "testprojekt (gerettet) (2).jellyqda")
+  expect_error(qda_rescue(new), "exists already")
+})
+
+test_that("ST-20: the app shows a rescue dialog when the project file is gone", {
+  skip_on_os("windows")
+  p <- new_project(); on.exit(qda_close())
+  qda_import(ext("interview_01.txt"))
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    session$elapse(2100)
+    expect_false(jellyqda:::.project_gone())
+    file.remove(p)
+    session$elapse(2100); session$elapse(2100)
+    expect_true(jellyqda:::.project_gone())
+    expect_true(gone_shown())
+    # "Rescue project" writes the new file and continues there
+    session$setInputs(rescue_btn = 1)
+    expect_false(gone_shown())
+    expect_true(file.exists(file.path(dirname(p), "testprojekt (gerettet).jellyqda")))
+    expect_equal(nrow(qda_sources()), 1)
+  })
+})

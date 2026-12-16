@@ -60,6 +60,19 @@ qda_codes <- function() {
 #' qda_codes()
 #' qda_close()
 qda_code_add <- function(label, parent = NULL, color = NULL, description = "") {
+  out <- .code_insert(label, parent = parent, color = color, description = description)
+  log_event("code_add", list(code_id = out$id, label = out$label,
+                             parent_id = if (is.na(out$parent_id)) NULL else out$parent_id),
+            changes = list(.chg("codes", .snap("codes", integer()), .snap("codes", out$id))),
+            desc = sprintf(.t("Code angelegt: '%s'"), out$label))
+  invisible(out)
+}
+
+#' Check and insert a new code without an event of its own: qda_code_add()
+#' logs it as one undo step; qda_query_to_code() puts it into the same undo
+#' step as its codings (stress test ST-19).
+#' @noRd
+.code_insert <- function(label, parent = NULL, color = NULL, description = "") {
   con <- qda_con()
   # several names gave "must not be empty", NA as description a SQLite error (ST-15)
   .check_string(label, "label"); .check_string(description, "description")
@@ -93,12 +106,8 @@ qda_code_add <- function(label, parent = NULL, color = NULL, description = "") {
     params = list(label, parent_id, color, as.character(description))
   )
   id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
-  log_event("code_add", list(code_id = id, label = label,
-                             parent_id = if (is.na(parent_id)) NULL else parent_id),
-            changes = list(.chg("codes", .snap("codes", integer()), .snap("codes", id))),
-            desc = sprintf(.t("Code angelegt: '%s'"), label))
-  invisible(tibble::tibble(id = id, label = label, parent_id = parent_id,
-                           color = color, description = as.character(description)))
+  tibble::tibble(id = id, label = label, parent_id = parent_id,
+                 color = color, description = as.character(description))
 }
 
 #' Rename a code

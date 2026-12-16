@@ -21,8 +21,8 @@ Turns the result of \code{\link[=qda_query]{qda_query()}} into codings: every hi
 document) is coded with \code{code}. A code that does not exist yet is created
 first (as a top-level code, or below \code{parent}; a path such as
 \code{"Career path / New"} creates \code{New} below the existing code \verb{Career path}).
-Without hits nothing is created. The codings form one action:
-Ctrl+Z / \code{\link[=qda_undo]{qda_undo()}} removes them again (and a second undo the new code).
+Without hits nothing is created. The codings -- together with a code
+created here -- form one action: Ctrl+Z / \code{\link[=qda_undo]{qda_undo()}} removes them again.
 Hits that already carry this code over the same range are skipped.
 }
 \examples{

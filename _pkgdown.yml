@@ -27,6 +27,7 @@ reference:
   contents:
     - qda_open
     - qda_close
+    - qda_rescue
     - qda_project
     - qda_import
     - qda_survey_columns
