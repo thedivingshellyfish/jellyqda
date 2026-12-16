@@ -104,6 +104,9 @@ qda_rescue <- function(path = NULL) {
   .jellyqda_env$con <- NULL
   .jellyqda_env$path <- NULL
   qda_open(path, auto_snapshot = auto)
+  # the path as qda_open() stored it (normalised once the file exists: on
+  # macOS /var/... becomes /private/var/...)
+  path <- project_path()
   log_event("project_rescue", list(from = old, to = path))
   message(sprintf("Project saved to %s; it is the open project now.", path))
   invisible(path)
