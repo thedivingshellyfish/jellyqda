@@ -387,6 +387,10 @@ is today – and I would have learned a lot less. 🪼
 ## Licence & citation
 
 MIT licence, see [LICENSE](https://github.com/thedivingshellyfish/jellyqda/blob/main/LICENSE). Free to use, change and share.
+(`LICENSE` holds the full MIT text so that GitHub shows the licence. CRAN wants
+a two-line stub there instead; `bash dev/cran-build.sh` builds the CRAN tarball
+with the stub from `dev/cran/LICENSE`. That is also why `R CMD check` on the
+repository itself notes "License stub is invalid DCF": expected, not a fault.)
 If you use jellyqda in academic work, please cite it:
 `citation("jellyqda")` (see [CITATION](https://github.com/thedivingshellyfish/jellyqda/blob/main/inst/CITATION)), or use the DOI
 [10.5281/zenodo.24657122](https://doi.org/10.5281/zenodo.24657122), which always

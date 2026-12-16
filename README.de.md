@@ -388,6 +388,10 @@ weniger gelernt. 🪼
 ## Lizenz & Zitieren
 
 MIT-Lizenz, siehe [LICENSE](LICENSE). Frei nutzbar, veränderbar und teilbar.
+(`LICENSE` enthält den vollen MIT-Text, damit GitHub die Lizenz anzeigt. CRAN
+will dort nur zwei Zeilen; `bash dev/cran-build.sh` baut das Paket für CRAN mit
+der Kurzfassung aus `dev/cran/LICENSE`. Deshalb meldet `R CMD check` direkt auf
+dem Repository „License stub is invalid DCF“: erwartet, kein Fehler.)
 Wenn du jellyqda in einer wissenschaftlichen Arbeit verwendest, zitiere es bitte:
 `citation("jellyqda")` (siehe [CITATION](https://github.com/thedivingshellyfish/jellyqda/blob/main/inst/CITATION)) oder über die DOI
 [10.5281/zenodo.24657122](https://doi.org/10.5281/zenodo.24657122), die immer auf die neueste Version zeigt

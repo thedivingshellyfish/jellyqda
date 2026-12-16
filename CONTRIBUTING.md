@@ -98,6 +98,9 @@ break links to them.
 
 `LICENSE` holds the full MIT text (GitHub shows it); for a CRAN submission build
 with `bash dev/cran-build.sh` -- it uses the CRAN stub from `dev/cran/LICENSE`.
+Because of this, `R CMD check` on the repository (locally, GitHub Actions,
+r-universe) notes "License stub is invalid DCF"; that NOTE is expected. Do not
+build the CRAN tarball with a plain `R CMD build` or `devtools::build()`.
 
 ## Translating
 
