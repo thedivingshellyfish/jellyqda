@@ -602,3 +602,45 @@ test_that("F-6: the app shows the rescue dialog when the project file was replac
     expect_true(gone_shown())
   })
 })
+
+test_that("ST-21: qda_rescue(path) checks its argument; a folder gets the default name inside", {
+  p <- new_project(); on.exit(qda_close())
+  qda_code_add("Vorher")
+  before <- jellyqda:::project_path()   # as stored (Windows: backslashes, unlike p)
+  wd <- tempfile("st21-"); dir.create(wd)
+  owd <- setwd(wd); on.exit(setwd(owd), add = TRUE)
+  for (bad in list(NA, NA_character_, "", "  ", 123, c("a", "b"), character(0), TRUE)) {
+    expect_error(qda_rescue(bad), "single file path", info = deparse(bad))
+  }
+  expect_length(list.files(wd, all.files = TRUE, no.. = TRUE), 0)   # nothing created
+  expect_identical(jellyqda:::project_path(), before)               # still the old project
+  dir <- file.path(wd, "rettung"); dir.create(dir)
+  new <- suppressMessages(qda_rescue(dir))
+  expect_identical(basename(new), "testprojekt (gerettet).jellyqda")
+  expect_identical(basename(dirname(new)), "rettung")
+  expect_identical(qda_codes()$label, "Vorher")
+  new2 <- suppressMessages(qda_rescue(file.path(wd, "anders")))     # .jellyqda is added
+  expect_identical(basename(new2), "anders.jellyqda")
+})
+
+test_that("ST-22: after a rescue in the app the new path is shown after the reload", {
+  skip_on_os("windows")
+  env <- jellyqda:::.jellyqda_env
+  p <- new_project(); on.exit({ qda_close(); env$rescue_note <- NULL })
+  qda_import(ext("interview_01.txt"))
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    session$elapse(2100)
+    file.remove(p)
+    session$elapse(2100); session$elapse(2100)
+    expect_true(gone_shown())
+    session$setInputs(rescue_btn = 1)
+    expect_false(gone_shown())
+  })
+  note <- env$rescue_note
+  expect_match(note, "testprojekt (gerettet).jellyqda", fixed = TRUE)
+  expect_match(note, dirname(jellyqda:::project_path()), fixed = TRUE)
+  # the reloaded page (a new server session) shows it once
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    expect_null(env$rescue_note)
+  })
+})

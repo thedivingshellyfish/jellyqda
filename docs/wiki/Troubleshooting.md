@@ -72,8 +72,9 @@ cloud sync put another version in its place under the same name. From then on
 nothing is saved. jellyqda can still read the whole open project: in the app
 click **Rescue project** in the dialog, in R run `qda_rescue()`. Both write it
 into a new file next to the old one ("… (rescued).jellyqda") and continue
-there; a file that replaced it is left as it is. Do not close the app or R
-before that. On Windows this rarely happens: an open file usually cannot be
+there; a file that replaced it is left as it is. After the rescue the app
+shows where the project is now (if the folder was gone: in your home folder).
+Do not close the app or R before that. On Windows this rarely happens: an open file usually cannot be
 deleted or replaced there. *New in 0.11.0.9007; a replaced file is noticed
 since 0.11.0.9008.*
 
