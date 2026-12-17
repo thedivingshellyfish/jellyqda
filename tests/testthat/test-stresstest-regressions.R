@@ -606,13 +606,14 @@ test_that("F-6: the app shows the rescue dialog when the project file was replac
 test_that("ST-21: qda_rescue(path) checks its argument; a folder gets the default name inside", {
   p <- new_project(); on.exit(qda_close())
   qda_code_add("Vorher")
+  before <- jellyqda:::project_path()   # as stored (Windows: backslashes, unlike p)
   wd <- tempfile("st21-"); dir.create(wd)
   owd <- setwd(wd); on.exit(setwd(owd), add = TRUE)
   for (bad in list(NA, NA_character_, "", "  ", 123, c("a", "b"), character(0), TRUE)) {
     expect_error(qda_rescue(bad), "single file path", info = deparse(bad))
   }
   expect_length(list.files(wd, all.files = TRUE, no.. = TRUE), 0)   # nothing created
-  expect_identical(jellyqda:::project_path(), p)                    # still the old project
+  expect_identical(jellyqda:::project_path(), before)               # still the old project
   dir <- file.path(wd, "rettung"); dir.create(dir)
   new <- suppressMessages(qda_rescue(dir))
   expect_identical(basename(new), "testprojekt (gerettet).jellyqda")
