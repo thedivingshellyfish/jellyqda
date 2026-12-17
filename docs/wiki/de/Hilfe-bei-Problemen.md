@@ -61,15 +61,19 @@ schiefgeht: die Datei im Editor als **UTF-8** speichern und neu importieren
 **Strg+Z** bzw. `qda_undo()`, auch nach einem Neustart. Notfalls ein Backup aus
 `jellyqda-backups/` entpacken.
 
-### „Die Projektdatei wurde gelöscht oder verschoben“
+### „Die Projektdatei wurde gelöscht, verschoben oder durch eine andere Datei ersetzt“
 
 Die `.jellyqda`-Datei ist verschwunden, während jellyqda sie offen hatte, z. B.
 im Dateimanager gelöscht oder von einer Cloud-Synchronisation (OneDrive,
-Dropbox, iCloud) verschoben. Ab dann wird nichts mehr gespeichert. Das Projekt
-ist aber noch vollständig im Speicher: In der App im Dialog **Projekt retten**
-anklicken, in R `qda_rescue()` aufrufen. Beides schreibt es in eine neue Datei
-neben der alten („… (gerettet).jellyqda“) und arbeitet dort weiter. Vorher die
-App bzw. R nicht schließen. *Neu in 0.11.0.9007.*
+Dropbox, iCloud) verschoben – oder eine Cloud-Synchronisation hat unter
+demselben Namen eine andere Fassung abgelegt. Ab dann wird nichts mehr
+gespeichert. jellyqda kann das offene Projekt aber noch vollständig lesen: In
+der App im Dialog **Projekt retten** anklicken, in R `qda_rescue()` aufrufen.
+Beides schreibt es in eine neue Datei neben der alten („… (gerettet).jellyqda“)
+und arbeitet dort weiter; eine Datei, die es ersetzt hat, bleibt, wie sie ist.
+Vorher die App bzw. R nicht schließen. Unter Windows kommt das selten vor: Dort
+lässt sich eine offene Datei meist gar nicht löschen oder ersetzen. *Neu in
+0.11.0.9007; eine ersetzte Datei wird seit 0.11.0.9008 erkannt.*
 
 ### Code-Matrix, Summary-Grid oder „Alle Codings“ bleiben leer (0.11.0)
 

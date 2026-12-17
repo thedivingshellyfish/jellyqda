@@ -13,7 +13,7 @@ analyses. All functions return **tibbles**. Detailed help for every function:
 |---|---|
 | `qda_open(path, auto_snapshot = 25)` | open or create a project |
 | `qda_close()` | close the project |
-| `qda_rescue(path)` | save the open project into a new file and continue there (e.g. if the file was deleted while open) |
+| `qda_rescue(path)` | save the open project into a new file and continue there (e.g. if the file was deleted or replaced while open) |
 | `qda_project()` | overview: file, size, number of entries |
 | `qda_app(new_window = TRUE, lang = NULL)` | start the app (`lang = "en"` or `"de"`) |
 | `qda_language(lang)` | get/set the language of app and report |

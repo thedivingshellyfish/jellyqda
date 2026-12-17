@@ -64,14 +64,18 @@ still goes wrong: save the file as **UTF-8** in an editor and import it again
 **Ctrl+Z** or `qda_undo()`, even after a restart. If necessary, unzip a
 backup from `jellyqda-backups/`.
 
-### "The project file was deleted or moved"
+### "The project file was deleted, moved or replaced by another file"
 
 The `.jellyqda` file disappeared while jellyqda had it open, e.g. deleted in
-the file manager or moved by a cloud sync (OneDrive, Dropbox, iCloud). From
-then on nothing is saved. The project is still complete in memory: in the app
+the file manager or moved by a cloud sync (OneDrive, Dropbox, iCloud) – or a
+cloud sync put another version in its place under the same name. From then on
+nothing is saved. jellyqda can still read the whole open project: in the app
 click **Rescue project** in the dialog, in R run `qda_rescue()`. Both write it
 into a new file next to the old one ("… (rescued).jellyqda") and continue
-there. Do not close the app or R before that. *New in 0.11.0.9007.*
+there; a file that replaced it is left as it is. Do not close the app or R
+before that. On Windows this rarely happens: an open file usually cannot be
+deleted or replaced there. *New in 0.11.0.9007; a replaced file is noticed
+since 0.11.0.9008.*
 
 ### Code matrix, summary grid or "All Codings" stay empty (0.11.0)
 

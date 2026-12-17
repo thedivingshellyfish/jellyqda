@@ -29,24 +29,55 @@ qda_con <- function() {
   if (!qda_is_open()) {
     stop("No jellyqda project is open. Call qda_open(path) first.", call. = FALSE)
   }
-  # stress test ST-20: the file was deleted or moved while open (file
-  # manager, cloud sync). SQLite would go on reading and then fail with
-  # "attempt to write a readonly database"; say what happened instead.
-  # The open connection still holds everything: qda_rescue() saves it.
+  # stress test ST-20 / audit F-6: the file was deleted, moved or replaced
+  # by another file while open (file manager, cloud sync). SQLite would go
+  # on reading and then fail with "attempt to write a readonly database";
+  # say what happened instead. The open connection still reads everything:
+  # qda_rescue() saves it.
   if (.project_gone()) {
     stop(structure(class = c("jellyqda_project_gone", "error", "condition"),
-                   list(message = sprintf(.t("Die Projektdatei wurde gel\u00f6scht oder verschoben: %s. \u00c4nderungen werden nicht mehr gespeichert. qda_rescue() sichert das offene Projekt in eine neue Datei."),
+                   list(message = sprintf(.t("Die Projektdatei wurde gel\u00f6scht, verschoben oder durch eine andere Datei ersetzt: %s. \u00c4nderungen werden nicht mehr gespeichert. qda_rescue() sichert das offene Projekt in eine neue Datei."),
                                           .jellyqda_env$path),
                         call = NULL)))
   }
   .jellyqda_env$con
 }
 
-#' TRUE if a project is open but its file is no longer there (ST-20).
+#' TRUE if a project is open but its file is no longer there (ST-20) or
+#' is another file now (audit F-6).
 #' @noRd
 .project_gone <- function() {
   p <- .jellyqda_env$path
-  !is.null(.jellyqda_env$con) && !is.null(p) && !file.exists(p)
+  if (is.null(.jellyqda_env$con) || is.null(p)) return(FALSE)
+  !file.exists(p) || .project_replaced()
+}
+
+#' Identity of a file: device and inode, or NULL where the file system
+#' gives none. Cloud sync often puts a new version in place by renaming it
+#' over the old path: same name, other inode. SQLite then refuses to write
+#' ("attempt to write a readonly database"), and file.exists() alone does
+#' not notice (audit F-6).
+#' @noRd
+.file_id <- function(p) {
+  fi <- tryCatch(fs::file_info(p, fail = FALSE, follow = TRUE), error = function(e) NULL)
+  if (is.null(fi) || nrow(fi) != 1L || is.na(fi$inode) || fi$inode == 0) return(NULL)
+  c(as.numeric(fi$device_id), as.numeric(fi$inode))
+}
+
+#' TRUE if the open project's path now holds another file. Checks at most
+#' every half second (qda_con() calls it on every database access); once
+#' replaced, stays replaced until the next qda_open().
+#' @noRd
+.project_replaced <- function() {
+  e <- .jellyqda_env
+  if (isTRUE(e$replaced)) return(TRUE)
+  if (is.null(e$file_id)) return(FALSE)
+  now <- as.numeric(Sys.time())
+  if (!is.null(e$file_id_checked) && now - e$file_id_checked < 0.5) return(FALSE)
+  e$file_id_checked <- now
+  id <- .file_id(e$path)
+  e$replaced <- !is.null(id) && !identical(id, e$file_id)
+  e$replaced
 }
 
 #' @noRd

@@ -1,5 +1,20 @@
 # jellyqda (development version)
 
+## Audit 17 December 2026 (0.11.0.9008)
+
+  * **Project file replaced while open** (audit F-6): a cloud sync often
+    puts a newer version in place by renaming it over the project file.
+    The path still existed, so jellyqda noticed nothing, then stopped with
+    "attempt to write a readonly database", and after closing the work of
+    the session was gone. jellyqda now also notices that the path holds
+    another file (device and inode, checked at most every half second; `fs`
+    is a new import, it came with bslib already): the same clear message
+    and the **Rescue project** dialog as for a deleted file. The file that
+    replaced it is left as it is. Texts say "can still read the whole open
+    project" instead of "complete in memory", which was not exact.
+  * `R/jellyqda-package.R` starts with `# jellyqda :: jellyqda-package.R --`
+    like every other R file (audit E-4).
+
 ## Stress test and audit 15 to 16 December 2026 (0.11.0.9007)
 
   * **Saving query hits as a new code is one undo step** (ST-19): "Save
