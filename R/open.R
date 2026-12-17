@@ -74,7 +74,9 @@ qda_open <- function(path, auto_snapshot = 25) {
 #'
 #' @param path Path of the new file. Default: next to the old file, named
 #'   `"<name> (gerettet).jellyqda"` (English session: `"(rescued)"`); if
-#'   that folder is gone too, in the home folder. Must not exist yet.
+#'   that folder is gone too, in the home folder. An existing folder: that
+#'   name inside it. A file path must not exist yet; `.jellyqda` is added
+#'   if missing.
 #' @return Invisibly, the path of the new file, which is now the open
 #'   project.
 #' @export
@@ -88,16 +90,29 @@ qda_open <- function(path, auto_snapshot = 25) {
 qda_rescue <- function(path = NULL) {
   if (!qda_is_open()) stop("No jellyqda project is open.", call. = FALSE)
   old <- .jellyqda_env$path
-  if (is.null(path)) {
-    dir <- if (dir.exists(dirname(old))) dirname(old) else path.expand("~")
+  # "<name> (gerettet).jellyqda", not yet taken in `dir`
+  default_in <- function(dir) {
     stem <- sub("\\.jellyqda$", "", basename(old), ignore.case = TRUE)
     # rescuing a rescued project: "x (gerettet) (2)", not "x (gerettet) (gerettet)"
     stem <- sub(sprintf(" \\(%s\\)( \\([0-9]+\\))?$", .t("gerettet")), "", stem)
-    path <- file.path(dir, .unique_name(sprintf("%s (%s).jellyqda", stem, .t("gerettet")),
-                                        list.files(dir)))
+    file.path(dir, .unique_name(sprintf("%s (%s).jellyqda", stem, .t("gerettet")),
+                                list.files(dir)))
+  }
+  if (is.null(path)) {
+    path <- default_in(if (dir.exists(dirname(old))) dirname(old) else path.expand("~"))
   } else {
-    path <- normalizePath(as.character(path), mustWork = FALSE)
-    if (!grepl("\\.jellyqda$", path, ignore.case = TRUE)) path <- paste0(path, ".jellyqda")
+    # stress test ST-21: NA, "", 123 or several paths used to create odd
+    # files ("NA.jellyqda") or fail with R's own messages
+    if (!is.character(path) || length(path) != 1L || is.na(path) || !nzchar(trimws(path))) {
+      stop("`path` must be a single file path (text, not NA, not empty, not several).",
+           call. = FALSE)
+    }
+    path <- normalizePath(path.expand(path), mustWork = FALSE)
+    if (dir.exists(path)) {
+      path <- default_in(path)          # a folder: the default name inside it
+    } else if (!grepl("\\.jellyqda$", path, ignore.case = TRUE)) {
+      path <- paste0(path, ".jellyqda")
+    }
   }
   if (file.exists(path)) stop(sprintf("'%s' exists already; choose another path.", path), call. = FALSE)
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)

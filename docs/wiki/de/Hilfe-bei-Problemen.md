@@ -71,7 +71,8 @@ gespeichert. jellyqda kann das offene Projekt aber noch vollständig lesen: In
 der App im Dialog **Projekt retten** anklicken, in R `qda_rescue()` aufrufen.
 Beides schreibt es in eine neue Datei neben der alten („… (gerettet).jellyqda“)
 und arbeitet dort weiter; eine Datei, die es ersetzt hat, bleibt, wie sie ist.
-Vorher die App bzw. R nicht schließen. Unter Windows kommt das selten vor: Dort
+Nach dem Retten zeigt die App, wo das Projekt jetzt liegt (war der Ordner weg:
+im Home-Ordner). Vorher die App bzw. R nicht schließen. Unter Windows kommt das selten vor: Dort
 lässt sich eine offene Datei meist gar nicht löschen oder ersetzen. *Neu in
 0.11.0.9007; eine ersetzte Datei wird seit 0.11.0.9008 erkannt.*
 

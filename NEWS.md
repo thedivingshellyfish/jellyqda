@@ -1,5 +1,19 @@
 # jellyqda (development version)
 
+## Stress test 17 December 2026 (0.11.0.9009)
+
+  * **`qda_rescue(path)` checks its argument** (ST-21): `NA`, `""`, a
+    number or several paths created odd files such as `NA.jellyqda` in the
+    working folder or stopped with R's own messages. Now a clear message,
+    and nothing is written. An existing folder as `path` gets the default
+    name ("… (rescued).jellyqda") inside it instead of `<folder>.jellyqda`
+    next to it.
+  * **The app says where the rescued project is** (ST-22): the note with
+    the new path was lost because the page reloads right after the rescue.
+    It is now shown after the reload and stays until it is closed.
+  * `GLASSBOX.md` is left out of the package (`.Rbuildignore`), like
+    `SECURITY.md`: `R CMD check` noted it as a non-standard top-level file.
+
 ## Audit 17 December 2026 (0.11.0.9008)
 
   * **Project file replaced while open** (audit F-6): a cloud sync often

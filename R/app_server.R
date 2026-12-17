@@ -124,6 +124,13 @@
   # closed explains it and offers to rescue the project into a new file
   # (qda_rescue(): the open connection still holds everything).
   gone_shown <- shiny::reactiveVal(FALSE)
+  # stress test ST-22: after a rescue the page reloads; the note with the
+  # new path is kept in .jellyqda_env and shown here, after the reload,
+  # until it is closed
+  if (!is.null(note <- .jellyqda_env$rescue_note)) {
+    .jellyqda_env$rescue_note <- NULL
+    shiny::showNotification(note, type = "message", duration = NULL)
+  }
   shiny::observe({
     shiny::invalidateLater(2000)
     if (!shiny::isolate(gone_shown()) && .project_gone()) {
@@ -144,7 +151,7 @@
     } else {
       gone_shown(FALSE)
       shiny::removeModal()
-      shiny::showNotification(sprintf(.t("Projekt gerettet: %s"), res), type = "message", duration = NULL)
+      .jellyqda_env$rescue_note <- sprintf(.t("Projekt gerettet: %s"), res)
       session$reload()
     }
   })
