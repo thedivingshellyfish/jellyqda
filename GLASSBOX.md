@@ -44,4 +44,4 @@ The levels build on each other: Plus includes Maxim, Excellent includes Plus.
 
 ## Badge
 
-[![Glass Box: Plus](https://thedivingshellyfish.github.io/glassbox/badges/glassbox-plus.svg)](GLASSBOX.md)
+[![Glass Box: Excellent](https://thedivingshellyfish.github.io/glassbox/badges/glassbox-excellent.svg)](GLASSBOX.md)
