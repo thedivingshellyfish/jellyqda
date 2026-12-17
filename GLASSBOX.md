@@ -39,7 +39,7 @@ The levels build on each other: Plus includes Maxim, Excellent includes Plus.
 
 - [x] **7. ORCID:** the person responsible can be identified through ORCID.\
   Evidence: [0009-0007-8371-9465](https://orcid.org/0009-0007-8371-9465), also in [`CITATION.cff`](CITATION.cff)
-- [ ] **8. Zenodo:** releases are archived on Zenodo with a DOI.\
+- [x] **8. Zenodo:** releases are archived on Zenodo with a DOI.\
   Evidence: pending, the first release (v0.1.0) is not archived yet
 
 ## Badge
