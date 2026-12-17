@@ -174,7 +174,7 @@
     tip <- ifelse(has, paste0("\u270e ", stxt, " \u00b7 ", ntip), ntip)
     cell_m <- matrix(sprintf('<td class="%s" data-sumcode="%d" data-sumsrc="%d" title="%s">%s%s</td>',
                              ifelse(has, "sumcell has", "sumcell"), ci, sj, esc2(tip, attribute = TRUE),
-                             ifelse(has, '<span class="sumpen" aria-label="summary">\u270e</span>', ""),
+                             ifelse(has, sprintf('<span class="sumpen" aria-label="%s">\u270e</span>', esc2(.t("Zusammenfassung geschrieben"), attribute = TRUE)), ""),
                              ifelse(n > 0, sprintf('<span class="sumn">%d</span>', n), "")),
                      nrow = nrow(codes))
     row_cells <- apply(cell_m, 1, paste0, collapse = "")

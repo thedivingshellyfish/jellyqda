@@ -39,7 +39,11 @@ qda_intercoder_copy <- function(path, keep_memos = "code", overwrite = FALSE) {
   path <- as.character(path)
   if (!grepl("\\.jellyqda$", path, ignore.case = TRUE)) path <- paste0(path, ".jellyqda")
   path <- normalizePath(path, mustWork = FALSE)
-  if (identical(path, normalizePath(project_path(), mustWork = FALSE))) {
+  # audit F-8: also the same file under another spelling (case-insensitive
+  # file systems on macOS/Windows, links): compare device and inode
+  same_file <- file.exists(path) && !is.null(id <- .file_id(path)) &&
+    identical(id, .file_id(project_path()))
+  if (identical(path, normalizePath(project_path(), mustWork = FALSE)) || same_file) {
     stop("The copy cannot replace the active project.", call. = FALSE)
   }
   if (file.exists(path)) {

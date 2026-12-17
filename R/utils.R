@@ -347,6 +347,20 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   as.integer(sum(reach[last] - s[first] + 1))      # cummax: block end = reach at its last interval
 }
 
+#' The blocks of the union of intervals [start, end]: a data frame with
+#' start and end, sorted. Touching intervals merge, as in .union_len().
+#' @noRd
+.union_ranges <- function(starts, ends) {
+  if (length(starts) == 0) return(data.frame(start = integer(), end = integer()))
+  o <- order(starts)
+  s <- as.numeric(starts[o]); e <- as.numeric(ends[o])
+  reach <- cummax(e)
+  new_block <- c(TRUE, s[-1] > reach[-length(reach)] + 1)
+  first <- which(new_block)
+  last <- c(first[-1] - 1L, length(s))
+  data.frame(start = as.integer(s[first]), end = as.integer(reach[last]))
+}
+
 #' Coded characters per source (union of the coding intervals): codings are
 #' split by source once instead of searching all codings for every source.
 #' @noRd

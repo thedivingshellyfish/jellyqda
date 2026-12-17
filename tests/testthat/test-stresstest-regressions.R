@@ -644,3 +644,60 @@ test_that("ST-22: after a rescue in the app the new path is shown after the relo
     expect_null(env$rescue_note)
   })
 })
+
+test_that("A-11: qda_words(code) counts words of overlapping codings once", {
+  new_project(); on.exit(qda_close())
+  qda_import(ext("interview_01.txt"))
+  pid <- qda_code_add("Ober")$id
+  a <- qda_code_add("Sub A", parent = pid)$id; b <- qda_code_add("Sub B", parent = pid)$id
+  qda_code(1, a, segment = 2)
+  qda_code(1, b, segment = 2)                    # the same passage, a second subcode
+  qda_code(1, pid, segment = 2)                  # and the parent code itself
+  once <- qda_words(code = a, n = Inf)          # the passage once
+  both <- qda_words(code = pid, n = Inf)
+  expect_identical(both$word, once$word)
+  expect_identical(both$n, once$n)               # not three times as many
+  # overlapping, not identical passages: words in the overlap once
+  seg <- qda_codings()[qda_codings()$code_id == a, ][1, ]   # segment 2
+  mid <- seg$start + (seg$end - seg$start) %/% 2
+  c2 <- qda_code_add("Teil")$id
+  qda_code(1, c2, start = seg$start, end = mid)
+  qda_code(1, qda_code_add("Teil 2", parent = c2)$id, start = seg$start, end = seg$end)
+  w2 <- qda_words(code = c2, n = Inf)
+  expect_identical(w2$word, once$word)
+  expect_identical(w2$n, once$n)
+})
+
+test_that("A-12: qda_words() breaks ties in byte order, whatever the locale", {
+  new_project(); on.exit(qda_close())
+  f <- tempfile(fileext = ".txt")
+  writeBin(charToRaw(enc2utf8("zug \u00e4pfel birne\n")), f)   # UTF-8 bytes on every OS
+  qda_import(f)
+  w <- qda_words(n = Inf, stopwords = FALSE)
+  expect_identical(w$word, c("birne", "zug", "\u00e4pfel"))   # all n = 1: a < z < \u00e4 (bytes)
+})
+
+test_that("F-7: the summary pen in the summary grid has a translated label", {
+  skip_if_not_installed("shiny")
+  new_project(); on.exit(qda_close(), add = TRUE)
+  qda_import(ext("interview_01.txt"))
+  cid <- qda_code_add("Karriere")$id
+  qda_code(1, cid, segment = 1)
+  qda_summary_set(cid, 1, "Kurz gesagt")
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    smx <- htmltools::renderTags(output$sum_matrix)$html
+    expect_true(grepl('class="sumpen" aria-label="Zusammenfassung geschrieben"', smx, fixed = TRUE))
+    expect_false(grepl('aria-label="summary"', smx, fixed = TRUE))
+  })
+})
+
+test_that("F-8: qda_intercoder_copy() refuses the open project under another name", {
+  p <- new_project(); on.exit(qda_close())
+  qda_code_add("A")
+  other <- file.path(dirname(p), "Anderer-Name.jellyqda")
+  skip_if_not(isTRUE(suppressWarnings(file.link(p, other))), "no hard links here")
+  skip_if(is.null(jellyqda:::.file_id(p)), "file system without inode numbers")
+  expect_error(qda_intercoder_copy(other, overwrite = TRUE), "cannot replace the active project")
+  expect_true(file.exists(other))
+  expect_identical(qda_codes()$label, "A")
+})

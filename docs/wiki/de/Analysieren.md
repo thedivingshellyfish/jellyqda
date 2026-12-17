@@ -90,6 +90,8 @@ Oben auf **Analyse**, Reiter **Worthäufigkeiten**: die häufigsten Wörter, ohn
 Zahlen, Zeitmarken, Stopp- und Füllwörter (äh, also, ja …). Einschränken lässt
 sich auf ein Dokument oder auf den Text in den Codings eines Codes, z. B.
 „Welche Wörter benutzen die Befragten, wenn es um Motivation geht?“
+Subcodes zählen mit; eine mehrfach codierte Stelle (z. B. von zwei Subcodes)
+zählt einmal.
 
 <img src="../../screenshots/de/30-worthaeufigkeiten.png" alt="Worthäufigkeiten" width="900">
 
