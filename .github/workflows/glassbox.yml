@@ -1,0 +1,20 @@
+# Glass Box check: does the repository back the level claimed in GLASSBOX.md?
+# https://thedivingshellyfish.github.io/glassbox/badges/
+name: Glass Box check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history, so AI co-author lines are counted
+      - uses: thedivingshellyfish/glassbox@main
