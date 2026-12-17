@@ -52,6 +52,10 @@ qda_open <- function(path, auto_snapshot = 25) {
   .jellyqda_env$hist <- NULL        # undo/redo stacks (history.R)
   .jellyqda_env$auto_snapshot <- auto_snapshot
   .jellyqda_env$auto_busy <- FALSE
+  # remembered to notice when the path holds another file later (audit F-6)
+  .jellyqda_env$file_id <- .file_id(path)
+  .jellyqda_env$file_id_checked <- NULL
+  .jellyqda_env$replaced <- FALSE
   log_event(if (is_new) "project_create" else "project_open",
             list(file = basename(path)))
   .migrate_memo_codings()   # older projects: memo passages -> memos (memos.R)
@@ -62,10 +66,11 @@ qda_open <- function(path, auto_snapshot = 25) {
 #'
 #' Writes the open project, with everything in it (documents, codes,
 #' codings, memos, audit trail, undo history), into a new project file and
-#' continues there. Meant for the case that the project file was deleted or
-#' moved while jellyqda had it open (file manager, cloud sync): jellyqda
-#' then stops saving and says so, but the open connection can still read
-#' the whole project. Works as "save as" too, when the file is still there.
+#' continues there. Meant for the case that the project file was deleted,
+#' moved or replaced by another file while jellyqda had it open (file
+#' manager, cloud sync): jellyqda then stops saving and says so, but the open
+#' connection can still read the whole project. A file that replaced it is
+#' left as it is. Works as "save as" too, when the file is still there.
 #'
 #' @param path Path of the new file. Default: next to the old file, named
 #'   `"<name> (gerettet).jellyqda"` (English session: `"(rescued)"`); if
@@ -130,6 +135,8 @@ qda_close <- function() {
   DBI::dbDisconnect(.jellyqda_env$con)
   .jellyqda_env$con <- NULL
   .jellyqda_env$path <- NULL
+  .jellyqda_env$file_id <- NULL
+  .jellyqda_env$replaced <- FALSE
   .jellyqda_env$texts <- NULL
   .jellyqda_env$hist <- NULL
   invisible(NULL)

@@ -1,4 +1,4 @@
-# jellyqda :: package root -- package-level docs (@keywords internal)
+# jellyqda :: jellyqda-package.R -- package root: package-level docs (@keywords internal)
 # Start reading here for the big picture, then open.R (project lifecycle)
 # and app.R (the interactive UI, split into app_*.R). API files: import/sources/codes/coding/
 # memos/summary/export/backup/stats/undo; events.R is the audit trail;

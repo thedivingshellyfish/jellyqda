@@ -520,7 +520,7 @@ test_that("ST-20: a project file deleted while open gives a clear message and ca
   file.remove(p)
   err <- tryCatch(qda_code_add("Weg"), error = function(e) e)
   expect_s3_class(err, "jellyqda_project_gone")
-  expect_match(conditionMessage(err), "gelöscht oder verschoben", fixed = TRUE)
+  expect_match(conditionMessage(err), "gelöscht, verschoben oder", fixed = TRUE)
   expect_no_match(conditionMessage(err), "readonly")
   new <- suppressMessages(qda_rescue())
   expect_identical(basename(new), "testprojekt (gerettet).jellyqda")
@@ -553,5 +553,52 @@ test_that("ST-20: the app shows a rescue dialog when the project file is gone", 
     expect_false(gone_shown())
     expect_true(file.exists(file.path(dirname(p), "testprojekt (gerettet).jellyqda")))
     expect_equal(nrow(qda_sources()), 1)
+  })
+})
+
+test_that("F-6: a project file replaced by another file while open is noticed and can be rescued", {
+  skip_on_os("windows")                          # an open file cannot be replaced there
+  p <- new_project(); on.exit(qda_close())
+  skip_if(is.null(jellyqda:::.file_id(p)), "file system without inode numbers")
+  qda_import(ext("interview_01.txt"))
+  qda_code_add("Vorher")
+  expect_false(jellyqda:::.project_gone())
+  # cloud sync: another version arrives under a temporary name, renamed over the path
+  other <- file.path(dirname(p), "andere.jellyqda")
+  local({ qda_close(); qda_open(other); qda_code_add("Andere"); qda_close() })
+  qda_open(p); qda_code_add("Offen")
+  tmp <- file.path(dirname(p), ".sync-tmp")
+  file.copy(other, tmp); file.rename(tmp, p)
+  expect_true(file.exists(p))
+  Sys.sleep(0.6)                                 # .project_replaced() checks every 0.5 s
+  expect_true(jellyqda:::.project_gone())
+  err <- tryCatch(qda_code_add("Weg"), error = function(e) e)
+  expect_s3_class(err, "jellyqda_project_gone")
+  expect_match(conditionMessage(err), "durch eine andere Datei ersetzt", fixed = TRUE)
+  expect_no_match(conditionMessage(err), "readonly")
+  new <- suppressMessages(qda_rescue())
+  expect_identical(basename(new), "testprojekt (gerettet).jellyqda")
+  expect_identical(sort(qda_codes()$label), c("Offen", "Vorher"))
+  expect_equal(nrow(qda_sources()), 1)
+  expect_false(jellyqda:::.project_gone())       # the rescued file is the open one now
+  qda_code_add("Danach")                         # saving works again
+  # the file that replaced it is left as it is
+  qda_close(); qda_open(p)
+  expect_identical(qda_codes()$label, "Andere")
+})
+
+test_that("F-6: the app shows the rescue dialog when the project file was replaced", {
+  skip_on_os("windows")
+  p <- new_project(); on.exit(qda_close())
+  skip_if(is.null(jellyqda:::.file_id(p)), "file system without inode numbers")
+  qda_import(ext("interview_01.txt"))
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    session$elapse(2100)
+    expect_false(gone_shown())
+    tmp <- file.path(dirname(p), ".sync-tmp")
+    file.copy(p, tmp); file.rename(tmp, p)       # same content, other file
+    Sys.sleep(0.6)
+    session$elapse(2100); session$elapse(2100)
+    expect_true(gone_shown())
   })
 })

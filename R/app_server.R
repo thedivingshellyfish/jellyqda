@@ -118,8 +118,9 @@
   shared <- list(bump = bump, esc = esc, notify_undo = notify_undo,
                  code_defs = code_defs, code_agg = code_agg, assign_sel = assign_sel)
 
-  # stress test ST-20: the project file was deleted or moved while open.
-  # Every 2 s check that it is still there; if not, a dialog that cannot be
+  # stress test ST-20 / audit F-6: the project file was deleted, moved or
+  # replaced by another file while open. Every 2 s check that it is still
+  # the same file; if not, a dialog that cannot be
   # closed explains it and offers to rescue the project into a new file
   # (qda_rescue(): the open connection still holds everything).
   gone_shown <- shiny::reactiveVal(FALSE)
@@ -128,10 +129,10 @@
     if (!shiny::isolate(gone_shown()) && .project_gone()) {
       gone_shown(TRUE)
       shiny::showModal(shiny::modalDialog(
-        title = .t("Projektdatei nicht mehr da"), easyClose = FALSE,
-        shiny::p(sprintf(.t("Die Datei %s wurde gel\u00f6scht oder verschoben, w\u00e4hrend jellyqda sie offen hatte (z. B. vom Dateimanager oder einer Cloud-Synchronisation). Ab jetzt wird nichts mehr gespeichert."),
+        title = .t("Projektdatei verschwunden oder ersetzt"), easyClose = FALSE,
+        shiny::p(sprintf(.t("Die Datei %s wurde gel\u00f6scht, verschoben oder durch eine andere Datei ersetzt, w\u00e4hrend jellyqda sie offen hatte (z. B. vom Dateimanager oder einer Cloud-Synchronisation, die eine neuere Fassung ablegt). Ab jetzt wird nichts mehr gespeichert."),
                          basename(.jellyqda_env$path %||% ""))),
-        shiny::p(.t("Das Projekt ist aber noch vollst\u00e4ndig im Speicher. \u201eProjekt retten\u201c schreibt es in eine neue Datei neben der alten und arbeitet dort weiter.")),
+        shiny::p(.t("jellyqda kann das offene Projekt aber noch vollst\u00e4ndig lesen. \u201eProjekt retten\u201c schreibt es in eine neue Datei neben der alten und arbeitet dort weiter. Eine Datei, die es ersetzt hat, bleibt, wie sie ist.")),
         shiny::uiOutput("rescue_msg"),
         footer = shiny::actionButton("rescue_btn", .t("Projekt retten"), class = "btn-primary")))
     }

@@ -18,10 +18,11 @@ project.
 \description{
 Writes the open project, with everything in it (documents, codes,
 codings, memos, audit trail, undo history), into a new project file and
-continues there. Meant for the case that the project file was deleted or
-moved while jellyqda had it open (file manager, cloud sync): jellyqda
-then stops saving and says so, but the open connection can still read
-the whole project. Works as "save as" too, when the file is still there.
+continues there. Meant for the case that the project file was deleted,
+moved or replaced by another file while jellyqda had it open (file
+manager, cloud sync): jellyqda then stops saving and says so, but the open
+connection can still read the whole project. A file that replaced it is
+left as it is. Works as "save as" too, when the file is still there.
 }
 \examples{
 qda_open(file.path(tempfile(), "example.jellyqda"))

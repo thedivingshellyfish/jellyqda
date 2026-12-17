@@ -13,7 +13,7 @@ jeder Funktion: `?qda_code` usw. Eine kommentierte Vorlage liegt in
 |---|---|
 | `qda_open(path, auto_snapshot = 25)` | Projekt öffnen oder anlegen |
 | `qda_close()` | Projekt schließen |
-| `qda_rescue(path)` | offenes Projekt in eine neue Datei sichern und dort weiterarbeiten (z. B. wenn die Datei im offenen Zustand gelöscht wurde) |
+| `qda_rescue(path)` | offenes Projekt in eine neue Datei sichern und dort weiterarbeiten (z. B. wenn die Datei im offenen Zustand gelöscht oder ersetzt wurde) |
 | `qda_project()` | Überblick: Datei, Größe, Anzahl Einträge |
 | `qda_app(new_window = TRUE, lang = NULL)` | App starten (`lang = "de"` oder `"en"`) |
 | `qda_language(lang)` | Sprache von App und Bericht abfragen/setzen |
