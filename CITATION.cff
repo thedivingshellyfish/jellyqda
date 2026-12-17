@@ -8,7 +8,7 @@
 # DOI), not the development version on main. Status 5 December 2026:
 #   released: 0.11.0 (4 December 2026, doi:10.5281/zenodo.24848329)
 #   CRAN:     0.11.0 submitted on 30 November 2026, under review
-#   main:     0.11.0.9009 (development version, also on r-universe)
+#   main:     0.11.0.9010 (development version, also on r-universe)
 # Next release: set version and date-released, add its version DOI under
 # identifiers.
 cff-version: 1.2.0

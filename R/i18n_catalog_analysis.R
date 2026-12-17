@@ -211,6 +211,8 @@
     "Summary saved (audit trail).",
   "%d direkte Codings (ohne Subcodes)",
     "%d direct codings (without subcodes)",
+  "Zusammenfassung geschrieben",
+    "summary written",
   "<p class=\"jq-sub mxnote\">\u270e = Zusammenfassung geschrieben (Text beim Dar\u00fcberfahren) \u00b7 kleine Zahl = direkte Codings dieses Codes, ohne Subcodes. Zum Z\u00e4hlen: Code-Matrix.</p>",
     "<p class=\"jq-sub mxnote\">\u270e = summary written (text on hover) \u00b7 small number = direct codings of this code, without subcodes. For counting: code matrix.</p>",
   "eigene %d \u00b7 mit Subcodes %d",

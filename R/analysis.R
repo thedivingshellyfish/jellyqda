@@ -335,13 +335,15 @@ qda_coding_set_summary <- function(coding, paraphrase = NULL, generalization = N
 #'
 #' @param source Optional source id or name.
 #' @param code Optional code id or label: only words inside its codings
-#'   (and those of its subcodes).
+#'   (and those of its subcodes). Overlapping codings count once: the words
+#'   of a passage coded twice are counted once, as in [qda_stats()].
 #' @param n Number of words to return (most frequent first); `Inf` for all.
 #' @param min_chars Minimum word length.
 #' @param stopwords `TRUE` (built-in German and English lists), `FALSE`, or a character
 #'   vector of further words to leave out (added to the built-in list).
 #' @return A tibble: `word`, `n` (occurrences), `sources` (in how many
-#'   documents).
+#'   documents). Equally frequent words are sorted by their characters
+#'   (byte order, the same on every computer).
 #' @export
 #' @examples
 #' qda_open(file.path(tempfile(), "example.jellyqda"))
@@ -359,7 +361,15 @@ qda_words <- function(source = NULL, code = NULL, n = 50, min_chars = 3, stopwor
     ids <- .code_descendants(codes, .resolve_code(code)$id)
     cd <- qda_codings(source = source)
     cd <- cd[cd$code_id %in% ids, , drop = FALSE]
-    texts <- cd$text; doc <- cd$source_id
+    # audit A-11: overlapping codings (a code and its subcodes, or the same
+    # code twice) must not count the same words twice -- like qda_stats(),
+    # count the union of the coded passages per document
+    rng <- do.call(rbind, lapply(split(seq_len(nrow(cd)), cd$source_id), function(i) {
+      b <- .union_ranges(cd$start[i], cd$end[i])
+      data.frame(source_id = rep(cd$source_id[i[1]], nrow(b)), start = b$start, end = b$end)
+    }))
+    if (is.null(rng)) rng <- data.frame(source_id = integer(), start = integer(), end = integer())
+    texts <- .passages(rng$source_id, rng$start, rng$end); doc <- rng$source_id
   } else {
     s <- qda_sources()
     if (!is.null(source)) s <- s[s$id == .resolve_source(source)$id, , drop = FALSE]
@@ -384,7 +394,9 @@ qda_words <- function(source = NULL, code = NULL, n = 50, min_chars = 3, stopwor
   cnt <- table(df$word)
   docs <- tapply(df$doc, df$word, function(x) length(unique(x)))
   out <- tibble::tibble(word = names(cnt), n = as.integer(cnt), sources = as.integer(docs[names(cnt)]))
-  out <- out[order(-out$n, out$word), , drop = FALSE]
+  # audit A-12: ties in byte order (method = "radix"), not in the locale's
+  # collation: the same words at the cut-off on every computer
+  out <- out[order(-out$n, out$word, method = "radix"), , drop = FALSE]
   if (is.finite(n)) out <- utils::head(out, n)
   out
 }

@@ -10,7 +10,8 @@ qda_words(source = NULL, code = NULL, n = 50, min_chars = 3, stopwords = TRUE)
 \item{source}{Optional source id or name.}
 
 \item{code}{Optional code id or label: only words inside its codings
-(and those of its subcodes).}
+(and those of its subcodes). Overlapping codings count once: the words
+of a passage coded twice are counted once, as in \code{\link[=qda_stats]{qda_stats()}}.}
 
 \item{n}{Number of words to return (most frequent first); \code{Inf} for all.}
 
@@ -21,7 +22,8 @@ vector of further words to leave out (added to the built-in list).}
 }
 \value{
 A tibble: \code{word}, \code{n} (occurrences), \code{sources} (in how many
-documents).
+documents). Equally frequent words are sorted by their characters
+(byte order, the same on every computer).
 }
 \description{
 Counts the words of all documents, one document, or only of the passages

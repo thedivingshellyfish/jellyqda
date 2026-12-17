@@ -89,6 +89,8 @@ The report contains one table per variable.
 without numbers, time stamps, stop and filler words (uh, well, yes …). You
 can restrict it to one document or to the text inside the codings of a code,
 e.g. "Which words do the interviewees use when it is about motivation?"
+Subcodes are included; a passage coded several times (e.g. by two subcodes)
+counts once.
 
 <img src="../screenshots/30-worthaeufigkeiten.png" alt="Word frequencies" width="900">
 

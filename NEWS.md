@@ -1,5 +1,24 @@
 # jellyqda (development version)
 
+## Audit 17 December 2026, afternoon (0.11.0.9010)
+
+  * **Word frequencies within a code count each passage once** (audit
+    A-11): `qda_words(code = ...)` and the app tab counted the words of
+    every coding, so a passage coded by two subcodes (or by the code and a
+    subcode) counted its words twice. Now the union of the coded passages
+    per document is counted, as `qda_stats()` does.
+  * **Equally frequent words in the same order everywhere** (A-12): ties
+    are sorted by their characters (byte order), not by the computer's
+    language settings, so the cut-off of `n` picks the same words on every
+    computer.
+  * **Summary grid for screen readers** (F-7): the pen for a written
+    summary is labelled in the app language ("Zusammenfassung
+    geschrieben" / "summary written") instead of always "summary".
+  * **Blind copy never replaces the open project** (F-8):
+    `qda_intercoder_copy()` also recognises the open project file under
+    another spelling (case-insensitive file systems on macOS and Windows,
+    links) by its device and inode.
+
 ## Stress test 17 December 2026 (0.11.0.9009)
 
   * **`qda_rescue(path)` checks its argument** (ST-21): `NA`, `""`, a
