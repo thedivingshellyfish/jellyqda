@@ -66,28 +66,6 @@
   list(table = table, before = before, after = after)
 }
 
-#' Run `expr` and return its value with the before/after snapshot attached
-#' as attribute "changes".
-#' In: `tables_ids` (named list: table name -> ids of the rows `expr`
-#' changes), `expr` (the code that changes them), `ids_after` (optional
-#' function, called after `expr`, returning a list of the same kind for rows
-#' that only exist afterwards, e.g. a new coding id).
-#' Out: the value of `expr`, with a list of .change_record() entries as
-#' attribute "changes".
-#' @noRd
-.with_changes <- function(tables_ids, expr, ids_after = NULL) {
-  before <- lapply(names(tables_ids), function(table) .snapshot_rows(table, tables_ids[[table]]))
-  names(before) <- names(tables_ids)
-  value <- force(expr)
-  extra_ids <- if (is.function(ids_after)) ids_after() else list()
-  changes <- lapply(names(tables_ids), function(table) {
-    ids <- c(tables_ids[[table]], extra_ids[[table]])
-    .change_record(table, before[[table]], .snapshot_rows(table, ids))
-  })
-  attr(value, "changes") <- changes
-  value
-}
-
 # Restore ----------------------------------------------------------------------
 
 #' Rows of a snapshot as data frame. Handles the JSON round trip: an empty
