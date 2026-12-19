@@ -28,7 +28,7 @@
 qda_stats <- function() {
   con <- qda_con()
   src <- DBI::dbGetQuery(con, "SELECT id, name FROM sources ORDER BY id")
-  src$frozen_text <- .texts(src$id)   # cached (utils.R)
+  src$frozen_text <- .frozen_texts(src$id)   # cached (utils.R)
   cod <- DBI::dbGetQuery(con, "SELECT source_id, code_id, start, end FROM codings")
   codes <- qda_codes()
   q <- function(sql) DBI::dbGetQuery(con, sql)[[1]]
@@ -37,7 +37,7 @@ qda_stats <- function() {
     id = src$id,
     name = src$name,
     chars = nchar(src$frozen_text, type = "chars"),
-    coded_chars = .coded_chars(src$id, cod)
+    coded_chars = .coded_chars_per_source(src$id, cod)
   )
   per_source$pct_coded <- ifelse(per_source$chars > 0,
                                  round(100 * per_source$coded_chars / per_source$chars, 1), 0)
@@ -113,7 +113,7 @@ qda_matrix <- function(subcodes = FALSE) {
   out <- tibble::tibble(code = as.character(codes$path))
   # audit A-10: a document called "code" gets the column "code 1" instead of
   # overwriting the code column
-  cols <- .group_cols("code", sources$name)
+  cols <- .group_column_names("code", sources$name)
   for (j in seq_len(nrow(sources))) out[[cols[j]]] <- as.integer(m[, j])
   out
 }

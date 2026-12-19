@@ -31,7 +31,7 @@
     DBI::dbGetQuery(con, "SELECT id, name, description, meta_json FROM cases WHERE name = ?", params = list(as.character(x)))
   }
   if (nrow(row) == 0) stop(sprintf("No case found for '%s'.", x), call. = FALSE)
-  row$name <- .utf8(row$name); row$description <- .utf8(row$description %||% "")
+  row$name <- .mark_utf8(row$name); row$description <- .mark_utf8(row$description %||% "")
   row
 }
 
@@ -61,9 +61,9 @@ qda_cases <- function() {
   cs <- DBI::dbGetQuery(con, "SELECT id, name, description, meta_json FROM cases ORDER BY name COLLATE NOCASE, id")
   m <- DBI::dbGetQuery(con, "SELECT m.case_id, m.source_id, m.start, s.name AS source FROM case_members m
                              JOIN sources s ON s.id = m.source_id ORDER BY m.case_id, m.source_id, m.start")
-  m$source <- .utf8(m$source)
+  m$source <- .mark_utf8(m$source)
   out <- tibble::tibble(
-    id = as.integer(cs$id), name = .utf8(cs$name), description = .utf8(cs$description %||% character()),
+    id = as.integer(cs$id), name = .mark_utf8(cs$name), description = .mark_utf8(cs$description %||% character()),
     documents = vapply(cs$id, function(i) length(unique(m$source_id[m$case_id == i])), integer(1)),
     passages = vapply(cs$id, function(i) sum(m$case_id == i & !is.na(m$start)), integer(1)),
     sources = vapply(cs$id, function(i) paste(unique(m$source[m$case_id == i]), collapse = ", "), character(1)))
@@ -233,8 +233,8 @@ qda_case_assign <- function(case, source, start = NULL, end = NULL, segment = NU
   log_event("case_assign", list(case_id = cs$id, source_id = src$id, n = length(new_ids)),
             changes = list(.change_record("case_members", .snapshot_rows("case_members", integer()),
                                           .snapshot_rows("case_members", new_ids))),
-            desc = if (is.na(ranges$start[1])) sprintf(.t("Dokument zum Fall %s: %s"), cs$name, .utf8(src$name))
-                   else sprintf(.t("%d Stelle(n) aus %s zum Fall %s"), length(new_ids), .utf8(src$name), cs$name))
+            desc = if (is.na(ranges$start[1])) sprintf(.t("Dokument zum Fall %s: %s"), cs$name, .mark_utf8(src$name))
+                   else sprintf(.t("%d Stelle(n) aus %s zum Fall %s"), length(new_ids), .mark_utf8(src$name), cs$name))
   invisible(qda_case_members(cs$id))
 }
 
@@ -288,11 +288,11 @@ qda_case_members <- function(case) {
   m <- DBI::dbGetQuery(qda_con(), "SELECT m.id, m.source_id, s.name AS source, m.start, m.end FROM case_members m
                                    JOIN sources s ON s.id = m.source_id WHERE m.case_id = ? ORDER BY m.source_id, m.start",
                        params = list(cs$id))
-  txt <- .texts(m$source_id)
+  txt <- .frozen_texts(m$source_id)
   whole <- is.na(m$start)
   len <- nchar(txt, type = "chars")
   st <- ifelse(whole, 1L, m$start); en <- ifelse(whole, pmin(len, 200L), m$end)
-  tibble::tibble(id = as.integer(m$id), source_id = as.integer(m$source_id), source = .utf8(m$source),
+  tibble::tibble(id = as.integer(m$id), source_id = as.integer(m$source_id), source = .mark_utf8(m$source),
                  start = as.integer(m$start), end = as.integer(m$end),
                  chars = as.integer(ifelse(whole, len, m$end - m$start + 1L)),
                  text = if (nrow(m)) substring(txt, st, en) else character())

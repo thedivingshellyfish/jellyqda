@@ -96,7 +96,7 @@
              if (cods$sub[j] && a == cods$start[j]) "tagstart")
     style <- if (cods$sub[j]) {
       sprintf("background-color:%s;border-bottom-color:%s;--c:%s",
-              .hex_rgba(cods$color[j], 0.30), cods$color[j], cods$color[j])
+              .hex_to_rgba(cods$color[j], 0.30), cods$color[j], cods$color[j])
     } else sprintf("background-color:%s;--c:%s", cods$color[j], cods$color[j])
     sprintf('<mark class="%s" data-cid="%d"%s style="%s" title="%s">',
             paste(cls, collapse = " "), cods$id[j],

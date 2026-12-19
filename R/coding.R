@@ -77,7 +77,7 @@ qda_code <- function(source, code, segment = NULL, start = NULL, end = NULL, mem
     # the existing coding stays as it is; a memo given here is not saved,
     # and the message says so instead of dropping it silently (audit A-9)
     old_memo <- if (is.na(have$memo)) "" else have$memo
-    lost <- nzchar(trimws(as.character(memo))) && !identical(.join_txt(old_memo, as.character(memo)), old_memo)
+    lost <- nzchar(trimws(as.character(memo))) && !identical(.join_texts(old_memo, as.character(memo)), old_memo)
     message(sprintf("'%s' already has code '%s' at %d-%d (coding %d); nothing added.%s",
                     src$name, cod$label, start, end, have$id,
                     if (lost) sprintf(" The memo was not saved; to add it: qda_coding_set_memo(%d, ...).", have$id) else ""))

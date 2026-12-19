@@ -55,7 +55,7 @@ qda_pseudonyms <- function(x, whole_word = TRUE, ignore_case = FALSE) {
                         header = FALSE, colClasses = "character", encoding = "UTF-8", quote = "\"", strip.white = TRUE)
     }
     if (ncol(df) < 2) stop("The key list needs two columns: original, replacement.", call. = FALSE)
-    df[] <- lapply(df, function(col) .utf8(as.character(col)))   # key lists are UTF-8 files
+    df[] <- lapply(df, function(col) .mark_utf8(as.character(col)))   # key lists are UTF-8 files
     df <- df[!is.na(df[[1]]) & nzchar(df[[1]]), , drop = FALSE]
     if (nrow(df) && tolower(df[[1]][1]) %in% c("original", "name", "real", "klarname", "von", "from")) df <- df[-1, , drop = FALSE]
     stats::setNames(ifelse(is.na(df[[2]]), "", df[[2]]), df[[1]])

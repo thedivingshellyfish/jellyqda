@@ -15,7 +15,7 @@
 #' Hash of a frozen text: identical text = identical document.
 #' @noRd
 .ic_hash <- function(x) {
-  vapply(enc2utf8(.utf8(as.character(x))), digest::digest, character(1),
+  vapply(enc2utf8(.mark_utf8(as.character(x))), digest::digest, character(1),
          algo = "md5", serialize = FALSE, USE.NAMES = FALSE)
 }
 
@@ -43,10 +43,10 @@
     stop("This file is not a jellyqda project (tables missing).", call. = FALSE)
   }
   src <- DBI::dbGetQuery(con, "SELECT id, name, frozen_text FROM sources ORDER BY id")
-  src$frozen_text <- .utf8(src$frozen_text); src$name <- .utf8(src$name)
+  src$frozen_text <- .mark_utf8(src$frozen_text); src$name <- .mark_utf8(src$name)
   src$hash <- if (nrow(src)) .ic_hash(src$frozen_text) else character()
   codes <- DBI::dbGetQuery(con, "SELECT id, label, parent_id, color FROM codes ORDER BY id")
-  codes$label <- .utf8(codes$label)
+  codes$label <- .mark_utf8(codes$label)
   tr <- .code_tree(codes)
   tr$path <- .code_paths(tr)
   tr$root_path <- tr$path[match(tr$root_id, tr$id)]
@@ -135,7 +135,7 @@
   ev <- DBI::dbGetQuery(qda_con(),
     "SELECT details, created_at FROM events WHERE action = 'intercoder' ORDER BY id DESC LIMIT 1")
   if (nrow(ev) == 0) return(NULL)
-  d <- tryCatch(jsonlite::fromJSON(.utf8(ev$details[1])), error = function(e) NULL)
+  d <- tryCatch(jsonlite::fromJSON(.mark_utf8(ev$details[1])), error = function(e) NULL)
   if (is.null(d)) return(NULL)
   d$created_at <- ev$created_at[1]
   d

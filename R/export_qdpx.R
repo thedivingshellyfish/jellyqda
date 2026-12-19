@@ -127,20 +127,20 @@ qda_export_qdpx <- function(path = NULL, user = NULL) {
   attr_user <- sprintf('creatingUser="%s"', user_guid)
 
   source_rows <- DBI::dbGetQuery(con, "SELECT id, name, frozen_text, meta_json FROM sources ORDER BY id")
-  source_rows$frozen_text <- .utf8(source_rows$frozen_text)
-  source_rows$name <- .utf8(source_rows$name)
+  source_rows$frozen_text <- .mark_utf8(source_rows$frozen_text)
+  source_rows$name <- .mark_utf8(source_rows$name)
   codes <- DBI::dbGetQuery(con,
     "SELECT id, label, parent_id, color, description, anchor, coding_rule FROM codes ORDER BY id")
-  for (column in c("label", "description", "anchor", "coding_rule")) codes[[column]] <- .utf8(codes[[column]])
+  for (column in c("label", "description", "anchor", "coding_rule")) codes[[column]] <- .mark_utf8(codes[[column]])
   codings <- DBI::dbGetQuery(con,
     "SELECT id, source_id, code_id, start, end, memo, paraphrase, generalization FROM codings ORDER BY source_id, start, id")
   memos <- DBI::dbGetQuery(con,
     "SELECT id, kind, title, text_, source_id, code_id, start, end, created_at FROM memos ORDER BY id")
   for (column in c("memo", "paraphrase", "generalization")) {
-    codings[[column]] <- .utf8(ifelse(is.na(codings[[column]]), "", codings[[column]]))
+    codings[[column]] <- .mark_utf8(ifelse(is.na(codings[[column]]), "", codings[[column]]))
   }
-  memos$text_ <- .utf8(memos$text_)
-  memos$title <- .utf8(ifelse(is.na(memos$title), "", memos$title))
+  memos$text_ <- .mark_utf8(memos$text_)
+  memos$title <- .mark_utf8(ifelse(is.na(memos$title), "", memos$title))
   # has_text(): TRUE where a value is there and not only spaces (vectorised)
   has_text <- function(x) !is.na(x) & nzchar(trimws(x))
 

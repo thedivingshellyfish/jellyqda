@@ -17,7 +17,7 @@
 qda_sources <- function() {
   con <- qda_con()
   s <- DBI::dbGetQuery(con, "SELECT id, name, format, meta_json FROM sources ORDER BY id")
-  s$frozen_text <- .texts(s$id)     # cached (utils.R)
+  s$frozen_text <- .frozen_texts(s$id)     # cached (utils.R)
   cod <- DBI::dbGetQuery(con, "SELECT source_id, start, end FROM codings")
   # segments: stored ones counted in SQL; documents without stored segments
   # use the automatic blank-line segments of their text (as .segments_for())
@@ -31,7 +31,7 @@ qda_sources <- function() {
     format = s$format,
     chars = nchar(s$frozen_text, type = "chars"),
     segments = as.integer(n_seg),
-    coded_chars = .coded_chars(s$id, cod),
+    coded_chars = .coded_chars_per_source(s$id, cod),
     imported_at = vapply(s$meta_json, function(m) {
       v <- jsonlite::fromJSON(m)$imported_at
       if (is.null(v)) NA_character_ else v

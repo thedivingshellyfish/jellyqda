@@ -34,7 +34,7 @@ qda_portrait <- function(source = NULL, level = c("top", "code"), min_overlap = 
   level <- match.arg(level)
   con <- qda_con()
   src <- DBI::dbGetQuery(con, "SELECT id, name, frozen_text FROM sources ORDER BY id")
-  src$frozen_text <- .utf8(src$frozen_text); src$name <- .utf8(src$name)
+  src$frozen_text <- .mark_utf8(src$frozen_text); src$name <- .mark_utf8(src$name)
   if (!is.null(source)) {
     ids <- vapply(source, function(s) .resolve_source(s)$id, numeric(1))
     src <- src[src$id %in% ids, , drop = FALSE]

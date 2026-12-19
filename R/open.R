@@ -48,7 +48,7 @@ qda_open <- function(path, auto_snapshot = 25) {
   create_schema(con)
   .jellyqda_env$con <- con
   .jellyqda_env$path <- path
-  .jellyqda_env$texts <- NULL       # text cache (utils.R: .texts)
+  .jellyqda_env$texts <- NULL       # text cache (utils.R: .frozen_texts())
   .jellyqda_env$hist <- NULL        # undo/redo stacks (history.R)
   .jellyqda_env$auto_snapshot <- auto_snapshot
   .jellyqda_env$auto_busy <- FALSE

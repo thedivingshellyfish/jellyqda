@@ -80,7 +80,7 @@
 #' @noRd
 .code_categories <- function() {
   codes <- DBI::dbGetQuery(qda_con(), "SELECT id, label, parent_id, color FROM codes ORDER BY id")
-  codes$label <- .utf8(codes$label)
+  codes$label <- .mark_utf8(codes$label)
   tr <- .code_tree(codes)
   tr$path <- .code_paths(tr)
   tr$root_path <- tr$path[match(tr$root_id, tr$id)]

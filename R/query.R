@@ -71,7 +71,7 @@ qda_query <- function(all = NULL, any = NULL, none = NULL, vars = NULL,
   if (length(all) == 0 && length(any) == 0) stop("Give at least one code in `all` or `any`.", call. = FALSE)
   con <- qda_con()
   src <- DBI::dbGetQuery(con, "SELECT id, name FROM sources ORDER BY id")
-  src$name <- .utf8(src$name)
+  src$name <- .mark_utf8(src$name)
   if (!is.null(source)) {
     ids <- vapply(source, function(s) .resolve_source(s)$id, numeric(1))
     src <- src[src$id %in% ids, , drop = FALSE]
@@ -85,7 +85,7 @@ qda_query <- function(all = NULL, any = NULL, none = NULL, vars = NULL,
     }, logical(1))
     src <- src[keep, , drop = FALSE]
   }
-  src$frozen_text <- .texts(src$id)
+  src$frozen_text <- .frozen_texts(src$id)
   tr <- .code_categories()
   terms <- c(all, any, none)
   members <- lapply(terms, .query_ids, tr = tr, subcodes = subcodes)
@@ -187,7 +187,7 @@ qda_query_to_code <- function(hits, code, parent = NULL) {
               changes = c(if (length(new_code)) list(.change_record("codes", .snapshot_rows("codes", integer()),
                                                                     .snapshot_rows("codes", new_code))),
                           list(.change_record("codings", .snapshot_rows("codings", integer()), .snapshot_rows("codings", ids)))),
-              desc = sprintf(.t("Abfrage-Treffer codiert: %d Stellen mit '%s'"), length(ids), .utf8(label)))
+              desc = sprintf(.t("Abfrage-Treffer codiert: %d Stellen mit '%s'"), length(ids), .mark_utf8(label)))
   }
   invisible(tibble::tibble(id = ids, source_id = as.integer(new$source_id), code_id = as.integer(cid),
                            start = as.integer(new$start), end = as.integer(new$end)))

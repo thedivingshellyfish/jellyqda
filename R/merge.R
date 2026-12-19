@@ -33,7 +33,7 @@
   have <- DBI::dbGetQuery(oc, sprintf("PRAGMA table_info(%s)", table))$name
   df <- DBI::dbGetQuery(oc, sprintf("SELECT %s FROM %s ORDER BY id", paste0('"', intersect(cols, have), '"', collapse = ", "), table))
   for (c in setdiff(cols, have)) df[[c]] <- rep(NA, nrow(df))
-  for (c in names(df)) df[[c]] <- .utf8(df[[c]])
+  for (c in names(df)) df[[c]] <- .mark_utf8(df[[c]])
   df[, cols, drop = FALSE]
 }
 
@@ -133,7 +133,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
   # --- documents: by text ------------------------------------------------------------
   hash <- function(x) vapply(x, digest::digest, character(1), algo = "md5", serialize = FALSE, USE.NAMES = FALSE)
   ours <- DBI::dbGetQuery(con, "SELECT id, name, meta_json FROM sources ORDER BY id")
-  ours_hash <- hash(.texts(ours$id))
+  ours_hash <- hash(.frozen_texts(ours$id))
   smap <- stats::setNames(rep(NA_integer_, nrow(O$sources)), O$sources$id)
   for (i in seq_len(nrow(O$sources))) {
     s <- O$sources[i, ]
@@ -149,7 +149,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
       m <- tryCatch(jsonlite::fromJSON(s$meta_json %||% "{}"), error = function(e) list())
       m$merged_from <- basename(other); m$original <- NULL     # the original file is not copied along
       DBI::dbExecute(con, "INSERT INTO sources (name, format, frozen_text, meta_json) VALUES (?, ?, ?, ?)",
-                     params = list(.unique_name(s$name, .utf8(taken)), s$format, s$frozen_text, .to_json(m)))
+                     params = list(.unique_name(s$name, .mark_utf8(taken)), s$format, s$frozen_text, .to_json(m)))
       sid <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
       smap[[as.character(s$id)]] <- sid
       sg <- O$segments[O$segments$source_id == s$id, , drop = FALSE]
@@ -202,7 +202,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
   # --- memos -----------------------------------------------------------------------------
   hm <- DBI::dbGetQuery(con, "SELECT kind, title, text_, source_id, code_id, start, end FROM memos")
   mkey <- function(kind, title, text, s, c, a, b) paste(kind, title, text, s, c, a, b, sep = "\r")
-  keys <- mkey(hm$kind, .utf8(hm$title), .utf8(hm$text_), hm$source_id, hm$code_id, hm$start, hm$end)
+  keys <- mkey(hm$kind, .mark_utf8(hm$title), .mark_utf8(hm$text_), hm$source_id, hm$code_id, hm$start, hm$end)
   for (i in seq_len(nrow(O$memos))) {
     r <- O$memos[i, ]
     kind <- .or(r$kind, "project")
@@ -224,7 +224,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
     if (is.na(s) || is.na(c) || !nzchar(.or(r$text_, ""))) next
     cur <- DBI::dbGetQuery(con, "SELECT id, text_ FROM summaries WHERE code_id = ? AND source_id = ?", params = list(c, s))
     if (nrow(cur) && nzchar(cur$text_)) {
-      if (identical(.utf8(cur$text_), r$text_)) count("summaries", already = 1L) else count("summaries", conflicts = 1L)
+      if (identical(.mark_utf8(cur$text_), r$text_)) count("summaries", already = 1L) else count("summaries", conflicts = 1L)
       next
     }
     DBI::dbExecute(con, "INSERT INTO summaries (code_id, source_id, text_, updated_at) VALUES (?, ?, ?, ?)

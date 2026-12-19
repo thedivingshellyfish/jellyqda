@@ -61,7 +61,7 @@
   starts <- c(1L, nl + 1L)
   ends <- c(nl - 1L, n)
   data.frame(start = starts, end = ends,
-             text = .substring0(text, starts, ends), stringsAsFactors = FALSE)
+             text = .substring_or_empty(text, starts, ends), stringsAsFactors = FALSE)
 }
 
 #' Compute segments of `text` by a rule. Returns tibble(segment, start, end).
@@ -170,7 +170,7 @@ qda_source_segments <- function(source) {
   stored <- DBI::dbGetQuery(qda_con(), "SELECT COUNT(*) AS n FROM segments WHERE source_id = ?",
                             params = list(src$id))$n > 0
   out <- tibble::tibble(segment = segs$segment, start = segs$start, end = segs$end,
-                        text = .substring0(src$frozen_text, segs$start, segs$end))
+                        text = .substring_or_empty(src$frozen_text, segs$start, segs$end))
   attr(out, "origin") <- if (stored) "gespeichert" else "automatisch"
   out
 }

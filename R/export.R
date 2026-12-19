@@ -306,7 +306,7 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
   vars <- sort(unique(unlist(lapply(srcs$id, function(i) names(qda_source_vars(i))))))
   case_html <- if (length(vars) == 0 || nrow(codes) == 0) "" else paste(vapply(vars, function(v) {
     cmx <- qda_case_matrix(v)
-    gl <- .cm_groups(cmx)                  # audit A-10 / F-5
+    gl <- .case_matrix_value_columns(cmx)                  # audit A-10 / F-5
     groups <- gl$cols
     nd <- attr(cmx, "n_documents")
     rows <- vapply(seq_len(nrow(codes)), function(i) {

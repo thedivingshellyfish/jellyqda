@@ -16,10 +16,10 @@
   if (!is.null(case_ids)) m <- m[m$case_id %in% case_ids, , drop = FALSE]
   whole <- is.na(m$start)
   if (any(whole)) {
-    len <- nchar(.texts(m$source_id[whole]), type = "chars")
+    len <- nchar(.frozen_texts(m$source_id[whole]), type = "chars")
     m$start[whole] <- 1L; m$end[whole] <- len
   }
-  data.frame(case_id = as.integer(m$case_id), case = .utf8(m$case_name), source_id = as.integer(m$source_id),
+  data.frame(case_id = as.integer(m$case_id), case = .mark_utf8(m$case_name), source_id = as.integer(m$source_id),
              start = as.integer(m$start), end = as.integer(m$end), stringsAsFactors = FALSE)
 }
 

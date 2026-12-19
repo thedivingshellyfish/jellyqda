@@ -26,7 +26,7 @@
   if (nrow(plan) == 0) return(invisible(qda_cases()[0, ]))
   names_ <- unique(plan$case)
   old <- DBI::dbGetQuery(con, "SELECT id, name FROM cases")
-  old$name <- .utf8(old$name)
+  old$name <- .mark_utf8(old$name)
   touched_old <- old$id[old$name %in% names_]
   before_cases <- .snapshot_rows("cases", touched_old)
   before_ids <- DBI::dbGetQuery(con, "SELECT id FROM case_members")$id
@@ -58,7 +58,7 @@
     }
   })
   now <- DBI::dbGetQuery(con, "SELECT id, name FROM cases")
-  ids <- now$id[.utf8(now$name) %in% names_]
+  ids <- now$id[.mark_utf8(now$name) %in% names_]
   new_members <- setdiff(DBI::dbGetQuery(con, "SELECT id FROM case_members")$id, before_ids)
   log_event("cases_build", list(cases = length(ids), members = length(new_members)),
             changes = list(.change_record("cases", before_cases, .snapshot_rows("cases", ids)),
@@ -101,12 +101,12 @@ qda_cases_from_speakers <- function(source, exclude = c("I", "Int", "Interviewer
     src <- .resolve_source(s)
     sg <- .segments_for(src)
     if (nrow(sg) == 0) next
-    lab <- .speaker_of(.substring0(src$frozen_text, sg$start, sg$end))
+    lab <- .speaker_of(.substring_or_empty(src$frozen_text, sg$start, sg$end))
     ok <- !is.na(lab) & !tolower(lab) %in% tolower(exclude)
     if (!any(ok)) next
-    nm <- sub("\\.[A-Za-z0-9]+$", "", .utf8(src$name))
+    nm <- sub("\\.[A-Za-z0-9]+$", "", .mark_utf8(src$name))
     plan[[length(plan) + 1]] <- data.frame(case = if (isTRUE(prefix)) paste(nm, "-", lab[ok]) else lab[ok],
-                                           source_id = src$id, start = sg$start[ok], end = sg$end[ok], doc = .utf8(src$name),
+                                           source_id = src$id, start = sg$start[ok], end = sg$end[ok], doc = .mark_utf8(src$name),
                                            stringsAsFactors = FALSE)
   }
   plan <- do.call(rbind, plan)

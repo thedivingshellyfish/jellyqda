@@ -52,7 +52,7 @@
       var <- if (unit == "case") { v <- sub("^@case:?", "", by); if (nzchar(v)) v else NULL } else by
       cm <- qda_case_matrix(var, unit = unit)
       by <- var %||% .t("Fall")
-      gl <- .cm_groups(cm)                 # audit A-10 / F-5
+      gl <- .case_matrix_value_columns(cm)                 # audit A-10 / F-5
       groups <- gl$cols
       nd <- attr(cm, "n_units")
       nlab <- if (unit == "case") ifelse(nd[groups] == 1, .t(" Fall)"), .t(" F\u00e4lle)")) else .t(' Dok.)')

@@ -14,7 +14,7 @@
   m <- DBI::dbGetQuery(qda_con(), "SELECT id, meta_json FROM cases ORDER BY id")
   out <- lapply(m$meta_json, function(j) {
     v <- tryCatch(jsonlite::fromJSON(j %||% "{}")$variables, error = function(e) NULL)
-    if (is.null(v)) character() else { v <- unlist(v); stats::setNames(.utf8(as.character(v)), .utf8(names(v))) }
+    if (is.null(v)) character() else { v <- unlist(v); stats::setNames(.mark_utf8(as.character(v)), .mark_utf8(names(v))) }
   })
   stats::setNames(out, as.character(m$id))
 }

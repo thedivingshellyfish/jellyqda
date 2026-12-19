@@ -31,7 +31,7 @@
 .cooc_build <- function(unit, level, source, min_overlap) {
   con <- qda_con()
   src <- DBI::dbGetQuery(con, "SELECT id, name, frozen_text FROM sources ORDER BY id")
-  src$frozen_text <- .utf8(src$frozen_text); src$name <- .utf8(src$name)
+  src$frozen_text <- .mark_utf8(src$frozen_text); src$name <- .mark_utf8(src$name)
   if (!is.null(source)) {
     ids <- vapply(source, function(s) .resolve_source(s)$id, numeric(1))
     src <- src[src$id %in% ids, , drop = FALSE]
@@ -194,6 +194,6 @@ qda_cooccurrence_passages <- function(code_a, code_b, unit = c("segment", "docum
                           segment = as.integer(u$segment), start = as.integer(u$start),
                           end = as.integer(u$end))
   }
-  out$text <- .substring0(txt_of(out$source_id), out$start, out$end)
+  out$text <- .substring_or_empty(txt_of(out$source_id), out$start, out$end)
   out[order(out$source_id, out$start), , drop = FALSE]
 }

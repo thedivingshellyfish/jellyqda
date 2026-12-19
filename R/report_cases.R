@@ -28,7 +28,7 @@
   out <- paste0("<table><thead><tr>", head, "</tr></thead><tbody>", paste(body, collapse = ""), "</tbody></table>")
   if (nrow(codes) == 0) return(out)
   mx <- function(cm, label, counts = TRUE) {
-    gl <- .cm_groups(cm)                   # audit A-10 / F-5
+    gl <- .case_matrix_value_columns(cm)                   # audit A-10 / F-5
     groups <- gl$cols
     n <- if (counts) attr(cm, "n_units") else NULL
     rows <- vapply(seq_len(nrow(codes)), function(i) {

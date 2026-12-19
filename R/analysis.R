@@ -154,9 +154,9 @@ qda_code_merge <- function(from, into) {
       twin_texts <- DBI::dbGetQuery(con, "SELECT memo, paraphrase, generalization FROM codings WHERE id = ?",
                                     params = list(twins$tid[i]))
       DBI::dbExecute(con, "UPDATE codings SET memo = ?, paraphrase = ?, generalization = ? WHERE id = ?",
-                     params = list(.join_txt(twin_texts$memo, twins$fm[i]),
-                                   .join_txt(twin_texts$paraphrase, twins$fp[i]),
-                                   .join_txt(twin_texts$generalization, twins$fg[i]), twins$tid[i]))
+                     params = list(.join_texts(twin_texts$memo, twins$fm[i]),
+                                   .join_texts(twin_texts$paraphrase, twins$fp[i]),
+                                   .join_texts(twin_texts$generalization, twins$fg[i]), twins$tid[i]))
       DBI::dbExecute(con, "DELETE FROM codings WHERE id = ?", params = list(twins$fid[i]))
     }
     DBI::dbExecute(con, "UPDATE codings SET code_id = ? WHERE code_id = ?", params = list(into_id, from_id))
@@ -169,7 +169,7 @@ qda_code_merge <- function(from, into) {
                                       params = list(into_id, from_summaries$source_id[i]))
       if (nrow(into_summary)) {
         DBI::dbExecute(con, "UPDATE summaries SET text_ = ? WHERE id = ?",
-                       params = list(.join_txt(into_summary$text_[1], from_summaries$text_[i]), into_summary$id[1]))
+                       params = list(.join_texts(into_summary$text_[1], from_summaries$text_[i]), into_summary$id[1]))
         DBI::dbExecute(con, "DELETE FROM summaries WHERE id = ?", params = list(from_summaries$id[i]))
       } else {
         DBI::dbExecute(con, "UPDATE summaries SET code_id = ? WHERE id = ?",
@@ -177,9 +177,9 @@ qda_code_merge <- function(from, into) {
       }
     }
     DBI::dbExecute(con, "UPDATE codes SET description = ?, anchor = ?, coding_rule = ? WHERE id = ?",
-                   params = list(.join_txt(into_row$description, from_row$description),
-                                 .join_txt(into_row$anchor, from_row$anchor),
-                                 .join_txt(into_row$coding_rule, from_row$coding_rule), into_id))
+                   params = list(.join_texts(into_row$description, from_row$description),
+                                 .join_texts(into_row$anchor, from_row$anchor),
+                                 .join_texts(into_row$coding_rule, from_row$coding_rule), into_id))
     subcodes <- DBI::dbGetQuery(con, "SELECT id, label FROM codes WHERE parent_id = ?", params = list(from_id))
     for (k in seq_len(nrow(subcodes))) {
       same_label <- DBI::dbGetQuery(con, "SELECT id FROM codes WHERE parent_id = ? AND label = ?",
@@ -495,9 +495,9 @@ qda_kwic <- function(pattern, source = NULL, width = 50, ignore_case = TRUE, who
         if (length(hits)) as.integer(hits[1]) else NA_integer_
       }, integer(1)),
       start = as.integer(positions[, 1]), end = as.integer(positions[, 2]),
-      left = collapse_spaces(.substring0(text, pmax(1L, positions[, 1] - width), positions[, 1] - 1L)),
-      match = .substring0(text, positions[, 1], positions[, 2]),
-      right = collapse_spaces(.substring0(text, positions[, 2] + 1L, positions[, 2] + width)))
+      left = collapse_spaces(.substring_or_empty(text, pmax(1L, positions[, 1] - width), positions[, 1] - 1L)),
+      match = .substring_or_empty(text, positions[, 1], positions[, 2]),
+      right = collapse_spaces(.substring_or_empty(text, positions[, 2] + 1L, positions[, 2] + width)))
   }
   if (length(out) == 0) {
     return(tibble::tibble(source_id = integer(), source = character(), segment = integer(),
@@ -593,7 +593,7 @@ qda_case_matrix <- function(by = NULL, percent = FALSE, unit = c("document", "ca
   # audit A-10: a value called "code", "path" or "depth" must not overwrite
   # the label columns -- its column gets a unique name ("code 1"); the
   # column of "no value" is "(ohne)", or "(ohne) 1" if a value is "(ohne)"
-  column_names <- .group_cols(names(out), c(values, if (has_none) "(ohne)"))
+  column_names <- .group_column_names(names(out), c(values, if (has_none) "(ohne)"))
   values <- c(values, if (has_none) NA_character_)
   group_of_pair <- match(coding_groups$group, values)   # match() also finds the NA group
   code_of_pair <- codings$code_id[coding_groups$i]
