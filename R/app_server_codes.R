@@ -79,7 +79,9 @@
                      if (length(children)) sprintf(.t('<span class="agg" title="mit allen Subcodes">\u03a3 %d</span>'), as.integer(codings_with_subcodes[[as.character(id)]])) else "")
       sprintf('<li class="cnode lvl%d" data-cnode="%d" style="--c:%s">%s%s</li>',
               min(depth, 3L), id, esc(code_tree$root_color[code_index]), row,
-              if (length(children)) paste0('<ul class="cchildren">', paste(vapply(children, node_html, character(1)), collapse = ""), "</ul>") else "")
+              if (length(children))
+                paste0('<ul class="cchildren">', paste(vapply(children, node_html, character(1)), collapse = ""), "</ul>")
+              else "")
     }
     shiny::HTML(paste0('<ul class="ctree" data-ctree="1">',
                        paste(vapply(which(code_tree$depth == 1L), node_html, character(1)), collapse = ""), "</ul>",
@@ -90,7 +92,8 @@
     code_label <- trimws(input$add_code$label %||% "")
     if (!nzchar(code_label)) return()
     parent_id <- input$add_code$parent
-    parent_id <- if (is.null(parent_id) || identical(parent_id, "") || is.na(suppressWarnings(as.integer(parent_id)))) NULL else as.integer(parent_id)
+    parent_id <- if (is.null(parent_id) || identical(parent_id, "") || is.na(suppressWarnings(as.integer(parent_id))))
+      NULL else as.integer(parent_id)
     result <- tryCatch(qda_code_add(code_label, parent = parent_id), error = function(e) {
       shiny::showNotification(conditionMessage(e), type = "warning"); NULL })
     if (!is.null(result)) {
@@ -118,15 +121,19 @@
     code_row <- qda_codes(); code_row <- code_row[code_row$id == id, , drop = FALSE]
     if (nrow(code_row) == 0) return()
     # in: textarea id, label, current value, hint, height in rows; out: a labelled textarea
-    guide_field <- function(field_id, label, value, hint, rows) shiny::div(class = "mb-2",
-                                                                           shiny::tags$label(`for` = field_id, class = "form-label", shiny::strong(label),
-                                                                                             shiny::span(class = "jq-sub", hint)),
-                                                                           shiny::tags$textarea(id = field_id, class = "form-control", rows = rows, value))
+    guide_field <- function(field_id, label, value, hint, rows)
+      shiny::div(class = "mb-2",
+        shiny::tags$label(`for` = field_id, class = "form-label", shiny::strong(label),
+                          shiny::span(class = "jq-sub", hint)),
+        shiny::tags$textarea(id = field_id, class = "form-control", rows = rows, value))
     shiny::showModal(shiny::modalDialog(
       title = sprintf(.t("Kodierleitfaden: %s"), gsub(" / ", " \u203a ", code_row$path, fixed = TRUE)),
-      guide_field("guide_def", .t("Definition"), code_row$description, .t(" \u2013 was geh\u00f6rt in diese Kategorie?"), 3),
-      guide_field("guide_anchor", .t("Ankerbeispiele"), code_row$anchor, .t(" \u2013 typische Textstellen, eine pro Zeile (im Text: Coding anklicken \u2192 \u201eAls Ankerbeispiel\u201c)"), 4),
-      guide_field("guide_rule", .t("Kodierregel"), code_row$coding_rule, .t(" \u2013 wie werden Grenzf\u00e4lle entschieden?"), 3),
+      guide_field("guide_def", .t("Definition"), code_row$description,
+                  .t(" \u2013 was geh\u00f6rt in diese Kategorie?"), 3),
+      guide_field("guide_anchor", .t("Ankerbeispiele"), code_row$anchor,
+                  .t(" \u2013 typische Textstellen, eine pro Zeile (im Text: Coding anklicken \u2192 \u201eAls Ankerbeispiel\u201c)"), 4),
+      guide_field("guide_rule", .t("Kodierregel"), code_row$coding_rule,
+                  .t(" \u2013 wie werden Grenzf\u00e4lle entschieden?"), 3),
       easyClose = TRUE,
       footer = shiny::tagList(shiny::modalButton(.t("Abbrechen")),
                               shiny::tags$button(class = "btn btn-primary", `data-guidesave` = id, .t("Speichern")))))
@@ -141,7 +148,8 @@
     # unchanged guideline: no step, so no "Undo" link that would undo an older action (ST-16)
     if (!is.null(result)) {
       bump()
-      if (qda_history()$n_undo > n_before) notify_undo(sprintf(.t("Kodierleitfaden von \u201e%s\u201c gespeichert."), result$label))
+      if (qda_history()$n_undo > n_before)
+        notify_undo(sprintf(.t("Kodierleitfaden von \u201e%s\u201c gespeichert."), result$label))
     }
   })
   # merge two codes (selection in the tree, js/16-analysis-tools.js) -> {from, into}
@@ -156,7 +164,8 @@
       if (identical(rv$sel_code, as.integer(merge_request$from))) rv$sel_code <- NULL
       rv$clicked <- NULL
       bump()
-      notify_undo(sprintf(.t("\u201e%s\u201c in \u201e%s\u201c zusammengef\u00fchrt (%d Codings)."), from_label, into_label, result$codings_moved))
+      notify_undo(sprintf(.t("\u201e%s\u201c in \u201e%s\u201c zusammengef\u00fchrt (%d Codings)."),
+                          from_label, into_label, result$codings_moved))
     }
   })
   # colour of a code family (colour dot on the code)
