@@ -14,10 +14,10 @@ test_that("qda_survey_columns() suggests id, open answers, variables, ignore", {
 
 test_that("import: one document per respondent, one segment per answer, variables", {
   new_project(); on.exit(qda_close(), add = TRUE)
-  res <- qda_import_survey(survey_file())
-  expect_equal(nrow(res), 11L); expect_equal(attr(res, "skipped"), 1L)   # DEMO_11 answered nothing
-  expect_true(all(res$format == "survey"))
-  expect_equal(res$name[1], "survey_demo_DEMO_01")
+  imported <- qda_import_survey(survey_file())
+  expect_equal(nrow(imported), 11L); expect_equal(attr(imported, "skipped"), 1L)   # DEMO_11 answered nothing
+  expect_true(all(imported$format == "survey"))
+  expect_equal(imported$name[1], "survey_demo_DEMO_01")
   s <- qda_source_segments(1)
   expect_true(nrow(s) >= 2)
   expect_match(s$text[1], "^Why did you choose your field of study\\?\n")
@@ -36,9 +36,9 @@ test_that("pre-coding by question marks exactly the answers (umlauts, line break
                         "a1;A;\"Prüfungen übereinander,\r\n\r\nund Nächte ohne Schlaf.\";Mehr Zeit",
                         "a2;B;;Ruhige Lernräume im Gebäude",
                         "a3;A;Gruppenarbeit mit Leuten, die nichts beitragen und spät antworten;")), f, useBytes = TRUE)
-  res <- qda_import_survey(f, text = c("Was belastet Sie im Studium?", "Was würde helfen?"),
+  imported <- qda_import_survey(f, text = c("Was belastet Sie im Studium?", "Was würde helfen?"),
                            vars = "gruppe", id = "id", code_questions = TRUE, prefix = "s")
-  expect_equal(res$name, c("s_a1", "s_a2", "s_a3"))
+  expect_equal(imported$name, c("s_a1", "s_a2", "s_a3"))
   cd <- qda_codings()
   expect_equal(nrow(cd), 4L)
   expect_true(all(cd$text %in% c("Prüfungen übereinander,\nund Nächte ohne Schlaf.", "Mehr Zeit",
@@ -59,8 +59,8 @@ test_that("Excel files (with readxl) and errors", {
   skip_if_not_installed("writexl"); skip_if_not_installed("readxl")
   x <- tempfile(fileext = ".xlsx")
   writexl::write_xlsx(utils::read.csv(survey_file(), check.names = FALSE, colClasses = "character"), x)
-  res <- qda_import_survey(x, prefix = "xl")
-  expect_equal(nrow(res), 11L)
+  imported <- qda_import_survey(x, prefix = "xl")
+  expect_equal(nrow(imported), 11L)
   expect_error(qda_import_survey(survey_file(), text = "gibt es nicht"), "not in the survey")
   bad <- tempfile(fileext = ".sav"); writeLines("x", bad)
   expect_error(qda_survey_columns(bad), "Unsupported")

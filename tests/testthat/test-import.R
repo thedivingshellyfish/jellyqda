@@ -4,11 +4,11 @@
 test_that("all four import formats work and freeze text", {
   new_project()
   on.exit(qda_close(), add = TRUE)
-  res <- qda_import(c(ext("interview_01.txt"), ext("interview_02.md"),
+  imported <- qda_import(c(ext("interview_01.txt"), ext("interview_02.md"),
                       ext("interview_03.docx"), ext("fieldnotes.pdf")))
-  expect_equal(nrow(res), 4)
-  expect_true(all(res$status == "ok"))
-  expect_true(all(res$chars > 0))
+  expect_equal(nrow(imported), 4)
+  expect_true(all(imported$status == "ok"))
+  expect_true(all(imported$chars > 0))
   src <- qda_sources()
   expect_equal(nrow(src), 4)
   expect_setequal(src$format, c("txt", "md", "docx", "pdf"))
@@ -25,12 +25,12 @@ test_that("qda_import uses provided display names (e.g. original upload names)",
   new_project()
   on.exit(qda_close(), add = TRUE)
   # simulate a shiny upload: temp datapath named 0.txt, original name given
-  tmp <- tempfile(fileext = ".txt")
-  file.copy(ext("interview_01.txt"), tmp)
-  tmp0 <- file.path(dirname(tmp), "0.txt")
-  file.rename(tmp, tmp0)
-  res <- qda_import(tmp0, names = "Interview Leitfaden A.txt")
-  expect_equal(res$name[1], "Interview Leitfaden A.txt")
+  copied_file <- tempfile(fileext = ".txt")
+  file.copy(ext("interview_01.txt"), copied_file)
+  renamed_file <- file.path(dirname(copied_file), "0.txt")
+  file.rename(copied_file, renamed_file)
+  imported <- qda_import(renamed_file, names = "Interview Leitfaden A.txt")
+  expect_equal(imported$name[1], "Interview Leitfaden A.txt")
   expect_equal(qda_sources()$name[1], "Interview Leitfaden A.txt")
   # original is copied under the display name, meta records it
   expect_true(file.exists(file.path(project_dir(), "originals", "Interview Leitfaden A.txt")))
@@ -56,10 +56,10 @@ test_that("broken PDF (no text layer) imports with a warning, original kept", {
   new_project()
   on.exit(qda_close(), add = TRUE)
   expect_warning(
-    res <- qda_import(ext("broken_scan.pdf")),
+    imported <- qda_import(ext("broken_scan.pdf")),
     "no usable text layer"
   )
-  expect_match(res$status, "warning")
+  expect_match(imported$status, "warning")
   expect_true(file.exists(file.path(project_dir(), "originals", "broken_scan.pdf")))
 })
 
@@ -76,8 +76,8 @@ test_that("re-importing the same file is skipped (text extracted only once)", {
   new_project()
   on.exit(qda_close(), add = TRUE)
   qda_import(ext("interview_01.txt"))
-  res <- qda_import(ext("interview_01.txt"))
-  expect_match(res$status, "already imported")
+  imported <- qda_import(ext("interview_01.txt"))
+  expect_match(imported$status, "already imported")
   expect_equal(nrow(qda_sources()), 1)
 })
 
@@ -97,9 +97,9 @@ test_that("different files with the same name get unique names, originals are ke
   dir.create(file.path(d, "b"))
   writeLines(c("Interview A", "", "Text von Person A."), file.path(d, "a", "interview.txt"))
   writeLines(c("Interview B", "", "Text von Person B."), file.path(d, "b", "interview.txt"))
-  res <- qda_import(file.path(d, c("a", "b"), "interview.txt"))
-  expect_equal(res$name, c("interview.txt", "interview (2).txt"))
-  expect_equal(res$status, c("ok", "ok"))
+  imported <- qda_import(file.path(d, c("a", "b"), "interview.txt"))
+  expect_equal(imported$name, c("interview.txt", "interview (2).txt"))
+  expect_equal(imported$status, c("ok", "ok"))
   # both originals exist, each with its own content
   odir <- file.path(project_dir(), "originals")
   expect_equal(readLines(file.path(odir, "interview.txt"))[3], "Text von Person A.")

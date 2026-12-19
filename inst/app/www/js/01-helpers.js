@@ -62,35 +62,53 @@ function hasTextSelection() {
 
 // Scroll to a character position in #doc: walk the text nodes in order
 // until the position is reached.
+// in: doc (the #doc element), pos (character position, code points);
+// out: true if the position was found and scrolled to, else false
 function scrollToChar(doc, pos) {
   var walker = document.createTreeWalker(doc, NodeFilter.SHOW_TEXT, null);
-  var n, acc = 0;
-  while ((n = walker.nextNode())) {
-    var len = jqCpLen(n.nodeValue);   // code points, like R (see jqCpLen)
-    if (acc + len >= pos) {
-      // BUGFIX: a Range has no scrollIntoView (error "r.scrollIntoView is not a
-      // function", jumping to search hits did not scroll). Now: measure the
-      // position of the place and scroll the scrollable ancestor.
-      var r = document.createRange();
-      var u0 = jqCpToUnit(n.nodeValue, Math.max(0, pos - acc));
-      r.setStart(n, u0);
-      r.setEnd(n, jqCpToUnit(n.nodeValue, Math.max(0, pos - acc) + 1));
-      var rect = r.getBoundingClientRect();
-      var sc = doc.parentElement;
-      while (sc && sc !== document.body) {
-        var oy = getComputedStyle(sc).overflowY;
-        if ((oy === 'auto' || oy === 'scroll') && sc.scrollHeight > sc.clientHeight) break;
-        sc = sc.parentElement;
-      }
-      if (sc && sc !== document.body) {
-        var srect = sc.getBoundingClientRect();
-        sc.scrollTo({top: sc.scrollTop + rect.top - srect.top - sc.clientHeight / 2, behavior: 'smooth'});
-      } else {
-        n.parentElement.scrollIntoView({behavior: 'smooth', block: 'center'});
-      }
+  var node, charsBefore = 0;
+  while ((node = walker.nextNode())) {
+    var nodeLength = jqCpLen(node.nodeValue);   // code points, like R (see jqCpLen)
+    if (charsBefore + nodeLength >= pos) {
+      scrollToCharInNode(doc, node, Math.max(0, pos - charsBefore));
       return true;
     }
-    acc += len;
+    charsBefore += nodeLength;
   }
   return false;
+}
+
+// Scroll so that one character of a text node is in the middle of the
+// scrollable ancestor of #doc. A Range has no scrollIntoView (that was a bug:
+// "r.scrollIntoView is not a function", jumping to search hits did not
+// scroll), so the place is measured and the ancestor scrolled.
+// in: doc (#doc), node (text node), offset (code points into the node)
+function scrollToCharInNode(doc, node, offset) {
+  var range = document.createRange();
+  range.setStart(node, jqCpToUnit(node.nodeValue, offset));
+  range.setEnd(node, jqCpToUnit(node.nodeValue, offset + 1));
+  var rect = range.getBoundingClientRect();
+  var scroller = scrollableAncestor(doc);
+  if (scroller) {
+    var scrollerRect = scroller.getBoundingClientRect();
+    scroller.scrollTo({top: scroller.scrollTop + rect.top - scrollerRect.top - scroller.clientHeight / 2,
+                       behavior: 'smooth'});
+  } else {
+    node.parentElement.scrollIntoView({behavior: 'smooth', block: 'center'});
+  }
+}
+
+// First ancestor of an element that scrolls vertically (overflow-y auto or
+// scroll, with more content than room). in: element; out: that ancestor, or
+// null when there is none below <body>
+function scrollableAncestor(element) {
+  var candidate = element.parentElement;
+  while (candidate && candidate !== document.body) {
+    var overflowY = getComputedStyle(candidate).overflowY;
+    if ((overflowY === 'auto' || overflowY === 'scroll') && candidate.scrollHeight > candidate.clientHeight) {
+      return candidate;
+    }
+    candidate = candidate.parentElement;
+  }
+  return null;
 }

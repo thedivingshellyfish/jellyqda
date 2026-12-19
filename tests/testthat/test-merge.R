@@ -36,9 +36,9 @@ test_that("codings, new codes, memos, variables, documents and cases come over; 
   expect_true(attr(dry, "dry_run"))
   expect_equal(nrow(qda_codings()), n_before)            # dry run writes nothing
   expect_equal(nrow(qda_sources()), 2L)
-  res <- qda_merge(p$copy)
-  expect_equal(res, dry, ignore_attr = TRUE)            # the dry run told the truth
-  get <- function(w, k) res[[k]][res$what == w]
+  merged <- qda_merge(p$copy)
+  expect_equal(merged, dry, ignore_attr = TRUE)            # the dry run told the truth
+  get <- function(w, k) merged[[k]][merged$what == w]
   expect_equal(get("documents", "added"), 1L); expect_equal(get("documents", "already"), 2L)
   expect_equal(get("codes", "added"), 1L)                # Motivation
   expect_equal(get("codings", "added"), 3L); expect_equal(get("codings", "already"), 1L)
@@ -67,10 +67,10 @@ test_that("add_documents = FALSE leaves out documents (and their codings) that a
   qda_import(f); qda_code(3, "Team", start = 1, end = 4)
   qda_close()
   qda_open(p$lead, auto_snapshot = Inf)
-  res <- qda_merge(p$copy, add_documents = FALSE, backup = FALSE)
+  merged <- qda_merge(p$copy, add_documents = FALSE, backup = FALSE)
   expect_equal(nrow(qda_sources()), 2L)
-  expect_equal(attr(res, "skipped_documents"), 1L)
-  expect_equal(res$added[res$what == "codings"], 0L)
+  expect_equal(attr(merged, "skipped_documents"), 1L)
+  expect_equal(merged$added[merged$what == "codings"], 0L)
   expect_error(qda_merge(p$lead), "open project itself")
   bad <- file.path(p$dir, "x.jellyqda"); con <- DBI::dbConnect(RSQLite::SQLite(), bad)
   DBI::dbExecute(con, "CREATE TABLE t (a INTEGER)"); DBI::dbDisconnect(con)

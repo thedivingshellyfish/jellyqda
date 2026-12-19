@@ -29,11 +29,11 @@ step("2. qda_import: txt, md, docx, pdf (latin1 + broken pdf too)")
 print(qda_import(c(ext("interview_01.txt"), ext("interview_02.md"), ext("interview_03.docx"),
                    ext("interview_latin1.txt"), ext("fieldnotes.pdf"))))
 warn_msg <- NULL
-res <- withCallingHandlers(
+imported <- withCallingHandlers(
   qda_import(ext("broken_scan.pdf")),
   warning = function(w) { warn_msg <<- conditionMessage(w); invokeRestart("muffleWarning") }
 )
-print(res)
+print(imported)
 cat("warning caught as expected:", grepl("no usable text layer", warn_msg), "\n")
 print(qda_sources())
 

@@ -118,10 +118,11 @@ qda_close()
 
 step("4. anna compares (ben's file is only read)")
 qda_open(pa)
-res <- qda_intercoder(pb)
-print(res[, c("code", "both", "only_a", "only_b", "agreement", "kappa", "alpha", "rating")], n = Inf)
+agreement_table <- qda_intercoder(pb)
+print(agreement_table[, c("code", "both", "only_a", "only_b", "agreement", "kappa", "alpha", "rating")], n = Inf)
 cat(sprintf("\nOverall: kappa = %.2f (%s), %.1f %% agreement, alpha = %.2f, Brennan & Prediger = %.2f\n",
-            res$kappa[1], res$rating[1], 100 * res$agreement[1], res$alpha[1], res$kappa_bp[1]))
+            agreement_table$kappa[1], agreement_table$rating[1], 100 * agreement_table$agreement[1],
+            agreement_table$alpha[1], agreement_table$kappa_bp[1]))
 cat("\nCode families (code with subcodes):\n")
 print(qda_intercoder(pb, level = "top", log = FALSE)[, c("code", "agreement", "kappa")])
 

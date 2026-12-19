@@ -129,7 +129,7 @@ test_that("browser code counts characters like R (code points, not UTF-16)", {
                         encoding = "UTF-8", warn = FALSE), collapse = "\n")
   expect_true(grepl("return jqCpLen(r.toString());", js, fixed = TRUE))
   expect_false(grepl("return r.toString().length;", js, fixed = TRUE))
-  expect_true(grepl("jqCpLen(n.nodeValue)", js, fixed = TRUE))
+  expect_true(grepl("jqCpLen(node.nodeValue)", js, fixed = TRUE))
 })
 
 test_that("documents with emoji: rendered text and offsets stay exact", {

@@ -65,6 +65,24 @@ qda_plot_cooccurrence <- function(x = NULL, measure = c("n", "jaccard"), max_cod
   total_height <- y0 + length(row_positions) * cell_size + 8   # room for the rotated labels
   unit_label <- switch(info$unit, segment = .t("Segmente"), document = .t("Dokumente"),
                        overlap = .t("\u00fcberlappende Codings"))
+  # cell_marks(): SVG of one matrix cell at (cx, cy): the shaded square with
+  # tooltip (clickable when the codes co-occur) and, if they do, the number
+  cell_marks <- function(row_position, col_position, cx, cy) {
+    value <- values[row_position, col_position]; step <- .viz_step(value, max_value)
+    count <- counts[row_position, col_position]
+    tooltip <- sprintf(.t("%s \u00d7 %s: %d %s gemeinsam"), codes$code[row_position], codes$code[col_position],
+                       count, unit_label)
+    if (measure == "jaccard" && count > 0) tooltip <- paste0(tooltip, sprintf(" (Jaccard %.2f)", value))
+    click <- if (count > 0) {
+      sprintf(' data-a="%s" data-b="%s"', .svg_esc(codes$code[row_position]), .svg_esc(codes$code[col_position]))
+    } else ""
+    cell <- sprintf('<rect class="q%d" x="%.1f" y="%.1f" width="%d" height="%d" rx="3"%s><title>%s</title></rect>',
+                    step, cx + gap / 2, cy + gap / 2, cell_size - gap, cell_size - gap, click, .svg_esc(tooltip))
+    if (count == 0) return(cell)
+    cell_label <- if (measure == "n") as.character(count) else sub("^0", "", sprintf("%.2f", value))
+    c(cell, sprintf('<text class="val %s" x="%.1f" y="%.1f" text-anchor="middle">%s</text>',
+                    if (step >= 4) "hi" else "lo", cx + cell_size / 2, cy + cell_size / 2 + 3.5, cell_label))
+  }
   marks <- character()
   # column labels (rotated) with swatches
   for (column in seq_along(col_positions)) {
@@ -79,25 +97,7 @@ qda_plot_cooccurrence <- function(x = NULL, measure = c("n", "jaccard"), max_cod
                               cy + cell_size / 2 - 5, .svg_esc(codes$color[row_position]), cy + cell_size / 2 + 4,
                               .svg_esc(labels[row_position])))
     for (column in seq_len(min(row, length(col_positions)))) {
-      col_position <- col_positions[column]; cx <- x0 + (column - 1) * cell_size
-      value <- values[row_position, col_position]; step <- .viz_step(value, max_value)
-      tooltip <- sprintf(.t("%s \u00d7 %s: %d %s gemeinsam"), codes$code[row_position], codes$code[col_position],
-                         counts[row_position, col_position], unit_label)
-      if (measure == "jaccard" && counts[row_position, col_position] > 0)
-        tooltip <- paste0(tooltip, sprintf(" (Jaccard %.2f)", value))
-      click <- if (counts[row_position, col_position] > 0)
-        sprintf(' data-a="%s" data-b="%s"', .svg_esc(codes$code[row_position]), .svg_esc(codes$code[col_position]))
-      else ""
-      marks <- c(marks, sprintf('<rect class="q%d" x="%.1f" y="%.1f" width="%d" height="%d" rx="3"%s><title>%s</title></rect>',
-                                step, cx + gap / 2, cy + gap / 2, cell_size - gap, cell_size - gap, click,
-                                .svg_esc(tooltip)))
-      if (counts[row_position, col_position] > 0) {
-        cell_label <- if (measure == "n") as.character(counts[row_position, col_position])
-                      else sub("^0", "", sprintf("%.2f", value))
-        marks <- c(marks, sprintf('<text class="val %s" x="%.1f" y="%.1f" text-anchor="middle">%s</text>',
-                                  if (step >= 4) "hi" else "lo", cx + cell_size / 2, cy + cell_size / 2 + 3.5,
-                                  cell_label))
-      }
+      marks <- c(marks, cell_marks(row_position, col_positions[column], x0 + (column - 1) * cell_size, cy))
     }
   }
   desc <- sprintf(.t("%d Codes; Zahl = %s; dunkler = h\u00e4ufiger gemeinsam."), n_codes,

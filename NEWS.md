@@ -1,5 +1,24 @@
 # jellyqda (development version)
 
+## Readable code, part 2 (0.11.0.9013)
+
+No change in behaviour: the Word codebook, the HTML report, the document
+view, the co-occurrence heatmap and the database schema are byte for byte
+the same as in 0.11.0.9012.
+
+  * **Nesting** (ClearFOSS RC-1): no code in `R/` and in the app
+    JavaScript is nested deeper than three levels. The Word codebook, the
+    anchor numbers of the report, the cells of the co-occurrence heatmap
+    and the jump to a search hit (`scrollToChar()`) each got small, named
+    helpers.
+  * **One language per file** (RC-5, RC-5a): the CREATE statements of the
+    project database moved from `R/schema.R` to `inst/sql/schema.sql`, the
+    CSS of the HTML report and of `qda_view()` to `inst/report/`.
+  * **Speaking names outside `R/`** (RC-2): `tmp`, `res`, `df` and `val` in
+    the installer, the demos, `data-raw/`, `dev/` and the tests.
+  * READABILITY.md lists the measured state of RC-1 and RC-5/RC-5a and the
+    places that are still open.
+
 ## Stress test and audit, 19 December 2026 (0.11.0.9012)
 
   * **`qda_code_guide()` always returns the same columns** (stress test
