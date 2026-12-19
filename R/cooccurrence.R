@@ -13,62 +13,77 @@
 
 #' Resolve a code argument for unit-based analyses to its category (path, or
 #' top-level path with level = "top"). Accepts a path or a unique label.
+#' @param code code path or label
+#' @param code_tree code table from .code_categories()
+#' @param level "code" or "top"
+#' @return one category key (character); stops if no or several codes match
 #' @noRd
-.resolve_category <- function(x, tr, level) {
-  .check_one(x, "code")
-  x <- as.character(x)
-  key <- if (level == "top") tr$root_path else tr$path
-  if (x %in% key) return(x)
-  if (x %in% tr$path) return(.category_of(tr, tr$id[match(x, tr$path)], level))
-  hit <- tr$id[tr$label == x]
-  if (length(hit) == 1) return(.category_of(tr, hit, level))
-  if (length(hit) > 1) stop(sprintf("'%s' matches several codes; use the path.", x), call. = FALSE)
-  stop(sprintf("No code found for '%s'.", x), call. = FALSE)
+.resolve_category <- function(code, code_tree, level) {
+  .check_one(code, "code")
+  code <- as.character(code)
+  category_keys <- if (level == "top") code_tree$root_path else code_tree$path
+  if (code %in% category_keys) return(code)
+  if (code %in% code_tree$path) return(.category_of(code_tree, code_tree$id[match(code, code_tree$path)], level))
+  matches <- code_tree$id[code_tree$label == code]
+  if (length(matches) == 1) return(.category_of(code_tree, matches, level))
+  if (length(matches) > 1) stop(sprintf("'%s' matches several codes; use the path.", code), call. = FALSE)
+  stop(sprintf("No code found for '%s'.", code), call. = FALSE)
 }
 
 #' The data behind co-occurrence: documents, units, categories, matrix.
+#' @param unit "segment", "document" or "overlap"
+#' @param level "code" or "top"
+#' @param source optional documents (ids or names)
+#' @param min_overlap characters a coding must share with a unit
+#' @return list(src = documents, tr = code tree, cd = codings with sid/cat,
+#'   cats = categories in use, units = units (NULL for "overlap"),
+#'   M = logical unit x category matrix (NULL for "overlap"))
 #' @noRd
 .cooc_build <- function(unit, level, source, min_overlap) {
   con <- qda_con()
-  src <- DBI::dbGetQuery(con, "SELECT id, name, frozen_text FROM sources ORDER BY id")
-  src$frozen_text <- .mark_utf8(src$frozen_text); src$name <- .mark_utf8(src$name)
+  sources <- DBI::dbGetQuery(con, "SELECT id, name, frozen_text FROM sources ORDER BY id")
+  sources$frozen_text <- .mark_utf8(sources$frozen_text); sources$name <- .mark_utf8(sources$name)
   if (!is.null(source)) {
-    ids <- vapply(source, function(s) .resolve_source(s)$id, numeric(1))
-    src <- src[src$id %in% ids, , drop = FALSE]
+    source_ids <- vapply(source, function(source_arg) .resolve_source(source_arg)$id, numeric(1))
+    sources <- sources[sources$id %in% source_ids, , drop = FALSE]
   }
-  tr <- .code_categories()
-  cd <- DBI::dbGetQuery(con, "SELECT id, source_id, code_id, start, end FROM codings ORDER BY source_id, start")
-  cd <- cd[cd$source_id %in% src$id, , drop = FALSE]
-  cd$sid <- cd$source_id
-  cd$cat <- .category_of(tr, cd$code_id, level)
-  cd <- cd[!is.na(cd$cat), , drop = FALSE]
-  keys <- unique(if (level == "top") tr$root_path else tr$path)
-  cats <- keys[keys %in% cd$cat]
-  units <- if (unit == "overlap") NULL else .units_for(src, unit)
-  M <- if (unit == "overlap") NULL else .mark_units(units, cd, cats, max(1L, as.integer(min_overlap)))
-  list(src = src, tr = tr, cd = cd, cats = cats, units = units, M = M)
+  code_tree <- .code_categories()
+  codings <- DBI::dbGetQuery(con, "SELECT id, source_id, code_id, start, end FROM codings ORDER BY source_id, start")
+  codings <- codings[codings$source_id %in% sources$id, , drop = FALSE]
+  codings$sid <- codings$source_id
+  codings$cat <- .category_of(code_tree, codings$code_id, level)
+  codings <- codings[!is.na(codings$cat), , drop = FALSE]
+  category_keys <- unique(if (level == "top") code_tree$root_path else code_tree$path)
+  categories <- category_keys[category_keys %in% codings$cat]
+  units <- if (unit == "overlap") NULL else .units_for(sources, unit)
+  unit_marks <- if (unit == "overlap") NULL else .mark_units(units, codings, categories,
+                                                             max(1L, as.integer(min_overlap)))
+  list(src = sources, tr = code_tree, cd = codings, cats = categories, units = units, M = unit_marks)
 }
 
 #' Pairs of codings that overlap (same document, at least `min_overlap`
-#' shared characters, different categories). Returns row indices into cd.
+#' shared characters, different categories).
+#' @param codings data.frame with sid, start, end, cat
+#' @return two-column integer matrix of row numbers in `codings`
 #' @noRd
-.cooc_overlap_pairs <- function(cd, min_overlap = 1L) {
-  out <- list()
-  for (sid in unique(cd$sid)) {
-    r <- which(cd$sid == sid)
-    if (length(r) < 2) next
-    r <- r[order(cd$start[r])]
-    for (k in seq_along(r)[-length(r)]) {
-      i <- r[k]; later <- r[(k + 1):length(r)]
-      later <- later[cd$start[later] <= cd$end[i]]          # sorted by start
+.cooc_overlap_pairs <- function(codings, min_overlap = 1L) {
+  pairs <- list()
+  for (source_id in unique(codings$sid)) {
+    rows <- which(codings$sid == source_id)
+    if (length(rows) < 2) next
+    rows <- rows[order(codings$start[rows])]
+    for (position in seq_along(rows)[-length(rows)]) {
+      current <- rows[position]; later <- rows[(position + 1):length(rows)]
+      later <- later[codings$start[later] <= codings$end[current]]          # sorted by start
       if (!length(later)) next
-      ov <- pmin(cd$end[i], cd$end[later]) - pmax(cd$start[i], cd$start[later]) + 1L
-      later <- later[ov >= min_overlap & cd$cat[later] != cd$cat[i]]
-      if (length(later)) out[[length(out) + 1]] <- cbind(i, later)
+      overlap <- pmin(codings$end[current], codings$end[later]) -
+        pmax(codings$start[current], codings$start[later]) + 1L
+      later <- later[overlap >= min_overlap & codings$cat[later] != codings$cat[current]]
+      if (length(later)) pairs[[length(pairs) + 1]] <- cbind(current, later)
     }
   }
-  if (length(out) == 0) return(matrix(integer(), ncol = 2))
-  do.call(rbind, out)
+  if (length(pairs) == 0) return(matrix(integer(), ncol = 2))
+  do.call(rbind, pairs)
 }
 
 #' Code co-occurrence: which codes appear together, and how often
@@ -112,40 +127,44 @@
 qda_cooccurrence <- function(unit = c("segment", "document", "overlap"), level = c("code", "top"),
                              source = NULL, min_overlap = 1L) {
   unit <- match.arg(unit); level <- match.arg(level)
-  x <- .cooc_build(unit, level, source, min_overlap)
-  cats <- x$cats; k <- length(cats)
+  basis <- .cooc_build(unit, level, source, min_overlap)
+  categories <- basis$cats; n_categories <- length(categories)
   if (unit == "overlap") {
-    nc <- vapply(cats, function(cc) sum(x$cd$cat == cc), integer(1), USE.NAMES = FALSE)
-    C <- matrix(0L, k, k)
-    p <- .cooc_overlap_pairs(x$cd, max(1L, as.integer(min_overlap)))
-    if (nrow(p)) {
-      a <- match(x$cd$cat[p[, 1]], cats); b <- match(x$cd$cat[p[, 2]], cats)
-      for (r in seq_along(a)) {
-        C[a[r], b[r]] <- C[a[r], b[r]] + 1L
-        C[b[r], a[r]] <- C[b[r], a[r]] + 1L
+    n_per_category <- vapply(categories, function(category) sum(basis$cd$cat == category), integer(1),
+                             USE.NAMES = FALSE)
+    counts <- matrix(0L, n_categories, n_categories)
+    pairs_overlap <- .cooc_overlap_pairs(basis$cd, max(1L, as.integer(min_overlap)))
+    if (nrow(pairs_overlap)) {
+      first <- match(basis$cd$cat[pairs_overlap[, 1]], categories)
+      second <- match(basis$cd$cat[pairs_overlap[, 2]], categories)
+      for (pair in seq_along(first)) {
+        counts[first[pair], second[pair]] <- counts[first[pair], second[pair]] + 1L
+        counts[second[pair], first[pair]] <- counts[second[pair], first[pair]] + 1L
       }
     }
     n_units <- NA_integer_
   } else {
-    C <- if (k) crossprod(x$M * 1L) else matrix(0L, 0, 0)
-    storage.mode(C) <- "integer"
-    nc <- if (k) diag(C) else integer()
-    n_units <- nrow(x$units)
+    counts <- if (n_categories) crossprod(basis$M * 1L) else matrix(0L, 0, 0)
+    storage.mode(counts) <- "integer"
+    n_per_category <- if (n_categories) diag(counts) else integer()
+    n_units <- nrow(basis$units)
   }
-  pairs <- if (k > 1) which(upper.tri(C) & C > 0, arr.ind = TRUE) else matrix(integer(), ncol = 2)
-  n <- C[pairs]; n_a <- nc[pairs[, 1]]; n_b <- nc[pairs[, 2]]
-  out <- tibble::tibble(code_a = cats[pairs[, 1]], code_b = cats[pairs[, 2]], n = as.integer(n),
-                        n_a = as.integer(n_a), n_b = as.integer(n_b),
-                        jaccard = if (unit == "overlap") rep(NA_real_, length(n)) else n / (n_a + n_b - n))
-  out <- out[order(-out$n, match(out$code_a, cats), match(out$code_b, cats)), , drop = FALSE]
-  tr <- x$tr; key <- if (level == "top") tr$root_path else tr$path
-  i <- match(cats, key)
-  attr(out, "codes") <- tibble::tibble(code = cats, label = tr$label[i],
-                                       depth = if (level == "top") rep(1L, k) else tr$depth[i],
-                                       color = tr$root_color[i], n = as.integer(nc))
-  attr(out, "info") <- list(unit = unit, level = level, units = n_units, documents = nrow(x$src),
-                            min_overlap = max(1L, as.integer(min_overlap)))
-  out
+  pairs <- if (n_categories > 1) which(upper.tri(counts) & counts > 0, arr.ind = TRUE) else matrix(integer(), ncol = 2)
+  n_both <- counts[pairs]; n_a <- n_per_category[pairs[, 1]]; n_b <- n_per_category[pairs[, 2]]
+  result <- tibble::tibble(code_a = categories[pairs[, 1]], code_b = categories[pairs[, 2]], n = as.integer(n_both),
+                           n_a = as.integer(n_a), n_b = as.integer(n_b),
+                           jaccard = if (unit == "overlap") rep(NA_real_, length(n_both))
+                                     else n_both / (n_a + n_b - n_both))
+  result <- result[order(-result$n, match(result$code_a, categories), match(result$code_b, categories)), , drop = FALSE]
+  code_tree <- basis$tr; category_keys <- if (level == "top") code_tree$root_path else code_tree$path
+  code_rows <- match(categories, category_keys)
+  attr(result, "codes") <- tibble::tibble(code = categories, label = code_tree$label[code_rows],
+                                          depth = if (level == "top") rep(1L, n_categories)
+                                                  else code_tree$depth[code_rows],
+                                          color = code_tree$root_color[code_rows], n = as.integer(n_per_category))
+  attr(result, "info") <- list(unit = unit, level = level, units = n_units, documents = nrow(basis$src),
+                               min_overlap = max(1L, as.integer(min_overlap)))
+  result
 }
 
 #' The passages where two codes occur together
@@ -172,28 +191,30 @@ qda_cooccurrence <- function(unit = c("segment", "document", "overlap"), level =
 qda_cooccurrence_passages <- function(code_a, code_b, unit = c("segment", "document", "overlap"),
                                       level = c("code", "top"), source = NULL, min_overlap = 1L) {
   unit <- match.arg(unit); level <- match.arg(level)
-  x <- .cooc_build(unit, level, source, min_overlap)
-  a <- .resolve_category(code_a, x$tr, level); b <- .resolve_category(code_b, x$tr, level)
-  txt_of <- function(sid) x$src$frozen_text[match(sid, x$src$id)]
+  basis <- .cooc_build(unit, level, source, min_overlap)
+  category_a <- .resolve_category(code_a, basis$tr, level); category_b <- .resolve_category(code_b, basis$tr, level)
+  text_of <- function(source_ids) basis$src$frozen_text[match(source_ids, basis$src$id)]
   empty <- tibble::tibble(source_id = integer(), source = character(), segment = integer(),
                           start = integer(), end = integer(), text = character())
   if (unit == "overlap") {
-    cd <- x$cd[x$cd$cat %in% c(a, b), , drop = FALSE]
-    p <- .cooc_overlap_pairs(cd, max(1L, as.integer(min_overlap)))
-    if (nrow(p) == 0) return(empty)
-    s <- pmax(cd$start[p[, 1]], cd$start[p[, 2]]); e <- pmin(cd$end[p[, 1]], cd$end[p[, 2]])
-    sid <- cd$sid[p[, 1]]
-    out <- tibble::tibble(source_id = as.integer(sid), source = x$src$name[match(sid, x$src$id)],
-                          segment = NA_integer_, start = as.integer(s), end = as.integer(e))
+    codings <- basis$cd[basis$cd$cat %in% c(category_a, category_b), , drop = FALSE]
+    pairs <- .cooc_overlap_pairs(codings, max(1L, as.integer(min_overlap)))
+    if (nrow(pairs) == 0) return(empty)
+    starts <- pmax(codings$start[pairs[, 1]], codings$start[pairs[, 2]])
+    ends <- pmin(codings$end[pairs[, 1]], codings$end[pairs[, 2]])
+    source_ids <- codings$sid[pairs[, 1]]
+    result <- tibble::tibble(source_id = as.integer(source_ids),
+                             source = basis$src$name[match(source_ids, basis$src$id)],
+                             segment = NA_integer_, start = as.integer(starts), end = as.integer(ends))
   } else {
-    if (!all(c(a, b) %in% x$cats)) return(empty)
-    both <- which(x$M[, match(a, x$cats)] & x$M[, match(b, x$cats)])
+    if (!all(c(category_a, category_b) %in% basis$cats)) return(empty)
+    both <- which(basis$M[, match(category_a, basis$cats)] & basis$M[, match(category_b, basis$cats)])
     if (length(both) == 0) return(empty)
-    u <- x$units[both, , drop = FALSE]
-    out <- tibble::tibble(source_id = as.integer(u$source_id), source = u$source,
-                          segment = as.integer(u$segment), start = as.integer(u$start),
-                          end = as.integer(u$end))
+    both_units <- basis$units[both, , drop = FALSE]
+    result <- tibble::tibble(source_id = as.integer(both_units$source_id), source = both_units$source,
+                             segment = as.integer(both_units$segment), start = as.integer(both_units$start),
+                             end = as.integer(both_units$end))
   }
-  out$text <- .substring_or_empty(txt_of(out$source_id), out$start, out$end)
-  out[order(out$source_id, out$start), , drop = FALSE]
+  result$text <- .substring_or_empty(text_of(result$source_id), result$start, result$end)
+  result[order(result$source_id, result$start), , drop = FALSE]
 }

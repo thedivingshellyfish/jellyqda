@@ -73,5 +73,5 @@
     case_rows
   })
   if (length(rows)) do.call(rbind, rows) else tibble::tibble(case = character(), description = character(),
-                                                               source = character(), start = integer(), end = integer())
+                                                             source = character(), start = integer(), end = integer())
 }

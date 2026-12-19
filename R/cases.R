@@ -302,7 +302,7 @@ qda_case_members <- function(case) {
   case_row <- .resolve_case(case)
   members <- DBI::dbGetQuery(qda_con(), "SELECT m.id, m.source_id, s.name AS source, m.start, m.end FROM case_members m
                                    JOIN sources s ON s.id = m.source_id WHERE m.case_id = ? ORDER BY m.source_id, m.start",
-                         params = list(case_row$id))
+                             params = list(case_row$id))
   texts <- .frozen_texts(members$source_id)
   is_whole <- is.na(members$start)
   text_lengths <- nchar(texts, type = "chars")
