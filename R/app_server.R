@@ -69,9 +69,11 @@
     code_memos <- qda_memos(kind = "code")
     vapply(seq_len(nrow(codes)), function(code_row) {
       definition <- trimws(codes$description[code_row] %||% "")
-      rule <- trimws(if (is.null(codes$coding_rule) || is.na(codes$coding_rule[code_row])) "" else codes$coding_rule[code_row])
+      rule <- trimws(if (is.null(codes$coding_rule) || is.na(codes$coding_rule[code_row])) ""
+                     else codes$coding_rule[code_row])
       if (!nzchar(definition)) {
-        memos_of_code <- code_memos[!is.na(code_memos$code_id) & code_memos$code_id == codes$id[code_row], , drop = FALSE]
+        memos_of_code <- code_memos[!is.na(code_memos$code_id) & code_memos$code_id == codes$id[code_row], ,
+                                    drop = FALSE]
         definition <- if (nrow(memos_of_code)) trimws(memos_of_code$text_[nrow(memos_of_code)]) else ""
       }
       paste0(definition, if (nzchar(rule)) paste0(if (nzchar(definition)) " \u00b7 " else "", .t("Regel: "), rule) else "")
@@ -93,8 +95,8 @@
     selection <- rv$sel
     text_length <- nchar(.resolve_source(rv$src)$frozen_text, type = "chars")
     memo <- trimws(shiny::isolate(input$memo_field) %||% "")
-    result <- suppressMessages(qda_code(rv$src, as.integer(code_id), start = selection$start, end = min(selection$end, text_length),
-                                     memo = memo))
+    result <- suppressMessages(qda_code(rv$src, as.integer(code_id), start = selection$start,
+                                        end = min(selection$end, text_length), memo = memo))
     rv$recent <- utils::head(unique(c(as.integer(code_id), rv$recent)), 3)
     rv$sel <- NULL
     bump()
@@ -209,14 +211,16 @@
     if (!is.null(rv$sel_memo) && !exists_in("memos", rv$sel_memo)) rv$sel_memo <- NULL
     if (!is.null(rv$case_sel) && !exists_in("cases", rv$case_sel)) rv$case_sel <- NULL
     summary_cell <- rv$sum_cell
-    if (!is.null(summary_cell) && !(exists_in("codes", summary_cell$code) && exists_in("sources", summary_cell$source))) rv$sum_cell <- NULL
+    if (!is.null(summary_cell) && !(exists_in("codes", summary_cell$code) && exists_in("sources", summary_cell$source)))
+      rv$sum_cell <- NULL
     new_memo <- rv$memo_new
     if (!is.null(new_memo) && ((!is.null(new_memo$code) && !exists_in("codes", new_memo$code)) ||
                          (!is.null(new_memo$source) && !exists_in("sources", new_memo$source)))) rv$memo_new <- NULL
     edit_entry <- rv$edit_entry
     if (!is.null(edit_entry)) {
       parts <- strsplit(as.character(edit_entry), "_", fixed = TRUE)[[1]]
-      if (length(parts) == 2 && !exists_in(if (parts[1] == "cod") "codings" else "memos", parts[2])) rv$edit_entry <- NULL
+      if (length(parts) == 2 && !exists_in(if (parts[1] == "cod") "codings" else "memos", parts[2]))
+        rv$edit_entry <- NULL
     }
   }), error = function(e) NULL)
   invisible()

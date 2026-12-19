@@ -205,7 +205,9 @@
     prefill <- shiny::isolate(rv$cb_prefill)
     comment_val <- row$memo
     if (!is.null(prefill) && identical(as.integer(prefill$id), as.integer(coding_id))) {
-      comment_val <- if (!nzchar(row$memo)) prefill$memo else if (grepl(prefill$memo, row$memo, fixed = TRUE)) row$memo else paste(row$memo, prefill$memo)
+      comment_val <- if (!nzchar(row$memo)) prefill$memo
+                     else if (grepl(prefill$memo, row$memo, fixed = TRUE)) row$memo
+                     else paste(row$memo, prefill$memo)
       rv$cb_prefill <- NULL
     }
     # re-code: all codes of the same family (code + subcodes) as chips

@@ -91,7 +91,8 @@
     if (segment_number < 1 || segment_number > nrow(segments)) return()
     rv$caret <- NULL   # the click on the badge also sets a cursor -> discard it
     rv$sel <- list(start = segments$start[segment_number], end = segments$end[segment_number],
-                   text = substring(.resolve_source(rv$src)$frozen_text, segments$start[segment_number], segments$end[segment_number]))
+                   text = substring(.resolve_source(rv$src)$frozen_text,
+                                    segments$start[segment_number], segments$end[segment_number]))
     bump()
   })
 }

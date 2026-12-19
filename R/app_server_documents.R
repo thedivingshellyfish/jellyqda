@@ -23,7 +23,8 @@
     with_memo <- unique(qda_memos(kind = "document")$source_id)
     rows <- vapply(seq_len(nrow(sources)), function(i) {
       row_class <- if (!is.null(rv$src) && rv$src == sources$id[i]) "docrow sel" else "docrow"
-      pct_coded <- if (sources$id[i] %in% per_source$id) per_source$pct_coded[match(sources$id[i], per_source$id)] else 0
+      pct_coded <- if (sources$id[i] %in% per_source$id) per_source$pct_coded[match(sources$id[i], per_source$id)]
+                   else 0
       memo_icon <- if (sources$id[i] %in% with_memo) {
         sprintf(.t('<span class="memoicon" data-docmemo="%d" title="Dokument-Memo anzeigen"><i class="fa-solid fa-note-sticky"></i></span>'),
                 sources$id[i])
@@ -146,7 +147,8 @@
                              selected = if (nrow(sources) && !is.null(rv$src)) as.character(rv$src) else NULL)
     # variable filter options across all sources
     source_vars <- .all_source_vars()       # one query for all documents (utils.R)
-    filter_options <- unlist(lapply(source_vars, function(vars_of_source) if (length(vars_of_source)) paste0(names(vars_of_source), "=", vars_of_source)), use.names = FALSE)
+    filter_options <- unlist(lapply(source_vars, function(vars_of_source)
+      if (length(vars_of_source)) paste0(names(vars_of_source), "=", vars_of_source)), use.names = FALSE)
     if (is.null(filter_options)) filter_options <- character()
     shiny::updateSelectInput(session, "var_filter",
                              choices = c(stats::setNames("", .t("(alle)")), sort(unique(filter_options))),

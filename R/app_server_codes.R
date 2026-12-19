@@ -141,8 +141,8 @@
   shiny::observeEvent(input$guide_save, {
     guide <- input$guide_save
     n_before <- qda_history()$n_undo
-    result <- tryCatch(qda_code_guide(as.integer(guide$id), definition = guide$def %||% "", anchor = guide$anchor %||% "",
-                                      rule = guide$rule %||% ""),
+    result <- tryCatch(qda_code_guide(as.integer(guide$id), definition = guide$def %||% "",
+                                      anchor = guide$anchor %||% "", rule = guide$rule %||% ""),
                        error = function(e) { shiny::showNotification(conditionMessage(e), type = "warning"); NULL })
     shiny::removeModal()
     # unchanged guideline: no step, so no "Undo" link that would undo an older action (ST-16)

@@ -95,7 +95,8 @@
             shiny::actionButton("case_assign_doc", .t("Offenes Dokument zuordnen"), icon = .jq_ico("file-lines"),
                                 class = "btn-sm btn-outline-primary", disabled = if (!has_doc) "disabled"),
             shiny::actionButton("case_assign_sel", .t("Markierte Stelle zuordnen"), icon = .jq_ico("highlighter"),
-                                class = "btn-sm btn-outline-primary", disabled = if (is.null(selection) || !has_doc) "disabled")),
+                                class = "btn-sm btn-outline-primary",
+                                disabled = if (is.null(selection) || !has_doc) "disabled")),
           if (!is.null(selection) && has_doc) shiny::p(class = "jq-sub", sprintf(.t("Markiert: \u201e%s\u201c"), shorten(selection$text %||% "", 70)))),
         shiny::div(
           shiny::h6(.t("Fallvariablen")), case_vars_ui,

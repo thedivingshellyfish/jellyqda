@@ -75,7 +75,8 @@
     if (nrow(words) == 0) return(shiny::div(class = "jq-hint", .t("Keine W\u00f6rter gefunden.")))
     max_count <- max(words$n)
     rows <- sprintf('<tr><td class="num">%d</td><td><button class="linkword" data-kwicword="%s">%s</button></td><td class="num">%d</td><td class="wbar"><span style="width:%.1f%%"></span></td><td class="num">%d</td></tr>',
-                    seq_len(nrow(words)), esc(words$word, attribute = TRUE), esc(words$word), words$n, 100 * words$n / max_count, words$sources)
+                    seq_len(nrow(words)), esc(words$word, attribute = TRUE), esc(words$word), words$n,
+                    100 * words$n / max_count, words$sources)
     shiny::HTML(paste0(.t('<table class="antable words"><thead><tr><th>#</th><th>Wort</th><th>H\u00e4ufigkeit</th><th></th><th>Dokumente</th></tr></thead><tbody>'),
                        paste(rows, collapse = ""), "</tbody></table>"))
   })
@@ -130,7 +131,8 @@
                            '<td><textarea class="form-control form-control-sm" rows="3" data-mayid="%d" data-mayfield="paraphrase" aria-label="Paraphrase">%s</textarea></td>',
                            .t('<td><textarea class="form-control form-control-sm" rows="3" data-mayid="%d" data-mayfield="generalization" aria-label="Generalisierung">%s</textarea></td>'),
                            '<td class="mcode"><span class="swatch%s" style="--c:%s"></span> %s</td></tr>'),
-                    esc(codings$source), codings$id, codings$start, codings$end, esc(shorten(gsub("\\s+", " ", codings$text))),
+                    esc(codings$source), codings$id, codings$start, codings$end,
+                    esc(shorten(gsub("\\s+", " ", codings$text))),
                     codings$id, esc(codings$paraphrase), codings$id, esc(codings$generalization),
                     ifelse(codings$depth > 1L, " sub", ""), esc(codings$color), esc(codings$path))
     shiny::HTML(paste0(.t('<table class="antable mayring"><thead><tr><th>Fall</th><th>Textstelle</th><th>Paraphrase</th><th>Generalisierung</th><th>Reduktion (Code)</th></tr></thead><tbody>'),
@@ -140,7 +142,8 @@
     saved_field <- input$mayring_save
     field_value <- trimws(saved_field$value %||% "")
     result <- tryCatch(
-      if (identical(saved_field$field, "paraphrase")) qda_coding_set_summary(as.integer(saved_field$id), paraphrase = field_value)
+      if (identical(saved_field$field, "paraphrase"))
+        qda_coding_set_summary(as.integer(saved_field$id), paraphrase = field_value)
       else qda_coding_set_summary(as.integer(saved_field$id), generalization = field_value),
       error = function(e) { shiny::showNotification(conditionMessage(e), type = "warning"); NULL })
     if (!is.null(result)) bump()
@@ -149,7 +152,8 @@
     filename = function() paste0("mayring_", format(Sys.time(), "%Y%m%d-%H%M"), ".csv"),
     content = function(file) {
       codings <- may_rows()
-      readr::write_excel_csv2(data.frame(Fall = codings$source, Coding = codings$id, Start = codings$start, Ende = codings$end,
+      readr::write_excel_csv2(data.frame(Fall = codings$source, Coding = codings$id,
+                                         Start = codings$start, Ende = codings$end,
                                          Textstelle = codings$text, Paraphrase = codings$paraphrase,
                                          Generalisierung = codings$generalization, Reduktion = codings$path,
                                          check.names = FALSE), file)
@@ -196,7 +200,8 @@
     bump(); shiny::showNotification(paste(.t("Codebuch exportiert:"), paste(basename(exported$file), collapse = ", ")), type = "message")
   })
   shiny::observeEvent(input$export_qdpx_btn, {   # R/export_qdpx.R
-    qdpx_file <- tryCatch(qda_export_qdpx(), error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
+    qdpx_file <- tryCatch(qda_export_qdpx(),
+                          error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
     # hint: document / code / project memos are also in the description
     # fields, so QualCoder shows them in its memos (R/export_qdpx.R)
     if (!is.null(qdpx_file)) { bump(); shiny::showNotification(shiny::tagList(paste(.t("REFI-QDA-Datei gespeichert:"), basename(qdpx_file)), shiny::tags$br(),
