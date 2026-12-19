@@ -27,10 +27,10 @@ ATLAS.ti or NVivo.
 }
 \details{
 Document, code and project memos are written twice: as notes linked to
-the document, code or project (the standard way of REFI-QDA) and as text at the end of its description, because QualCoder
-only reads memos there. In QualCoder they appear in the memo of the file,
-code or project; jellyqda-converter recognises the copies and does not
-import them twice.
+the document, code or project (the standard way of REFI-QDA) and as text
+at the end of its description, because QualCoder only reads memos there.
+In QualCoder they appear in the memo of the file, code or project;
+jellyqda-converter recognises the copies and does not import them twice.
 
 Not part of the format and therefore not exported: segments, the summary
 grid and the audit trail. Mayring paraphrases and generalisations are

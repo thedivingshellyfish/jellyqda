@@ -32,34 +32,44 @@
 # row ids, so exporting twice gives the same GUIDs.
 
 #' Deterministic GUID (UUID version 4 layout) from a key.
+#' In: the parts of the key (pasted with "|"; vectors give one GUID each).
+#' Out: GUID strings, the same for the same key on every export; none if a
+#' part is empty. A GUID (globally unique identifier) is the id REFI-QDA
+#' uses to link elements.
 #' @noRd
 .qdpx_guid <- function(...) {
   # no ids -> no GUIDs: paste() would turn an empty vector into one key and
   # write a reference to nothing (e.g. <SelectionRef> of a case without
   # passages)
   if (any(lengths(list(...)) == 0L)) return(character())
-  h <- vapply(paste("jellyqda", ..., sep = "|"), digest::digest, character(1),
+  # the MD5 hash (32 hex digits) of the key, cut into the 8-4-4-4-12 layout
+  hash <- vapply(paste("jellyqda", ..., sep = "|"), digest::digest, character(1),
               algo = "md5", serialize = FALSE, USE.NAMES = FALSE)
-  sprintf("%s-%s-4%s-%s%s-%s", substr(h, 1, 8), substr(h, 9, 12), substr(h, 14, 16),
-          c("8", "9", "a", "b")[strtoi(substr(h, 17, 17), 16L) %% 4 + 1], substr(h, 18, 20),
-          substr(h, 21, 32))
+  sprintf("%s-%s-4%s-%s%s-%s", substr(hash, 1, 8), substr(hash, 9, 12), substr(hash, 14, 16),
+          c("8", "9", "a", "b")[strtoi(substr(hash, 17, 17), 16L) %% 4 + 1], substr(hash, 18, 20),
+          substr(hash, 21, 32))
 }
 
 #' Escape text for XML (and drop characters XML 1.0 does not allow).
+#' In: `text` (any vector). Out: character vector, safe inside XML text and
+#' attribute values.
 #' @noRd
-.qdpx_esc <- function(x) {
-  x <- gsub("[\x01-\x08\x0B\x0C\x0E-\x1F]", "", enc2utf8(as.character(x)), perl = TRUE)
-  x <- gsub("&", "&amp;", x, fixed = TRUE)
-  x <- gsub("<", "&lt;", x, fixed = TRUE)
-  x <- gsub(">", "&gt;", x, fixed = TRUE)
-  gsub("\"", "&quot;", x, fixed = TRUE)
+.xml_escape <- function(text) {
+  text <- gsub("[\x01-\x08\x0B\x0C\x0E-\x1F]", "", enc2utf8(as.character(text)), perl = TRUE)
+  text <- gsub("&", "&amp;", text, fixed = TRUE)
+  text <- gsub("<", "&lt;", text, fixed = TRUE)
+  text <- gsub(">", "&gt;", text, fixed = TRUE)
+  gsub("\"", "&quot;", text, fixed = TRUE)
 }
 
 #' Time stamp in xsd:dateTime format.
+#' In: `timestamp` (a stored time stamp or NULL / NA / "").
+#' Out: `timestamp` if it already has the form "2024-01-31T12:00:00Z",
+#' otherwise the current time.
 #' @noRd
-.qdpx_time <- function(x = NULL) {
-  if (is.null(x) || is.na(x) || !nzchar(x)) return(.now())
-  if (grepl("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$", x)) x else .now()
+.xml_timestamp <- function(timestamp = NULL) {
+  if (is.null(timestamp) || is.na(timestamp) || !nzchar(timestamp)) return(.now())
+  if (grepl("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$", timestamp)) timestamp else .now()
 }
 
 #' Export the project as REFI-QDA project file (.qdpx)
@@ -74,10 +84,10 @@
 #' ATLAS.ti or NVivo.
 #'
 #' Document, code and project memos are written twice: as notes linked to
-#' the document, code or project (the standard way of REFI-QDA) and as text at the end of its description, because QualCoder
-#' only reads memos there. In QualCoder they appear in the memo of the file,
-#' code or project; jellyqda-converter recognises the copies and does not
-#' import them twice.
+#' the document, code or project (the standard way of REFI-QDA) and as text
+#' at the end of its description, because QualCoder only reads memos there.
+#' In QualCoder they appear in the memo of the file, code or project;
+#' jellyqda-converter recognises the copies and does not import them twice.
 #'
 #' Not part of the format and therefore not exported: segments, the summary
 #' grid and the audit trail. Mayring paraphrases and generalisations are
@@ -101,165 +111,227 @@
 #' qda_close()
 qda_export_qdpx <- function(path = NULL, user = NULL) {
   con <- qda_con()
-  proj <- sub("\\.jellyqda$", "", basename(project_path()), ignore.case = TRUE)
+  project_name <- sub("\\.jellyqda$", "", basename(project_path()), ignore.case = TRUE)
   if (is.null(path)) {
-    d <- file.path(project_dir(), "exports"); dir.create(d, showWarnings = FALSE, recursive = TRUE)
-    path <- file.path(d, sprintf("%s_%s.qdpx", proj, format(Sys.time(), "%Y%m%d-%H%M%S")))
+    export_dir <- file.path(project_dir(), "exports")
+    dir.create(export_dir, showWarnings = FALSE, recursive = TRUE)
+    path <- file.path(export_dir, sprintf("%s_%s.qdpx", project_name, format(Sys.time(), "%Y%m%d-%H%M%S")))
   }
   if (!grepl("\\.qdpx$", path, ignore.case = TRUE)) path <- paste0(path, ".qdpx")
-  g <- function(...) .qdpx_guid(proj, ...)
-  user <- if (is.null(user)) proj else as.character(user)
-  ug <- g("user")
+  # guid(): the GUID of an element of this project, e.g. guid("code", 3)
+  guid <- function(...) .qdpx_guid(project_name, ...)
+  user <- if (is.null(user)) project_name else as.character(user)
+  user_guid <- guid("user")
   now <- .now()
-  e <- .qdpx_esc
-  attr_user <- sprintf('creatingUser="%s"', ug)
+  escape <- .xml_escape
+  attr_user <- sprintf('creatingUser="%s"', user_guid)
 
-  src <- DBI::dbGetQuery(con, "SELECT id, name, frozen_text, meta_json FROM sources ORDER BY id")
-  src$frozen_text <- .utf8(src$frozen_text); src$name <- .utf8(src$name)
-  codes <- DBI::dbGetQuery(con, "SELECT id, label, parent_id, color, description, anchor, coding_rule FROM codes ORDER BY id")
-  for (k in c("label", "description", "anchor", "coding_rule")) codes[[k]] <- .utf8(codes[[k]])
-  cods <- DBI::dbGetQuery(con, "SELECT id, source_id, code_id, start, end, memo, paraphrase, generalization FROM codings ORDER BY source_id, start, id")
-  memos <- DBI::dbGetQuery(con, "SELECT id, kind, title, text_, source_id, code_id, start, end, created_at FROM memos ORDER BY id")
-  for (k in c("memo", "paraphrase", "generalization")) cods[[k]] <- .utf8(ifelse(is.na(cods[[k]]), "", cods[[k]]))
-  memos$text_ <- .utf8(memos$text_); memos$title <- .utf8(ifelse(is.na(memos$title), "", memos$title))
-  nz <- function(x) !is.na(x) & nzchar(trimws(x))
+  source_rows <- DBI::dbGetQuery(con, "SELECT id, name, frozen_text, meta_json FROM sources ORDER BY id")
+  source_rows$frozen_text <- .utf8(source_rows$frozen_text)
+  source_rows$name <- .utf8(source_rows$name)
+  codes <- DBI::dbGetQuery(con,
+    "SELECT id, label, parent_id, color, description, anchor, coding_rule FROM codes ORDER BY id")
+  for (column in c("label", "description", "anchor", "coding_rule")) codes[[column]] <- .utf8(codes[[column]])
+  codings <- DBI::dbGetQuery(con,
+    "SELECT id, source_id, code_id, start, end, memo, paraphrase, generalization FROM codings ORDER BY source_id, start, id")
+  memos <- DBI::dbGetQuery(con,
+    "SELECT id, kind, title, text_, source_id, code_id, start, end, created_at FROM memos ORDER BY id")
+  for (column in c("memo", "paraphrase", "generalization")) {
+    codings[[column]] <- .utf8(ifelse(is.na(codings[[column]]), "", codings[[column]]))
+  }
+  memos$text_ <- .utf8(memos$text_)
+  memos$title <- .utf8(ifelse(is.na(memos$title), "", memos$title))
+  # has_text(): TRUE where a value is there and not only spaces (vectorised)
+  has_text <- function(x) !is.na(x) & nzchar(trimws(x))
 
   # --- code book (nested) -------------------------------------------------------
-  memo_note <- function(m) g("memo", m)
+  memo_guid <- function(memo_id) guid("memo", memo_id)
   # memos as text for a <Description>: "title: text" (or just the text),
   # separated by a blank line -- the same form jellyqda-converter recognises
   memo_text <- function(ids) {
-    m <- memos[match(ids, memos$id), , drop = FALSE]
-    if (!nrow(m)) return(character())
-    paste(ifelse(nz(m$title), paste0(m$title, ": ", m$text_), m$text_), collapse = "\n\n")
+    memo_rows <- memos[match(ids, memos$id), , drop = FALSE]
+    if (!nrow(memo_rows)) return(character())
+    paste(ifelse(has_text(memo_rows$title), paste0(memo_rows$title, ": ", memo_rows$text_), memo_rows$text_),
+          collapse = "\n\n")
   }
+  # code_xml(): the <Code> element of code `id` with all its subcodes inside
+  # (it calls itself for each subcode); `indent` = nesting depth for spaces
   code_xml <- function(id, indent) {
-    r <- codes[codes$id == id, ]
-    desc <- c(if (nz(r$description)) r$description,
-              if (nz(r$anchor)) paste0(.t("Ankerbeispiele: "), r$anchor),
-              if (nz(r$coding_rule)) paste0(.t("Kodierregel: "), r$coding_rule))
-    notes <- memos$id[memos$kind == "code" & !is.na(memos$code_id) & memos$code_id == id]
-    desc <- c(desc, memo_text(notes))    # code memos also after the guideline
-    col <- if (grepl("^#[0-9A-Fa-f]{6}$", r$color %||% "")) sprintf(' color="%s"', toupper(r$color)) else ""
-    kids <- codes$id[!is.na(codes$parent_id) & codes$parent_id == id]
-    pad <- strrep("  ", indent)
-    paste0(pad, sprintf('<Code guid="%s" name="%s" isCodable="true"%s>', g("code", id), e(r$label), col),
-           if (length(desc)) sprintf("<Description>%s</Description>", e(paste(desc, collapse = "\n\n"))) else "",
-           paste(sprintf('<NoteRef targetGUID="%s"/>', vapply(notes, memo_note, character(1))), collapse = ""),
-           if (length(kids)) paste0("\n", paste(vapply(kids, code_xml, character(1), indent = indent + 1), collapse = "\n"), "\n", pad) else "",
+    code_row <- codes[codes$id == id, ]
+    description_parts <- c(if (has_text(code_row$description)) code_row$description,
+                           if (has_text(code_row$anchor)) paste0(.t("Ankerbeispiele: "), code_row$anchor),
+                           if (has_text(code_row$coding_rule)) paste0(.t("Kodierregel: "), code_row$coding_rule))
+    code_memo_ids <- memos$id[memos$kind == "code" & !is.na(memos$code_id) & memos$code_id == id]
+    description_parts <- c(description_parts, memo_text(code_memo_ids))    # code memos also after the guideline
+    color_attribute <- if (grepl("^#[0-9A-Fa-f]{6}$", code_row$color %||% "")) {
+      sprintf(' color="%s"', toupper(code_row$color))
+    } else ""
+    child_ids <- codes$id[!is.na(codes$parent_id) & codes$parent_id == id]
+    indent_spaces <- strrep("  ", indent)
+    paste0(indent_spaces,
+           sprintf('<Code guid="%s" name="%s" isCodable="true"%s>', guid("code", id), escape(code_row$label),
+                   color_attribute),
+           if (length(description_parts)) {
+             sprintf("<Description>%s</Description>", escape(paste(description_parts, collapse = "\n\n")))
+           } else "",
+           paste(sprintf('<NoteRef targetGUID="%s"/>', vapply(code_memo_ids, memo_guid, character(1))), collapse = ""),
+           if (length(child_ids)) {
+             paste0("\n", paste(vapply(child_ids, code_xml, character(1), indent = indent + 1), collapse = "\n"),
+                    "\n", indent_spaces)
+           } else "",
            "</Code>")
   }
-  tops <- codes$id[is.na(codes$parent_id) | !codes$parent_id %in% codes$id]
-  codebook <- if (length(tops)) paste0("<CodeBook><Codes>\n",
-    paste(vapply(tops, code_xml, character(1), indent = 1), collapse = "\n"), "\n</Codes></CodeBook>\n") else ""
+  # top-level codes (also codes whose parent no longer exists)
+  top_code_ids <- codes$id[is.na(codes$parent_id) | !codes$parent_id %in% codes$id]
+  codebook <- if (length(top_code_ids)) paste0("<CodeBook><Codes>\n",
+    paste(vapply(top_code_ids, code_xml, character(1), indent = 1), collapse = "\n"), "\n</Codes></CodeBook>\n") else ""
 
   # --- variables ------------------------------------------------------------------
-  vars_of <- lapply(src$meta_json, function(j) {
-    m <- tryCatch(jsonlite::fromJSON(j), error = function(err) list())
-    v <- m$variables %||% list()
-    if (length(v)) unlist(v) else character()
+  # the variables of each document: a named character vector (name -> value)
+  variables_per_source <- lapply(source_rows$meta_json, function(meta_json) {
+    meta <- tryCatch(jsonlite::fromJSON(meta_json), error = function(err) list())
+    variables <- meta$variables %||% list()
+    if (length(variables)) unlist(variables) else character()
   })
   cases <- qda_cases()
-  cvars <- .all_case_vars()
-  members <- DBI::dbGetQuery(con, "SELECT id, case_id, source_id, start, end FROM case_members ORDER BY case_id, source_id, start")
-  var_names <- sort(unique(c(unlist(lapply(vars_of, names)), unlist(lapply(cvars, names)))))
-  variables <- if (length(var_names)) paste0("<Variables>\n", paste(sprintf(
-    '  <Variable guid="%s" name="%s" typeOfVariable="Text"/>', g("var", var_names), e(var_names)), collapse = "\n"),
-    "\n</Variables>\n") else ""
+  case_variables <- .all_case_vars()
+  case_members <- DBI::dbGetQuery(con,
+    "SELECT id, case_id, source_id, start, end FROM case_members ORDER BY case_id, source_id, start")
+  # document and case variables share one list of variables
+  var_names <- sort(unique(c(unlist(lapply(variables_per_source, names)), unlist(lapply(case_variables, names)))))
+  variables_xml <- if (length(var_names)) paste0("<Variables>\n", paste(sprintf(
+    '  <Variable guid="%s" name="%s" typeOfVariable="Text"/>', guid("var", var_names), escape(var_names)),
+    collapse = "\n"), "\n</Variables>\n") else ""
 
   # --- sources --------------------------------------------------------------------
-  tmp <- tempfile("qdpx"); dir.create(file.path(tmp, "sources"), recursive = TRUE)
-  on.exit(unlink(tmp, recursive = TRUE), add = TRUE)
-  src_xml <- vapply(seq_len(nrow(src)), function(i) {
-    sid <- src$id[i]; sg <- g("source", sid)
+  # the files of the archive are written to a temporary folder first, then zipped
+  temp_dir <- tempfile("qdpx")
+  dir.create(file.path(temp_dir, "sources"), recursive = TRUE)
+  on.exit(unlink(temp_dir, recursive = TRUE), add = TRUE)
+  # source_xml: one <TextSource> element per document, with its codings,
+  # passage memos, case passages, memos and variables
+  source_xml <- vapply(seq_len(nrow(source_rows)), function(i) {
+    source_id <- source_rows$id[i]
+    source_guid <- guid("source", source_id)
     # Texts frozen by older versions may start with a byte order mark
     # (U+FEFF). Readers drop it, so write the text without it and count
     # positions from the character after it.
-    bom <- as.integer(startsWith(src$frozen_text[i], "\uFEFF"))
-    s0 <- function(x) pmax(0L, as.integer(x) - 1L - bom)   # jellyqda start -> REFI start
-    e0 <- function(x) pmax(0L, as.integer(x) - bom)        # jellyqda end   -> REFI end
-    writeBin(charToRaw(enc2utf8(substring(src$frozen_text[i], 1L + bom))), file.path(tmp, "sources", paste0(sg, ".txt")))
-    cd <- cods[cods$source_id == sid, , drop = FALSE]
-    sel <- vapply(seq_len(nrow(cd)), function(j) {
-      r <- cd[j, ]
-      desc <- c(if (nz(r$memo)) r$memo,
-                if (nz(r$paraphrase)) paste0(.t("Paraphrase: "), r$paraphrase),
-                if (nz(r$generalization)) paste0(.t("Generalisierung: "), r$generalization))
+    bom_length <- as.integer(startsWith(source_rows$frozen_text[i], "\uFEFF"))
+    refi_start <- function(position) pmax(0L, as.integer(position) - 1L - bom_length)   # jellyqda start -> REFI start
+    refi_end <- function(position) pmax(0L, as.integer(position) - bom_length)          # jellyqda end   -> REFI end
+    writeBin(charToRaw(enc2utf8(substring(source_rows$frozen_text[i], 1L + bom_length))),
+             file.path(temp_dir, "sources", paste0(source_guid, ".txt")))
+    source_codings <- codings[codings$source_id == source_id, , drop = FALSE]
+    selection_xml <- vapply(seq_len(nrow(source_codings)), function(j) {
+      coding <- source_codings[j, ]
+      description_parts <- c(if (has_text(coding$memo)) coding$memo,
+                             if (has_text(coding$paraphrase)) paste0(.t("Paraphrase: "), coding$paraphrase),
+                             if (has_text(coding$generalization)) {
+                               paste0(.t("Generalisierung: "), coding$generalization)
+                             })
       sprintf('  <PlainTextSelection guid="%s" startPosition="%d" endPosition="%d" %s creationDateTime="%s">%s<Coding guid="%s" %s creationDateTime="%s"><CodeRef targetGUID="%s"/></Coding></PlainTextSelection>',
-              g("selection", r$id), s0(r$start), e0(r$end), attr_user, now,
-              if (length(desc)) sprintf("<Description>%s</Description>", e(paste(desc, collapse = "\n"))) else "",
-              g("coding", r$id), attr_user, now, g("code", r$code_id))
+              guid("selection", coding$id), refi_start(coding$start), refi_end(coding$end), attr_user, now,
+              if (length(description_parts)) {
+                sprintf("<Description>%s</Description>", escape(paste(description_parts, collapse = "\n")))
+              } else "",
+              guid("coding", coding$id), attr_user, now, guid("code", coding$code_id))
     }, character(1))
-    pm <- memos[memos$kind == "passage" & !is.na(memos$source_id) & memos$source_id == sid &
-                  !is.na(memos$start), , drop = FALSE]
-    ann <- vapply(seq_len(nrow(pm)), function(j) {
-      txt <- if (nz(pm$title[j])) paste0(pm$title[j], ": ", pm$text_[j]) else pm$text_[j]
+    passage_memos <- memos[memos$kind == "passage" & !is.na(memos$source_id) & memos$source_id == source_id &
+                             !is.na(memos$start), , drop = FALSE]
+    # passage memos as selections with a description (an "annotation")
+    annotation_xml <- vapply(seq_len(nrow(passage_memos)), function(j) {
+      note_text <- if (has_text(passage_memos$title[j])) {
+        paste0(passage_memos$title[j], ": ", passage_memos$text_[j])
+      } else passage_memos$text_[j]
       sprintf('  <PlainTextSelection guid="%s" startPosition="%d" endPosition="%d" %s creationDateTime="%s"><Description>%s</Description><NoteRef targetGUID="%s"/></PlainTextSelection>',
-              g("passage", pm$id[j]), s0(pm$start[j]), e0(pm$end[j]), attr_user, .qdpx_time(pm$created_at[j]),
-              e(txt), memo_note(pm$id[j]))
+              guid("passage", passage_memos$id[j]), refi_start(passage_memos$start[j]), refi_end(passage_memos$end[j]),
+              attr_user, .xml_timestamp(passage_memos$created_at[j]), escape(note_text), memo_guid(passage_memos$id[j]))
     }, character(1))
-    cm <- members[members$source_id == sid & !is.na(members$start), , drop = FALSE]
-    csel <- vapply(seq_len(nrow(cm)), function(j) {
+    # passages that belong to a case: plain selections, referenced by the case
+    case_parts <- case_members[case_members$source_id == source_id & !is.na(case_members$start), , drop = FALSE]
+    case_part_xml <- vapply(seq_len(nrow(case_parts)), function(j) {
       sprintf('  <PlainTextSelection guid="%s" startPosition="%d" endPosition="%d" %s creationDateTime="%s"/>',
-              g("casepart", cm$id[j]), s0(cm$start[j]), e0(cm$end[j]), attr_user, now)
+              guid("casepart", case_parts$id[j]), refi_start(case_parts$start[j]), refi_end(case_parts$end[j]),
+              attr_user, now)
     }, character(1))
-    ann <- c(ann, csel)
-    dm <- memos$id[memos$kind == "document" & !is.na(memos$source_id) & memos$source_id == sid]
-    v <- vars_of[[i]]
-    vv <- if (length(v)) paste(sprintf('  <VariableValue><VariableRef targetGUID="%s"/><TextValue>%s</TextValue></VariableValue>',
-                                       g("var", names(v)), e(v)), collapse = "\n") else ""
-    dtext <- memo_text(dm)                # document memos also as Description
+    annotation_xml <- c(annotation_xml, case_part_xml)
+    document_memo_ids <- memos$id[memos$kind == "document" & !is.na(memos$source_id) &
+                                    memos$source_id == source_id]
+    variables <- variables_per_source[[i]]
+    variable_values_xml <- if (length(variables)) {
+      paste(sprintf('  <VariableValue><VariableRef targetGUID="%s"/><TextValue>%s</TextValue></VariableValue>',
+                    guid("var", names(variables)), escape(variables)), collapse = "\n")
+    } else ""
+    document_memo_text <- memo_text(document_memo_ids)   # document memos also as Description
     paste0(sprintf('<TextSource guid="%s" name="%s" plainTextPath="internal://%s.txt" %s creationDateTime="%s">\n',
-                   sg, e(src$name[i]), sg, attr_user, now),
-           if (length(dtext)) sprintf("  <Description>%s</Description>\n", e(dtext)) else "",
-           paste(c(sel, ann), collapse = "\n"), if (length(c(sel, ann))) "\n" else "",
-           paste(sprintf('  <NoteRef targetGUID="%s"/>\n', vapply(dm, memo_note, character(1))), collapse = ""),
-           if (nzchar(vv)) paste0(vv, "\n") else "",
+                   source_guid, escape(source_rows$name[i]), source_guid, attr_user, now),
+           if (length(document_memo_text)) {
+             sprintf("  <Description>%s</Description>\n", escape(document_memo_text))
+           } else "",
+           paste(c(selection_xml, annotation_xml), collapse = "\n"),
+           if (length(c(selection_xml, annotation_xml))) "\n" else "",
+           paste(sprintf('  <NoteRef targetGUID="%s"/>\n', vapply(document_memo_ids, memo_guid, character(1))),
+                 collapse = ""),
+           if (nzchar(variable_values_xml)) paste0(variable_values_xml, "\n") else "",
            "</TextSource>")
   }, character(1))
-  sources <- if (nrow(src)) paste0("<Sources>\n", paste(src_xml, collapse = "\n"), "\n</Sources>\n") else ""
+  sources_xml <- if (nrow(source_rows)) {
+    paste0("<Sources>\n", paste(source_xml, collapse = "\n"), "\n</Sources>\n")
+  } else ""
 
   # --- cases ----------------------------------------------------------------------
+  # one <Case> per case: whole documents as SourceRef, passages as SelectionRef
   case_xml <- vapply(seq_len(nrow(cases)), function(i) {
-    cid <- cases$id[i]; m <- members[members$case_id == cid, , drop = FALSE]
-    v <- cvars[[as.character(cid)]] %||% character()
-    paste0(sprintf('  <Case guid="%s" name="%s">', g("case", cid), e(cases$name[i])),
-           if (nzchar(cases$description[i] %||% "")) sprintf("<Description>%s</Description>", e(cases$description[i])) else "",
-           if (length(v)) paste(sprintf('<VariableValue><VariableRef targetGUID="%s"/><TextValue>%s</TextValue></VariableValue>',
-                                        g("var", names(v)), e(v)), collapse = "") else "",
-           paste(sprintf('<SourceRef targetGUID="%s"/>', g("source", unique(m$source_id[is.na(m$start)]))), collapse = ""),
-           paste(sprintf('<SelectionRef targetGUID="%s"/>', g("casepart", m$id[!is.na(m$start)])), collapse = ""),
+    case_id <- cases$id[i]
+    members_of_case <- case_members[case_members$case_id == case_id, , drop = FALSE]
+    variables <- case_variables[[as.character(case_id)]] %||% character()
+    paste0(sprintf('  <Case guid="%s" name="%s">', guid("case", case_id), escape(cases$name[i])),
+           if (nzchar(cases$description[i] %||% "")) {
+             sprintf("<Description>%s</Description>", escape(cases$description[i]))
+           } else "",
+           if (length(variables)) {
+             paste(sprintf('<VariableValue><VariableRef targetGUID="%s"/><TextValue>%s</TextValue></VariableValue>',
+                           guid("var", names(variables)), escape(variables)), collapse = "")
+           } else "",
+           paste(sprintf('<SourceRef targetGUID="%s"/>',
+                         guid("source", unique(members_of_case$source_id[is.na(members_of_case$start)]))),
+                 collapse = ""),
+           paste(sprintf('<SelectionRef targetGUID="%s"/>',
+                         guid("casepart", members_of_case$id[!is.na(members_of_case$start)])), collapse = ""),
            "</Case>")
   }, character(1))
   cases_xml <- if (nrow(cases)) paste0("<Cases>\n", paste(case_xml, collapse = "\n"), "\n</Cases>\n") else ""
 
   # --- notes (all memos; passage memos are also annotations above) -----------------
-  kind_lab <- c(passage = .t("Textstellen-Memo"), document = .t("Dokument-Memo"),
-                code = .t("Code-Memo"), project = .t("Projekt-Memo"))
-  notes <- if (nrow(memos)) paste0("<Notes>\n", paste(vapply(seq_len(nrow(memos)), function(j) {
-    m <- memos[j, ]
-    nm <- if (nz(m$title)) m$title else unname(kind_lab[m$kind] %||% "Memo")
+  # the name of a memo without a title: its kind
+  memo_kind_labels <- c(passage = .t("Textstellen-Memo"), document = .t("Dokument-Memo"),
+                        code = .t("Code-Memo"), project = .t("Projekt-Memo"))
+  notes_xml <- if (nrow(memos)) paste0("<Notes>\n", paste(vapply(seq_len(nrow(memos)), function(j) {
+    memo <- memos[j, ]
+    note_name <- if (has_text(memo$title)) memo$title else unname(memo_kind_labels[memo$kind] %||% "Memo")
     sprintf('  <Note guid="%s" name="%s" %s creationDateTime="%s"><PlainTextContent>%s</PlainTextContent></Note>',
-            memo_note(m$id), e(nm), attr_user, .qdpx_time(m$created_at), e(m$text_))
+            memo_guid(memo$id), escape(note_name), attr_user, .xml_timestamp(memo$created_at), escape(memo$text_))
   }, character(1)), collapse = "\n"), "\n</Notes>\n") else ""
-  proj_notes <- memos$id[memos$kind == "project"]
+  project_memo_ids <- memos$id[memos$kind == "project"]
 
   xml <- paste0(
     '<?xml version="1.0" encoding="utf-8"?>\n',
     sprintf('<Project xmlns="urn:QDA-XML:project:1.0" name="%s" origin="jellyqda %s" creatingUserGUID="%s" creationDateTime="%s">\n',
-            e(proj), as.character(utils::packageVersion("jellyqda")), ug, now),
-    sprintf('<Users><User guid="%s" name="%s"/></Users>\n', ug, e(user)),
-    codebook, variables, cases_xml, sources, notes,
+            escape(project_name), as.character(utils::packageVersion("jellyqda")), user_guid, now),
+    sprintf('<Users><User guid="%s" name="%s"/></Users>\n', user_guid, escape(user)),
+    codebook, variables_xml, cases_xml, sources_xml, notes_xml,
     # project memos also after the export line of the project description
-    sprintf("<Description>%s</Description>\n", e(paste(c(sprintf(.t("Exportiert aus jellyqda (%s) am %s."), basename(project_path()), now),
-                                                         memo_text(proj_notes)), collapse = "\n\n"))),
-    paste(sprintf('<NoteRef targetGUID="%s"/>\n', vapply(proj_notes, memo_note, character(1))), collapse = ""),
+    sprintf("<Description>%s</Description>\n",
+            escape(paste(c(sprintf(.t("Exportiert aus jellyqda (%s) am %s."), basename(project_path()), now),
+                           memo_text(project_memo_ids)), collapse = "\n\n"))),
+    paste(sprintf('<NoteRef targetGUID="%s"/>\n', vapply(project_memo_ids, memo_guid, character(1))), collapse = ""),
     "</Project>\n")
-  writeBin(charToRaw(enc2utf8(xml)), file.path(tmp, "project.qde"))
+  writeBin(charToRaw(enc2utf8(xml)), file.path(temp_dir, "project.qde"))
   path <- normalizePath(path, mustWork = FALSE)
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
   if (file.exists(path)) unlink(path)
-  zip::zip(path, files = c("project.qde", "sources"), root = tmp, recurse = TRUE)
-  log_event("export", list(what = "qdpx", files = basename(path), sources = nrow(src), codings = nrow(cods)))
+  zip::zip(path, files = c("project.qde", "sources"), root = temp_dir, recurse = TRUE)
+  log_event("export", list(what = "qdpx", files = basename(path), sources = nrow(source_rows),
+                           codings = nrow(codings)))
   invisible(path)
 }
