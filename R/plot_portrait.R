@@ -68,7 +68,8 @@ qda_plot_portrait <- function(x = NULL, width = 760, interactive = TRUE, file = 
     fill_attr <- ifelse(is.na(doc_rows$code), 'class="none"', sprintf('fill="%s"', .svg_esc(doc_rows$color)))
     marks <- c(marks, if (isTRUE(interactive))
                sprintf('<rect %s x="%.2f" y="%.2f" width="%.2f" height="%.2f" data-jump="1" data-src="%d" data-pos="%d"><title>%s</title></rect>',
-                       fill_attr, block_x, y_top + (band - 1) * band_height, block_width, band_height, doc_rows$source_id,
+                       fill_attr, block_x, y_top + (band - 1) * band_height, block_width, band_height,
+                       doc_rows$source_id,
                        doc_rows$start, .svg_esc(tips))
                else sprintf('<rect %s x="%.1f" y="%.1f" width="%.1f" height="%.1f"/>', fill_attr, block_x,
                             y_top + (band - 1) * band_height, block_width, band_height))

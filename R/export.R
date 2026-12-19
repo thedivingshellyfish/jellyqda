@@ -96,7 +96,8 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
         if (nzchar(table$description[code_row])) docx <- officer::body_add_par(docx, paste(.t("Definition:"), table$description[code_row]))
         if (nzchar(table$anchor[code_row])) docx <- officer::body_add_par(docx, paste(.t("Ankerbeispiel:"), table$anchor[code_row]))
         if (nzchar(table$coding_rule[code_row])) docx <- officer::body_add_par(docx, paste(.t("Kodierregel:"), table$coding_rule[code_row]))
-        memos_of_code <- code_memos[!is.na(code_memos$code_id) & code_memos$code_id == table$id[code_row], , drop = FALSE]
+        memos_of_code <- code_memos[!is.na(code_memos$code_id) & code_memos$code_id == table$id[code_row], ,
+                                    drop = FALSE]
         for (memo_row in seq_len(nrow(memos_of_code))) {
           docx <- officer::body_add_par(docx, paste0(if (nzchar(memos_of_code$title[memo_row])) paste0(memos_of_code$title[memo_row], ": ") else "", memos_of_code$text_[memo_row]))
         }
@@ -247,13 +248,16 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
   own_counts <- matrix(0, nrow = nrow(codes), ncol = n_sources)
   if (nrow(codings) && nrow(codes) && n_sources) {
     for (coding_row in seq_len(nrow(codings))) {
-      code_row <- match(codings$code_id[coding_row], codes$id); doc_col <- match(codings$source_id[coding_row], sources$id)
+      code_row <- match(codings$code_id[coding_row], codes$id)
+      doc_col <- match(codings$source_id[coding_row], sources$id)
       if (!is.na(code_row) && !is.na(doc_col)) own_counts[code_row, doc_col] <- own_counts[code_row, doc_col] + 1
     }
   }
   counts <- own_counts
   for (code_row in seq_len(nrow(codes))) {
-    if (codes$has_children[code_row]) counts[code_row, ] <- colSums(own_counts[codes$id %in% .code_descendants(codes, codes$id[code_row]), , drop = FALSE])
+    if (codes$has_children[code_row])
+      counts[code_row, ] <- colSums(own_counts[codes$id %in% .code_descendants(codes, codes$id[code_row]), ,
+                                               drop = FALSE])
   }
   total_codings <- sum(own_counts)
   freq_html <- if (nrow(codes) == 0) .t("<p class=\"meta\">Noch keine Codes.</p>") else {
@@ -330,7 +334,8 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
   cases_html <- .report_cases_html(codes, escape)
 
   # numbers of the codings per document (anchor in the text <-> margin column)
-  coding_numbers <- if (nrow(codings)) stats::ave(seq_len(nrow(codings)), codings$source_id, FUN = seq_along) else integer()
+  coding_numbers <- if (nrow(codings)) stats::ave(seq_len(nrow(codings)), codings$source_id, FUN = seq_along)
+                    else integer()
   names(coding_numbers) <- codings$id
   doc_numbers <- stats::setNames(seq_len(n_sources), sources$id)
   doc_tag <- function(source_id) if (short_names) sprintf("D%d", doc_numbers[[as.character(source_id)]]) else sources$name[sources$id == source_id]
@@ -343,7 +348,8 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
            .t('<table class="may"><thead><tr><th>Fall \u00b7 Nr.</th><th style="text-align:left">Paraphrase</th>'),
            .t('<th style="text-align:left">Generalisierung</th><th style="text-align:left">Reduktion</th></tr></thead><tbody>'),
            paste(sprintf('<tr style="--c:%s"><td style="text-align:left">%s \u00b7 %d</td><td style="text-align:left">%s</td><td style="text-align:left">%s</td><td style="text-align:left"><span class="rc"><span class="sw%s"></span>%s</span></td></tr>',
-                         escape(codes$root_color[code_rows]), escape(vapply(mayring$source_id, doc_tag, character(1))), coding_numbers[as.character(mayring$id)],
+                         escape(codes$root_color[code_rows]), escape(vapply(mayring$source_id, doc_tag, character(1))),
+                         coding_numbers[as.character(mayring$id)],
                          escape(mayring$paraphrase), escape(mayring$generalization), ifelse(codes$depth[code_rows] > 1L, " sub", ""),
                          escape(path_label(codes$path[code_rows]))), collapse = ""),
            "</tbody></table>")
@@ -379,7 +385,9 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
       if (nrow(code_codings) == 0) return("")
       items <- vapply(seq_len(nrow(code_codings)), function(coding_row) {
         sprintf(.t('<div class="quote" style="--c:%s"><span class="ref">%s \u00b7 Nr. %d \u00b7 Zeichen %d\u2013%d</span><q>%s</q>%s%s</div>'),
-                escape(codes$root_color[code_row]), escape(code_codings$source[coding_row]), coding_numbers[as.character(code_codings$id[coding_row])], code_codings$start[coding_row], code_codings$end[coding_row], escape(code_codings$text[coding_row]),
+                escape(codes$root_color[code_row]), escape(code_codings$source[coding_row]),
+                coding_numbers[as.character(code_codings$id[coding_row])],
+                code_codings$start[coding_row], code_codings$end[coding_row], escape(code_codings$text[coding_row]),
                 if (nzchar(code_codings$memo[coding_row])) paste0(.t('<span class="cmt">Kommentar: '), escape(code_codings$memo[coding_row]), "</span>") else "",
                 if (nzchar(code_codings$paraphrase[coding_row]) || nzchar(code_codings$generalization[coding_row])) {
                   paste0('<span class="cmt">', if (nzchar(code_codings$paraphrase[coding_row])) paste0(.t("Paraphrase: "), escape(code_codings$paraphrase[coding_row])) else "",
@@ -411,8 +419,9 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
     paste0('<section class="doc"><h2>', if (short_names) sprintf("D%d \u00b7 ", doc_index) else "", escape(sources$name[doc_index]), "</h2>",
            '<div class="meta">', escape(sources$format[doc_index]), " \u00b7 ",
            nchar(.resolve_source(sources$id[doc_index])$frozen_text, type = "chars"), .t(" Zeichen</div>"),
-           doc_vars_html, .report_doc_html(sources$id[doc_index], codes, codings[codings$source_id == sources$id[doc_index], , drop = FALSE],
-                                           coding_numbers, memos), "</section>")
+           doc_vars_html,
+           .report_doc_html(sources$id[doc_index], codes, codings[codings$source_id == sources$id[doc_index], , drop = FALSE],
+                            coding_numbers, memos), "</section>")
   }, character(1)), collapse = "\n")
 
   ic_html <- .ic_report_html(escape, path_label)   # last intercoder check (R/report_intercoder.R)
@@ -492,7 +501,8 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
   coding_card <- function(item) {
     code_row <- code_rows[item]
     sprintf('<div class="card" style="--c:%s"><span class="anc" style="--c:%s">%d</span><span class="rc"><span class="sw%s"></span><b>%s</b></span>%s%s</div>',
-            escape(codes$root_color[code_row]), escape(codes$root_color[code_row]), coding_numbers[as.character(source_codings$id[item])],
+            escape(codes$root_color[code_row]), escape(codes$root_color[code_row]),
+            coding_numbers[as.character(source_codings$id[item])],
             if (codes$depth[code_row] > 1L) " sub" else "", escape(gsub(" / ", " \u203a ", codes$path[code_row], fixed = TRUE)),
             if (nzchar(source_codings$memo[item])) paste0('<div class="cmt">', escape(source_codings$memo[item]), "</div>") else "",
             if (nzchar(source_codings$paraphrase[item])) paste0('<div class="cmt">P: ', escape(source_codings$paraphrase[item]), "</div>") else "")
@@ -503,9 +513,12 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
             escape(doc_memos$text_[item]))
   }
   rows <- vapply(seq_len(nrow(segments)), function(segment) {
-    cards <- c(vapply(which(coding_segments == segment), coding_card, character(1)), vapply(which(memo_segments == segment), memo_card, character(1)))
+    cards <- c(vapply(which(coding_segments == segment), coding_card, character(1)),
+               vapply(which(memo_segments == segment), memo_card, character(1)))
     sprintf('<div class="rseg"><div class="rtext"><div class="segtext" data-seg="%d">%s</div></div><aside class="rmargin">%s</aside></div>',
-            segment, .marked_html(text, segments$start[segment], segments$end[segment], all_codings, dup_ids, NULL, passage_memos, anchors = anchors),
+            segment,
+            .marked_html(text, segments$start[segment], segments$end[segment], all_codings, dup_ids, NULL, passage_memos,
+                         anchors = anchors),
             paste(cards, collapse = ""))
   }, character(1))
   prefix_html <- if (nzchar(trimws(layout$prefix))) sprintf('<div class="rseg"><div class="rtext"><div class="segtext pre">%s</div></div><aside class="rmargin"></aside></div>', escape(layout$prefix)) else ""

@@ -240,7 +240,8 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
     if (row_key %in% memo_keys) { count("memos", already = 1L); next }
     DBI::dbExecute(con, "INSERT INTO memos (kind, title, text_, source_id, code_id, start, end, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                    params = list(kind, .or(their_row$title, ""), their_row$text_, source_id, code_id,
-                                 their_row$start, their_row$end, .or(their_row$created_at, .now()), their_row$updated_at))
+                                 their_row$start, their_row$end, .or(their_row$created_at, .now()),
+                                 their_row$updated_at))
     memo_keys <- c(memo_keys, row_key); count("memos", added = 1L)
   }
 
