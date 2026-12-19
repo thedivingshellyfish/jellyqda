@@ -113,7 +113,7 @@ def traits(body, fns, depth=3, seen=None):
     seen = seen or set()
     body = code_only(body)
     writes = bool(WRITE.search(body))
-    undo = ".chg(" in body or bool(re.search(r"changes\s*=\s*(list|c)\(", body))   # the undo record (R/history.R)
+    undo = ".change_record(" in body or bool(re.search(r"changes\s*=\s*(list|c)\(", body))   # the undo record (R/history.R)
     logs = "log_event(" in body
     if depth:
         for name in set(CALL.findall(body)):
