@@ -23,13 +23,14 @@ unique column name (\code{"code 1"}); the column without a value is \code{(ohne)
 or \verb{(ohne) 1} if a document or case really has the value \code{(ohne)}.
 Attributes: \code{"groups"} (the names of the value columns), \code{"values"}
 (the value behind each column, \code{NA} for no value), \code{"n_units"} (number
-of documents or cases per column) and \code{"no_value"} (the name of the
-column without a value, or \code{NULL}).
+of documents or cases per column), \code{"no_value"} (the name of the
+column without a value, or \code{NULL}), \code{"unit"} (\code{"document"} or \code{"case"})
+and, for documents only, \code{"n_documents"} (the same as \code{"n_units"}).
 }
 \description{
 Counts codings per code (rows, in code-tree order) and per value of a
-document variable (columns), e.g. \code{by = "Rolle"}. Codes count their
-subcodes as well (column \code{with_subcodes}). Documents without the variable,
+document variable (columns), e.g. \code{by = "Rolle"}. Codes count the codings
+of their subcodes as well. Documents without the variable,
 or with an empty value (\code{""} or only spaces), are collected in the column
 \code{(ohne)}.
 }
