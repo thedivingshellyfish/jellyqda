@@ -20,8 +20,9 @@ other maps.
 |---|---|
 | `build_depmap.py` | builds all maps; menu and footer come from the maps overview Hugo built, so it runs after Hugo |
 | `maplib.py` | shared parts: reading files, small JavaScript/CSS analysis, git dates, GitHub links, the page |
-| `template.html` | the page of every map: layout, colours, drawing, search, panel |
+| `template.html`, `template.css`, `template.js` | the page of every map: layout, colours, drawing, search, panel (put together by `maplib.template()`) |
 | `map_*.py` | one analysis per map; returns a *spec* (described at the top of `maplib.py`) |
+| `texts.json` | the long texts of the maps in English and German; `T(key)` in `maplib.py` reads them, short labels stay as `L(en, de)` |
 
 ```sh
 python3 dev/depmap/build_depmap.py . --check                              # what CI runs (code-map workflow)

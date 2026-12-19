@@ -5,7 +5,7 @@
 //
 //   node dev/og/make_og.js
 //
-// Look: the jellyqda family gradient, the jellyfish of the logos, the
+// Look: the jellyqda family gradient, the jellyfish of the logo, the
 // headline of the page; the join images show the five thank-you badges
 // (website/assets/badges/, see dev/badges/make_badges.py).
 const { chromium } = require("playwright");
@@ -17,14 +17,10 @@ const out = path.join(root, "assets", "og");
 const badge = (id, lang) => fs.readFileSync(path.join(root, "assets", "badges", `${id}-${lang}.svg`), "utf8")
   .replace(/id="(bg|gloss)-/g, `id="$1-${id}x-`).replace(/url\(#(bg|gloss)-/g, `url(#$1-${id}x-`);
 
-const JELLY = `<svg viewBox="0 0 64 64" width="300" height="300" aria-hidden="true">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
-  <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-  <rect width="64" height="64" rx="18" fill="url(#g)"/><rect width="64" height="64" rx="18" fill="url(#gl)"/>
-  <path d="M16 32c0-9 7-16 16-16s16 7 16 16c0 2-1.5 3-3 3H19c-1.5 0-3-1-3-3z" fill="#fff"/>
-  <path d="M22 37c0 6-3 8-3 12M28 37c0 6 2 8 0 13M36 37c0 6-2 8 0 13M42 37c0 6 3 8 3 12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <circle cx="27" cy="27" r="2.3" fill="#4c3fb0"/><circle cx="37" cy="27" r="2.3" fill="#4c3fb0"/>
-  <path d="M29.5 30.5q2.5 2 5 0" stroke="#4c3fb0" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+// the jellyfish is the logo (website/jellyqda-logo.svg), drawn 300 px wide, without title (decoration only)
+const JELLY = fs.readFileSync(path.join(root, "jellyqda-logo.svg"), "utf8").trim()
+  .replace(/^<svg[^>]*>/, '<svg viewBox="0 0 64 64" width="300" height="300" aria-hidden="true">')
+  .replace(/\n\s*<title>[^<]*<\/title>/, "");
 
 const IMAGES = {
   "home-en": { kicker: "R package · free · open source", h: "Code your interviews in R.<br>Fully offline, every step on record.",

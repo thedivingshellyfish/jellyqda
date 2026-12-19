@@ -58,6 +58,10 @@ def read(path):
         return r.stdout.decode("utf-8", errors="replace")
 
 
+# long texts of the maps in both languages (see T() below)
+TEXTS = json.loads(read(os.path.join(HERE, "texts.json")))
+
+
 def git_files(root, exclude=()):
     """Files tracked by git (falls back to a walk without .git)."""
     try:
@@ -366,14 +370,14 @@ UI = {
                live="Page", changed="last changed", lines="lines", none="none", found_none="Nothing found",
                tasks_h="Where do I change what?", method_h="How the map is made", sources="The files that build this map:", in_="in",
                stand="Built from {repo} at commit {sha} on {date}.", other="Deutsch", other_title="Deutsche Version",
-               hint="Columns and kinds of lines can be switched on and off. Tap a file for details; the line under its name shows {metric}. On narrow screens, swipe the map sideways.",
+               hint=TEXTS["ui.hint"]["en"],
                kind_shown="shown", kind_hidden="hidden", dir_out="leads to", dir_in="comes from", files="files"),
     "de": dict(eyebrow="Code-Karten", maps="Alle Karten:", search="Datei oder Namen suchen", start="Hier anfangen:",
                recent="In den letzten 30 Tagen geändert", close="Details schließen", github="Auf GitHub", hist="Verlauf",
                live="Seite", changed="zuletzt geändert", lines="Zeilen", none="keine", found_none="Nichts gefunden",
                tasks_h="Wo ändere ich was?", method_h="So entsteht die Karte", sources="Diese Dateien bauen die Karte:", in_="in",
                stand="Gebaut aus {repo}, Commit {sha} vom {date}.", other="English", other_title="English version",
-               hint="Spalten und Linienarten lassen sich ein- und ausblenden. Tipp eine Datei an für Details; die Linie unter ihrem Namen zeigt {metric}. Auf schmalen Bildschirmen lässt sich die Karte seitlich wischen.",
+               hint=TEXTS["ui.hint"]["de"],
                kind_shown="an", kind_hidden="aus", dir_out="führt zu", dir_in="kommt von", files="Dateien"),
 }
 
@@ -450,7 +454,17 @@ def stamp(nodes, dates):
 
 
 def L(en, de=None):
+    """In: English text, German text (missing: the English one). Out: {"en": ..., "de": ...}."""
     return {"en": en, "de": de if de is not None else en}
+
+
+
+def T(key, **values):
+    """In: key of a long text in texts.json; values for its {name} places, if it has any.
+    Out: the text in both languages, as L(en, de) gives it."""
+    fill = (lambda s: s.format(**values)) if values else (lambda s: s)
+    text = TEXTS[key]
+    return L(fill(text["en"]), fill(text["de"]) if "de" in text else None)
 
 
 def edges_from(counter_by_file, kind):

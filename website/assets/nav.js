@@ -6,7 +6,13 @@
 // and when the screen gets wide again.
 // Used by every page, the code map and the wiki. Without JavaScript the
 // footer still has every link.
+// The menu icon comes from the sprite icons.svg next to this file.
 (function () {
+  // In: name of a symbol in icons.svg (next to this script). Out: the HTML of that icon.
+  var sprite = new URL("icons.svg", document.currentScript.src).href;
+  function icon(name) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="' + sprite + "#" + name + '"></use></svg>';
+  }
   var bar = document.querySelector("#hdr .nav"), nav = bar && bar.querySelector("nav");
   if (!nav) return;
   var de = (document.documentElement.lang || "").slice(0, 2) === "de";
@@ -17,8 +23,7 @@
   b.setAttribute("aria-controls", nav.id);
   b.setAttribute("aria-expanded", "false");
   b.setAttribute("aria-label", de ? "Menü" : "Menu");
-  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
-    'stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  b.innerHTML = icon("menu");
   (bar.querySelector(".tools") || bar).appendChild(b);
 
   function set(open) {

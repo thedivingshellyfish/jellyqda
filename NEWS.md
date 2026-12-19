@@ -1,5 +1,20 @@
 # jellyqda (development version)
 
+## Readable code, part 4 (0.11.0.9015)
+
+No change in behaviour: badges, preview images, website and code maps are
+the same as in 0.11.0.9014 (compared byte for byte, the website icons
+pixel for pixel in screenshots, light and dark).
+
+  * **No pictures in code** (ClearFOSS RC-5a): the icons of the website
+    scripts (menu, copy, tick, close) are one sprite,
+    `website/assets/icons.svg`; the badge symbols are files in
+    `dev/assets/`; the preview images use the logo file.
+  * **Long texts out of code** (RC-5a): the explanations of the code maps
+    are in `dev/depmap/texts.json` (English and German).
+  * **Exception recorded** (RC-5): the family footer files keep their own
+    `<style>` block on purpose; `READABILITY.md` names all three files.
+
 ## Readable code, part 3 (0.11.0.9014)
 
 No change in behaviour: the app, the website and the code maps look and

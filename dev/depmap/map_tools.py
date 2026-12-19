@@ -15,7 +15,7 @@ import os
 import re
 
 import maplib
-from maplib import L
+from maplib import L, T
 
 REPOS = {"assistant": "jellyqda-assistant", "converter": "jellyqda-converter",
          "drift": "jellyqda-drift-and-play", "demo": "jellyqda-demo"}
@@ -186,15 +186,13 @@ def common(b, short_en, short_de, live):
                 links=[[L("Open the tool", "Werkzeug öffnen"), live]])
 
 
-def method(extra_en, extra_de):
+def method(extra):
+    """In: the text on what is special about this tool (from T or L). Out: the method texts of a tool map."""
     return [
-        L("<b>Names.</b> The scripts share one scope. A name (function, constant) belongs to the file that defines it at the top level; when another file names it, that is a line, as often as it happens.",
-          "<b>Namen.</b> Die Skripte teilen sich einen Geltungsbereich. Ein Name (Funktion, Konstante) gehört zu der Datei, die ihn oben definiert; nennt eine andere Datei ihn, entsteht eine Linie, so oft es vorkommt."),
-        L("<b>Styles</b> (off at first): a script names a CSS class that only one CSS file defines. <b>Loads &amp; names:</b> a page, build script, tool or workflow names a file by its path.",
-          "<b>Styles</b> (anfangs aus): ein Skript nennt eine CSS-Klasse, die nur eine CSS-Datei definiert. <b>Lädt &amp; nennt:</b> eine Seite, ein Build-Skript, ein Werkzeug oder ein Workflow nennt eine Datei mit ihrem Pfad."),
-        L(extra_en, extra_de),
-        L("<b>When.</b> Rebuilt with the jellyqda website on every push to its main and once a day, from the newest main of this repository. Dates are the last commit that changed a file.",
-          "<b>Wann.</b> Neu gebaut mit der jellyqda-Website bei jedem Push auf deren main und einmal am Tag, aus dem neuesten main dieses Repositorys. Die Daten sind der letzte Commit, der eine Datei geändert hat."),
+        T("tools.method.names-the-scripts-share"),
+        T("tools.method.styles-off-at-first"),
+        extra,
+        T("tools.method.when-rebuilt-with-the"),
     ]
 
 
@@ -228,10 +226,8 @@ def assistant(root):
         **common(b, "Assistant", "Assistenz", PAGES["assistant"]),
         title=L("Map of the assistant", "Karte der Assistenz"),
         h1=L("jellyqda assistant: which file depends on which", "jellyqda-Assistenz: welche Datei hängt an welcher"),
-        desc=L("Interactive map of the jellyqda assistant: texts in both languages, basics modules, scripts, styles and the build, linked to their files.",
-               "Interaktive Karte der jellyqda-Assistenz: Texte in beiden Sprachen, Grundlagen-Module, Skripte, Styles und der Build, verlinkt mit ihren Dateien."),
-        lead=L(f"The assistant is one page per language, joined by build.py from small files. <b>{nt} text files exist twice, in en/ and de/, and are one node here.</b> Tap a file to see what it uses, who uses it, and both language files.",
-               f"Die Assistenz ist eine Seite je Sprache, von build.py aus kleinen Dateien zusammengesetzt. <b>{nt} Textdateien gibt es zweimal, in en/ und de/; hier sind sie ein Knoten.</b> Tipp eine Datei an: was sie nutzt, wer sie nutzt, und beide Sprachdateien."),
+        desc=T("tools.assistant.interactive-map-of-the"),
+        lead=T("tools.assistant.the-assistant-is-one", nt=nt),
         cols=[dict(id="texts", color=1, label=L("Texts", "Texte"), sub=L("src/content/en, de")),
               dict(id="basics", color=3, label=L("Basics modules", "Grundlagen-Module"), sub=L("src/content/*/basics")),
               dict(id="js", color=2, label=L("App logic", "App-Logik"), sub=L("src/js")),
@@ -247,21 +243,16 @@ def assistant(root):
                ["js:src/js/07-views.js", L("the views", "die Ansichten")],
                ["t:00-ui.js", L("interface texts", "Oberflächentexte")]],
         tasks=[
-            dict(q=L("Change a text", "Einen Text ändern"), a=L("The file in src/content/en/ and the one with the same name in src/content/de/; both are linked from the node.",
-                                                              "Die Datei in src/content/en/ und die gleichnamige in src/content/de/; beide sind am Knoten verlinkt."),
+            dict(q=L("Change a text", "Einen Text ändern"), a=T("tools.assistant.the-file-in-src"),
                  nodes=["t:00-ui.js", "t:06-glossary.js", "t:07-literature.js"]),
-            dict(q=L("A new basics module", "Ein neues Grundlagen-Modul"), a=L("A new file in src/content/&lt;language&gt;/basics/ (both languages), fields as described in basics/00-list.js.",
-                                                                              "Eine neue Datei in src/content/&lt;Sprache&gt;/basics/ (beide Sprachen), Felder wie in basics/00-list.js beschrieben."),
+            dict(q=L("A new basics module", "Ein neues Grundlagen-Modul"), a=T("tools.assistant.a-new-file-in"),
                  nodes=["b:00-list.js", "b:010-qda.js"]),
-            dict(q=L("A new tour step", "Ein neuer Tour-Schritt"), a=L("An entry with a new id in 04-tour.js of both languages; tools/check_tour.py checks the ids.",
-                                                                      "Ein Eintrag mit neuer id in 04-tour.js beider Sprachen; tools/check_tour.py prüft die ids."),
+            dict(q=L("A new tour step", "Ein neuer Tour-Schritt"), a=T("tools.assistant.an-entry-with-a"),
                  nodes=["t:04-tour.js", "f:tools/check_tour.py"]),
-            dict(q=L("A new diagram", "Ein neues Diagramm"), a=L("Drawing in src/js/05-diagrams-analysis.js (VIS, VIS_ACT), texts in 11-diagram-texts-analysis.js of both languages, styles in 05-diagrams-analysis.css.",
-                                                                "Zeichnen in src/js/05-diagrams-analysis.js (VIS, VIS_ACT), Texte in 11-diagram-texts-analysis.js beider Sprachen, Styles in 05-diagrams-analysis.css."),
+            dict(q=L("A new diagram", "Ein neues Diagramm"), a=T("tools.assistant.drawing-in-src-js"),
                  nodes=["js:src/js/05-diagrams-analysis.js", "t:11-diagram-texts-analysis.js", "css:src/css/05-diagrams-analysis.css"]),
         ],
-        method=method("<b>Two languages.</b> build.py joins src/content/&lt;language&gt;/ with the shared src/js/ and src/css/; a text file with the same name in en/ and de/ is one node, its length is the one of the language you read in.",
-                      "<b>Zwei Sprachen.</b> build.py setzt src/content/&lt;Sprache&gt;/ mit dem gemeinsamen src/js/ und src/css/ zusammen; eine Textdatei mit gleichem Namen in en/ und de/ ist ein Knoten, ihre Länge die in deiner Lesesprache."),
+        method=method(T("tools.assistant.two-languages-build-py")),
         sources=SOURCES + [[L("how the assistant is built", "wie die Assistenz gebaut ist"), "README.md", b.repo]],
     )
 
@@ -293,11 +284,9 @@ def converter(root):
     return b.finish(
         **common(b, "Converter", "Converter", PAGES["converter"]),
         title=L("Map of the converter", "Karte des Converters"),
-        h1=L("jellyqda converter: from REFI-QDA to a jellyqda project", "jellyqda Converter: von REFI-QDA zum jellyqda-Projekt"),
-        desc=L("Interactive map of the jellyqda converter: one function per file along the pipeline readProject, buildModel, sqliteBytes, with tests and build, linked to their files.",
-               "Interaktive Karte des jellyqda Converters: eine Funktion je Datei entlang der Pipeline readProject, buildModel, sqliteBytes, mit Tests und Build, verlinkt mit ihren Dateien."),
-        lead=L(f"<b>{n_js} script files, one function each,</b> along the pipeline <code>readProject → buildModel → sqliteBytes</code>: read the REFI-QDA export, build the jellyqda tables, write the SQLite file. Tap a file to see what it calls and where it sits in JS_FILES.",
-               f"<b>{n_js} Skriptdateien, je eine Funktion,</b> entlang der Pipeline <code>readProject → buildModel → sqliteBytes</code>: REFI-QDA-Export lesen, jellyqda-Tabellen bauen, SQLite-Datei schreiben. Tipp eine Datei an: was sie aufruft und wo sie in JS_FILES steht."),
+        h1=T("tools.converter.jellyqda-converter-from-refi"),
+        desc=T("tools.converter.interactive-map-of-the"),
+        lead=T("tools.converter.script-files-one-function", n_js=n_js),
         cols=[dict(id="base", color=5, label=L("Basics", "Grundlagen"), sub=L("core, i18n, zip, xml")),
               dict(id="read", color=1, label=L("1 Read", "1 Lesen"), sub=L("refi/")),
               dict(id="text", color=3, label=L("Text positions", "Textpositionen"), sub=L("text/")),
@@ -312,21 +301,18 @@ def converter(root):
                ["js:refi/read-project.js", L("step 1", "Schritt 1")], ["js:model/build-model.js", L("step 2", "Schritt 2")],
                ["js:sqlite/sqlite-bytes.js", L("step 3", "Schritt 3")]],
         tasks=[
-            dict(q=L("Read something new from REFI-QDA", "Etwas Neues aus REFI-QDA lesen"), a=L("A reader in refi/ called from read-project.js, then the rows in model/; every new file goes into JS_FILES in build.py.",
-                                                                                              "Ein Leser in refi/, aufgerufen aus read-project.js, dann die Zeilen in model/; jede neue Datei kommt in JS_FILES in build.py."),
+            dict(q=L("Read something new from REFI-QDA", "Etwas Neues aus REFI-QDA lesen"),
+                 a=T("tools.converter.a-reader-in-refi"),
                  nodes=["js:refi/read-project.js", "js:model/build-model.js", "f:build.py"]),
-            dict(q=L("Positions of codings are off", "Positionen von Codierungen stimmen nicht"), a=L("text/: how the export counts characters (detect-counting, detect-shift) and how they are converted.",
-                                                                                                 "text/: wie der Export Zeichen zählt (detect-counting, detect-shift) und wie sie umgerechnet werden."),
+            dict(q=L("Positions of codings are off", "Positionen von Codierungen stimmen nicht"),
+                 a=T("tools.converter.text-how-the-export"),
                  nodes=["js:text/convert-text.js", "js:text/detect-counting.js", "js:text/detect-shift.js"]),
-            dict(q=L("A text on the page", "Ein Text auf der Seite"), a=L("Both dictionaries in i18n/; the page language comes from core/lang.js.",
-                                                                         "Beide Wörterbücher in i18n/; die Seitensprache kommt aus core/lang.js."),
+            dict(q=L("A text on the page", "Ein Text auf der Seite"), a=T("tools.converter.both-dictionaries-in-i18n"),
                  nodes=["js:i18n/texts-en.js", "js:i18n/texts-de.js", "js:i18n/tx.js"]),
-            dict(q=L("Test a change", "Eine Änderung testen"), a=L("tests/roundtrip/run.sh (export, convert back, compare) and tests/donated/check.js with real exports.",
-                                                                  "tests/roundtrip/run.sh (exportieren, zurückwandeln, vergleichen) und tests/donated/check.js mit echten Exporten."),
+            dict(q=L("Test a change", "Eine Änderung testen"), a=T("tools.converter.tests-roundtrip-run-sh"),
                  nodes=["f:tests/roundtrip/run.sh", "f:tests/donated/check.js"]),
         ],
-        method=method("<b>One function per file.</b> The name of a file is the name of its function (readProject → refi/read-project.js), so a line is a call. Columns follow the folders and the pipeline.",
-                      "<b>Eine Funktion je Datei.</b> Der Dateiname ist der Name ihrer Funktion (readProject → refi/read-project.js), eine Linie ist also ein Aufruf. Die Spalten folgen den Ordnern und der Pipeline."),
+        method=method(T("tools.converter.one-function-per-file")),
         sources=SOURCES + [[L("how the converter is built", "wie der Converter gebaut ist"), "README.md", b.repo]],
     )
 
@@ -343,12 +329,11 @@ def drift(root):
         if m:
             b.add("js:" + f, cols.get(m.group(1), "core"), f[3:], [f], js=True)
         elif re.match(r"content/.+\.js$", f) or f == "data/jq-data.js":
-            b.add("js:" + f, "content", f, [f], js=True, **({"info": L("Generated by tools/build_data.py from the jellyqda repository: file tree, source code, functions, call graph, tests, SQL schema.",
-                                                                       "Von tools/build_data.py aus dem jellyqda-Repository erzeugt: Dateibaum, Quellcode, Funktionen, Aufrufgraph, Tests, SQL-Schema.")} if f.startswith("data/") else {}))
+            b.add("js:" + f, "content", f, [f], js=True,
+                  **({"info": T("tools.drift.generated-by-tools-build")} if f.startswith("data/") else {}))
         elif re.match(r"css/[^/]+\.css$", f):
             b.add("css:" + f, "css", os.path.basename(f), [f], css=True)
-    b.add("f:index.html", "pages", "index.html", ["index.html"], info=L("Page skeleton (English): loads every CSS and JS file in a fixed order. de/index.html is generated from it by tools/build_de.py.",
-                                                                       "Seitengerüst (Englisch): lädt alle CSS- und JS-Dateien in fester Reihenfolge. de/index.html erzeugt tools/build_de.py daraus."))
+    b.add("f:index.html", "pages", "index.html", ["index.html"], info=T("tools.drift.page-skeleton-english-loads"))
     b.tool_nodes("pages")
     if any(f.startswith("vendor/") for f in b.files):
         b.add("f:vendor", "pages", "vendor/", ["vendor/README.md"], path="vendor", dir=True)
@@ -359,11 +344,9 @@ def drift(root):
     return b.finish(
         **common(b, "drift & play", "drift & play", PAGES["drift"]),
         title=L("Map of drift & play", "Karte von drift & play"),
-        h1=L("jellyqda drift & play: which file depends on which", "jellyqda drift & play: welche Datei hängt an welcher"),
-        desc=L("Interactive map of jellyqda drift & play: core, views, labs, games and extras, content and styles, linked to their files.",
-               "Interaktive Karte von jellyqda drift & play: Kern, Ansichten, Labore, Spiele und Extras, Inhalte und Styles, verlinkt mit ihren Dateien."),
-        lead=L(f"<b>{nj} script files without a build step:</b> index.html loads them in a fixed order and they share one global namespace. Tap a file to see what it provides, what it needs and what uses it.",
-               f"<b>{nj} Skriptdateien ohne Build-Schritt:</b> index.html lädt sie in fester Reihenfolge, sie teilen sich einen globalen Namensraum. Tipp eine Datei an: was sie bereitstellt, was sie braucht und wer sie nutzt."),
+        h1=T("tools.drift.jellyqda-drift-play-which"),
+        desc=T("tools.drift.interactive-map-of-jellyqda"),
+        lead=T("tools.drift.script-files-without-a", nj=nj),
         cols=[dict(id="content", color=6, own=True, label=L("Content & data", "Inhalte & Daten"), sub=L("content/, data/")),
               dict(id="core", color=1, label=L("Core", "Kern"), sub=L("js/core, router.js")),
               dict(id="views", color=2, label=L("Views", "Ansichten"), sub=L("js/views")),
@@ -378,24 +361,20 @@ def drift(root):
         start=[["f:index.html", L("load order", "Ladereihenfolge")], ["js:js/router.js", L("which view is shown", "welche Ansicht erscheint")],
                ["js:js/core/08-rahmen.js", L("tabs and view()", "Reiter und view()")], ["js:content/grundlagen.js", L("the lessons", "die Lektionen")]],
         tasks=[
-            dict(q=L("Change a lesson", "Eine Lektion ändern"), a=L("Lessons are objects in content/grundlagen.js or content/jellyqda.js; English in content/en/lektionen-*.js.",
-                                                                     "Lektionen sind Objekte in content/grundlagen.js oder content/jellyqda.js; Englisch in content/en/lektionen-*.js."),
+            dict(q=L("Change a lesson", "Eine Lektion ändern"), a=T("tools.drift.lessons-are-objects-in"),
                  nodes=["js:content/grundlagen.js", "js:content/jellyqda.js", "js:content/en/inhalte.js"]),
-            dict(q=L("A new lab", "Ein neues Labor"), a=L("A file in js/labs/ that registers JQLABS.&lt;name&gt;(host), loaded in index.html; shared parts in labs/00-gemeinsam.js.",
-                                                        "Eine Datei in js/labs/, die JQLABS.&lt;name&gt;(host) anmeldet, geladen in index.html; Gemeinsames in labs/00-gemeinsam.js."),
+            dict(q=L("A new lab", "Ein neues Labor"), a=T("tools.drift.a-file-in-js"),
                  nodes=["js:js/labs/00-gemeinsam.js", "f:index.html"]),
-            dict(q=L("A new bug for the bug hunt", "Ein neuer Bug für die Bug-Jagd"), a=L("The list BUGS in js/extras/bug-jagd.js: file, original text, planted bug, explanation, skill.",
-                                                                                         "Die Liste BUGS in js/extras/bug-jagd.js: Datei, Originaltext, eingebauter Bug, Erklärung, Skill."),
+            dict(q=L("A new bug for the bug hunt", "Ein neuer Bug für die Bug-Jagd"),
+                 a=T("tools.drift.the-list-bugs-in"),
                  nodes=["js:js/extras/bug-jagd.js"]),
-            dict(q=L("New jellyqda version", "Neue jellyqda-Version"), a=L("python3 tools/build_data.py ../jellyqda data/jq-data.js reads file tree, code, functions and tests anew.",
-                                                                          "python3 tools/build_data.py ../jellyqda data/jq-data.js liest Dateibaum, Code, Funktionen und Tests neu ein."),
+            dict(q=L("New jellyqda version", "Neue jellyqda-Version"), a=T("tools.drift.python3-tools-build-data"),
                  nodes=["f:tools/build_data.py", "js:data/jq-data.js"]),
-            dict(q=L("A text without English version", "Ein Text ohne englische Fassung"), a=L("Interface texts in js/core/00-en.js (German → English); tools/i18n_check.js finds what is missing.",
-                                                                                              "Oberflächentexte in js/core/00-en.js (Deutsch → Englisch); tools/i18n_check.js findet, was fehlt."),
+            dict(q=L("A text without English version", "Ein Text ohne englische Fassung"),
+                 a=T("tools.drift.interface-texts-in-js"),
                  nodes=["js:js/core/00-en.js", "js:js/core/00-sprache.js", "f:tools/i18n_check.js"]),
         ],
-        method=method("<b>Properties too.</b> Labs and content register as properties (<code>LABS.git = …</code>, <code>JQC.simple = …</code>); naming such a property counts like a name. vendor/ (webR, sql.js) and fonts are left out.",
-                      "<b>Auch Eigenschaften.</b> Labore und Inhalte melden sich als Eigenschaften an (<code>LABS.git = …</code>, <code>JQC.simple = …</code>); wer so eine Eigenschaft nennt, zählt wie bei Namen. vendor/ (webR, sql.js) und Schriften sind weggelassen."),
+        method=method(T("tools.drift.properties-too-labs-and")),
         sources=SOURCES + [[L("how drift & play is built", "wie drift & play gebaut ist"), "README.md", b.repo]],
     )
 
@@ -407,7 +386,7 @@ def demo(root, jq_root):
     b = Builder("demo", root)
     for f in b.files:
         if f.startswith("app/data/"):
-            b.add("f:" + f, "data", os.path.basename(f), [f], info=L("Fictional interview of the sample project.", "Erfundenes Interview des Beispielprojekts."))
+            b.add("f:" + f, "data", os.path.basename(f), [f], info=T("tools.demo.fictional-interview-of-the"))
     if "app/app.R" in b.files:
         src = b.read("app/app.R")
         clean = map_rpkg.strip_r_keep_backticks(src)
@@ -454,10 +433,8 @@ def demo(root, jq_root):
         **common(b, "Demo", "Demo", PAGES["demo"]),
         title=L("Map of the demo", "Karte der Demo"),
         h1=L("jellyqda demo: the app in the browser", "jellyqda Demo: die App im Browser"),
-        desc=L("Interactive map of the jellyqda demo: the Shinylive app, its sample data, the loading page and the workflow that publishes it, with the jellyqda functions it calls.",
-               "Interaktive Karte der jellyqda-Demo: die Shinylive-App, ihre Beispieldaten, die Ladeseite und der Workflow, der sie veröffentlicht, mit den jellyqda-Funktionen, die sie aufruft."),
-        lead=L(f"A small repository: the normal jellyqda app plus a made-up sample project, exported with Shinylive and running completely in the browser. <b>app.R calls {nj} functions of jellyqda</b>; each one links to its reference page and to the R package map.",
-               f"Ein kleines Repository: die normale jellyqda-App plus ein erfundenes Beispielprojekt, mit Shinylive exportiert, läuft ganz im Browser. <b>app.R ruft {nj} Funktionen von jellyqda auf</b>; jede führt zu ihrer Referenzseite und in die Karte des R-Pakets."),
+        desc=T("tools.demo.interactive-map-of-the"),
+        lead=T("tools.demo.a-small-repository-the", nj=nj),
         kinds=kinds,
         cols=[dict(id="data", color=6, label=L("Sample data", "Beispieldaten"), sub=L("app/data")),
               dict(id="app", color=1, label=L("App"), sub=L("app/app.R")),
@@ -470,20 +447,15 @@ def demo(root, jq_root):
         start=[["f:app/app.R", L("the demo", "die Demo")], ["f:.github/workflows/pages.yml", L("how it gets online", "wie sie online kommt")],
                ["f:loader/index.html", L("the loading page", "die Ladeseite")]],
         tasks=[
-            dict(q=L("Change the sample project", "Das Beispielprojekt ändern"), a=L("build_demo() in app/app.R creates it from the interviews in app/data/.",
-                                                                                   "build_demo() in app/app.R legt es aus den Interviews in app/data/ an."),
+            dict(q=L("Change the sample project", "Das Beispielprojekt ändern"), a=T("tools.demo.build-demo-in-app"),
                  nodes=["f:app/app.R"]),
-            dict(q=L("The demo does not start", "Die Demo startet nicht"), a=L("The loading page shows the app's errors; versions and package sources are in the workflow log (step “Which versions?”).",
-                                                                              "Die Ladeseite zeigt die Fehler der App; Versionen und Paketquellen stehen im Workflow-Log (Schritt „Which versions?“)."),
+            dict(q=L("The demo does not start", "Die Demo startet nicht"), a=T("tools.demo.the-loading-page-shows"),
                  nodes=["f:loader/index.html", "f:.github/workflows/pages.yml"]),
         ],
         method=[
-            L("<b>jellyqda functions.</b> A function called in app.R that is defined in jellyqda's R/ is a node; the number is how often app.R calls it. Each links to its reference page and to its file in the R package map.",
-              "<b>jellyqda-Funktionen.</b> Eine in app.R aufgerufene Funktion, die in jellyqdas R/ definiert ist, ist ein Knoten; die Zahl zeigt, wie oft app.R sie aufruft. Jede führt zu ihrer Referenzseite und zu ihrer Datei in der Karte des R-Pakets."),
-            L("<b>Loads &amp; names.</b> A file that names another by its path (the workflow names app/ and loader/, app.R its interviews).",
-              "<b>Lädt &amp; nennt.</b> Eine Datei, die eine andere mit ihrem Pfad nennt (der Workflow app/ und loader/, app.R seine Interviews)."),
-            L("<b>When.</b> Rebuilt with the jellyqda website on every push to its main and once a day, from the newest main of this repository.",
-              "<b>Wann.</b> Neu gebaut mit der jellyqda-Website bei jedem Push auf deren main und einmal am Tag, aus dem neuesten main dieses Repositorys."),
+            T("tools.demo.jellyqda-functions-a-function"),
+            T("tools.demo.loads-names-a-file"),
+            T("tools.demo.when-rebuilt-with-the"),
         ],
         sources=SOURCES + [[L("what is in the demo", "was in der Demo steckt"), "README.md", b.repo]],
     )
