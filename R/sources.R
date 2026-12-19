@@ -44,21 +44,6 @@ qda_sources <- function() {
 # --- variables (attributes of a document, e.g. role or age) per source -------
 # Stored inside sources.meta_json$variables as a named list: key = value.
 
-#' id, name and meta_json of a source -- without the (possibly long) text.
-#' @noRd
-.source_meta <- function(source) {
-  .check_one(source, "source")
-  con <- qda_con()
-  source_row <- if (is.numeric(source)) {
-    DBI::dbGetQuery(con, "SELECT id, name, meta_json FROM sources WHERE id = ?", params = list(as.integer(source)))
-  } else {
-    DBI::dbGetQuery(con, "SELECT id, name, meta_json FROM sources WHERE name = ?", params = list(as.character(source)))
-  }
-  if (nrow(source_row) == 0) stop(sprintf("No source found for '%s'.", source), call. = FALSE)
-  if (nrow(source_row) > 1) stop(sprintf("'%s' matches several sources; use the id.", source), call. = FALSE)
-  source_row
-}
-
 #' Get the variables (case attributes) of a source
 #'
 #' @param source Source id or name.
@@ -71,7 +56,7 @@ qda_sources <- function() {
 #' qda_source_vars(1)
 #' qda_close()
 qda_source_vars <- function(source) {
-  meta <- jsonlite::fromJSON(.source_meta(source)$meta_json)
+  meta <- jsonlite::fromJSON(.resolve_source(source, with_text = FALSE)$meta_json)
   variables <- meta$variables
   if (is.null(variables)) return(character())
   variables <- unlist(variables)
@@ -94,7 +79,7 @@ qda_source_vars <- function(source) {
 #' qda_close()
 qda_source_set_var <- function(source, key, value) {
   con <- qda_con()
-  source_row <- .source_meta(source)   # no need for the text
+  source_row <- .resolve_source(source, with_text = FALSE)   # no need for the text
   .check_string(key, "key"); .check_string(value, "value")
   if (!nzchar(trimws(as.character(key)))) stop("A variable needs a name.", call. = FALSE)
   meta <- jsonlite::fromJSON(source_row$meta_json)
@@ -128,7 +113,7 @@ qda_source_set_var <- function(source, key, value) {
 #' qda_close()
 qda_source_del_var <- function(source, key) {
   con <- qda_con()
-  source_row <- .source_meta(source)   # no need for the text
+  source_row <- .resolve_source(source, with_text = FALSE)   # no need for the text
   .check_string(key, "key")
   meta <- jsonlite::fromJSON(source_row$meta_json)
   # nothing to delete: no undo step (ST-6)

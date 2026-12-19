@@ -312,10 +312,12 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
 }
 
 #' Resolve a source argument (id or unique name) to its row.
-#' Out: a one-row data frame id, name, format, meta_json, frozen_text;
+#' In: `source` (id or name), `with_text` (FALSE: leave out the possibly long
+#' text, e.g. to read or change only the variables).
+#' Out: a one-row data frame id, name, format, meta_json (, frozen_text);
 #' stops if there is no such source or the name is not unique.
 #' @noRd
-.resolve_source <- function(source) {
+.resolve_source <- function(source, with_text = TRUE) {
   .check_one(source, "source")
   con <- qda_con()
   # the text comes from the cache (.frozen_texts()), not with every query
@@ -328,7 +330,7 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   }
   if (nrow(row) == 0) stop(sprintf("No source found for '%s'.", source), call. = FALSE)
   if (nrow(row) > 1) stop(sprintf("'%s' matches several sources; use the id.", source), call. = FALSE)
-  row$frozen_text <- .frozen_texts(row$id)
+  if (with_text) row$frozen_text <- .frozen_texts(row$id)
   row
 }
 
