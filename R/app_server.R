@@ -26,11 +26,13 @@
 # part goes into this list and into those calls (audit B-10).
 
 # --- server -------------------------------------------------------------------
+#' The Shiny server: state of the session, shared helpers, all parts.
+#' @param input,output,session as given by Shiny
 #' @noRd
 .jellyqda_server <- function(input, output, session) {
   # language of this session (same rule as the page: ?lang=xx, else current)
-  l <- .lang_from_query(shiny::isolate(session$clientData$url_search))
-  if (!is.null(l)) .jq_i18n$lang <- l
+  query_lang <- .lang_from_query(shiny::isolate(session$clientData$url_search))
+  if (!is.null(query_lang)) .jq_i18n$lang <- query_lang
   # Reactive state of the session:
   #   src       -- id of the open document
   #   sel       -- current text selection list(start, end, text), 1-based,
@@ -55,8 +57,8 @@
   esc <- htmltools::htmlEscape
 
   # notification with an "Undo" link (js/15-code-tree.js then clicks #undo_btn)
-  notify_undo <- function(msg, type = "message") {
-    shiny::showNotification(msg, type = type, duration = 7,
+  notify_undo <- function(message_text, type = "message") {
+    shiny::showNotification(message_text, type = type, duration = 7,
       action = shiny::tags$a(href = "#", `data-undonow` = "1", .t("R\u00fcckg\u00e4ngig")))
   }
   # most recently assigned codes (row "Recent" in the coding bar)
@@ -64,20 +66,20 @@
 
   # definition + coding rule (coding guideline), else the newest code memo
   code_defs <- function(codes) {
-    cm <- qda_memos(kind = "code")
-    vapply(seq_len(nrow(codes)), function(i) {
-      d <- trimws(codes$description[i] %||% "")
-      r <- trimws(if (is.null(codes$coding_rule) || is.na(codes$coding_rule[i])) "" else codes$coding_rule[i])
-      if (!nzchar(d)) {
-        m <- cm[!is.na(cm$code_id) & cm$code_id == codes$id[i], , drop = FALSE]
-        d <- if (nrow(m)) trimws(m$text_[nrow(m)]) else ""
+    code_memos <- qda_memos(kind = "code")
+    vapply(seq_len(nrow(codes)), function(code_row) {
+      definition <- trimws(codes$description[code_row] %||% "")
+      rule <- trimws(if (is.null(codes$coding_rule) || is.na(codes$coding_rule[code_row])) "" else codes$coding_rule[code_row])
+      if (!nzchar(definition)) {
+        memos_of_code <- code_memos[!is.na(code_memos$code_id) & code_memos$code_id == codes$id[code_row], , drop = FALSE]
+        definition <- if (nrow(memos_of_code)) trimws(memos_of_code$text_[nrow(memos_of_code)]) else ""
       }
-      paste0(d, if (nzchar(r)) paste0(if (nzchar(d)) " \u00b7 " else "", .t("Regel: "), r) else "")
+      paste0(definition, if (nzchar(rule)) paste0(if (nzchar(definition)) " \u00b7 " else "", .t("Regel: "), rule) else "")
     }, character(1))
   }
   # Anzahl Codings je Code inkl. aller Subcodes
   code_agg <- function(codes) {
-    vapply(codes$id, function(i) sum(codes$n_codings[codes$id %in% .code_descendants(codes, i)]),
+    vapply(codes$id, function(code_id) sum(codes$n_codings[codes$id %in% .code_descendants(codes, code_id)]),
            numeric(1))
   }
 
@@ -88,30 +90,30 @@
   # Exactly rv$sel$start..end is stored -- so rv$sel must not be overwritten
   # by the segment click before (see BUGFIX in js/03-document-clicks.js).
   assign_sel <- function(code_id) {
-    s <- rv$sel
-    n <- nchar(.resolve_source(rv$src)$frozen_text, type = "chars")
+    selection <- rv$sel
+    text_length <- nchar(.resolve_source(rv$src)$frozen_text, type = "chars")
     memo <- trimws(shiny::isolate(input$memo_field) %||% "")
-    res <- suppressMessages(qda_code(rv$src, as.integer(code_id), start = s$start, end = min(s$end, n),
+    result <- suppressMessages(qda_code(rv$src, as.integer(code_id), start = selection$start, end = min(selection$end, text_length),
                                      memo = memo))
     rv$recent <- utils::head(unique(c(as.integer(code_id), rv$recent)), 3)
     rv$sel <- NULL
     bump()
     path <- gsub(" / ", " \u203a ", qda_codes()$path[qda_codes()$id == code_id], fixed = TRUE)
-    if (isTRUE(attr(res, "existing")) && nzchar(memo)) {
+    if (isTRUE(attr(result, "existing")) && nzchar(memo)) {
       # F-3 (audit 11 Dec 2026, app side of A-9): the existing coding stays as
       # it is, so the typed memo was not saved. It must not vanish with the
       # popover: open the existing coding in the clicked bar with the memo in
       # its comment field (after an existing comment), "Save" keeps it.
-      rv$cb_prefill <- list(id = res$id[1], memo = memo)
-      rv$clicked <- res$id[1]
+      rv$cb_prefill <- list(id = result$id[1], memo = memo)
+      rv$clicked <- result$id[1]
       shiny::showNotification(sprintf(.t("Diese Stelle hat den Code schon: %s. Das Memo ist noch nicht gespeichert: unten als Kommentar zum Coding speichern."), path),
                               type = "warning", duration = 10)
-    } else if (isTRUE(attr(res, "existing"))) {   # nothing stored, so nothing to undo
+    } else if (isTRUE(attr(result, "existing"))) {   # nothing stored, so nothing to undo
       shiny::showNotification(sprintf(.t("Diese Stelle hat den Code schon: %s"), path), type = "message")
     } else {
       notify_undo(sprintf(.t("Codiert: %s"), path))
     }
-    invisible(res)
+    invisible(result)
   }
 
   # helpers shared by the server parts (R/app_server_*.R)
@@ -145,13 +147,13 @@
     }
   })
   shiny::observeEvent(input$rescue_btn, {
-    res <- tryCatch(suppressMessages(qda_rescue()), error = function(e) e)
-    if (inherits(res, "error")) {
-      output$rescue_msg <- shiny::renderUI(shiny::p(class = "text-danger", conditionMessage(res)))
+    result <- tryCatch(suppressMessages(qda_rescue()), error = function(e) e)
+    if (inherits(result, "error")) {
+      output$rescue_msg <- shiny::renderUI(shiny::p(class = "text-danger", conditionMessage(result)))
     } else {
       gone_shown(FALSE)
       shiny::removeModal()
-      .jellyqda_env$rescue_note <- sprintf(.t("Projekt gerettet: %s"), res)
+      .jellyqda_env$rescue_note <- sprintf(.t("Projekt gerettet: %s"), result)
       session$reload()
     }
   })
@@ -189,30 +191,32 @@
 #' click on "Save" etc. works on an id that no longer exists, and an error
 #' inside an observer ends the whole Shiny session (stress test ST-11).
 #' Never fails itself.
+#' @param rv the reactive state of the session
+#' @return invisible NULL (changes `rv` in place)
 #' @noRd
 .drop_stale_refs <- function(rv) {
-  has <- function(table, id) {
+  exists_in <- function(table, id) {
     id <- suppressWarnings(as.integer(id))
     length(id) == 1 && !is.na(id) &&
       nrow(DBI::dbGetQuery(qda_con(), sprintf("SELECT 1 FROM %s WHERE id = ?", table), params = list(id))) > 0
   }
   tryCatch(shiny::isolate({
-    if (!is.null(rv$src) && !has("sources", rv$src)) {
+    if (!is.null(rv$src) && !exists_in("sources", rv$src)) {
       rv$src <- NULL; rv$sel <- NULL; rv$caret <- NULL; rv$clicked <- NULL
     }
-    if (!is.null(rv$clicked) && !has("codings", rv$clicked)) rv$clicked <- NULL
-    if (!is.null(rv$sel_code) && !has("codes", rv$sel_code)) rv$sel_code <- NULL
-    if (!is.null(rv$sel_memo) && !has("memos", rv$sel_memo)) rv$sel_memo <- NULL
-    if (!is.null(rv$case_sel) && !has("cases", rv$case_sel)) rv$case_sel <- NULL
-    sc <- rv$sum_cell
-    if (!is.null(sc) && !(has("codes", sc$code) && has("sources", sc$source))) rv$sum_cell <- NULL
-    nm <- rv$memo_new
-    if (!is.null(nm) && ((!is.null(nm$code) && !has("codes", nm$code)) ||
-                         (!is.null(nm$source) && !has("sources", nm$source)))) rv$memo_new <- NULL
-    ee <- rv$edit_entry
-    if (!is.null(ee)) {
-      parts <- strsplit(as.character(ee), "_", fixed = TRUE)[[1]]
-      if (length(parts) == 2 && !has(if (parts[1] == "cod") "codings" else "memos", parts[2])) rv$edit_entry <- NULL
+    if (!is.null(rv$clicked) && !exists_in("codings", rv$clicked)) rv$clicked <- NULL
+    if (!is.null(rv$sel_code) && !exists_in("codes", rv$sel_code)) rv$sel_code <- NULL
+    if (!is.null(rv$sel_memo) && !exists_in("memos", rv$sel_memo)) rv$sel_memo <- NULL
+    if (!is.null(rv$case_sel) && !exists_in("cases", rv$case_sel)) rv$case_sel <- NULL
+    summary_cell <- rv$sum_cell
+    if (!is.null(summary_cell) && !(exists_in("codes", summary_cell$code) && exists_in("sources", summary_cell$source))) rv$sum_cell <- NULL
+    new_memo <- rv$memo_new
+    if (!is.null(new_memo) && ((!is.null(new_memo$code) && !exists_in("codes", new_memo$code)) ||
+                         (!is.null(new_memo$source) && !exists_in("sources", new_memo$source)))) rv$memo_new <- NULL
+    edit_entry <- rv$edit_entry
+    if (!is.null(edit_entry)) {
+      parts <- strsplit(as.character(edit_entry), "_", fixed = TRUE)[[1]]
+      if (length(parts) == 2 && !exists_in(if (parts[1] == "cod") "codings" else "memos", parts[2])) rv$edit_entry <- NULL
     }
   }), error = function(e) NULL)
   invisible()
