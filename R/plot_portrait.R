@@ -39,60 +39,70 @@ qda_plot_portrait <- function(x = NULL, width = 760, interactive = TRUE, file = 
     return(.svg_out(.svg_doc(420, 40, sprintf('<text x="0" y="24" class="muted">%s</text>',
                                               .svg_esc(.t("Keine Dokumente."))), title), file, x))
   }
-  docs <- unique(x[, c("source_id", "source")])
-  labs <- .svg_short(docs$source, 30)
-  lw <- .svg_text_width(labs) + 12
-  strip_h <- 18; row_h <- 26
-  W <- lw + width + 10
-  out <- character()
-  for (d in seq_len(nrow(docs))) {
-    y <- 4 + (d - 1) * row_h
-    out <- c(out, sprintf('<text x="0" y="%.1f">%s<title>%s</title></text>', y + 13, .svg_esc(labs[d]), .svg_esc(docs$source[d])))
-    xd <- x[x$source_id == docs$source_id[d], , drop = FALSE]
-    if (!isTRUE(interactive)) xd <- .portrait_merge(xd)
+  documents <- unique(x[, c("source_id", "source")])
+  labels <- .svg_short(documents$source, 30)
+  label_width <- .svg_text_width(labels) + 12
+  strip_height <- 18; row_height <- 26
+  total_width <- label_width + width + 10
+  marks <- character()
+  for (doc in seq_len(nrow(documents))) {
+    y_top <- 4 + (doc - 1) * row_height
+    marks <- c(marks, sprintf('<text x="0" y="%.1f">%s<title>%s</title></text>', y_top + 13, .svg_esc(labels[doc]),
+                              .svg_esc(documents$source[doc])))
+    doc_rows <- x[x$source_id == documents$source_id[doc], , drop = FALSE]
+    if (!isTRUE(interactive)) doc_rows <- .portrait_merge(doc_rows)
     # vectorised: one <rect> per row (segment x code); k-th of m codes of a
     # segment = k-th horizontal band
-    key <- xd$segment
-    m <- stats::ave(seq_along(key), key, FUN = length)
-    k <- stats::ave(seq_along(key), key, FUN = seq_along)
-    lab <- ifelse(is.na(xd$code), NA_character_, gsub(" / ", " \u203a ", xd$code, fixed = TRUE))
-    seg_tip <- tapply(lab, key, function(v) if (all(is.na(v))) "" else paste(v[!is.na(v)], collapse = ", "))
-    tip <- seg_tip[as.character(key)]
-    tip <- ifelse(nzchar(tip), sprintf("Seg %d: %s", key, tip), sprintf(.t("Seg %d: nicht codiert"), key))
-    bx <- lw + xd$pos * width; bw <- pmax(1, xd$width * width - 1)   # 1px gap between blocks
-    bh <- strip_h / m
-    fill <- ifelse(is.na(xd$code), 'class="none"', sprintf('fill="%s"', .svg_esc(xd$color)))
-    out <- c(out, if (isTRUE(interactive))
-      sprintf('<rect %s x="%.2f" y="%.2f" width="%.2f" height="%.2f" data-jump="1" data-src="%d" data-pos="%d"><title>%s</title></rect>',
-              fill, bx, y + (k - 1) * bh, bw, bh, xd$source_id, xd$start, .svg_esc(tip))
-    else sprintf('<rect %s x="%.1f" y="%.1f" width="%.1f" height="%.1f"/>', fill, bx, y + (k - 1) * bh, bw, bh))
+    segment_ids <- doc_rows$segment
+    n_bands <- stats::ave(seq_along(segment_ids), segment_ids, FUN = length)
+    band <- stats::ave(seq_along(segment_ids), segment_ids, FUN = seq_along)
+    code_labels <- ifelse(is.na(doc_rows$code), NA_character_, gsub(" / ", " \u203a ", doc_rows$code, fixed = TRUE))
+    segment_tips <- tapply(code_labels, segment_ids, function(segment_labels)
+      if (all(is.na(segment_labels))) "" else paste(segment_labels[!is.na(segment_labels)], collapse = ", "))
+    tips <- segment_tips[as.character(segment_ids)]
+    tips <- ifelse(nzchar(tips), sprintf("Seg %d: %s", segment_ids, tips),
+                   sprintf(.t("Seg %d: nicht codiert"), segment_ids))
+    block_x <- label_width + doc_rows$pos * width
+    block_width <- pmax(1, doc_rows$width * width - 1)   # 1px gap between blocks
+    band_height <- strip_height / n_bands
+    fill_attr <- ifelse(is.na(doc_rows$code), 'class="none"', sprintf('fill="%s"', .svg_esc(doc_rows$color)))
+    marks <- c(marks, if (isTRUE(interactive))
+               sprintf('<rect %s x="%.2f" y="%.2f" width="%.2f" height="%.2f" data-jump="1" data-src="%d" data-pos="%d"><title>%s</title></rect>',
+                       fill_attr, block_x, y_top + (band - 1) * band_height, block_width, band_height, doc_rows$source_id,
+                       doc_rows$start, .svg_esc(tips))
+               else sprintf('<rect %s x="%.1f" y="%.1f" width="%.1f" height="%.1f"/>', fill_attr, block_x,
+                            y_top + (band - 1) * band_height, block_width, band_height))
   }
   # axis: start / end of the document + legend of the codes
-  ya <- 4 + nrow(docs) * row_h
-  out <- c(out, sprintf('<text class="muted" x="%.1f" y="%.1f">%s</text><text class="muted" x="%.1f" y="%.1f" text-anchor="end">%s</text>',
-                        lw, ya + 6, .svg_esc(.t("Anfang")), lw + width, ya + 6, .svg_esc(.t("Ende"))))
-  leg_codes <- unique(x$code[!is.na(x$code)])
-  leg_cols <- x$color[match(leg_codes, x$code)]
-  leg <- .svg_legend(c(gsub(" / ", " \u203a ", leg_codes, fixed = TRUE), .t("nicht codiert")),
-                     c(leg_cols, "#e4e8ed"), lw, ya + 18, width)
-  H <- ya + 22 + leg$height
-  desc <- sprintf(.t("%d Dokument(e); Breite eines Blocks = Anteil am Text; Farbe = Code."), nrow(docs))
-  .svg_out(.svg_doc(W, H, c(out, leg$svg), title, desc), file, x)
+  axis_y <- 4 + nrow(documents) * row_height
+  marks <- c(marks, sprintf('<text class="muted" x="%.1f" y="%.1f">%s</text><text class="muted" x="%.1f" y="%.1f" text-anchor="end">%s</text>',
+                            label_width, axis_y + 6, .svg_esc(.t("Anfang")), label_width + width, axis_y + 6,
+                            .svg_esc(.t("Ende"))))
+  legend_codes <- unique(x$code[!is.na(x$code)])
+  legend_colors <- x$color[match(legend_codes, x$code)]
+  legend <- .svg_legend(c(gsub(" / ", " \u203a ", legend_codes, fixed = TRUE), .t("nicht codiert")),
+                        c(legend_colors, "#e4e8ed"), label_width, axis_y + 18, width)
+  total_height <- axis_y + 22 + legend$height
+  desc <- sprintf(.t("%d Dokument(e); Breite eines Blocks = Anteil am Text; Farbe = Code."), nrow(documents))
+  .svg_out(.svg_doc(total_width, total_height, c(marks, legend$svg), title, desc), file, x)
 }
 
 #' Merge neighbouring segments of one document that contain the same codes
 #' into one block (for the non-interactive drawing: same picture, fewer
 #' elements). Rows: segment x code as from qda_portrait().
+#' @param doc_rows the rows of qda_portrait() for one document
+#' @return the rows of the first segment of each run, widened to cover the run
 #' @noRd
-.portrait_merge <- function(xd) {
-  segs <- unique(xd$segment)
-  sig <- vapply(segs, function(sg) paste(sort(xd$code[xd$segment == sg]), collapse = "|"), character(1))
-  run <- cumsum(c(TRUE, sig[-1] != sig[-length(sig)]))
-  first <- xd[match(segs, xd$segment), , drop = FALSE]
-  last_end <- tapply(first$pos + first$width, run, max)
-  keep_seg <- segs[!duplicated(run)]
-  out <- xd[xd$segment %in% keep_seg, , drop = FALSE]
-  r <- run[match(out$segment, segs)]
-  out$width <- as.numeric(last_end[as.character(r)]) - out$pos
-  out
+.portrait_merge <- function(doc_rows) {
+  segment_ids <- unique(doc_rows$segment)
+  signature <- vapply(segment_ids, function(segment_id)
+    paste(sort(doc_rows$code[doc_rows$segment == segment_id]), collapse = "|"), character(1))
+  run_id <- cumsum(c(TRUE, signature[-1] != signature[-length(signature)]))
+  first_rows <- doc_rows[match(segment_ids, doc_rows$segment), , drop = FALSE]
+  last_end <- tapply(first_rows$pos + first_rows$width, run_id, max)
+  kept_segments <- segment_ids[!duplicated(run_id)]
+  merged <- doc_rows[doc_rows$segment %in% kept_segments, , drop = FALSE]
+  runs <- run_id[match(merged$segment, segment_ids)]
+  merged$width <- as.numeric(last_end[as.character(runs)]) - merged$pos
+  merged
 }
