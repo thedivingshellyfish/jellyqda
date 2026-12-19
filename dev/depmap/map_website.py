@@ -245,12 +245,11 @@ def spec(root):
     for id, n in list(nodes.items()):
         if id.startswith("tpl:"):
             template_uses(id, text[n["path"]])
-    for f in files:
-        if f.startswith(W + "assets/scss/") and f.endswith(".scss"):
-            me = "scss:" + os.path.basename(f)[:-5].lstrip("_") + ("/part" if os.path.basename(f).startswith("_") else "")
-            for u in re.findall(r'@(?:use|import|forward)\s+"([^"]+)"', text[f]):
-                if scss_node(os.path.basename(u)):
-                    edge(me, scss_node(os.path.basename(u)), "u")
+    for f in [f for f in files if f.startswith(W + "assets/scss/") and f.endswith(".scss")]:
+        me = "scss:" + os.path.basename(f)[:-5].lstrip("_") + ("/part" if os.path.basename(f).startswith("_") else "")
+        used = re.findall(r'@(?:use|import|forward)\s+"([^"]+)"', text[f])
+        for target in filter(None, (scss_node(os.path.basename(u)) for u in used)):
+            edge(me, target, "u")
 
     # pages: layout, shortcodes, css/js, links
     for id, n in list(nodes.items()):
@@ -260,15 +259,13 @@ def spec(root):
         sc = collections.Counter()
         for lang, (f, rel, fm, body) in by.items():
             sc.update(re.findall(r"\{\{[<%]\s*([a-z][\w-]*)", body))
-            for c in fm_list(fm, "css"):
-                if scss_node(c):
-                    edge(id, scss_node(c), "u")
+            for target in filter(None, map(scss_node, fm_list(fm, "css"))):
+                edge(id, target, "u")
             for j in fm_list(fm, "js"):
                 edge(id, "js:" + j, "u")
-            for u in re.findall(r"\]\(([^)\s#]+)", body):
-                tgt = page_of_url.get(re.sub(r"^(\.\./)+|^/", "", u).strip("/"))
-                if tgt:
-                    edge(id, tgt, "l")
+            links = re.findall(r"\]\(([^)\s#]+)", body)
+            for tgt in filter(None, (page_of_url.get(re.sub(r"^(\.\./)+|^/", "", u).strip("/")) for u in links)):
+                edge(id, tgt, "l")
         for s, w in sc.items():
             edge(id, "tpl:_shortcodes/" + s + ".html", "u", w)
         f, rel, fm, body = by.get("en") or by.get("de")
@@ -295,10 +292,9 @@ def spec(root):
             continue
         edge(id, "tpl:wiki/single.html" if name != "Home" else "tpl:wiki/list.html", "u")
         for f in nodes[id]["_paths"]:
-            for u in re.findall(r"\]\(([^)\s#]+?)(?:\.md)?(?:#[^)]*)?\)", text[f]):
-                tgt = wiki_of.get(os.path.basename(u))
-                if tgt:
-                    edge(id, tgt, "l")
+            links = re.findall(r"\]\(([^)\s#]+?)(?:\.md)?(?:#[^)]*)?\)", text[f])
+            for tgt in filter(None, (wiki_of.get(os.path.basename(u)) for u in links)):
+                edge(id, tgt, "l")
     # menu (hugo.toml) and footer (data/footer.yaml) -> pages
     for src in ("hugo.toml", "data:footer"):
         if src not in nodes:

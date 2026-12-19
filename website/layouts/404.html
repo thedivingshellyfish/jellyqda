@@ -1,13 +1,15 @@
 {{- /* 404 page ("Lost at sea"). GitHub Pages shows /404.html at every wrong
      address, also deep ones like /jellyqda/wiki/x/y, so this page is self-
-     contained: styles (scss/lost.scss) and script (assets/lost.js) are inside
-     it, links are absolute (params.siteURL), the logo is a data URI. Five
-     jellyfish of the family swim around the mouse pointer (a click opens
-     their tool); the big one says things from data/lost.yaml. Without
-     JavaScript or with reduced motion they rest in a row. */ -}}
+     contained: styles (scss/lost.scss) and scripts (assets/theme-early.js,
+     assets/lost.js) are inside it, links are absolute (params.siteURL), the
+     logo is a data URI. Five jellyfish of the family swim around the mouse
+     pointer (a click opens their tool); the big one says things from
+     data/lost.yaml. Without JavaScript or with reduced motion they rest in
+     a row. */ -}}
 {{- $abs := site.Params.siteURL -}}
 {{- $css := resources.Get "scss/lost.scss" | css.Sass (dict "transpiler" "dartsass" "outputStyle" "compressed") -}}
 {{- $js := os.ReadFile "assets/lost.js" -}}
+{{- $theme := os.ReadFile "assets/theme-early.js" | strings.TrimSpace -}}
 {{- $logo := os.ReadFile "jellyqda-logo.svg" | base64Encode -}}
 {{- $family := slice
   (dict "id" "jq" "name" "jellyqda" "href" $abs "to" "#38bdf8" "big" true)
@@ -26,7 +28,7 @@
 <link rel="icon" href="data:image/svg+xml;base64,{{ $logo }}" type="image/svg+xml">
 <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f141c" media="(prefers-color-scheme: dark)">
-<script>(function () { try { var s = localStorage.getItem("jellyqda_landing_theme"); if (s) document.documentElement.setAttribute("data-theme", s); } catch (e) {} })();</script>
+<script>{{ $theme | safeJS }}</script>
 <style>{{ $css.Content | safeCSS }}</style>
 </head>
 <body class="lost">
