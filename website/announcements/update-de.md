@@ -10,7 +10,7 @@ website/announcements/update-en.md (englische Seite) ändern.
 Beispiel zum Kopieren unter diesen Kommentar (nur der Text zwischen den Linien):
 
 -----
-**Neue Version 0.11.1 (5. Dezember 2026).** Bitte jellyqda aktualisieren:
+**Neue Version 0.12.0 (DATUM).** Bitte jellyqda aktualisieren:
 R neu starten (RStudio: *Session → Restart R*) und dann
 
     install.packages("jellyqda",
@@ -19,7 +19,7 @@ R neu starten (RStudio: *Session → Restart R*) und dann
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**Neue Entwicklungsversion 0.11.0.9015 (19. Dezember 2026)** mit den Korrekturen
+**Neue Entwicklungsversion 0.11.0.9016 (19. Dezember 2026)** mit den Korrekturen
 aus Stresstest und Audit (u. a. klare Meldungen bei falschen Eingaben, keine leeren
 Rückgängig-Schritte mehr, beim Zusammenführen von Codes gehen in älteren Projekten
 keine Memos verloren, ein Memo zu einer schon codierten Stelle geht nicht mehr verloren); 0.11.0 liegt bei CRAN zur Prüfung. Bitte jellyqda aktualisieren:

@@ -225,7 +225,7 @@
   list(undo = stack_table(undo), redo = stack_table(redo))
 }
 
-# German, human-readable labels for the undo/redo tooltips -----------------------
+# German, human-readable labels for the undo/redo tooltips: one per action in .UNDOABLE (test F-10) ---
 
 .ACTION_DE <- c(
   coding_add = "Coding hinzugef\u00fcgt", coding_delete = "Coding gel\u00f6scht",
@@ -236,7 +236,11 @@
   source_var_set = "Variable gesetzt", source_var_del = "Variable gel\u00f6scht",
   summary_set = "Zusammenfassung ge\u00e4ndert", segments_set = "Segmente neu eingeteilt",
   segment_split = "Segment geteilt", segment_merge = "Segmente zusammengef\u00fchrt",
-  segment_adjust = "Segmentgrenze verschoben")
+  segment_adjust = "Segmentgrenze verschoben",
+  case_add = "Fall angelegt", case_update = "Fall bearbeitet", case_delete = "Fall gel\u00f6scht",
+  case_assign = "Dem Fall zugeordnet", case_unassign = "Aus dem Fall genommen",
+  case_var_set = "Fallvariable gesetzt", case_var_del = "Fallvariable gel\u00f6scht",
+  cases_build = "F\u00e4lle angelegt")
 
 #' Short description of an event, e.g. "Coding hinzugefuegt: 'Thema A' in
 #' interview_01.txt (Zeichen 120-340)". New events carry details$desc.

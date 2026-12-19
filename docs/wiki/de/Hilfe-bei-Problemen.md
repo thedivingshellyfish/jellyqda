@@ -81,7 +81,7 @@ lässt sich eine offene Datei meist gar nicht löschen oder ersetzen. *Neu in
 Ein Fehler in Version 0.11.0: Diese Panels starten eingeklappt und bleiben
 beim Öffnen leer. Panel öffnen, dann die Seite neu laden (im Browser „Neu
 laden“, in RStudio der Aktualisieren-Knopf des Viewers): Das Panel bleibt
-offen und wird gefüllt. Behoben in der Entwicklungsversion und in 0.11.1;
+offen und wird gefüllt. Behoben in der Entwicklungsversion und in 0.12.0;
 welche du hast, zeigt `packageVersion("jellyqda")`.
 
 ### Das Layout ist durcheinander
