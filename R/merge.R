@@ -23,43 +23,57 @@
 # can show what would happen. A real merge first writes a backup -- merging
 # is not undone with Ctrl+Z but by restoring that backup (qda_backup()).
 
-#' Read one table of the other project ("" columns that do not exist there
-#' come back as NA, so older project files can be merged too).
+#' Read one table of the other project. Columns that do not exist there
+#' come back as NA, so older project files can be merged too.
+#' @param other_con connection to the other project
+#' @param table table name
+#' @param columns wanted column names
+#' @return data.frame with exactly `columns` (empty if the table is missing)
 #' @noRd
-.merge_read <- function(oc, table, cols) {
-  if (!table %in% DBI::dbListTables(oc)) {
-    return(as.data.frame(stats::setNames(replicate(length(cols), logical(), simplify = FALSE), cols)))
+.merge_read <- function(other_con, table, columns) {
+  if (!table %in% DBI::dbListTables(other_con)) {
+    return(as.data.frame(stats::setNames(replicate(length(columns), logical(), simplify = FALSE), columns)))
   }
-  have <- DBI::dbGetQuery(oc, sprintf("PRAGMA table_info(%s)", table))$name
-  df <- DBI::dbGetQuery(oc, sprintf("SELECT %s FROM %s ORDER BY id", paste0('"', intersect(cols, have), '"', collapse = ", "), table))
-  for (c in setdiff(cols, have)) df[[c]] <- rep(NA, nrow(df))
-  for (c in names(df)) df[[c]] <- .mark_utf8(df[[c]])
-  df[, cols, drop = FALSE]
+  existing_columns <- DBI::dbGetQuery(other_con, sprintf("PRAGMA table_info(%s)", table))$name
+  rows <- DBI::dbGetQuery(other_con, sprintf("SELECT %s FROM %s ORDER BY id",
+                                             paste0('"', intersect(columns, existing_columns), '"', collapse = ", "),
+                                             table))
+  for (column in setdiff(columns, existing_columns)) rows[[column]] <- rep(NA, nrow(rows))
+  for (column in names(rows)) rows[[column]] <- .mark_utf8(rows[[column]])
+  rows[, columns, drop = FALSE]
 }
 
-#' A value, or `default` when it is NULL or NA.
+#' A value, or `default` when it is NULL, empty or NA.
+#' @param value a single value or NULL
+#' @param default what to return instead
+#' @return `value` or `default`
 #' @noRd
-.or <- function(x, default) if (is.null(x) || length(x) == 0 || is.na(x)) default else x
+.or <- function(value, default) if (is.null(value) || length(value) == 0 || is.na(value)) default else value
 
-#' Variables from a meta_json string (named character).
+#' Variables from a meta_json string.
+#' @param json meta_json text (NULL or invalid JSON give no variables)
+#' @return named character vector
 #' @noRd
 .merge_vars <- function(json) {
-  v <- tryCatch(jsonlite::fromJSON(json %||% "{}")$variables, error = function(e) NULL)
-  if (is.null(v)) character() else { v <- unlist(v); stats::setNames(as.character(v), names(v)) }
+  vars <- tryCatch(jsonlite::fromJSON(json %||% "{}")$variables, error = function(e) NULL)
+  if (is.null(vars)) character() else { vars <- unlist(vars); stats::setNames(as.character(vars), names(vars)) }
 }
 
-#' Add the variables `theirs` to the meta_json `ours`: returns list(json, added, conflicts).
+#' Add the variables `theirs` to the meta_json `our_json`; existing values are kept.
+#' @param our_json meta_json text of the open project's row
+#' @param theirs named character vector of the other project's variables
+#' @return list(json = new meta_json, added = number added, conflicts = number of different values)
 #' @noRd
-.merge_fill_vars <- function(ours_json, theirs) {
-  m <- tryCatch(jsonlite::fromJSON(ours_json %||% "{}"), error = function(e) list())
-  if (is.null(m$variables)) m$variables <- list()
+.merge_fill_vars <- function(our_json, theirs) {
+  meta <- tryCatch(jsonlite::fromJSON(our_json %||% "{}"), error = function(e) list())
+  if (is.null(meta$variables)) meta$variables <- list()
   added <- 0L; conflicts <- 0L
-  for (k in names(theirs)) {
-    cur <- m$variables[[k]]
-    if (is.null(cur)) { m$variables[[k]] <- theirs[[k]]; added <- added + 1L }
-    else if (!identical(as.character(cur), theirs[[k]])) conflicts <- conflicts + 1L
+  for (var_name in names(theirs)) {
+    current <- meta$variables[[var_name]]
+    if (is.null(current)) { meta$variables[[var_name]] <- theirs[[var_name]]; added <- added + 1L }
+    else if (!identical(as.character(current), theirs[[var_name]])) conflicts <- conflicts + 1L
   }
-  list(json = .to_json(m), added = added, conflicts = conflicts)
+  list(json = .to_json(meta), added = added, conflicts = conflicts)
 }
 
 #' Merge another project file into the open project
@@ -107,178 +121,205 @@
 qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRUE) {
   con <- qda_con()
   other <- normalizePath(other, mustWork = TRUE)
-  if (identical(other, normalizePath(project_path(), mustWork = FALSE))) stop("That is the open project itself.", call. = FALSE)
-  oc <- DBI::dbConnect(RSQLite::SQLite(), other, flags = RSQLite::SQLITE_RO)
-  on.exit(DBI::dbDisconnect(oc), add = TRUE)
-  if (!all(c("sources", "codes", "codings") %in% DBI::dbListTables(oc))) stop("This is not a jellyqda project file.", call. = FALSE)
-  O <- list(
-    sources = .merge_read(oc, "sources", c("id", "name", "format", "frozen_text", "meta_json")),
-    codes = .merge_read(oc, "codes", c("id", "label", "parent_id", "color", "description", "anchor", "coding_rule")),
-    codings = .merge_read(oc, "codings", c("id", "source_id", "code_id", "start", "end", "memo", "paraphrase", "generalization")),
-    memos = .merge_read(oc, "memos", c("id", "kind", "title", "text_", "source_id", "code_id", "start", "end", "created_at", "updated_at")),
-    summaries = .merge_read(oc, "summaries", c("id", "code_id", "source_id", "text_", "updated_at")),
-    segments = .merge_read(oc, "segments", c("id", "source_id", "start", "end")),
-    cases = .merge_read(oc, "cases", c("id", "name", "description", "meta_json")),
-    members = .merge_read(oc, "case_members", c("id", "case_id", "source_id", "start", "end")))
-  n <- list()
+  if (identical(other, normalizePath(project_path(), mustWork = FALSE)))
+    stop("That is the open project itself.", call. = FALSE)
+  other_con <- DBI::dbConnect(RSQLite::SQLite(), other, flags = RSQLite::SQLITE_RO)
+  on.exit(DBI::dbDisconnect(other_con), add = TRUE)
+  if (!all(c("sources", "codes", "codings") %in% DBI::dbListTables(other_con)))
+    stop("This is not a jellyqda project file.", call. = FALSE)
+  their <- list(
+    sources = .merge_read(other_con, "sources", c("id", "name", "format", "frozen_text", "meta_json")),
+    codes = .merge_read(other_con, "codes",
+                        c("id", "label", "parent_id", "color", "description", "anchor", "coding_rule")),
+    codings = .merge_read(other_con, "codings",
+                          c("id", "source_id", "code_id", "start", "end", "memo", "paraphrase", "generalization")),
+    memos = .merge_read(other_con, "memos",
+                        c("id", "kind", "title", "text_", "source_id", "code_id", "start", "end", "created_at",
+                          "updated_at")),
+    summaries = .merge_read(other_con, "summaries", c("id", "code_id", "source_id", "text_", "updated_at")),
+    segments = .merge_read(other_con, "segments", c("id", "source_id", "start", "end")),
+    cases = .merge_read(other_con, "cases", c("id", "name", "description", "meta_json")),
+    members = .merge_read(other_con, "case_members", c("id", "case_id", "source_id", "start", "end")))
+  counts <- list()
   count <- function(what, added = 0L, already = 0L, conflicts = 0L) {
-    old <- n[[what]] %||% c(0L, 0L, 0L)
-    n[[what]] <<- old + c(added, already, conflicts)
+    so_far <- counts[[what]] %||% c(0L, 0L, 0L)
+    counts[[what]] <<- so_far + c(added, already, conflicts)
   }
   if (!dry_run && isTRUE(backup)) qda_backup(quiet = TRUE)
   DBI::dbBegin(con)
-  ok <- FALSE
-  on.exit(if (!ok) try(DBI::dbRollback(con), silent = TRUE), add = TRUE)
+  finished <- FALSE
+  on.exit(if (!finished) try(DBI::dbRollback(con), silent = TRUE), add = TRUE)
 
   # --- documents: by text ------------------------------------------------------------
-  hash <- function(x) vapply(x, digest::digest, character(1), algo = "md5", serialize = FALSE, USE.NAMES = FALSE)
-  ours <- DBI::dbGetQuery(con, "SELECT id, name, meta_json FROM sources ORDER BY id")
-  ours_hash <- hash(.frozen_texts(ours$id))
-  smap <- stats::setNames(rep(NA_integer_, nrow(O$sources)), O$sources$id)
-  for (i in seq_len(nrow(O$sources))) {
-    s <- O$sources[i, ]
-    k <- match(hash(s$frozen_text), ours_hash)
-    if (!is.na(k)) {
-      smap[[as.character(s$id)]] <- ours$id[k]
-      fv <- .merge_fill_vars(DBI::dbGetQuery(con, "SELECT meta_json FROM sources WHERE id = ?", params = list(ours$id[k]))$meta_json,
-                             .merge_vars(s$meta_json))
-      if (fv$added > 0) DBI::dbExecute(con, "UPDATE sources SET meta_json = ? WHERE id = ?", params = list(fv$json, ours$id[k]))
-      count("documents", already = 1L); count("variables", added = fv$added, conflicts = fv$conflicts)
+  text_hash <- function(x) vapply(x, digest::digest, character(1), algo = "md5", serialize = FALSE, USE.NAMES = FALSE)
+  our_sources <- DBI::dbGetQuery(con, "SELECT id, name, meta_json FROM sources ORDER BY id")
+  our_hashes <- text_hash(.frozen_texts(our_sources$id))
+  source_map <- stats::setNames(rep(NA_integer_, nrow(their$sources)), their$sources$id)
+  for (row in seq_len(nrow(their$sources))) {
+    their_source <- their$sources[row, ]
+    match_row <- match(text_hash(their_source$frozen_text), our_hashes)
+    if (!is.na(match_row)) {
+      source_map[[as.character(their_source$id)]] <- our_sources$id[match_row]
+      filled <- .merge_fill_vars(DBI::dbGetQuery(con, "SELECT meta_json FROM sources WHERE id = ?",
+                                                 params = list(our_sources$id[match_row]))$meta_json,
+                                 .merge_vars(their_source$meta_json))
+      if (filled$added > 0) DBI::dbExecute(con, "UPDATE sources SET meta_json = ? WHERE id = ?",
+                                           params = list(filled$json, our_sources$id[match_row]))
+      count("documents", already = 1L); count("variables", added = filled$added, conflicts = filled$conflicts)
     } else if (isTRUE(add_documents)) {
-      taken <- DBI::dbGetQuery(con, "SELECT name FROM sources")$name
-      m <- tryCatch(jsonlite::fromJSON(s$meta_json %||% "{}"), error = function(e) list())
-      m$merged_from <- basename(other); m$original <- NULL     # the original file is not copied along
+      taken_names <- DBI::dbGetQuery(con, "SELECT name FROM sources")$name
+      meta <- tryCatch(jsonlite::fromJSON(their_source$meta_json %||% "{}"), error = function(e) list())
+      meta$merged_from <- basename(other); meta$original <- NULL     # the original file is not copied along
       DBI::dbExecute(con, "INSERT INTO sources (name, format, frozen_text, meta_json) VALUES (?, ?, ?, ?)",
-                     params = list(.unique_name(s$name, .mark_utf8(taken)), s$format, s$frozen_text, .to_json(m)))
-      sid <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
-      smap[[as.character(s$id)]] <- sid
-      sg <- O$segments[O$segments$source_id == s$id, , drop = FALSE]
-      for (j in seq_len(nrow(sg))) DBI::dbExecute(con, "INSERT INTO segments (source_id, start, end) VALUES (?, ?, ?)",
-                                                  params = list(sid, sg$start[j], sg$end[j]))
+                     params = list(.unique_name(their_source$name, .mark_utf8(taken_names)), their_source$format,
+                                   their_source$frozen_text, .to_json(meta)))
+      new_source_id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
+      source_map[[as.character(their_source$id)]] <- new_source_id
+      segments <- their$segments[their$segments$source_id == their_source$id, , drop = FALSE]
+      for (segment_row in seq_len(nrow(segments)))
+        DBI::dbExecute(con, "INSERT INTO segments (source_id, start, end) VALUES (?, ?, ?)",
+                       params = list(new_source_id, segments$start[segment_row], segments$end[segment_row]))
       count("documents", added = 1L)
     }
   }
-  skipped_docs <- sum(is.na(smap))
+  skipped_documents <- sum(is.na(source_map))
 
   # --- codes: by path, parents first ----------------------------------------------------
-  tr <- .code_tree(transform(O$codes, color = ifelse(is.na(O$codes$color), "#E69F00", O$codes$color)))
-  opath <- stats::setNames(.code_paths(O$codes), O$codes$id)
-  cmap <- stats::setNames(rep(NA_integer_, nrow(O$codes)), O$codes$id)
-  for (cid in tr$id) {
-    r <- O$codes[O$codes$id == cid, ]
-    here <- DBI::dbGetQuery(con, "SELECT id, label, parent_id, description, anchor, coding_rule FROM codes")
-    hp <- stats::setNames(.code_paths(here), here$id)
-    k <- match(opath[[as.character(cid)]], hp)
-    if (!is.na(k)) {
-      cmap[[as.character(cid)]] <- here$id[k]
-      fill <- c(description = r$description, anchor = r$anchor, coding_rule = r$coding_rule)
-      cur <- c(description = here$description[k], anchor = here$anchor[k], coding_rule = here$coding_rule[k])
-      todo <- names(fill)[!is.na(fill) & nzchar(fill) & (is.na(cur) | !nzchar(cur))]
-      for (f in todo) DBI::dbExecute(con, sprintf("UPDATE codes SET %s = ? WHERE id = ?", f), params = list(fill[[f]], here$id[k]))
+  code_tree <- .code_tree(transform(their$codes,
+                                    color = ifelse(is.na(their$codes$color), "#E69F00", their$codes$color)))
+  their_paths <- stats::setNames(.code_paths(their$codes), their$codes$id)
+  code_map <- stats::setNames(rep(NA_integer_, nrow(their$codes)), their$codes$id)
+  for (their_code_id in code_tree$id) {
+    their_row <- their$codes[their$codes$id == their_code_id, ]
+    our_codes <- DBI::dbGetQuery(con, "SELECT id, label, parent_id, description, anchor, coding_rule FROM codes")
+    our_paths <- stats::setNames(.code_paths(our_codes), our_codes$id)
+    match_row <- match(their_paths[[as.character(their_code_id)]], our_paths)
+    if (!is.na(match_row)) {
+      code_map[[as.character(their_code_id)]] <- our_codes$id[match_row]
+      their_fields <- c(description = their_row$description, anchor = their_row$anchor,
+                        coding_rule = their_row$coding_rule)
+      current <- c(description = our_codes$description[match_row], anchor = our_codes$anchor[match_row],
+                   coding_rule = our_codes$coding_rule[match_row])
+      to_fill <- names(their_fields)[!is.na(their_fields) & nzchar(their_fields) & (is.na(current) | !nzchar(current))]
+      for (field in to_fill) DBI::dbExecute(con, sprintf("UPDATE codes SET %s = ? WHERE id = ?", field),
+                                            params = list(their_fields[[field]], our_codes$id[match_row]))
       count("codes", already = 1L)
     } else {
-      par <- if (is.na(r$parent_id)) NA_integer_ else cmap[[as.character(r$parent_id)]]
+      parent_id <- if (is.na(their_row$parent_id)) NA_integer_ else code_map[[as.character(their_row$parent_id)]]
       DBI::dbExecute(con, "INSERT INTO codes (label, parent_id, color, description, anchor, coding_rule) VALUES (?, ?, ?, ?, ?, ?)",
-                     params = list(r$label, par, .or(r$color, "#E69F00"), .or(r$description, ""), .or(r$anchor, ""), .or(r$coding_rule, "")))
-      cmap[[as.character(cid)]] <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
+                     params = list(their_row$label, parent_id, .or(their_row$color, "#E69F00"),
+                                   .or(their_row$description, ""), .or(their_row$anchor, ""),
+                                   .or(their_row$coding_rule, "")))
+      code_map[[as.character(their_code_id)]] <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
       count("codes", added = 1L)
     }
   }
 
   # --- codings ---------------------------------------------------------------------------
-  have <- DBI::dbGetQuery(con, "SELECT source_id, code_id, start, end FROM codings")
-  key <- paste(have$source_id, have$code_id, have$start, have$end)
-  for (i in seq_len(nrow(O$codings))) {
-    r <- O$codings[i, ]
-    s <- smap[[as.character(r$source_id)]]; c <- cmap[[as.character(r$code_id)]]
-    if (is.na(s) || is.na(c)) next       # document not added (add_documents = FALSE)
-    k <- paste(s, c, r$start, r$end)
-    if (k %in% key) { count("codings", already = 1L); next }
+  our_codings <- DBI::dbGetQuery(con, "SELECT source_id, code_id, start, end FROM codings")
+  coding_keys <- paste(our_codings$source_id, our_codings$code_id, our_codings$start, our_codings$end)
+  for (row in seq_len(nrow(their$codings))) {
+    their_row <- their$codings[row, ]
+    source_id <- source_map[[as.character(their_row$source_id)]]; code_id <- code_map[[as.character(their_row$code_id)]]
+    if (is.na(source_id) || is.na(code_id)) next       # document not added (add_documents = FALSE)
+    row_key <- paste(source_id, code_id, their_row$start, their_row$end)
+    if (row_key %in% coding_keys) { count("codings", already = 1L); next }
     DBI::dbExecute(con, "INSERT INTO codings (source_id, code_id, start, end, memo, paraphrase, generalization) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                   params = list(s, c, r$start, r$end, .or(r$memo, ""), .or(r$paraphrase, ""), .or(r$generalization, "")))
-    key <- c(key, k); count("codings", added = 1L)
+                   params = list(source_id, code_id, their_row$start, their_row$end, .or(their_row$memo, ""),
+                                 .or(their_row$paraphrase, ""), .or(their_row$generalization, "")))
+    coding_keys <- c(coding_keys, row_key); count("codings", added = 1L)
   }
 
   # --- memos -----------------------------------------------------------------------------
-  hm <- DBI::dbGetQuery(con, "SELECT kind, title, text_, source_id, code_id, start, end FROM memos")
-  mkey <- function(kind, title, text, s, c, a, b) paste(kind, title, text, s, c, a, b, sep = "\r")
-  keys <- mkey(hm$kind, .mark_utf8(hm$title), .mark_utf8(hm$text_), hm$source_id, hm$code_id, hm$start, hm$end)
-  for (i in seq_len(nrow(O$memos))) {
-    r <- O$memos[i, ]
-    kind <- .or(r$kind, "project")
-    s <- if (is.na(r$source_id)) NA_integer_ else smap[[as.character(r$source_id)]]
-    c <- if (is.na(r$code_id)) NA_integer_ else cmap[[as.character(r$code_id)]]
-    if ((!is.na(r$source_id) && is.na(s)) || (!is.na(r$code_id) && is.na(c))) next
-    k <- mkey(kind, .or(r$title, ""), r$text_, s, c, r$start, r$end)
-    if (k %in% keys) { count("memos", already = 1L); next }
+  our_memos <- DBI::dbGetQuery(con, "SELECT kind, title, text_, source_id, code_id, start, end FROM memos")
+  memo_key <- function(kind, title, text, source_id, code_id, start, end)
+    paste(kind, title, text, source_id, code_id, start, end, sep = "\r")
+  memo_keys <- memo_key(our_memos$kind, .mark_utf8(our_memos$title), .mark_utf8(our_memos$text_),
+                        our_memos$source_id, our_memos$code_id, our_memos$start, our_memos$end)
+  for (row in seq_len(nrow(their$memos))) {
+    their_row <- their$memos[row, ]
+    kind <- .or(their_row$kind, "project")
+    source_id <- if (is.na(their_row$source_id)) NA_integer_ else source_map[[as.character(their_row$source_id)]]
+    code_id <- if (is.na(their_row$code_id)) NA_integer_ else code_map[[as.character(their_row$code_id)]]
+    if ((!is.na(their_row$source_id) && is.na(source_id)) || (!is.na(their_row$code_id) && is.na(code_id))) next
+    row_key <- memo_key(kind, .or(their_row$title, ""), their_row$text_, source_id, code_id, their_row$start,
+                        their_row$end)
+    if (row_key %in% memo_keys) { count("memos", already = 1L); next }
     DBI::dbExecute(con, "INSERT INTO memos (kind, title, text_, source_id, code_id, start, end, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                   params = list(kind, .or(r$title, ""), r$text_, s, c, r$start, r$end,
-                                 .or(r$created_at, .now()), r$updated_at))
-    keys <- c(keys, k); count("memos", added = 1L)
+                   params = list(kind, .or(their_row$title, ""), their_row$text_, source_id, code_id,
+                                 their_row$start, their_row$end, .or(their_row$created_at, .now()), their_row$updated_at))
+    memo_keys <- c(memo_keys, row_key); count("memos", added = 1L)
   }
 
   # --- summary grid ----------------------------------------------------------------------
-  for (i in seq_len(nrow(O$summaries))) {
-    r <- O$summaries[i, ]
-    s <- smap[[as.character(r$source_id)]]; c <- cmap[[as.character(r$code_id)]]
-    if (is.na(s) || is.na(c) || !nzchar(.or(r$text_, ""))) next
-    cur <- DBI::dbGetQuery(con, "SELECT id, text_ FROM summaries WHERE code_id = ? AND source_id = ?", params = list(c, s))
-    if (nrow(cur) && nzchar(cur$text_)) {
-      if (identical(.mark_utf8(cur$text_), r$text_)) count("summaries", already = 1L) else count("summaries", conflicts = 1L)
+  for (row in seq_len(nrow(their$summaries))) {
+    their_row <- their$summaries[row, ]
+    source_id <- source_map[[as.character(their_row$source_id)]]; code_id <- code_map[[as.character(their_row$code_id)]]
+    if (is.na(source_id) || is.na(code_id) || !nzchar(.or(their_row$text_, ""))) next
+    existing_summary <- DBI::dbGetQuery(con, "SELECT id, text_ FROM summaries WHERE code_id = ? AND source_id = ?",
+                                        params = list(code_id, source_id))
+    if (nrow(existing_summary) && nzchar(existing_summary$text_)) {
+      if (identical(.mark_utf8(existing_summary$text_), their_row$text_)) count("summaries", already = 1L)
+      else count("summaries", conflicts = 1L)
       next
     }
     DBI::dbExecute(con, "INSERT INTO summaries (code_id, source_id, text_, updated_at) VALUES (?, ?, ?, ?)
                          ON CONFLICT(code_id, source_id) DO UPDATE SET text_ = excluded.text_, updated_at = excluded.updated_at",
-                   params = list(c, s, r$text_, .now()))
+                   params = list(code_id, source_id, their_row$text_, .now()))
     count("summaries", added = 1L)
   }
 
   # --- cases -----------------------------------------------------------------------------
-  for (i in seq_len(nrow(O$cases))) {
-    r <- O$cases[i, ]
-    cur <- DBI::dbGetQuery(con, "SELECT id, meta_json FROM cases WHERE name = ?", params = list(r$name))
-    if (nrow(cur)) {
-      id <- cur$id; count("cases", already = 1L)
-      fv <- .merge_fill_vars(cur$meta_json, .merge_vars(r$meta_json))
-      if (fv$added > 0) DBI::dbExecute(con, "UPDATE cases SET meta_json = ? WHERE id = ?", params = list(fv$json, id))
-      count("variables", added = fv$added, conflicts = fv$conflicts)
+  for (row in seq_len(nrow(their$cases))) {
+    their_row <- their$cases[row, ]
+    existing_case <- DBI::dbGetQuery(con, "SELECT id, meta_json FROM cases WHERE name = ?",
+                                     params = list(their_row$name))
+    if (nrow(existing_case)) {
+      case_id <- existing_case$id; count("cases", already = 1L)
+      filled <- .merge_fill_vars(existing_case$meta_json, .merge_vars(their_row$meta_json))
+      if (filled$added > 0) DBI::dbExecute(con, "UPDATE cases SET meta_json = ? WHERE id = ?",
+                                           params = list(filled$json, case_id))
+      count("variables", added = filled$added, conflicts = filled$conflicts)
     } else {
       DBI::dbExecute(con, "INSERT INTO cases (name, description, meta_json) VALUES (?, ?, ?)",
-                     params = list(r$name, .or(r$description, ""), .or(r$meta_json, "{}")))
-      id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
+                     params = list(their_row$name, .or(their_row$description, ""), .or(their_row$meta_json, "{}")))
+      case_id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
       count("cases", added = 1L)
     }
-    hv <- DBI::dbGetQuery(con, "SELECT source_id, start, end FROM case_members WHERE case_id = ?", params = list(id))
-    hk <- paste(hv$source_id, hv$start, hv$end)
-    om <- O$members[O$members$case_id == r$id, , drop = FALSE]
-    for (j in seq_len(nrow(om))) {
-      s <- smap[[as.character(om$source_id[j])]]
-      if (is.na(s)) next
-      k <- paste(s, om$start[j], om$end[j])
-      if (k %in% hk) next
+    our_members <- DBI::dbGetQuery(con, "SELECT source_id, start, end FROM case_members WHERE case_id = ?",
+                                   params = list(case_id))
+    member_keys <- paste(our_members$source_id, our_members$start, our_members$end)
+    their_members <- their$members[their$members$case_id == their_row$id, , drop = FALSE]
+    for (member_row in seq_len(nrow(their_members))) {
+      source_id <- source_map[[as.character(their_members$source_id[member_row])]]
+      if (is.na(source_id)) next
+      row_key <- paste(source_id, their_members$start[member_row], their_members$end[member_row])
+      if (row_key %in% member_keys) next
       DBI::dbExecute(con, "INSERT INTO case_members (case_id, source_id, start, end) VALUES (?, ?, ?, ?)",
-                     params = list(id, s, om$start[j], om$end[j]))
-      hk <- c(hk, k)
+                     params = list(case_id, source_id, their_members$start[member_row], their_members$end[member_row]))
+      member_keys <- c(member_keys, row_key)
     }
   }
 
   kinds <- c("documents", "codes", "codings", "memos", "variables", "summaries", "cases")
-  out <- tibble::tibble(what = kinds,
-                        added = vapply(kinds, function(k) (n[[k]] %||% c(0L, 0L, 0L))[1], numeric(1), USE.NAMES = FALSE),
-                        already = vapply(kinds, function(k) (n[[k]] %||% c(0L, 0L, 0L))[2], numeric(1), USE.NAMES = FALSE),
-                        conflicts = vapply(kinds, function(k) (n[[k]] %||% c(0L, 0L, 0L))[3], numeric(1), USE.NAMES = FALSE))
-  out$added <- as.integer(out$added); out$already <- as.integer(out$already); out$conflicts <- as.integer(out$conflicts)
-  attr(out, "file") <- basename(other); attr(out, "dry_run") <- isTRUE(dry_run)
-  attr(out, "skipped_documents") <- as.integer(skipped_docs)
+  result <- tibble::tibble(
+    what = kinds,
+    added = vapply(kinds, function(kind) (counts[[kind]] %||% c(0L, 0L, 0L))[1], numeric(1), USE.NAMES = FALSE),
+    already = vapply(kinds, function(kind) (counts[[kind]] %||% c(0L, 0L, 0L))[2], numeric(1), USE.NAMES = FALSE),
+    conflicts = vapply(kinds, function(kind) (counts[[kind]] %||% c(0L, 0L, 0L))[3], numeric(1), USE.NAMES = FALSE))
+  result$added <- as.integer(result$added); result$already <- as.integer(result$already)
+  result$conflicts <- as.integer(result$conflicts)
+  attr(result, "file") <- basename(other); attr(result, "dry_run") <- isTRUE(dry_run)
+  attr(result, "skipped_documents") <- as.integer(skipped_documents)
   if (isTRUE(dry_run)) {
     DBI::dbRollback(con)
   } else {
     DBI::dbCommit(con)
-    log_event("merge", list(file = basename(other), added = as.list(stats::setNames(out$added, out$what)),
-                            conflicts = sum(out$conflicts)),
+    log_event("merge", list(file = basename(other), added = as.list(stats::setNames(result$added, result$what)),
+                            conflicts = sum(result$conflicts)),
               desc = sprintf(.t("Projekt zusammengef\u00fchrt: %s (%d Codings, %d Memos neu)"), basename(other),
-                             out$added[out$what == "codings"], out$added[out$what == "memos"]))
+                             result$added[result$what == "codings"], result$added[result$what == "memos"]))
   }
-  ok <- TRUE
-  out
+  finished <- TRUE
+  result
 }
