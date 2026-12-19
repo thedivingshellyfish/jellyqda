@@ -14,14 +14,18 @@
 
 #' Code ids a query term stands for: the code (path or unique label) and, if
 #' `subcodes`, all codes below it.
+#' @param term code path or unique label
+#' @param code_tree code table from .code_categories() (id, path, label, ...)
+#' @param subcodes TRUE to include all codes below the matched code
+#' @return integer vector of code ids; stops if the term matches no or several codes
 #' @noRd
-.query_ids <- function(term, tr, subcodes) {
+.query_ids <- function(term, code_tree, subcodes) {
   term <- as.character(term)
-  id <- tr$id[tr$path == term]
-  if (length(id) == 0) id <- tr$id[tr$label == term]
-  if (length(id) == 0) stop(sprintf("No code found for '%s'.", term), call. = FALSE)
-  if (length(id) > 1) stop(sprintf("'%s' matches several codes; use the path.", term), call. = FALSE)
-  if (isTRUE(subcodes)) .code_descendants(tr, id) else id
+  code_id <- code_tree$id[code_tree$path == term]
+  if (length(code_id) == 0) code_id <- code_tree$id[code_tree$label == term]
+  if (length(code_id) == 0) stop(sprintf("No code found for '%s'.", term), call. = FALSE)
+  if (length(code_id) > 1) stop(sprintf("'%s' matches several codes; use the path.", term), call. = FALSE)
+  if (isTRUE(subcodes)) .code_descendants(code_tree, code_id) else code_id
 }
 
 #' Find passages by a combination of codes (AND / OR / NOT)
@@ -70,54 +74,58 @@ qda_query <- function(all = NULL, any = NULL, none = NULL, vars = NULL,
   all <- unique(as.character(all)); any <- unique(as.character(any)); none <- unique(as.character(none))
   if (length(all) == 0 && length(any) == 0) stop("Give at least one code in `all` or `any`.", call. = FALSE)
   con <- qda_con()
-  src <- DBI::dbGetQuery(con, "SELECT id, name FROM sources ORDER BY id")
-  src$name <- .mark_utf8(src$name)
+  sources <- DBI::dbGetQuery(con, "SELECT id, name FROM sources ORDER BY id")
+  sources$name <- .mark_utf8(sources$name)
   if (!is.null(source)) {
-    ids <- vapply(source, function(s) .resolve_source(s)$id, numeric(1))
-    src <- src[src$id %in% ids, , drop = FALSE]
+    source_ids <- vapply(source, function(source_arg) .resolve_source(source_arg)$id, numeric(1))
+    sources <- sources[sources$id %in% source_ids, , drop = FALSE]
   }
   # variable filter: every given variable must have one of the given values
   if (length(vars)) {
-    av <- .all_source_vars()
-    keep <- vapply(as.character(src$id), function(k) {
-      v <- av[[k]]
-      all(vapply(names(vars), function(key) !is.na(v[key]) && v[[key]] %in% as.character(vars[[key]]), logical(1)))
+    source_vars <- .all_source_vars()
+    keep <- vapply(as.character(sources$id), function(source_key) {
+      doc_vars <- source_vars[[source_key]]
+      all(vapply(names(vars), function(key) !is.na(doc_vars[key]) && doc_vars[[key]] %in% as.character(vars[[key]]),
+                 logical(1)))
     }, logical(1))
-    src <- src[keep, , drop = FALSE]
+    sources <- sources[keep, , drop = FALSE]
   }
-  src$frozen_text <- .frozen_texts(src$id)
-  tr <- .code_categories()
+  sources$frozen_text <- .frozen_texts(sources$id)
+  code_tree <- .code_categories()
   terms <- c(all, any, none)
-  members <- lapply(terms, .query_ids, tr = tr, subcodes = subcodes)
-  units <- .units_for(src, unit)
-  cd <- DBI::dbGetQuery(con, "SELECT source_id, code_id, start, end FROM codings")
-  cd <- cd[cd$source_id %in% src$id, , drop = FALSE]
+  term_codes <- lapply(terms, .query_ids, code_tree = code_tree, subcodes = subcodes)
+  units <- .units_for(sources, unit)
+  codings <- DBI::dbGetQuery(con, "SELECT source_id, code_id, start, end FROM codings")
+  codings <- codings[codings$source_id %in% sources$id, , drop = FALSE]
   # one column per query term: the term's codings (code + subcodes)
-  rows <- lapply(seq_along(terms), function(k) {
-    x <- cd[cd$code_id %in% members[[k]], c("source_id", "start", "end"), drop = FALSE]
-    if (nrow(x)) data.frame(sid = x$source_id, start = x$start, end = x$end, cat = terms[k]) else NULL
+  marks_per_term <- lapply(seq_along(terms), function(term_index) {
+    term_codings <- codings[codings$code_id %in% term_codes[[term_index]], c("source_id", "start", "end"), drop = FALSE]
+    if (nrow(term_codings)) data.frame(sid = term_codings$source_id, start = term_codings$start,
+                                       end = term_codings$end, cat = terms[term_index]) else NULL
   })
-  marks <- do.call(rbind, rows)
+  marks <- do.call(rbind, marks_per_term)
   if (is.null(marks)) marks <- data.frame(sid = integer(), start = integer(), end = integer(), cat = character())
-  M <- .mark_units(units, marks, terms, max(1L, as.integer(min_overlap)))
-  col <- function(set) match(set, terms)
-  hit <- rep(TRUE, nrow(units))
-  if (length(all)) hit <- hit & rowSums(M[, col(all), drop = FALSE]) == length(all)
-  if (length(any)) hit <- hit & rowSums(M[, col(any), drop = FALSE]) > 0
-  if (length(none)) hit <- hit & rowSums(M[, col(none), drop = FALSE]) == 0
+  unit_marks <- .mark_units(units, marks, terms, max(1L, as.integer(min_overlap)))
+  term_columns <- function(set) match(set, terms)
+  is_hit <- rep(TRUE, nrow(units))
+  if (length(all)) is_hit <- is_hit & rowSums(unit_marks[, term_columns(all), drop = FALSE]) == length(all)
+  if (length(any)) is_hit <- is_hit & rowSums(unit_marks[, term_columns(any), drop = FALSE]) > 0
+  if (length(none)) is_hit <- is_hit & rowSums(unit_marks[, term_columns(none), drop = FALSE]) == 0
   if (length(case)) {
-    cids <- vapply(case, function(x) as.integer(.resolve_case(x)$id), integer(1))
-    hit <- hit & .in_cases(units$source_id, units$start, units$end, cids)
+    case_ids <- vapply(case, function(case_arg) as.integer(.resolve_case(case_arg)$id), integer(1))
+    is_hit <- is_hit & .in_cases(units$source_id, units$start, units$end, case_ids)
   }
-  idx <- which(hit)
-  present <- vapply(idx, function(i) paste(terms[M[i, ] & terms %in% c(all, any)], collapse = ", "), character(1))
-  u <- units[idx, , drop = FALSE]
-  out <- tibble::tibble(source_id = as.integer(u$source_id), source = u$source, segment = as.integer(u$segment),
-                        start = as.integer(u$start), end = as.integer(u$end), codes = present,
-                        text = .passages(u$source_id, u$start, u$end))
-  attr(out, "info") <- list(all = all, any = any, none = none, vars = vars, unit = unit, case = case,
-                            subcodes = subcodes, units = nrow(units), documents = nrow(src))
-  out
+  hit_rows <- which(is_hit)
+  present <- vapply(hit_rows, function(row) paste(terms[unit_marks[row, ] & terms %in% c(all, any)], collapse = ", "),
+                    character(1))
+  hit_units <- units[hit_rows, , drop = FALSE]
+  result <- tibble::tibble(source_id = as.integer(hit_units$source_id), source = hit_units$source,
+                           segment = as.integer(hit_units$segment),
+                           start = as.integer(hit_units$start), end = as.integer(hit_units$end), codes = present,
+                           text = .passages(hit_units$source_id, hit_units$start, hit_units$end))
+  attr(result, "info") <- list(all = all, any = any, none = none, vars = vars, unit = unit, case = case,
+                               subcodes = subcodes, units = nrow(units), documents = nrow(sources))
+  result
 }
 
 #' Code the hits of a query with a code
@@ -147,48 +155,53 @@ qda_query <- function(all = NULL, any = NULL, none = NULL, vars = NULL,
 qda_query_to_code <- function(hits, code, parent = NULL) {
   con <- qda_con()
   code <- as.character(code)
-  tr <- .code_categories()
-  cid <- tr$id[tr$path == code]
-  if (length(cid) == 0) cid <- tr$id[tr$label == code]
-  if (length(cid) > 1) stop(sprintf("'%s' matches several codes; use the path.", code), call. = FALSE)
+  code_tree <- .code_categories()
+  code_id <- code_tree$id[code_tree$path == code]
+  if (length(code_id) == 0) code_id <- code_tree$id[code_tree$label == code]
+  if (length(code_id) > 1) stop(sprintf("'%s' matches several codes; use the path.", code), call. = FALSE)
   # no hits: return before a new code would be created (an empty code is clutter)
   if (nrow(hits) == 0) return(invisible(tibble::tibble(id = integer(), source_id = integer(),
                                                        code_id = integer(), start = integer(), end = integer())))
   new_code <- integer()
-  if (length(cid) == 0) {
+  if (length(code_id) == 0) {
     label <- code
     if (is.null(parent) && grepl(" / ", code, fixed = TRUE)) {
       # a path "Parent / New": create New below the existing parent instead of a
       # top-level code with " / " in its label (qda_code_add() refuses that)
       parts <- strsplit(code, " / ", fixed = TRUE)[[1]]
       parent_path <- paste(parts[-length(parts)], collapse = " / ")
-      parent <- tr$id[tr$path == parent_path]
+      parent <- code_tree$id[code_tree$path == parent_path]
       if (length(parent) != 1) stop(sprintf("Parent code '%s' not found.", parent_path), call. = FALSE)
       label <- parts[length(parts)]
     }
     # no event of its own: the new code is part of the coding step below, so
     # one Ctrl+Z removes code and codings together (stress test ST-19)
-    cid <- .code_insert(label, parent = parent)$id
-    new_code <- cid
+    code_id <- .code_insert(label, parent = parent)$id
+    new_code <- code_id
   }
-  have <- DBI::dbGetQuery(con, "SELECT source_id, start, end FROM codings WHERE code_id = ?", params = list(cid))
-  new <- hits[!paste(hits$source_id, hits$start, hits$end) %in% paste(have$source_id, have$start, have$end), , drop = FALSE]
-  ids <- integer(nrow(new))
-  if (nrow(new)) {
+  existing <- DBI::dbGetQuery(con, "SELECT source_id, start, end FROM codings WHERE code_id = ?",
+                              params = list(code_id))
+  new_hits <- hits[!paste(hits$source_id, hits$start, hits$end) %in%
+                     paste(existing$source_id, existing$start, existing$end), , drop = FALSE]
+  coding_ids <- integer(nrow(new_hits))
+  if (nrow(new_hits)) {
     DBI::dbWithTransaction(con, {
-      for (i in seq_len(nrow(new))) {
+      for (row in seq_len(nrow(new_hits))) {
         DBI::dbExecute(con, "INSERT INTO codings (source_id, code_id, start, end, memo) VALUES (?, ?, ?, ?, '')",
-                       params = list(new$source_id[i], as.integer(cid), new$start[i], new$end[i]))
-        ids[i] <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
+                       params = list(new_hits$source_id[row], as.integer(code_id), new_hits$start[row],
+                                     new_hits$end[row]))
+        coding_ids[row] <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
       }
     })
-    label <- DBI::dbGetQuery(con, "SELECT label FROM codes WHERE id = ?", params = list(cid))$label
-    log_event("coding_add", list(code_id = cid, query = TRUE, n = length(ids), new_code = length(new_code) > 0),
+    label <- DBI::dbGetQuery(con, "SELECT label FROM codes WHERE id = ?", params = list(code_id))$label
+    log_event("coding_add", list(code_id = code_id, query = TRUE, n = length(coding_ids),
+                                 new_code = length(new_code) > 0),
               changes = c(if (length(new_code)) list(.change_record("codes", .snapshot_rows("codes", integer()),
                                                                     .snapshot_rows("codes", new_code))),
-                          list(.change_record("codings", .snapshot_rows("codings", integer()), .snapshot_rows("codings", ids)))),
-              desc = sprintf(.t("Abfrage-Treffer codiert: %d Stellen mit '%s'"), length(ids), .mark_utf8(label)))
+                          list(.change_record("codings", .snapshot_rows("codings", integer()),
+                                              .snapshot_rows("codings", coding_ids)))),
+              desc = sprintf(.t("Abfrage-Treffer codiert: %d Stellen mit '%s'"), length(coding_ids), .mark_utf8(label)))
   }
-  invisible(tibble::tibble(id = ids, source_id = as.integer(new$source_id), code_id = as.integer(cid),
-                           start = as.integer(new$start), end = as.integer(new$end)))
+  invisible(tibble::tibble(id = coding_ids, source_id = as.integer(new_hits$source_id), code_id = as.integer(code_id),
+                           start = as.integer(new_hits$start), end = as.integer(new_hits$end)))
 }
