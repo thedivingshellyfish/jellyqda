@@ -28,85 +28,101 @@
                               shiny::actionButton("survey_go", .t("Importieren"), class = "btn-primary"))))
   })
 
-  # read the file (again, when another Excel sheet is chosen)
+  # read the file (again, when another Excel sheet is chosen); in: path, upload
+  # name, sheet number; out: list(path, name, df, roles, sheets, sheet), or
+  # list(error, ...) when the file cannot be read
   read_file <- function(path, name, sheet = 1) {
     tryCatch({
       sheets <- if (tolower(tools::file_ext(name)) %in% c("xlsx", "xls") && requireNamespace("readxl", quietly = TRUE))
         readxl::excel_sheets(path) else character()
-      df <- .read_survey(path, sheet = sheet, name = name)
-      list(path = path, name = name, df = df, roles = .survey_roles(df), sheets = sheets, sheet = sheet)
+      survey_table <- .read_survey(path, sheet = sheet, name = name)
+      list(path = path, name = name, df = survey_table, roles = .survey_roles(survey_table),
+           sheets = sheets, sheet = sheet)
     }, error = function(e) list(error = conditionMessage(e), path = path, name = name, sheet = sheet,
                                 sheets = rv$survey$sheets %||% character()))
   }
   shiny::observeEvent(input$survey_file, {
-    f <- input$survey_file
-    rv$survey <- read_file(f$datapath[1], f$name[1])
+    upload <- input$survey_file
+    rv$survey <- read_file(upload$datapath[1], upload$name[1])
   })
   shiny::observeEvent(input$survey_sheet, {
-    s <- rv$survey
-    if (is.null(s) || identical(input$survey_sheet, s$sheets[s$sheet] %||% s$sheet)) return()
-    rv$survey <- read_file(s$path, s$name, match(input$survey_sheet, s$sheets))
+    survey <- rv$survey
+    if (is.null(survey) || identical(input$survey_sheet, survey$sheets[survey$sheet] %||% survey$sheet)) return()
+    rv$survey <- read_file(survey$path, survey$name, match(input$survey_sheet, survey$sheets))
   }, ignoreInit = TRUE)
 
   output$survey_setup <- shiny::renderUI({
-    s <- rv$survey
-    if (is.null(s)) return(NULL)
-    sheet_ui <- if (length(s$sheets) > 1)
-      shiny::selectInput("survey_sheet", .t("Tabellenblatt"), s$sheets, selected = s$sheets[s$sheet], selectize = FALSE)
-    if (!is.null(s$error)) return(shiny::tagList(sheet_ui, shiny::div(class = "jq-hint ic-error", s$error)))
-    r <- s$roles; cols <- r$column
-    lab <- function(cl) { x <- gsub("\\s+", " ", cl); ifelse(nchar(x) > 70, paste0(substr(x, 1, 69), "\u2026"), x) }
-    choices <- stats::setNames(cols, lab(cols))
+    survey <- rv$survey
+    if (is.null(survey)) return(NULL)
+    sheet_ui <- if (length(survey$sheets) > 1)
+      shiny::selectInput("survey_sheet", .t("Tabellenblatt"), survey$sheets, selected = survey$sheets[survey$sheet], selectize = FALSE)
+    if (!is.null(survey$error)) return(shiny::tagList(sheet_ui, shiny::div(class = "jq-hint ic-error", survey$error)))
+    roles <- survey$roles; columns <- roles$column
+    # in: column names; out: one-line labels of at most 70 characters
+    short_label <- function(column) {
+      label <- gsub("\\s+", " ", column)
+      ifelse(nchar(label) > 70, paste0(substr(label, 1, 69), "\u2026"), label)
+    }
+    choices <- stats::setNames(columns, short_label(columns))
     shiny::tagList(
       sheet_ui,
-      shiny::p(shiny::strong(sprintf(.t("%d Personen, %d Spalten."), nrow(s$df), length(cols))), " ",
+      shiny::p(shiny::strong(sprintf(.t("%d Personen, %d Spalten."), nrow(survey$df), length(columns))), " ",
                .t("Die Rollen der Spalten sind vorgeschlagen \u2013 bitte pr\u00fcfen.")),
       shiny::selectInput("survey_id", .t("ID der Person"), selectize = FALSE,
                          c(stats::setNames("", .t("(Zeilennummer)")), choices),
-                         selected = cols[r$role == "id"][1] %||% ""),
+                         selected = columns[roles$role == "id"][1] %||% ""),
       shiny::selectizeInput("survey_text", .t("Offene Fragen (werden Text)"), choices, multiple = TRUE,
-                            selected = cols[r$role == "text"], width = "100%"),
+                            selected = columns[roles$role == "text"], width = "100%"),
       shiny::selectizeInput("survey_vars", .t("Variablen (z. B. Alter, Studiengang)"), choices, multiple = TRUE,
-                            selected = cols[r$role == "variable"], width = "100%"),
+                            selected = columns[roles$role == "variable"], width = "100%"),
       shiny::checkboxInput("survey_code", .t("Antworten nach Frage vorcodieren (ein Code je Frage)"), TRUE),
-      shiny::textInput("survey_prefix", .t("Dokumentnamen beginnen mit"), sub("\\.[A-Za-z0-9]+$", "", s$name)),
+      shiny::textInput("survey_prefix", .t("Dokumentnamen beginnen mit"), sub("\\.[A-Za-z0-9]+$", "", survey$name)),
       shiny::uiOutput("survey_preview"))
   })
 
   output$survey_preview <- shiny::renderUI({
-    s <- rv$survey
-    if (is.null(s) || !is.null(s$error)) return(NULL)
+    survey <- rv$survey
+    if (is.null(survey) || !is.null(survey$error)) return(NULL)
     text <- input$survey_text
     if (!length(text)) return(shiny::div(class = "jq-hint", .t("Mindestens eine offene Frage w\u00e4hlen.")))
-    df <- s$df
-    for (i in seq_len(nrow(df))) {                       # first respondent with an answer
-      ans <- .survey_answers(df, text, i)               # "no answer" values (-9, k. A.) left out
-      if (any(nzchar(ans))) break
+    survey_table <- survey$df
+    for (row in seq_len(nrow(survey_table))) {             # first respondent with an answer
+      answers <- .survey_answers(survey_table, text, row)  # "no answer" values (-9, k. A.) left out
+      if (any(nzchar(answers))) break
     }
-    d <- .survey_doc(text[nzchar(ans)], ans[nzchar(ans)])
-    idv <- if (nzchar(input$survey_id %||% "")) df[[input$survey_id]][i] else sprintf("%03d", i)
+    doc <- .survey_doc(text[nzchar(answers)], answers[nzchar(answers)])
+    person_id <- if (nzchar(input$survey_id %||% "")) survey_table[[input$survey_id]][row] else sprintf("%03d", row)
     vars <- input$survey_vars
-    vtxt <- if (length(vars)) paste(sprintf("%s = %s", vars, .survey_blank(vapply(vars, function(cl) df[[cl]][i], character(1)), .survey_missing_default)), collapse = " \u00b7 ") else ""
+    vars_text <- if (length(vars))
+      paste(sprintf("%s = %s", vars,
+                    .survey_blank(vapply(vars, function(column) survey_table[[column]][row], character(1)),
+                                  .survey_missing_default)),
+            collapse = " \u00b7 ")
+    else ""
     shiny::div(class = "svprev",
-      shiny::p(class = "jq-sub", sprintf(.t("Vorschau: Dokument \u201e%s\u201c"), paste0(input$survey_prefix %||% "", "_", idv))),
-      shiny::tags$pre(substr(d$body, 1, 1200)),
-      if (nzchar(vtxt)) shiny::p(class = "jq-sub", shiny::strong(.t("Variablen: ")), vtxt))
+      shiny::p(class = "jq-sub", sprintf(.t("Vorschau: Dokument \u201e%s\u201c"), paste0(input$survey_prefix %||% "", "_", person_id))),
+      shiny::tags$pre(substr(doc$body, 1, 1200)),
+      if (nzchar(vars_text)) shiny::p(class = "jq-sub", shiny::strong(.t("Variablen: ")), vars_text))
   })
 
   shiny::observeEvent(input$survey_go, {
-    s <- rv$survey
-    if (is.null(s) || !is.null(s$error)) { shiny::showNotification(.t("Bitte zuerst eine Datei w\u00e4hlen."), type = "warning"); return() }
-    res <- tryCatch(
+    survey <- rv$survey
+    if (is.null(survey) || !is.null(survey$error)) { shiny::showNotification(.t("Bitte zuerst eine Datei w\u00e4hlen."), type = "warning"); return() }
+    result <- tryCatch(
       shiny::withProgress(message = .t("Fragebogen wird importiert"), value = 0.3,
-        qda_import_survey(s$path, sheet = s$sheet %||% 1, text = input$survey_text, vars = input$survey_vars %||% character(),
+        qda_import_survey(survey$path, sheet = survey$sheet %||% 1, text = input$survey_text,
+                          vars = input$survey_vars %||% character(),
                           id = if (nzchar(input$survey_id %||% "")) input$survey_id else NA,
                           code_questions = isTRUE(input$survey_code),
-                          prefix = { p <- trimws(input$survey_prefix %||% ""); if (nzchar(p)) p else NULL },
-                          name = s$name, pseudonyms = rv$pseudo)),   # R/app_server_pseudonyms.R
+                          prefix = {
+                            prefix_text <- trimws(input$survey_prefix %||% "")
+                            if (nzchar(prefix_text)) prefix_text else NULL
+                          },
+                          name = survey$name, pseudonyms = rv$pseudo)),   # R/app_server_pseudonyms.R
       error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
-    if (is.null(res)) return()
+    if (is.null(result)) return()
     shiny::removeModal(); rv$survey <- NULL; bump()
     shiny::showNotification(sprintf(.t("%d Dokument(e) aus dem Fragebogen importiert, %d \u00fcbersprungen (ohne Antwort oder schon vorhanden)."),
-                                    nrow(res), attr(res, "skipped") %||% 0L), type = "message")
+                                    nrow(result), attr(result, "skipped") %||% 0L), type = "message")
   })
 }
