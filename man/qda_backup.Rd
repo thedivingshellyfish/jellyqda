@@ -8,7 +8,7 @@ qda_backup(path = NULL, keep = 10, quiet = FALSE, auto = FALSE)
 }
 \arguments{
 \item{path}{Backup directory. Defaults to \verb{jellyqda-backups/} next to the
-parent of the project folder.}
+project folder (in the folder that contains it).}
 
 \item{keep}{How many snapshots to keep (rotation).}
 

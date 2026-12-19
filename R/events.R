@@ -20,7 +20,7 @@
 #' qda_close()
 qda_events <- function() {
   con <- qda_con()
-  df <- DBI::dbGetQuery(con, "SELECT id, action, details, created_at FROM events ORDER BY id")
-  tibble::tibble(id = df$id, action = df$action, details = df$details,
-                 created_at = df$created_at)
+  rows <- DBI::dbGetQuery(con, "SELECT id, action, details, created_at FROM events ORDER BY id")
+  tibble::tibble(id = rows$id, action = rows$action, details = rows$details,
+                 created_at = rows$created_at)
 }

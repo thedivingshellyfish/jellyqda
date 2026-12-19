@@ -1,4 +1,5 @@
-# jellyqda :: open.R -- project lifecycle: qda_open()/qda_close()/qda_project()
+# jellyqda :: open.R -- project lifecycle: qda_open()/qda_close()/qda_project(),
+# qda_rescue() (save the open project into a new file)
 # One '.jellyqda' SQLite file per project; .jellyqda_env in utils.R holds
 # the active connection; schema is created/migrated in schema.R.
 
@@ -35,10 +36,10 @@ qda_open <- function(path, auto_snapshot = 25) {
     stop(sprintf("'%s' is a folder, not a jellyqda project file.", path), call. = FALSE)
   }
   if (!is_new && file.size(path) > 0) {
-    # every SQLite file starts with this header; check it before RSQLite
+    # every SQLite file starts with this 16-byte header; check it before RSQLite
     # warns "Couldn't set synchronous mode" (ST-8)
-    head <- readBin(path, "raw", 16L)
-    if (!identical(head, c(charToRaw("SQLite format 3"), as.raw(0)))) {
+    file_header <- readBin(path, "raw", 16L)
+    if (!identical(file_header, c(charToRaw("SQLite format 3"), as.raw(0)))) {
       stop(sprintf("'%s' is not a jellyqda project file (not an SQLite database).", basename(path)), call. = FALSE)
     }
   }
@@ -89,17 +90,18 @@ qda_open <- function(path, auto_snapshot = 25) {
 #' qda_close()
 qda_rescue <- function(path = NULL) {
   if (!qda_is_open()) stop("No jellyqda project is open.", call. = FALSE)
-  old <- .jellyqda_env$path
-  # "<name> (gerettet).jellyqda", not yet taken in `dir`
-  default_in <- function(dir) {
-    stem <- sub("\\.jellyqda$", "", basename(old), ignore.case = TRUE)
+  old_path <- .jellyqda_env$path
+  # default_path_in(): "<name> (gerettet).jellyqda" in folder `dir`, with a
+  # number added if that name is taken there
+  default_path_in <- function(dir) {
+    name_stem <- sub("\\.jellyqda$", "", basename(old_path), ignore.case = TRUE)
     # rescuing a rescued project: "x (gerettet) (2)", not "x (gerettet) (gerettet)"
-    stem <- sub(sprintf(" \\(%s\\)( \\([0-9]+\\))?$", .t("gerettet")), "", stem)
-    file.path(dir, .unique_name(sprintf("%s (%s).jellyqda", stem, .t("gerettet")),
+    name_stem <- sub(sprintf(" \\(%s\\)( \\([0-9]+\\))?$", .t("gerettet")), "", name_stem)
+    file.path(dir, .unique_name(sprintf("%s (%s).jellyqda", name_stem, .t("gerettet")),
                                 list.files(dir)))
   }
   if (is.null(path)) {
-    path <- default_in(if (dir.exists(dirname(old))) dirname(old) else path.expand("~"))
+    path <- default_path_in(if (dir.exists(dirname(old_path))) dirname(old_path) else path.expand("~"))
   } else {
     # stress test ST-21: NA, "", 123 or several paths used to create odd
     # files ("NA.jellyqda") or fail with R's own messages
@@ -109,7 +111,7 @@ qda_rescue <- function(path = NULL) {
     }
     path <- normalizePath(path.expand(path), mustWork = FALSE)
     if (dir.exists(path)) {
-      path <- default_in(path)          # a folder: the default name inside it
+      path <- default_path_in(path)          # a folder: the default name inside it
     } else if (!grepl("\\.jellyqda$", path, ignore.case = TRUE)) {
       path <- paste0(path, ".jellyqda")
     }
@@ -118,16 +120,16 @@ qda_rescue <- function(path = NULL) {
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
   # the open connection still sees every page, even if the file is gone
   DBI::dbExecute(.jellyqda_env$con, "VACUUM INTO ?", params = list(path))
-  auto <- .jellyqda_env$auto_snapshot
+  auto_snapshot <- .jellyqda_env$auto_snapshot
   # leave the old file alone: no close event into a file that may be gone
   try(DBI::dbDisconnect(.jellyqda_env$con), silent = TRUE)
   .jellyqda_env$con <- NULL
   .jellyqda_env$path <- NULL
-  qda_open(path, auto_snapshot = auto)
+  qda_open(path, auto_snapshot = auto_snapshot)
   # the path as qda_open() stored it (normalised once the file exists: on
   # macOS /var/... becomes /private/var/...)
   path <- project_path()
-  log_event("project_rescue", list(from = old, to = path))
+  log_event("project_rescue", list(from = old_path, to = path))
   message(sprintf("Project saved to %s; it is the open project now.", path))
   invisible(path)
 }
@@ -145,7 +147,7 @@ qda_close <- function() {
   if (!qda_is_open()) return(invisible(NULL))
   tryCatch(
     log_event("project_close", list(file = basename(.jellyqda_env$path))),
-    error = function(e) NULL
+    error = function(error) NULL
   )
   DBI::dbDisconnect(.jellyqda_env$con)
   .jellyqda_env$con <- NULL
@@ -171,16 +173,17 @@ qda_project <- function() {
     stop("No jellyqda project is open. Call qda_open(path) first.", call. = FALSE)
   }
   con <- qda_con()
-  p <- project_path()
-  q <- function(sql) DBI::dbGetQuery(con, sql)[[1]]
+  path <- project_path()
+  # count_of(): the single number a COUNT query returns
+  count_of <- function(sql) DBI::dbGetQuery(con, sql)[[1]]
   tibble::tibble(
-    project = p,
-    size_bytes = file.info(p)$size,
-    sources = q("SELECT COUNT(*) FROM sources"),
-    codes = q("SELECT COUNT(*) FROM codes"),
-    codings = q("SELECT COUNT(*) FROM codings"),
-    memos = q("SELECT COUNT(*) FROM memos"),
-    events = q("SELECT COUNT(*) FROM events"),
+    project = path,
+    size_bytes = file.info(path)$size,
+    sources = count_of("SELECT COUNT(*) FROM sources"),
+    codes = count_of("SELECT COUNT(*) FROM codes"),
+    codings = count_of("SELECT COUNT(*) FROM codings"),
+    memos = count_of("SELECT COUNT(*) FROM memos"),
+    events = count_of("SELECT COUNT(*) FROM events"),
     backup_dir = default_backup_dir()
   )
 }
