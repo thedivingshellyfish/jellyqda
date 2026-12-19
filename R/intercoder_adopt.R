@@ -36,43 +36,45 @@ qda_intercoder_adopt <- function(other, source, start, end, code, level = c("cod
                                  min_overlap = 1L) {
   level <- match.arg(level)
   con <- qda_con()
-  src <- .resolve_source(source)
-  x <- .ic_build(other, "document", level, src$id, min_overlap)
-  if (nrow(x$matched) == 0) {
-    stop(sprintf("Document '%s' is not part of the other project (text differs).", src$name), call. = FALSE)
+  source_row <- .resolve_source(source)
+  comparison <- .ic_build(other, "document", level, source_row$id, min_overlap)
+  if (nrow(comparison$matched) == 0) {
+    stop(sprintf("Document '%s' is not part of the other project (text differs).", source_row$name), call. = FALSE)
   }
   start <- as.integer(start); end <- as.integer(end)
-  cb <- x$cb
-  hit <- cb[cb$sid == src$id & cb$cat == as.character(code) &
-              (pmin(end, cb$end) - pmax(start, cb$start) + 1L) >= x$min_overlap, , drop = FALSE]
-  if (nrow(hit) == 0) stop("The other coder has no coding of this code here.", call. = FALSE)
-  b_path <- x$B$codes$path[match(hit$code_id, x$B$codes$id)]
-  a_id <- x$A$codes$id[match(b_path, x$A$codes$path)]
-  if (anyNA(a_id)) {
+  codings_b <- comparison$cb
+  their_codings <- codings_b[codings_b$sid == source_row$id & codings_b$cat == as.character(code) &
+              (pmin(end, codings_b$end) - pmax(start, codings_b$start) + 1L) >= comparison$min_overlap, , drop = FALSE]
+  if (nrow(their_codings) == 0) stop("The other coder has no coding of this code here.", call. = FALSE)
+  code_paths <- comparison$B$codes$path[match(their_codings$code_id, comparison$B$codes$id)]
+  our_code_ids <- comparison$A$codes$id[match(code_paths, comparison$A$codes$path)]
+  if (anyNA(our_code_ids)) {
     stop(sprintf("Code '%s' does not exist in this project; create it first.",
-                 b_path[is.na(a_id)][1]), call. = FALSE)
+                 code_paths[is.na(our_code_ids)][1]), call. = FALSE)
   }
-  have <- x$A$codings[x$A$codings$source_id == src$id, , drop = FALSE]
-  dup <- paste(a_id, hit$start, hit$end) %in% paste(have$code_id, have$start, have$end)
-  hit <- hit[!dup, , drop = FALSE]; a_id <- a_id[!dup]
-  if (nrow(hit) == 0) return(invisible(tibble::tibble(id = integer(), source_id = integer(),
-                                                      code_id = integer(), start = integer(),
-                                                      end = integer())))
-  ids <- integer(nrow(hit))
+  our_codings <- comparison$A$codings[comparison$A$codings$source_id == source_row$id, , drop = FALSE]
+  is_duplicate <- paste(our_code_ids, their_codings$start, their_codings$end) %in% paste(our_codings$code_id,
+                                                                                         our_codings$start,
+                                                                                         our_codings$end)
+  their_codings <- their_codings[!is_duplicate, , drop = FALSE]; our_code_ids <- our_code_ids[!is_duplicate]
+  if (nrow(their_codings) == 0) return(invisible(tibble::tibble(id = integer(), source_id = integer(),
+                                                                code_id = integer(), start = integer(),
+                                                                end = integer())))
+  coding_ids <- integer(nrow(their_codings))
   DBI::dbWithTransaction(con, {
-    for (i in seq_len(nrow(hit))) {
+    for (row in seq_len(nrow(their_codings))) {
       DBI::dbExecute(con, "INSERT INTO codings (source_id, code_id, start, end, memo) VALUES (?, ?, ?, ?, ?)",
-                     params = list(src$id, as.integer(a_id[i]), as.integer(hit$start[i]),
-                                   as.integer(hit$end[i]), ""))
-      ids[i] <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
+                     params = list(source_row$id, as.integer(our_code_ids[row]), as.integer(their_codings$start[row]),
+                                   as.integer(their_codings$end[row]), ""))
+      coding_ids[row] <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
     }
   })
-  log_event("coding_add", list(intercoder_adopt = basename(x$path_b), source_id = src$id,
-                               code = as.character(code), n = length(ids)),
+  log_event("coding_add", list(intercoder_adopt = basename(comparison$path_b), source_id = source_row$id,
+                               code = as.character(code), n = length(coding_ids)),
             changes = list(.change_record("codings", .snapshot_rows("codings", integer()),
-                                          .snapshot_rows("codings", ids))),
+                                          .snapshot_rows("codings", coding_ids))),
             desc = sprintf(.t("Von %s \u00fcbernommen: %d Coding(s) '%s' in %s"),
-                           x$coders[2], length(ids), as.character(code), src$name))
-  invisible(tibble::tibble(id = ids, source_id = src$id, code_id = as.integer(a_id),
-                           start = as.integer(hit$start), end = as.integer(hit$end)))
+                           comparison$coders[2], length(coding_ids), as.character(code), source_row$name))
+  invisible(tibble::tibble(id = coding_ids, source_id = source_row$id, code_id = as.integer(our_code_ids),
+                           start = as.integer(their_codings$start), end = as.integer(their_codings$end)))
 }

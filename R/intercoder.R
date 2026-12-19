@@ -85,34 +85,38 @@
 qda_intercoder <- function(other, unit = c("segment", "document"), level = c("code", "top"),
                            source = NULL, min_overlap = 1L, coders = NULL, log = TRUE) {
   unit <- match.arg(unit); level <- match.arg(level)
-  x <- .ic_build(other, unit, level, source, min_overlap, coders)
-  MA <- x$MA; MB <- x$MB
-  a <- colSums(MA & MB); b <- colSums(MA & !MB); c <- colSums(!MA & MB); d <- colSums(!MA & !MB)
-  st <- .ic_stats(a, b, c, d)
-  sx <- .ic_exact(a, b, c, d)                              # shown values, exact
-  per <- tibble::tibble(scope = rep("code", length(x$cats)), code = x$cats,
-                        units = as.integer(a + b + c + d), both = as.integer(a),
-                        only_a = as.integer(b), only_b = as.integer(c), neither = as.integer(d),
-                        agreement = st$agreement, kappa = st$kappa, kappa_bp = st$kappa_bp,
-                        alpha = st$alpha, rating = .ic_rating(sx$kappa),
-                        in_a = x$in_a, in_b = x$in_b, mean_kappa = NA_real_)
-  A <- sum(a); B <- sum(b); C <- sum(c); D <- sum(d)
-  so <- .ic_stats(A, B, C, D)
+  comparison <- .ic_build(other, unit, level, source, min_overlap, coders)
+  marks_a <- comparison$MA; marks_b <- comparison$MB
+  both <- colSums(marks_a & marks_b)
+  only_a <- colSums(marks_a & !marks_b); only_b <- colSums(!marks_a & marks_b); neither <- colSums(!marks_a & !marks_b)
+  code_stats <- .ic_stats(both, only_a, only_b, neither)
+  code_shown <- .ic_exact(both, only_a, only_b, neither)                              # shown values, exact
+  per_code <- tibble::tibble(scope = rep("code", length(comparison$cats)), code = comparison$cats,
+                             units = as.integer(both + only_a + only_b + neither), both = as.integer(both),
+                             only_a = as.integer(only_a), only_b = as.integer(only_b), neither = as.integer(neither),
+                             agreement = code_stats$agreement, kappa = code_stats$kappa, kappa_bp = code_stats$kappa_bp,
+                             alpha = code_stats$alpha, rating = .ic_rating(code_shown$kappa),
+                             in_a = comparison$in_a, in_b = comparison$in_b, mean_kappa = NA_real_)
+  total_both <- sum(both); total_only_a <- sum(only_a); total_only_b <- sum(only_b); total_neither <- sum(neither)
+  overall_stats <- .ic_stats(total_both, total_only_a, total_only_b, total_neither)
   # the overall row pools units x codes: exact rounding matters most here
-  sox <- .ic_exact(A, B, C, D)
-  mk <- if (any(!is.na(st$kappa))) mean(st$kappa, na.rm = TRUE) else NA_real_
-  overall <- tibble::tibble(scope = "overall", code = .t("(alle Codes)"), units = nrow(x$units),
-                            both = as.integer(A), only_a = as.integer(B), only_b = as.integer(C),
-                            neither = as.integer(D), agreement = so$agreement, kappa = so$kappa,
-                            kappa_bp = so$kappa_bp, alpha = so$alpha, rating = .ic_rating(sox$kappa),
-                            in_a = NA, in_b = NA, mean_kappa = mk)
-  res <- rbind(overall, per)
-  info <- list(coder_a = x$coders[1], coder_b = x$coders[2],
-               file_a = basename(project_path()), file_b = basename(x$path_b),
-               documents = x$matched$name, missing_documents = x$missing_docs,
-               unit = unit, level = level, min_overlap = x$min_overlap,
+  overall_shown <- .ic_exact(total_both, total_only_a, total_only_b, total_neither)
+  mean_kappa <- if (any(!is.na(code_stats$kappa))) mean(code_stats$kappa, na.rm = TRUE) else NA_real_
+  overall <- tibble::tibble(scope = "overall", code = .t("(alle Codes)"), units = nrow(comparison$units),
+                            both = as.integer(total_both), only_a = as.integer(total_only_a),
+                            only_b = as.integer(total_only_b),
+                            neither = as.integer(total_neither), agreement = overall_stats$agreement,
+                            kappa = overall_stats$kappa,
+                            kappa_bp = overall_stats$kappa_bp, alpha = overall_stats$alpha,
+                            rating = .ic_rating(overall_shown$kappa),
+                            in_a = NA, in_b = NA, mean_kappa = mean_kappa)
+  result <- rbind(overall, per_code)
+  info <- list(coder_a = comparison$coders[1], coder_b = comparison$coders[2],
+               file_a = basename(project_path()), file_b = basename(comparison$path_b),
+               documents = comparison$matched$name, missing_documents = comparison$missing_docs,
+               unit = unit, level = level, min_overlap = comparison$min_overlap,
                created_at = .now())
-  attr(res, "info") <- info
+  attr(result, "info") <- info
   if (isTRUE(log)) {
     # the audit trail keeps the values exactly as shown in the app (two
     # decimals; agreement: one decimal in percent), so the report, which reads
@@ -120,16 +124,18 @@ qda_intercoder <- function(other, unit = c("segment", "document"), level = c("co
     # Rounded exactly from the counts (.ic_exact); the mean kappa has no counts
     # and uses .ic_shown() (see there: no guarantee within 1e-9 of a "...5").
     log_event("intercoder", c(info, list(
-      overall = list(units = nrow(x$units), agreement = sox$agreement, kappa = sox$kappa,
-                     kappa_bp = sox$kappa_bp, alpha = sox$alpha, mean_kappa = .ic_shown(mk)),
-      codes = data.frame(code = per$code, units = per$units, both = per$both,
-                         only_a = per$only_a, only_b = per$only_b,
-                         agreement = sx$agreement, kappa = sx$kappa,
-                         alpha = sx$alpha, stringsAsFactors = FALSE),
+      overall = list(units = nrow(comparison$units), agreement = overall_shown$agreement, kappa = overall_shown$kappa,
+                     kappa_bp = overall_shown$kappa_bp, alpha = overall_shown$alpha,
+                     mean_kappa = .ic_shown(mean_kappa)),
+      codes = data.frame(code = per_code$code, units = per_code$units, both = per_code$both,
+                         only_a = per_code$only_a, only_b = per_code$only_b,
+                         agreement = code_shown$agreement, kappa = code_shown$kappa,
+                         alpha = code_shown$alpha, stringsAsFactors = FALSE),
       desc = sprintf(.t("Intercoder-\u00dcbereinstimmung mit %s: Kappa = %s, %s %% \u00fcbereinstimmend (%d Einheiten)"),
-                     basename(x$path_b), .ic_num(sox$kappa, 2),        # decimal comma in German (audit A-8)
-                     .ic_num(100 * sox$agreement, 1),
-                     nrow(x$units)))))
+                     basename(comparison$path_b),
+                     .ic_num(overall_shown$kappa, 2),        # decimal comma in German (audit A-8)
+                     .ic_num(100 * overall_shown$agreement, 1),
+                     nrow(comparison$units)))))
   }
-  res
+  result
 }
