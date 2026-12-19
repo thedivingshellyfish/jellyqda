@@ -67,99 +67,100 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
   con <- qda_con()
   files <- normalizePath(as.character(files), mustWork = TRUE)
   rows <- list()
-  for (i in seq_along(files)) {
-    f <- files[i]
-    nm <- if (!is.null(names) && i <= length(names) && !is.na(names[i]) && nzchar(names[i])) {
-      basename(names[i])  # display name (original upload name), path-safe
+  for (file_no in seq_along(files)) {
+    file <- files[file_no]
+    display_name <- if (!is.null(names) && file_no <= length(names) && !is.na(names[file_no]) &&
+                        nzchar(names[file_no])) {
+      basename(names[file_no])  # display name (original upload name), path-safe
     } else {
-      basename(f)
+      basename(file)
     }
-    fmt <- tolower(tools::file_ext(f))
-    if (!fmt %in% c("txt", "md", "docx", "pdf")) {
+    file_format <- tolower(tools::file_ext(file))
+    if (!file_format %in% c("txt", "md", "docx", "pdf")) {
       stop(sprintf("Unsupported format '.%s' (%s). Supported: txt, md, docx, pdf.",
-                   fmt, basename(f)), call. = FALSE)
+                   file_format, basename(file)), call. = FALSE)
     }
-    sha <- digest::digest(f, algo = "sha256", file = TRUE)
+    sha256 <- digest::digest(file, algo = "sha256", file = TRUE)
     known <- vapply(
       DBI::dbGetQuery(con, "SELECT meta_json FROM sources")$meta_json,
-      function(m) isTRUE(jsonlite::fromJSON(m)$sha256 == sha),
+      function(meta_json) isTRUE(jsonlite::fromJSON(meta_json)$sha256 == sha256),
       logical(1)
     )
     if (any(known)) {
       rows[[length(rows) + 1]] <- tibble::tibble(
-        id = NA_integer_, name = nm, format = fmt,
+        id = NA_integer_, name = display_name, format = file_format,
         chars = NA_integer_,
         status = "already imported -- text stays frozen, skipped"
       )
       next
     }
-    extracted <- switch(fmt,
-      txt = , md = .read_text_file(f),
-      docx = .read_docx_file(f),
-      pdf = .read_pdf_file(f)
+    extracted <- switch(file_format,
+                        txt = , md = .read_text_file(file),
+                        docx = .read_docx_file(file),
+                        pdf = .read_pdf_file(file)
     )
     text <- .normalize_text(extracted$text)
     n_pseudo <- NA_integer_
     if (length(key)) {
-      ps <- .pseudo_apply(c(text, nm), key)
-      text <- ps$text[1]; nm <- ps$text[2]; n_pseudo <- sum(ps$counts)
+      pseudonymised <- .pseudo_apply(c(text, display_name), key)
+      text <- pseudonymised$text[1]; display_name <- pseudonymised$text[2]; n_pseudo <- sum(pseudonymised$counts)
     }
-    warn <- isTRUE(extracted$warn)
-    if (warn && fmt == "pdf") {   # a damaged .docx has already warned (.read_docx_file)
+    has_warning <- isTRUE(extracted$warn)
+    if (has_warning && file_format == "pdf") {   # a damaged .docx has already warned (.read_docx_file)
       warning(sprintf(
         "'%s': PDF has no usable text layer (only %d chars extracted). Original kept in originals/; consider manual OCR (tesseract) and re-import.",
-        nm, nchar(text, type = "chars")), call. = FALSE)
+        display_name, nchar(text, type = "chars")), call. = FALSE)
     }
     # a different file with the same name (e.g. a/interview.txt and
     # b/interview.txt) gets a unique name "interview (2).txt": otherwise its
     # original would overwrite the first one in originals/ and the name would
     # no longer identify the source
-    odir <- file.path(project_dir(), "originals")
-    taken <- DBI::dbGetQuery(con, "SELECT name FROM sources")$name
-    if (isTRUE(copy_originals)) taken <- c(taken, list.files(odir))
-    nm <- .unique_name(nm, taken)
-    orig_rel <- NA_character_
+    originals_dir <- file.path(project_dir(), "originals")
+    taken_names <- DBI::dbGetQuery(con, "SELECT name FROM sources")$name
+    if (isTRUE(copy_originals)) taken_names <- c(taken_names, list.files(originals_dir))
+    display_name <- .unique_name(display_name, taken_names)
+    original_path <- NA_character_
     if (isTRUE(copy_originals)) {
-      dir.create(odir, recursive = TRUE, showWarnings = FALSE)
-      if (file.copy(f, file.path(odir, nm), overwrite = FALSE)) {
-        orig_rel <- file.path("originals", nm)
+      dir.create(originals_dir, recursive = TRUE, showWarnings = FALSE)
+      if (file.copy(file, file.path(originals_dir, display_name), overwrite = FALSE)) {
+        original_path <- file.path("originals", display_name)
       }
     }
     meta <- list(
-      file = nm, original = orig_rel, sha256 = sha,
+      file = display_name, original = original_path, sha256 = sha256,
       encoding = extracted$encoding, pages = extracted$pages,
-      format = fmt, imported_at = .now(),
+      format = file_format, imported_at = .now(),
       pseudonymised = if (!is.na(n_pseudo)) TRUE else NULL
     )
     DBI::dbExecute(
       con,
       "INSERT INTO sources (name, format, frozen_text, meta_json) VALUES (?, ?, ?, ?)",
-      params = list(nm, fmt, text, .to_json(meta))
+      params = list(display_name, file_format, text, .to_json(meta))
     )
-    id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
+    source_id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
     log_event("import", list(
-      source_id = id, file = nm, format = fmt,
-      chars = nchar(text, type = "chars"), sha256 = sha, warning = warn,
+      source_id = source_id, file = display_name, format = file_format,
+      chars = nchar(text, type = "chars"), sha256 = sha256, warning = has_warning,
       pseudonymised = if (!is.na(n_pseudo)) n_pseudo else NULL      # only the number, never the names
     ))
     rows[[length(rows) + 1]] <- tibble::tibble(
-      id = id, name = nm, format = fmt,
+      id = source_id, name = display_name, format = file_format,
       chars = nchar(text, type = "chars"),
-      status = if (warn) "imported with warning (broken text layer?)"
+      status = if (has_warning) "imported with warning (broken text layer?)"
                else if (!is.na(n_pseudo)) sprintf("ok, pseudonymised (%d replacements)", n_pseudo) else "ok"
     )
   }
   if (length(rows) == 0) {
     return(tibble::tibble(id = integer(), name = character(), format = character(),
-                         chars = integer(), status = character()))
+                          chars = integer(), status = character()))
   }
-  out <- do.call(rbind, rows)
+  result <- do.call(rbind, rows)
   # segmentation rule for the NEW documents only (skipped re-imports keep
   # their segments); blank lines = automatic, nothing to store
   if (segments != "blankline") {
-    for (id in out$id[!is.na(out$id)]) qda_segments_set(id, segments)
+    for (source_id in result$id[!is.na(result$id)]) qda_segments_set(source_id, segments)
   }
-  out
+  result
 }
 
 #' `name`, or "stem (2).ext", "stem (3).ext", ... if `name` is in `taken`
@@ -168,13 +169,13 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
 .unique_name <- function(name, taken) {
   taken <- tolower(taken)
   if (!tolower(name) %in% taken) return(name)
-  ext <- tools::file_ext(name)
-  stem <- if (nzchar(ext)) substr(name, 1, nchar(name) - nchar(ext) - 1) else name
-  i <- 2L
+  extension <- tools::file_ext(name)
+  stem <- if (nzchar(extension)) substr(name, 1, nchar(name) - nchar(extension) - 1) else name
+  counter <- 2L
   repeat {
-    cand <- paste0(stem, " (", i, ")", if (nzchar(ext)) paste0(".", ext) else "")
-    if (!tolower(cand) %in% taken) return(cand)
-    i <- i + 1L
+    candidate <- paste0(stem, " (", counter, ")", if (nzchar(extension)) paste0(".", extension) else "")
+    if (!tolower(candidate) %in% taken) return(candidate)
+    counter <- counter + 1L
   }
 }
 
@@ -182,45 +183,52 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
 #' A byte order mark is not part of the text: UTF-16 files (LE/BE) are
 #' decoded by their BOM, a UTF-8 BOM is dropped -- otherwise it would become
 #' character 1 of the frozen text and shift every exported position.
+#' @param path file path
+#' @return list(text, encoding, pages = NA)
 #' @noRd
 .read_text_file <- function(path) {
-  raw <- readBin(path, what = "raw", n = file.info(path)$size)
-  if (length(raw) == 0) return(list(text = "", encoding = "UTF-8", pages = NA_integer_))
-  if (length(raw) >= 2 && (identical(raw[1:2], as.raw(c(0xff, 0xfe))) || identical(raw[1:2], as.raw(c(0xfe, 0xff))))) {
-    enc <- if (raw[1] == as.raw(0xff)) "UTF-16LE" else "UTF-16BE"
-    txt <- iconv(list(raw[-(1:2)]), from = enc, to = "UTF-8")
-    if (!is.na(txt)) return(list(text = txt, encoding = enc, pages = NA_integer_))
+  bytes <- readBin(path, what = "raw", n = file.info(path)$size)
+  if (length(bytes) == 0) return(list(text = "", encoding = "UTF-8", pages = NA_integer_))
+  if (length(bytes) >= 2 &&
+      (identical(bytes[1:2], as.raw(c(0xff, 0xfe))) || identical(bytes[1:2], as.raw(c(0xfe, 0xff))))) {
+    encoding <- if (bytes[1] == as.raw(0xff)) "UTF-16LE" else "UTF-16BE"
+    text <- iconv(list(bytes[-(1:2)]), from = encoding, to = "UTF-8")
+    if (!is.na(text)) return(list(text = text, encoding = encoding, pages = NA_integer_))
   }
-  if (length(raw) >= 3 && identical(raw[1:3], as.raw(c(0xef, 0xbb, 0xbf)))) raw <- raw[-(1:3)]
-  if (length(raw) == 0) return(list(text = "", encoding = "UTF-8", pages = NA_integer_))
-  if (stringi::stri_enc_isutf8(raw)) {
-    return(list(text = rawToChar(raw), encoding = "UTF-8", pages = NA_integer_))
+  if (length(bytes) >= 3 && identical(bytes[1:3], as.raw(c(0xef, 0xbb, 0xbf)))) bytes <- bytes[-(1:3)]
+  if (length(bytes) == 0) return(list(text = "", encoding = "UTF-8", pages = NA_integer_))
+  if (stringi::stri_enc_isutf8(bytes)) {
+    return(list(text = rawToChar(bytes), encoding = "UTF-8", pages = NA_integer_))
   }
-  guess <- readr::guess_encoding(raw, n_max = 5000)
-  enc <- guess$encoding[which.max(guess$confidence)]
-  chr <- tryCatch(rawToChar(raw), error = function(e) rawToChar(raw[raw != as.raw(0)]))
-  txt <- tryCatch(iconv(chr, from = enc, to = "UTF-8"), error = function(e) NA_character_)
-  if (is.na(txt)) txt <- chr
-  list(text = txt, encoding = enc, pages = NA_integer_)
+  guess <- readr::guess_encoding(bytes, n_max = 5000)
+  encoding <- guess$encoding[which.max(guess$confidence)]
+  chars <- tryCatch(rawToChar(bytes), error = function(e) rawToChar(bytes[bytes != as.raw(0)]))
+  text <- tryCatch(iconv(chars, from = encoding, to = "UTF-8"), error = function(e) NA_character_)
+  if (is.na(text)) text <- chars
+  list(text = text, encoding = encoding, pages = NA_integer_)
 }
 
 #' Extract paragraph text from a .docx via officer.
+#' @param path file path
+#' @return list(text, encoding, pages = NA); `warn = TRUE` if the file is unreadable
 #' @noRd
 .read_docx_file <- function(path) {
   # a damaged or fake .docx (not a Word ZIP) is handled like a broken PDF:
   # imported with a warning instead of an internal zip/xml error (ST-5)
-  s <- tryCatch(suppressWarnings(officer::docx_summary(officer::read_docx(path))),
-                error = function(e) NULL)
-  if (is.null(s)) {
+  paragraphs <- tryCatch(suppressWarnings(officer::docx_summary(officer::read_docx(path))),
+                         error = function(e) NULL)
+  if (is.null(paragraphs)) {
     warning(sprintf("'%s': not a readable Word file (.docx); is it damaged or another format?",
                     basename(path)), call. = FALSE)
     return(list(text = "", encoding = "UTF-8", pages = NA_integer_, warn = TRUE))
   }
-  txt <- paste(s$text[!is.na(s$text) & nzchar(s$text)], collapse = "\n\n")
-  list(text = txt, encoding = "UTF-8", pages = NA_integer_)
+  text <- paste(paragraphs$text[!is.na(paragraphs$text) & nzchar(paragraphs$text)], collapse = "\n\n")
+  list(text = text, encoding = "UTF-8", pages = NA_integer_)
 }
 
 #' Extract text from a PDF via pdftools; flag broken text layers.
+#' @param path file path
+#' @return list(text, encoding, pages = number of pages, warn = TRUE if almost no text)
 #' @noRd
 .read_pdf_file <- function(path) {
   pages <- tryCatch(
@@ -238,6 +246,8 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
 
 #' Normalize extracted text: line endings, Unicode NFC, no leading byte order
 #' mark, no trailing blanks. Offsets always refer to this normalized, frozen text.
+#' @param text character vector
+#' @return normalized character vector, marked as UTF-8
 #' @noRd
 .normalize_text <- function(text) {
   # stringi works in UTF-8 whatever the locale; base sub() with a non-ASCII
