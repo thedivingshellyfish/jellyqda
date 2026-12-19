@@ -17,21 +17,22 @@
   # document tree (left top) ---------------------------------------------------
   output$doc_tree <- shiny::renderUI({
     rv$tick
-    s <- qda_sources()
-    if (nrow(s) == 0) return(shiny::tags$div(class = "jq-hint", .t("Noch keine Dokumente importiert.")))
-    ps <- qda_stats()$per_source
+    sources <- qda_sources()
+    if (nrow(sources) == 0) return(shiny::tags$div(class = "jq-hint", .t("Noch keine Dokumente importiert.")))
+    per_source <- qda_stats()$per_source
     with_memo <- unique(qda_memos(kind = "document")$source_id)
-    rows <- vapply(seq_len(nrow(s)), function(i) {
-      cls <- if (!is.null(rv$src) && rv$src == s$id[i]) "docrow sel" else "docrow"
-      pct <- if (s$id[i] %in% ps$id) ps$pct_coded[match(s$id[i], ps$id)] else 0
-      memo_icon <- if (s$id[i] %in% with_memo) {
+    rows <- vapply(seq_len(nrow(sources)), function(i) {
+      row_class <- if (!is.null(rv$src) && rv$src == sources$id[i]) "docrow sel" else "docrow"
+      pct_coded <- if (sources$id[i] %in% per_source$id) per_source$pct_coded[match(sources$id[i], per_source$id)] else 0
+      memo_icon <- if (sources$id[i] %in% with_memo) {
         sprintf(.t('<span class="memoicon" data-docmemo="%d" title="Dokument-Memo anzeigen"><i class="fa-solid fa-note-sticky"></i></span>'),
-                s$id[i])
+                sources$id[i])
       } else ""
       sprintf(.t('<div class="%s" data-src="%d"><i class="fa-solid fa-file-lines"></i>
                <span>%s</span>%s<span class="fmt">%s - %d Seg.</span>
                <span class="pbar" title="%.1f %% codiert"><span style="width:%.1f%%"></span></span></div>'),
-              cls, s$id[i], esc(s$name[i]), memo_icon, esc(s$format[i]), s$segments[i], pct, pct)
+              row_class, sources$id[i], esc(sources$name[i]), memo_icon, esc(sources$format[i]), sources$segments[i],
+              pct_coded, pct_coded)
     }, character(1))
     shiny::HTML(paste(rows, collapse = ""))
   })
@@ -42,10 +43,11 @@
     shiny::req(input$import_files)
     # original upload names (datapath is only a temp name like 0.pdf)
     # rv$pseudo: active key list from the pseudonymisation dialog (R/app_server_pseudonyms.R)
-    res <- tryCatch(suppressMessages(qda_import(input$import_files$datapath, names = input$import_files$name,
-                                                segments = input$import_segrule %||% "blankline", pseudonyms = rv$pseudo)),
-                    error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
-    if (is.null(res)) return()
+    result <- tryCatch(suppressMessages(qda_import(input$import_files$datapath, names = input$import_files$name,
+                                                   segments = input$import_segrule %||% "blankline",
+                                                   pseudonyms = rv$pseudo)),
+                       error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
+    if (is.null(result)) return()
     bump()
     shiny::showNotification(if (is.null(rv$pseudo)) .t("Importiert (Text eingefroren, Original in originals/).")
                             else .t("Pseudonymisiert importiert (Text eingefroren; keine Originale gespeichert)."), type = "message")
@@ -59,65 +61,67 @@
 
   # project-wide full-text search ----------------------------------------------
   shiny::observeEvent(input$search_btn, {
-    q <- input$search_q
-    if (is.null(q) || !nzchar(trimws(q))) return()
-    q <- trimws(q)
+    query_text <- input$search_q
+    if (is.null(query_text) || !nzchar(trimws(query_text))) return()
+    query_text <- trimws(query_text)
     hits <- list()
-    for (sid in qda_sources()$id) {
-      txt <- .resolve_source(sid)$frozen_text
-      low <- tolower(txt); ql <- tolower(q)
-      pos <- 1L
+    for (source_id in qda_sources()$id) {
+      text <- .resolve_source(source_id)$frozen_text
+      text_lower <- tolower(text); query_lower <- tolower(query_text)
+      search_from <- 1L
       while (length(hits) < 200) {
-        p <- regexpr(ql, substring(low, pos), fixed = TRUE)
-        if (p < 0) break
-        at <- pos + p - 1L
+        match_pos <- regexpr(query_lower, substring(text_lower, search_from), fixed = TRUE)
+        if (match_pos < 0) break
+        hit_pos <- search_from + match_pos - 1L
         hits[[length(hits) + 1]] <- list(
-          src = sid, pos = at,
-          snippet = substring(txt, max(1L, at - 40L), min(nchar(txt, "chars"), at + nchar(q, "chars") + 40L)))
-        pos <- at + 1L
+          src = source_id, pos = hit_pos,
+          snippet = substring(text, max(1L, hit_pos - 40L),
+                              min(nchar(text, "chars"), hit_pos + nchar(query_text, "chars") + 40L)))
+        search_from <- hit_pos + 1L
       }
     }
     rv$search <- hits
-    rv$search_q <- q
+    rv$search_q <- query_text
     bump()
-    shiny::showNotification(sprintf(.t("Suche '%s': %d Treffer"), q, length(hits)), type = "message")
+    shiny::showNotification(sprintf(.t("Suche '%s': %d Treffer"), query_text, length(hits)), type = "message")
   })
   output$search_results <- shiny::renderUI({
     rv$tick
     hits <- rv$search
     if (is.null(hits)) return(NULL)
     if (length(hits) == 0) return(shiny::tags$div(class = "jq-hint", .t("Keine Treffer.")))
-    rows <- vapply(hits, function(h) {
-      nm <- .resolve_source(h$src)$name
+    rows <- vapply(hits, function(hit) {
+      source_name <- .resolve_source(hit$src)$name
       sprintf(.t('<div class="segrow" data-gotopos data-src="%d" data-pos="%d" title="Im Dokument-Browser springen">
                <span class="snippet"><b>%s</b> (Pos %d): ...%s...</span></div>'),
-              h$src, h$pos, esc(nm), h$pos, esc(h$snippet))
+              hit$src, hit$pos, esc(source_name), hit$pos, esc(hit$snippet))
     }, character(1))
     # code all hits at once (qda_autocode, one undo step)
-    tr <- .code_tree(qda_codes())
-    opts <- paste(sprintf('<option value="%d">%s%s</option>', tr$id, strrep("\u00a0\u00a0", tr$depth - 1L),
-                          esc(tr$label)), collapse = "")
-    auto <- if (nrow(tr) == 0) "" else sprintf(paste0(
+    code_tree <- .code_tree(qda_codes())
+    code_options <- paste(sprintf('<option value="%d">%s%s</option>', code_tree$id, strrep("\u00a0\u00a0", code_tree$depth - 1L),
+                          esc(code_tree$label)), collapse = "")
+    autocode_bar <- if (nrow(code_tree) == 0) "" else sprintf(paste0(
       .t('<div class="autocode"><span>Alle %d Treffer von \u201e%s\u201c codieren mit</span>'),
       '<select id="autocode_code" class="form-select form-select-sm" aria-label="Code">%s</select>',
       .t('<select id="autocode_scope" class="form-select form-select-sm" aria-label="Umfang">'),
       .t('<option value="match">nur Treffer</option><option value="segment">ganzes Segment</option></select>'),
       .t('<button class="btn btn-sm btn-primary" data-autocode="1">Codieren</button></div>')),
-      length(hits), esc(rv$search_q %||% ""), opts)
-    shiny::HTML(paste0(auto, .t('<div class="memogroup">Treffer (Klick = springen)</div>'), paste(rows, collapse = "")))
+      length(hits), esc(rv$search_q %||% ""), code_options)
+    shiny::HTML(paste0(autocode_bar, .t('<div class="memogroup">Treffer (Klick = springen)</div>'), paste(rows, collapse = "")))
   })
   shiny::observeEvent(input$autocode, {
-    q <- rv$search_q
-    shiny::req(q)
-    res <- tryCatch(qda_autocode(q, as.integer(input$autocode$code), scope = input$autocode$scope %||% "match",
-                                 ignore_case = TRUE, whole_word = FALSE),
-                    error = function(e) { shiny::showNotification(conditionMessage(e), type = "warning"); NULL })
-    if (is.null(res)) return()
+    query_text <- rv$search_q
+    shiny::req(query_text)
+    result <- tryCatch(qda_autocode(query_text, as.integer(input$autocode$code),
+                                    scope = input$autocode$scope %||% "match",
+                                    ignore_case = TRUE, whole_word = FALSE),
+                       error = function(e) { shiny::showNotification(conditionMessage(e), type = "warning"); NULL })
+    if (is.null(result)) return()
     bump()
-    if (nrow(res) == 0) {
+    if (nrow(result) == 0) {
       shiny::showNotification(.t("Nichts Neues zu codieren (alle Stellen haben diesen Code schon)."), type = "message")
     } else {
-      notify_undo(sprintf(.t("%d Stellen automatisch codiert."), nrow(res)))
+      notify_undo(sprintf(.t("%d Stellen automatisch codiert."), nrow(result)))
     }
   })
   shiny::observeEvent(input$goto_pos, {
@@ -136,16 +140,16 @@
   # variables (case attributes) per document ------------------------------------
   shiny::observe({
     rv$tick
-    s <- qda_sources()
+    sources <- qda_sources()
     shiny::updateSelectInput(session, "var_doc",
-                             choices = stats::setNames(as.character(s$id), s$name),
-                             selected = if (nrow(s) && !is.null(rv$src)) as.character(rv$src) else NULL)
+                             choices = stats::setNames(as.character(sources$id), sources$name),
+                             selected = if (nrow(sources) && !is.null(rv$src)) as.character(rv$src) else NULL)
     # variable filter options across all sources
-    av <- .all_source_vars()       # one query for all documents (utils.R)
-    opts <- unlist(lapply(av, function(v) if (length(v)) paste0(names(v), "=", v)), use.names = FALSE)
-    if (is.null(opts)) opts <- character()
+    source_vars <- .all_source_vars()       # one query for all documents (utils.R)
+    filter_options <- unlist(lapply(source_vars, function(vars_of_source) if (length(vars_of_source)) paste0(names(vars_of_source), "=", vars_of_source)), use.names = FALSE)
+    if (is.null(filter_options)) filter_options <- character()
     shiny::updateSelectInput(session, "var_filter",
-                             choices = c(stats::setNames("", .t("(alle)")), sort(unique(opts))),
+                             choices = c(stats::setNames("", .t("(alle)")), sort(unique(filter_options))),
                              selected = rv$var_filter %||% "")
   })
   shiny::observeEvent(input$var_filter, { rv$var_filter <- input$var_filter %||% "" })
@@ -166,15 +170,15 @@
   output$var_list <- shiny::renderUI({
     rv$tick
     # empty selection ("") gives NA -> then the open document
-    sid <- suppressWarnings(as.integer(input$var_doc %||% NA))
-    if (length(sid) != 1 || is.na(sid)) sid <- rv$src
-    if (is.null(sid)) return(NULL)
-    v <- qda_source_vars(sid)
-    if (length(v) == 0) return(shiny::tags$div(class = "jq-hint", .t("Keine Variablen.")))
-    rows <- vapply(seq_along(v), function(i) {
+    source_id <- suppressWarnings(as.integer(input$var_doc %||% NA))
+    if (length(source_id) != 1 || is.na(source_id)) source_id <- rv$src
+    if (is.null(source_id)) return(NULL)
+    vars <- qda_source_vars(source_id)
+    if (length(vars) == 0) return(shiny::tags$div(class = "jq-hint", .t("Keine Variablen.")))
+    rows <- vapply(seq_along(vars), function(i) {
       sprintf(.t('<div class="segrow"><span class="snippet"><b>%s</b> = %s</span>
                <button class="mini" data-delvar="1" data-varsrc="%d" data-varkey="%s"><i class="fa-solid fa-trash"></i> L\u00f6schen</button></div>'),
-              esc(names(v)[i]), esc(v[i]), sid, esc(names(v)[i]))
+              esc(names(vars)[i]), esc(vars[i]), source_id, esc(names(vars)[i]))
     }, character(1))
     shiny::HTML(paste(rows, collapse = ""))
   })
@@ -182,10 +186,10 @@
   output$doc_vars <- shiny::renderUI({
     rv$tick
     if (is.null(rv$src)) return(NULL)
-    v <- qda_source_vars(rv$src)
-    if (length(v) == 0) return(NULL)
+    vars <- qda_source_vars(rv$src)
+    if (length(vars) == 0) return(NULL)
     shiny::div(class = "docvars",
-      lapply(seq_along(v), function(i) shiny::span(class = "chip", paste0(names(v)[i], " = ", v[i]))))
+      lapply(seq_along(vars), function(i) shiny::span(class = "chip", paste0(names(vars)[i], " = ", vars[i]))))
   })
 }
 
@@ -202,57 +206,62 @@
     rv$caret <- input$caret$pos
   })
   # segment containing the cursor (also directly after the last character)
+  # in: nothing (reads rv$src, rv$caret); out: list(i = number of the segment,
+  # n = number of segments, start, end), or NULL without a document or cursor
   caret_segment <- function() {
     if (is.null(rv$src) || is.null(rv$caret)) return(NULL)
-    segs <- .segments_for(rv$src)
-    p <- rv$caret + 1L
-    i <- which(segs$start <= p & segs$end + 1L >= p)
-    if (length(i) == 0) return(NULL)
-    list(i = i[1], n = nrow(segs), start = segs$start[i[1]], end = segs$end[i[1]])
+    segments <- .segments_for(rv$src)
+    caret_pos <- rv$caret + 1L
+    segment_index <- which(segments$start <= caret_pos & segments$end + 1L >= caret_pos)
+    if (length(segment_index) == 0) return(NULL)
+    list(i = segment_index[1], n = nrow(segments),
+         start = segments$start[segment_index[1]], end = segments$end[segment_index[1]])
   }
   output$segbar <- shiny::renderUI({
     rv$tick
     if (!is.null(rv$sel)) return(NULL)        # with a selection: action bar
-    cs <- caret_segment()
-    if (is.null(cs)) return(NULL)
-    btn <- function(act, label, title, enabled = TRUE) {
-      shiny::tags$button(class = "mini segact", `data-segact` = act, title = title,
+    caret_seg <- caret_segment()
+    if (is.null(caret_seg)) return(NULL)
+    # in: action name, label, tooltip, enabled; out: a button that sends the
+    # action to input$seg_action (js/02-text-selection.js)
+    segment_button <- function(action, label, title, enabled = TRUE) {
+      shiny::tags$button(class = "mini segact", `data-segact` = action, title = title,
                          disabled = if (!enabled) "disabled" else NULL, label)
     }
     shiny::div(class = "segbar",
       shiny::span(class = "seginfo", sprintf(.t("Segment %d von %d (Zeichen %d-%d)"),
-                                             cs$i, cs$n, cs$start, cs$end)),
-      btn("split", .t("Hier teilen"), .t("Neues Segment ab der Cursorposition beginnen")),
-      btn("prev", .t("\u2191 Mit vorherigem zusammenf\u00fchren"),
-          .t("Dieses Segment an das vorherige anh\u00e4ngen"), cs$i > 1),
-      btn("next", .t("\u2193 Mit n\u00e4chstem zusammenf\u00fchren"),
-          .t("Das n\u00e4chste Segment an dieses anh\u00e4ngen"), cs$i < cs$n),
+                                             caret_seg$i, caret_seg$n, caret_seg$start, caret_seg$end)),
+      segment_button("split", .t("Hier teilen"), .t("Neues Segment ab der Cursorposition beginnen")),
+      segment_button("prev", .t("\u2191 Mit vorherigem zusammenf\u00fchren"),
+                  .t("Dieses Segment an das vorherige anh\u00e4ngen"), caret_seg$i > 1),
+      segment_button("next", .t("\u2193 Mit n\u00e4chstem zusammenf\u00fchren"),
+                  .t("Das n\u00e4chste Segment an dieses anh\u00e4ngen"), caret_seg$i < caret_seg$n),
       shiny::tags$button(class = "mini segclose", `data-segact` = "close", title = .t("Schlie\u00dfen"), "\u00d7")
     )
   })
   # action from the segment bar or the action bar ("As segment")
   shiny::observeEvent(input$seg_action, {
     shiny::req(rv$src)
-    act <- input$seg_action$act
-    if (identical(act, "close")) { rv$caret <- NULL; return() }
-    cs <- caret_segment()
+    action <- input$seg_action$act
+    if (identical(action, "close")) { rv$caret <- NULL; return() }
+    caret_seg <- caret_segment()
     n_before <- qda_history()$n_undo
-    res <- tryCatch({
-      if (act %in% c("split", "prev", "next") && is.null(cs)) {
+    succeeded <- tryCatch({
+      if (action %in% c("split", "prev", "next") && is.null(caret_seg)) {
         stop(.t("An der Cursorposition liegt kein Segment."), call. = FALSE)
       }
-      if (act == "define" && is.null(rv$sel)) stop(.t("Bitte zuerst Text markieren."), call. = FALSE)
-      switch(act,
+      if (action == "define" && is.null(rv$sel)) stop(.t("Bitte zuerst Text markieren."), call. = FALSE)
+      switch(action,
         split  = qda_segment_split(rv$src, at = rv$caret + 1L),
-        prev   = qda_segment_merge(rv$src, cs$i - 1L),
-        "next" = qda_segment_merge(rv$src, cs$i),
+        prev   = qda_segment_merge(rv$src, caret_seg$i - 1L),
+        "next" = qda_segment_merge(rv$src, caret_seg$i),
         define = qda_segment_define(rv$src, rv$sel$start, rv$sel$end),
         stop(.t("Unbekannte Segment-Aktion."), call. = FALSE))
       TRUE
     }, error = function(e) {
       shiny::showNotification(conditionMessage(e), type = "warning"); FALSE
     })
-    if (isTRUE(res)) {
+    if (isTRUE(succeeded)) {
       rv$caret <- NULL; rv$sel <- NULL
       bump()
       if (qda_history()$n_undo > n_before) {   # no hint after a no-op (ST-17)
