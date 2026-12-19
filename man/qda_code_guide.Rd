@@ -21,7 +21,9 @@ qda_code_guide(
 replacing the existing anchor examples.}
 }
 \value{
-Invisibly, a one-row tibble with the updated guideline.
+Invisibly, a one-row tibble with the columns \code{id}, \code{label},
+\code{definition}, \code{anchor} and \code{coding_rule} (the same columns whether the
+guideline changed or not).
 }
 \description{
 The three columns of a coding guideline ("Kodierleitfaden") as used in

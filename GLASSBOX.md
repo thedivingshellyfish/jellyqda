@@ -16,8 +16,8 @@ The levels build on each other: Plus includes Maxim, Excellent includes Plus.
 
 - [x] **1. Imprint and accountability:** a clearly reachable person or organisation is responsible.\
   Evidence: [legal notice](https://thedivingshellyfish.github.io/jellyqda/impressum/), [`CITATION.cff`](CITATION.cff), contact in the [README](README.md)
-- [x] **2. Open source:** the complete source code is open to read.\
-  Evidence: this repository: the R package ([`R/`](R/)), the app ([`inst/`](inst/)) and the website ([`website/`](website/))
+- [x] **2. Free Open source:** the complete source code is open to read.\
+  Evidence: MIT licence ([`LICENSE`](LICENSE)); this repository: the R package ([`R/`](R/)), the app ([`inst/`](inst/)) and the website ([`website/`](website/))
 - [x] **3. Public repository:** the code is in a public repository and its history can be followed.\
   Evidence: [commit history](https://github.com/thedivingshellyfish/jellyqda/commits/main), [NEWS.md](NEWS.md)
   - [x] AI use is disclosed: *that* and *how* AI was used. Evidence: [README › Developed with AI assistance – openly](README.md#developed-with-ai-assistance--openly), [CONTRIBUTING.md](CONTRIBUTING.md)

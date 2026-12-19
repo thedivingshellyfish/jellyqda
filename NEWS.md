@@ -1,5 +1,22 @@
 # jellyqda (development version)
 
+## Stress test and audit, 19 December 2026 (0.11.0.9012)
+
+  * **`qda_code_guide()` always returns the same columns** (stress test
+    ST-23): setting an unchanged guideline returned the column `rule`
+    instead of `coding_rule`, so a script reading `res$coding_rule` got
+    `NULL` on the second call. Now both ways return `id`, `label`,
+    `definition`, `anchor` and `coding_rule`; `?qda_code_guide` names them.
+  * **History and undo survive an action without a label** (ST-24): an
+    undoable event without a stored description whose action has no label
+    (such as `case_add`) stopped `qda_history()` and `qda_undo()` with
+    "subscript out of bounds"; `qda_undo()` then restored the data but
+    wrote no undo entry. Today every undoable action stores a description,
+    so this could not happen yet; now the action name is shown instead.
+  * Version numbers and dates brought in line in README.de.md and the
+    announcements (audit B-14); GLASSBOX.md uses the new name of criterion 2,
+    "Free Open source", and names the MIT licence (B-13).
+
 ## Readable code (0.11.0.9011)
 
 No change in behaviour: the R scenario (118 steps), the app in the browser

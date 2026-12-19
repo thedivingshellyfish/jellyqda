@@ -27,7 +27,9 @@
 #' @param definition,anchor,rule New text, or `NULL` to keep the current one.
 #' @param append_anchor Logical; add `anchor` as a further example instead of
 #'   replacing the existing anchor examples.
-#' @return Invisibly, a one-row tibble with the updated guideline.
+#' @return Invisibly, a one-row tibble with the columns `id`, `label`,
+#'   `definition`, `anchor` and `coding_rule` (the same columns whether the
+#'   guideline changed or not).
 #' @export
 #' @examples
 #' qda_open(file.path(tempfile(), "example.jellyqda"))
@@ -61,7 +63,7 @@ qda_code_guide <- function(code, definition = NULL, anchor = NULL, rule = NULL,
       identical(.text_or_empty(new_rule), .text_or_empty(code_row$coding_rule))) {
     return(invisible(tibble::tibble(id = code_row$id, label = code_row$label,
                                     definition = .text_or_empty(code_row$description),
-                                    anchor = old_anchor, rule = .text_or_empty(code_row$coding_rule))))
+                                    anchor = old_anchor, coding_rule = .text_or_empty(code_row$coding_rule))))
   }
   before <- .snapshot_rows("codes", code_row$id)
   DBI::dbExecute(con, "UPDATE codes SET description = ?, anchor = ?, coding_rule = ? WHERE id = ?",
