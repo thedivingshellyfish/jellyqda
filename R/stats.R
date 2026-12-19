@@ -27,17 +27,18 @@
 #' qda_close()
 qda_stats <- function() {
   con <- qda_con()
-  src <- DBI::dbGetQuery(con, "SELECT id, name FROM sources ORDER BY id")
-  src$frozen_text <- .frozen_texts(src$id)   # cached (utils.R)
-  cod <- DBI::dbGetQuery(con, "SELECT source_id, code_id, start, end FROM codings")
+  sources <- DBI::dbGetQuery(con, "SELECT id, name FROM sources ORDER BY id")
+  sources$frozen_text <- .frozen_texts(sources$id)   # cached (utils.R)
+  codings <- DBI::dbGetQuery(con, "SELECT source_id, code_id, start, end FROM codings")
   codes <- qda_codes()
-  q <- function(sql) DBI::dbGetQuery(con, sql)[[1]]
+  # count_of(): the single number a COUNT query returns
+  count_of <- function(sql) DBI::dbGetQuery(con, sql)[[1]]
 
   per_source <- tibble::tibble(
-    id = src$id,
-    name = src$name,
-    chars = nchar(src$frozen_text, type = "chars"),
-    coded_chars = .coded_chars_per_source(src$id, cod)
+    id = sources$id,
+    name = sources$name,
+    chars = nchar(sources$frozen_text, type = "chars"),
+    coded_chars = .coded_chars_per_source(sources$id, codings)
   )
   per_source$pct_coded <- ifelse(per_source$chars > 0,
                                  round(100 * per_source$coded_chars / per_source$chars, 1), 0)
@@ -45,17 +46,17 @@ qda_stats <- function() {
   per_code <- tibble::tibble(
     id = codes$id, label = codes$label, path = codes$path,
     n_codings = codes$n_codings,
-    chars = .coded_chars_per_code(codes$id, cod)
+    chars = .coded_chars_per_code(codes$id, codings)
   )
 
   chars_total <- sum(per_source$chars)
   chars_coded <- sum(per_source$coded_chars)
   overall <- tibble::tibble(
-    n_sources = q("SELECT COUNT(*) FROM sources"),
-    n_codes = q("SELECT COUNT(*) FROM codes"),
-    n_codings = q("SELECT COUNT(*) FROM codings"),
-    n_memos = q("SELECT COUNT(*) FROM memos"),
-    n_events = q("SELECT COUNT(*) FROM events"),
+    n_sources = count_of("SELECT COUNT(*) FROM sources"),
+    n_codes = count_of("SELECT COUNT(*) FROM codes"),
+    n_codings = count_of("SELECT COUNT(*) FROM codings"),
+    n_memos = count_of("SELECT COUNT(*) FROM memos"),
+    n_events = count_of("SELECT COUNT(*) FROM events"),
     chars_total = chars_total,
     chars_coded = chars_coded,
     pct_coded = if (chars_total > 0) round(100 * chars_coded / chars_total, 1) else 0
@@ -93,27 +94,28 @@ qda_stats <- function() {
 #' qda_close()
 qda_matrix <- function(subcodes = FALSE) {
   con <- qda_con()
-  cod <- DBI::dbGetQuery(con, "SELECT code_id, source_id FROM codings")
+  codings <- DBI::dbGetQuery(con, "SELECT code_id, source_id FROM codings")
   codes <- qda_codes()
   sources <- qda_sources()
   # count by id: labels repeat under different parents (idx_codes_label_parent
   # in R/schema.R only makes them unique per parent)
-  m <- table(factor(cod$code_id, levels = codes$id), factor(cod$source_id, levels = sources$id))
-  m <- matrix(as.integer(m), nrow = nrow(codes), ncol = nrow(sources),
+  # counts: codings per code (rows) and document (columns)
+  counts <- table(factor(codings$code_id, levels = codes$id), factor(codings$source_id, levels = sources$id))
+  counts <- matrix(as.integer(counts), nrow = nrow(codes), ncol = nrow(sources),
               dimnames = list(as.character(codes$id), NULL))
   if (isTRUE(subcodes) && nrow(codes)) {
     # as the code matrix of the app (R/app_server_tables.R): a code counts
     # the codings of all its subcodes too
-    own <- m
+    own_counts <- counts
     for (i in seq_len(nrow(codes))) {
-      ids <- as.character(.code_descendants(codes, codes$id[i]))
-      m[i, ] <- colSums(own[ids, , drop = FALSE])
+      family_ids <- as.character(.code_descendants(codes, codes$id[i]))
+      counts[i, ] <- colSums(own_counts[family_ids, , drop = FALSE])
     }
   }
   out <- tibble::tibble(code = as.character(codes$path))
   # audit A-10: a document called "code" gets the column "code 1" instead of
   # overwriting the code column
-  cols <- .group_column_names("code", sources$name)
-  for (j in seq_len(nrow(sources))) out[[cols[j]]] <- as.integer(m[, j])
+  column_names <- .group_column_names("code", sources$name)
+  for (j in seq_len(nrow(sources))) out[[column_names[j]]] <- as.integer(counts[, j])
   out
 }
