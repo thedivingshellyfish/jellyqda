@@ -1,0 +1,295 @@
+{
+ "_about": "jellyqda :: dev/depmap/texts.json -- long texts of the code maps (English and German): T(key) in maplib.py, {name} is filled in from the code. ui.hint is used as it is; its {metric} is filled in by the page. Short labels stay as L(en, de) in the map_*.py files.",
+ "ui.hint": {
+  "en": "Columns and kinds of lines can be switched on and off. Tap a file for details; the line under its name shows {metric}. On narrow screens, swipe the map sideways.",
+  "de": "Spalten und Linienarten lassen sich ein- und ausblenden. Tipp eine Datei an für Details; die Linie unter ihrem Namen zeigt {metric}. Auf schmalen Bildschirmen lässt sich die Karte seitlich wischen."
+ },
+ "tools.method.names-the-scripts-share": {
+  "en": "<b>Names.</b> The scripts share one scope. A name (function, constant) belongs to the file that defines it at the top level; when another file names it, that is a line, as often as it happens.",
+  "de": "<b>Namen.</b> Die Skripte teilen sich einen Geltungsbereich. Ein Name (Funktion, Konstante) gehört zu der Datei, die ihn oben definiert; nennt eine andere Datei ihn, entsteht eine Linie, so oft es vorkommt."
+ },
+ "tools.method.styles-off-at-first": {
+  "en": "<b>Styles</b> (off at first): a script names a CSS class that only one CSS file defines. <b>Loads &amp; names:</b> a page, build script, tool or workflow names a file by its path.",
+  "de": "<b>Styles</b> (anfangs aus): ein Skript nennt eine CSS-Klasse, die nur eine CSS-Datei definiert. <b>Lädt &amp; nennt:</b> eine Seite, ein Build-Skript, ein Werkzeug oder ein Workflow nennt eine Datei mit ihrem Pfad."
+ },
+ "tools.method.when-rebuilt-with-the": {
+  "en": "<b>When.</b> Rebuilt with the jellyqda website on every push to its main and once a day, from the newest main of this repository. Dates are the last commit that changed a file.",
+  "de": "<b>Wann.</b> Neu gebaut mit der jellyqda-Website bei jedem Push auf deren main und einmal am Tag, aus dem neuesten main dieses Repositorys. Die Daten sind der letzte Commit, der eine Datei geändert hat."
+ },
+ "tools.assistant.interactive-map-of-the": {
+  "en": "Interactive map of the jellyqda assistant: texts in both languages, basics modules, scripts, styles and the build, linked to their files.",
+  "de": "Interaktive Karte der jellyqda-Assistenz: Texte in beiden Sprachen, Grundlagen-Module, Skripte, Styles und der Build, verlinkt mit ihren Dateien."
+ },
+ "tools.assistant.the-file-in-src": {
+  "en": "The file in src/content/en/ and the one with the same name in src/content/de/; both are linked from the node.",
+  "de": "Die Datei in src/content/en/ und die gleichnamige in src/content/de/; beide sind am Knoten verlinkt."
+ },
+ "tools.assistant.a-new-file-in": {
+  "en": "A new file in src/content/&lt;language&gt;/basics/ (both languages), fields as described in basics/00-list.js.",
+  "de": "Eine neue Datei in src/content/&lt;Sprache&gt;/basics/ (beide Sprachen), Felder wie in basics/00-list.js beschrieben."
+ },
+ "tools.assistant.drawing-in-src-js": {
+  "en": "Drawing in src/js/05-diagrams-analysis.js (VIS, VIS_ACT), texts in 11-diagram-texts-analysis.js of both languages, styles in 05-diagrams-analysis.css.",
+  "de": "Zeichnen in src/js/05-diagrams-analysis.js (VIS, VIS_ACT), Texte in 11-diagram-texts-analysis.js beider Sprachen, Styles in 05-diagrams-analysis.css."
+ },
+ "tools.assistant.two-languages-build-py": {
+  "en": "<b>Two languages.</b> build.py joins src/content/&lt;language&gt;/ with the shared src/js/ and src/css/; a text file with the same name in en/ and de/ is one node, its length is the one of the language you read in.",
+  "de": "<b>Zwei Sprachen.</b> build.py setzt src/content/&lt;Sprache&gt;/ mit dem gemeinsamen src/js/ und src/css/ zusammen; eine Textdatei mit gleichem Namen in en/ und de/ ist ein Knoten, ihre Länge die in deiner Lesesprache."
+ },
+ "tools.converter.interactive-map-of-the": {
+  "en": "Interactive map of the jellyqda converter: one function per file along the pipeline readProject, buildModel, sqliteBytes, with tests and build, linked to their files.",
+  "de": "Interaktive Karte des jellyqda Converters: eine Funktion je Datei entlang der Pipeline readProject, buildModel, sqliteBytes, mit Tests und Build, verlinkt mit ihren Dateien."
+ },
+ "tools.converter.a-reader-in-refi": {
+  "en": "A reader in refi/ called from read-project.js, then the rows in model/; every new file goes into JS_FILES in build.py.",
+  "de": "Ein Leser in refi/, aufgerufen aus read-project.js, dann die Zeilen in model/; jede neue Datei kommt in JS_FILES in build.py."
+ },
+ "tools.converter.tests-roundtrip-run-sh": {
+  "en": "tests/roundtrip/run.sh (export, convert back, compare) and tests/donated/check.js with real exports.",
+  "de": "tests/roundtrip/run.sh (exportieren, zurückwandeln, vergleichen) und tests/donated/check.js mit echten Exporten."
+ },
+ "tools.converter.one-function-per-file": {
+  "en": "<b>One function per file.</b> The name of a file is the name of its function (readProject → refi/read-project.js), so a line is a call. Columns follow the folders and the pipeline.",
+  "de": "<b>Eine Funktion je Datei.</b> Der Dateiname ist der Name ihrer Funktion (readProject → refi/read-project.js), eine Linie ist also ein Aufruf. Die Spalten folgen den Ordnern und der Pipeline."
+ },
+ "tools.drift.generated-by-tools-build": {
+  "en": "Generated by tools/build_data.py from the jellyqda repository: file tree, source code, functions, call graph, tests, SQL schema.",
+  "de": "Von tools/build_data.py aus dem jellyqda-Repository erzeugt: Dateibaum, Quellcode, Funktionen, Aufrufgraph, Tests, SQL-Schema."
+ },
+ "tools.drift.page-skeleton-english-loads": {
+  "en": "Page skeleton (English): loads every CSS and JS file in a fixed order. de/index.html is generated from it by tools/build_de.py.",
+  "de": "Seitengerüst (Englisch): lädt alle CSS- und JS-Dateien in fester Reihenfolge. de/index.html erzeugt tools/build_de.py daraus."
+ },
+ "tools.drift.interactive-map-of-jellyqda": {
+  "en": "Interactive map of jellyqda drift & play: core, views, labs, games and extras, content and styles, linked to their files.",
+  "de": "Interaktive Karte von jellyqda drift & play: Kern, Ansichten, Labore, Spiele und Extras, Inhalte und Styles, verlinkt mit ihren Dateien."
+ },
+ "tools.drift.lessons-are-objects-in": {
+  "en": "Lessons are objects in content/grundlagen.js or content/jellyqda.js; English in content/en/lektionen-*.js.",
+  "de": "Lektionen sind Objekte in content/grundlagen.js oder content/jellyqda.js; Englisch in content/en/lektionen-*.js."
+ },
+ "tools.drift.a-file-in-js": {
+  "en": "A file in js/labs/ that registers JQLABS.&lt;name&gt;(host), loaded in index.html; shared parts in labs/00-gemeinsam.js.",
+  "de": "Eine Datei in js/labs/, die JQLABS.&lt;name&gt;(host) anmeldet, geladen in index.html; Gemeinsames in labs/00-gemeinsam.js."
+ },
+ "tools.drift.python3-tools-build-data": {
+  "en": "python3 tools/build_data.py ../jellyqda data/jq-data.js reads file tree, code, functions and tests anew.",
+  "de": "python3 tools/build_data.py ../jellyqda data/jq-data.js liest Dateibaum, Code, Funktionen und Tests neu ein."
+ },
+ "tools.drift.properties-too-labs-and": {
+  "en": "<b>Properties too.</b> Labs and content register as properties (<code>LABS.git = …</code>, <code>JQC.simple = …</code>); naming such a property counts like a name. vendor/ (webR, sql.js) and fonts are left out.",
+  "de": "<b>Auch Eigenschaften.</b> Labore und Inhalte melden sich als Eigenschaften an (<code>LABS.git = …</code>, <code>JQC.simple = …</code>); wer so eine Eigenschaft nennt, zählt wie bei Namen. vendor/ (webR, sql.js) und Schriften sind weggelassen."
+ },
+ "tools.demo.interactive-map-of-the": {
+  "en": "Interactive map of the jellyqda demo: the Shinylive app, its sample data, the loading page and the workflow that publishes it, with the jellyqda functions it calls.",
+  "de": "Interaktive Karte der jellyqda-Demo: die Shinylive-App, ihre Beispieldaten, die Ladeseite und der Workflow, der sie veröffentlicht, mit den jellyqda-Funktionen, die sie aufruft."
+ },
+ "tools.demo.the-loading-page-shows": {
+  "en": "The loading page shows the app's errors; versions and package sources are in the workflow log (step “Which versions?”).",
+  "de": "Die Ladeseite zeigt die Fehler der App; Versionen und Paketquellen stehen im Workflow-Log (Schritt „Which versions?“)."
+ },
+ "tools.demo.jellyqda-functions-a-function": {
+  "en": "<b>jellyqda functions.</b> A function called in app.R that is defined in jellyqda's R/ is a node; the number is how often app.R calls it. Each links to its reference page and to its file in the R package map.",
+  "de": "<b>jellyqda-Funktionen.</b> Eine in app.R aufgerufene Funktion, die in jellyqdas R/ definiert ist, ist ein Knoten; die Zahl zeigt, wie oft app.R sie aufruft. Jede führt zu ihrer Referenzseite und zu ihrer Datei in der Karte des R-Pakets."
+ },
+ "tools.demo.loads-names-a-file": {
+  "en": "<b>Loads &amp; names.</b> A file that names another by its path (the workflow names app/ and loader/, app.R its interviews).",
+  "de": "<b>Lädt &amp; nennt.</b> Eine Datei, die eine andere mit ihrem Pfad nennt (der Workflow app/ und loader/, app.R seine Interviews)."
+ },
+ "tools.demo.when-rebuilt-with-the": {
+  "en": "<b>When.</b> Rebuilt with the jellyqda website on every push to its main and once a day, from the newest main of this repository.",
+  "de": "<b>Wann.</b> Neu gebaut mit der jellyqda-Website bei jedem Push auf deren main und einmal am Tag, aus dem neuesten main dieses Repositorys."
+ },
+ "rpkg.spec.interactive-map-of-the": {
+  "en": "Interactive map of the jellyqda R package: which file calls which, its tests, wiki pages and packages, and the full package tree. Rebuilt on every push.",
+  "de": "Interaktive Karte des R-Pakets jellyqda: welche Datei welche aufruft, ihre Tests, Wiki-Seiten und Pakete, und der ganze Paketbaum. Wird bei jedem Push neu gebaut."
+ },
+ "rpkg.spec.map-of-the-jellyqda": {
+  "en": "Map of the jellyqda files in columns from browser to R packages, with every call between files as a line",
+  "de": "Karte der jellyqda-Dateien in Spalten von Browser bis R-Pakete, mit allen Aufrufen zwischen den Dateien als Linien"
+ },
+ "rpkg.spec.texts-are-written-in": {
+  "en": "Texts are written in German as <code>.t(\"…\")</code> and translated in the catalogues; only change the English line.",
+  "de": "Texte stehen deutsch als <code>.t(\"…\")</code> im Code und werden in den Katalogen übersetzt; nur die englische Zeile ändern."
+ },
+ "rpkg.spec.layout-in-app-ui": {
+  "en": "Layout in app_ui.R, the server part in the app_server_*.R file of that topic, look and browser logic in inst/app/www.",
+  "de": "Aufbau in app_ui.R, der Server-Teil in der app_server_*.R-Datei des Themas, Aussehen und Browser-Logik in inst/app/www."
+ },
+ "rpkg.spec.create-it-in-schema": {
+  "en": "Create it in schema.R, migrate old projects in open.R; undo and the audit trail need to know about it.",
+  "de": "In schema.R anlegen, alte Projekte in open.R umziehen; Undo und das Protokoll müssen davon wissen."
+ },
+ "rpkg.spec.exports-in-export-r": {
+  "en": "Exports in export.R (REFI-QDA in export_qdpx.R), the HTML report via render.R and the report_*.R files.",
+  "de": "Exporte in export.R (REFI-QDA in export_qdpx.R), der HTML-Bericht über render.R und die report_*.R-Dateien."
+ },
+ "rpkg.spec.the-r-function-in": {
+  "en": "The R function in analysis.R or query.R (exported, with roxygen docs and a test), then a place in app_server_analysis.R.",
+  "de": "Die R-Funktion in analysis.R oder query.R (exportiert, mit roxygen-Doku und Test), dann ein Platz in app_server_analysis.R."
+ },
+ "rpkg.spec.header-comment-jellyqda-name": {
+  "en": "Header comment <code># jellyqda :: name.R -- …</code> and a column in dev/depmap/groups.json, or the code-map check fails.",
+  "de": "Kopfkommentar <code># jellyqda :: name.R -- …</code> und eine Spalte in dev/depmap/groups.json, sonst schlägt der Karten-Check fehl."
+ },
+ "rpkg.spec.r-files-a-function": {
+  "en": "<b>R files.</b> A function belongs to the file that defines it. When another file names it, that is a line; the numbers are how often that happens. Exported functions link to their page in the R function reference.",
+  "de": "<b>R-Dateien.</b> Jede Funktion gehört zu der Datei, die sie definiert. Nennt eine andere Datei sie, entsteht eine Linie; die Zahlen zeigen, wie oft. Exportierte Funktionen führen zu ihrer Seite in der Funktionsreferenz."
+ },
+ "rpkg.spec.packages-counted-are-pkg": {
+  "en": "<b>Packages.</b> Counted are <code>pkg::function</code> calls; the NAMESPACE imports nothing, so the count is complete. The package tree comes from the DESCRIPTION files (Depends, Imports, LinkingTo) of the installed packages.",
+  "de": "<b>Pakete.</b> Gezählt werden <code>paket::funktion</code>-Aufrufe; die NAMESPACE importiert nichts, darum ist die Zählung vollständig. Der Paketbaum kommt aus den DESCRIPTION-Dateien (Depends, Imports, LinkingTo) der installierten Pakete."
+ },
+ "rpkg.spec.browser-files-tests-wiki": {
+  "en": "<b>Browser files, tests, wiki.</b> A CSS or JS file is linked to the R file that names it. Tests and wiki pages are listed when they name a file's functions. Dates come from git: the last commit that changed a file.",
+  "de": "<b>Browser-Dateien, Tests, Wiki.</b> Eine CSS- oder JS-Datei hängt an der R-Datei, die sie nennt. Tests und Wiki-Seiten stehen dabei, wenn sie Funktionen einer Datei nennen. Die Daten kommen aus git: der letzte Commit, der eine Datei geändert hat."
+ },
+ "rpkg.spec.when-rebuilt-on-every": {
+  "en": "<b>When.</b> Rebuilt on every push to main with the website. The check <code>code-map</code> fails when a new file in R/ has no column or header comment.",
+  "de": "<b>Wann.</b> Neu gebaut bei jedem Push auf main mit der Website. Der Check <code>code-map</code> schlägt fehl, wenn eine neue Datei in R/ keine Spalte oder keinen Kopfkommentar hat."
+ },
+ "rpkg.spec.columns-are-steps-away": {
+  "en": "Columns are steps away from jellyqda. Tap a package to see everything it brings along and what comes in only because of it.",
+  "de": "Die Spalten sind Schritte weg von jellyqda. Tipp ein Paket an, um zu sehen, was es mitbringt und was nur seinetwegen da ist."
+ },
+ "website.spec.the-wiki-s-own": {
+  "en": "The wiki's own menu (_Sidebar.md) and footer (_Footer.md); the website reads its menu from hugo.toml (menus.wiki).",
+  "de": "Eigenes Menü (_Sidebar.md) und Fußzeile (_Footer.md) des Wikis; die Website liest ihr Menü aus hugo.toml (menus.wiki)."
+ },
+ "website.spec.the-family-footer-shared": {
+  "en": "The family footer shared with the tools (assistant, converter, drift & play, demo); their tools/family_footer.py copies it.",
+  "de": "Die gemeinsame Fußzeile der Familie (Assistenz, Converter, drift & play, Demo); deren tools/family_footer.py kopiert sie."
+ },
+ "website.spec.interactive-map-of-the": {
+  "en": "Interactive map of the jellyqda website (Hugo): pages and wiki in both languages, templates, building blocks, styles, scripts and data, linked to their files.",
+  "de": "Interaktive Karte der jellyqda-Website (Hugo): Seiten und Wiki in beiden Sprachen, Vorlagen, Bausteine, Styles, Skripte und Daten, verlinkt mit ihren Dateien."
+ },
+ "website.spec.mostly-data-not-markdown": {
+  "en": "Mostly data, not Markdown: data/home/&lt;language&gt;.yaml, install commands in data/install.yaml, parts in layouts/_partials/home/.",
+  "de": "Vor allem Daten, kein Markdown: data/home/&lt;Sprache&gt;.yaml, Installationsbefehle in data/install.yaml, Teile in layouts/_partials/home/."
+ },
+ "website.spec.docs-wiki-md-english": {
+  "en": "docs/wiki/*.md (English) and docs/wiki/de/*.md (German); a German page names its English twin in its language line.",
+  "de": "docs/wiki/*.md (Englisch) und docs/wiki/de/*.md (Deutsch); eine deutsche Seite nennt ihren englischen Zwilling in der Sprachzeile."
+ },
+ "website.spec.menu-one-entry-per": {
+  "en": "Menu: one entry per language in hugo.toml. Footer: data/footer.yaml. Short texts of header and footer: i18n/.",
+  "de": "Menü: ein Eintrag je Sprache in hugo.toml. Fußzeile: data/footer.yaml. Kurze Texte von Kopf- und Fußzeile: i18n/."
+ },
+ "website.spec.colours-in-tokens-scss": {
+  "en": "Colours in _tokens.scss, every page loads style.scss; a page's own styles come from css: [...] in its front matter.",
+  "de": "Farben in _tokens.scss, jede Seite lädt style.scss; eigene Styles einer Seite kommen aus css: [...] in ihrem Kopf."
+ },
+ "website.spec.pages-and-wiki-one": {
+  "en": "<b>Pages and wiki.</b> One node per page with both languages: pages are paired by <code>translationKey</code>, wiki pages by the German page's language line. The length is the file of the language you are reading in.",
+  "de": "<b>Seiten und Wiki.</b> Ein Knoten je Seite mit beiden Sprachen: Seiten werden über <code>translationKey</code> gepaart, Wiki-Seiten über die Sprachzeile der deutschen Seite. Die Länge ist die der Datei in der Sprache, in der du liest."
+ },
+ "website.spec.templates-a-line-means": {
+  "en": "<b>Templates.</b> A line means: names it. <code>partial \"x.html\"</code>, <code>site.Data.x</code>, <code>T \"key\"</code>, <code>resources.Get</code>, the building blocks a page uses, its <code>layout</code>, <code>css</code> and <code>js</code>. Hugo's lookup rules are applied simply: home, wiki, maps, layout, else single.",
+  "de": "<b>Vorlagen.</b> Eine Linie heißt: nennt sie. <code>partial \"x.html\"</code>, <code>site.Data.x</code>, <code>T \"key\"</code>, <code>resources.Get</code>, die Bausteine einer Seite, ihr <code>layout</code>, <code>css</code> und <code>js</code>. Hugos Suchregeln sind einfach nachgebaut: Startseite, Wiki, Karten, layout, sonst single."
+ },
+ "website.spec.links-and-menu-off": {
+  "en": "<b>Links and menu</b> (off at first): Markdown links between pages and wiki pages, the main menu in hugo.toml and the footer in data/footer.yaml.",
+  "de": "<b>Links und Menü</b> (anfangs aus): Markdown-Links zwischen Seiten und Wiki-Seiten, das Hauptmenü in hugo.toml und die Fußzeile in data/footer.yaml."
+ },
+ "website.spec.when-rebuilt-with-the": {
+  "en": "<b>When.</b> Rebuilt with the website on every push to main. Dates are the last commit of either language file.",
+  "de": "<b>Wann.</b> Neu gebaut mit der Website bei jedem Push auf main. Die Daten sind der letzte Commit an einer der beiden Sprachdateien."
+ },
+ "tools.assistant.an-entry-with-a": {
+  "en": "An entry with a new id in 04-tour.js of both languages; tools/check_tour.py checks the ids.",
+  "de": "Ein Eintrag mit neuer id in 04-tour.js beider Sprachen; tools/check_tour.py prüft die ids."
+ },
+ "tools.converter.jellyqda-converter-from-refi": {
+  "en": "jellyqda converter: from REFI-QDA to a jellyqda project",
+  "de": "jellyqda Converter: von REFI-QDA zum jellyqda-Projekt"
+ },
+ "tools.converter.text-how-the-export": {
+  "en": "text/: how the export counts characters (detect-counting, detect-shift) and how they are converted.",
+  "de": "text/: wie der Export Zeichen zählt (detect-counting, detect-shift) und wie sie umgerechnet werden."
+ },
+ "tools.converter.both-dictionaries-in-i18n": {
+  "en": "Both dictionaries in i18n/; the page language comes from core/lang.js.",
+  "de": "Beide Wörterbücher in i18n/; die Seitensprache kommt aus core/lang.js."
+ },
+ "tools.drift.jellyqda-drift-play-which": {
+  "en": "jellyqda drift & play: which file depends on which",
+  "de": "jellyqda drift & play: welche Datei hängt an welcher"
+ },
+ "tools.drift.the-list-bugs-in": {
+  "en": "The list BUGS in js/extras/bug-jagd.js: file, original text, planted bug, explanation, skill.",
+  "de": "Die Liste BUGS in js/extras/bug-jagd.js: Datei, Originaltext, eingebauter Bug, Erklärung, Skill."
+ },
+ "tools.drift.interface-texts-in-js": {
+  "en": "Interface texts in js/core/00-en.js (German → English); tools/i18n_check.js finds what is missing.",
+  "de": "Oberflächentexte in js/core/00-en.js (Deutsch → Englisch); tools/i18n_check.js findet, was fehlt."
+ },
+ "tools.demo.fictional-interview-of-the": {
+  "en": "Fictional interview of the sample project.",
+  "de": "Erfundenes Interview des Beispielprojekts."
+ },
+ "tools.demo.build-demo-in-app": {
+  "en": "build_demo() in app/app.R creates it from the interviews in app/data/.",
+  "de": "build_demo() in app/app.R legt es aus den Interviews in app/data/ an."
+ },
+ "rpkg.spec.jellyqda-the-r-package": {
+  "en": "jellyqda, the R package: which file depends on which",
+  "de": "jellyqda, das R-Paket: welche Datei hängt an welcher"
+ },
+ "rpkg.spec.its-length-in-lines": {
+  "en": "its length in lines; for packages, the number of pkg:: calls",
+  "de": "ihre Länge in Zeilen, bei Paketen die Zahl der paket::-Aufrufe"
+ },
+ "rpkg.spec.dashed-base-r-or": {
+  "en": "Dashed: base R or only suggested (Suggests).",
+  "de": "Gestrichelt: Basis-R oder nur vorgeschlagen (Suggests)."
+ },
+ "rpkg.spec.dependency-tree-of-the": {
+  "en": "Dependency tree of the packages jellyqda imports",
+  "de": "Abhängigkeitsbaum der Pakete, die jellyqda importiert"
+ },
+ "rpkg.spec.the-package-tree-is": {
+  "en": "The package tree is made when the website is built (dev/depmap/package_deps.R).",
+  "de": "Der Paketbaum entsteht beim Bauen der Website (dev/depmap/package_deps.R)."
+ },
+ "website.spec.box-above-the-hero": {
+  "en": "Box above the hero of the start page (Markdown, empty = no box).",
+  "de": "Kasten über dem Hero der Startseite (Markdown, leer = kein Kasten)."
+ },
+ "website.spec.search-a-page-file": {
+  "en": "Search a page, file or text key, e.g. Coding",
+  "de": "Seite, Datei oder Textschlüssel suchen, z. B. Kodieren"
+ },
+ "website.spec.its-length-in-lines": {
+  "en": "its length in lines (in the language of this page)",
+  "de": "ihre Länge in Zeilen (in der Sprache dieser Seite)"
+ },
+ "website.spec.open-the-page-here": {
+  "en": "Open the page here: both Markdown files are linked. Change English and German together.",
+  "de": "Die Seite hier antippen: beide Markdown-Dateien sind verlinkt. Englisch und Deutsch zusammen ändern."
+ },
+ "website.spec.a-file-in-layouts": {
+  "en": "A file in layouts/_shortcodes/, its look in assets/scss/; list it in website/README.md.",
+  "de": "Eine Datei in layouts/_shortcodes/, ihr Aussehen in assets/scss/; in website/README.md aufführen."
+ },
+ "tools.assistant.the-assistant-is-one": {
+  "en": "The assistant is one page per language, joined by build.py from small files. <b>{nt} text files exist twice, in en/ and de/, and are one node here.</b> Tap a file to see what it uses, who uses it, and both language files.",
+  "de": "Die Assistenz ist eine Seite je Sprache, von build.py aus kleinen Dateien zusammengesetzt. <b>{nt} Textdateien gibt es zweimal, in en/ und de/; hier sind sie ein Knoten.</b> Tipp eine Datei an: was sie nutzt, wer sie nutzt, und beide Sprachdateien."
+ },
+ "tools.converter.script-files-one-function": {
+  "en": "<b>{n_js} script files, one function each,</b> along the pipeline <code>readProject → buildModel → sqliteBytes</code>: read the REFI-QDA export, build the jellyqda tables, write the SQLite file. Tap a file to see what it calls and where it sits in JS_FILES.",
+  "de": "<b>{n_js} Skriptdateien, je eine Funktion,</b> entlang der Pipeline <code>readProject → buildModel → sqliteBytes</code>: REFI-QDA-Export lesen, jellyqda-Tabellen bauen, SQLite-Datei schreiben. Tipp eine Datei an: was sie aufruft und wo sie in JS_FILES steht."
+ },
+ "tools.drift.script-files-without-a": {
+  "en": "<b>{nj} script files without a build step:</b> index.html loads them in a fixed order and they share one global namespace. Tap a file to see what it provides, what it needs and what uses it.",
+  "de": "<b>{nj} Skriptdateien ohne Build-Schritt:</b> index.html lädt sie in fester Reihenfolge, sie teilen sich einen globalen Namensraum. Tipp eine Datei an: was sie bereitstellt, was sie braucht und wer sie nutzt."
+ },
+ "tools.demo.a-small-repository-the": {
+  "en": "A small repository: the normal jellyqda app plus a made-up sample project, exported with Shinylive and running completely in the browser. <b>app.R calls {nj} functions of jellyqda</b>; each one links to its reference page and to the R package map.",
+  "de": "Ein kleines Repository: die normale jellyqda-App plus ein erfundenes Beispielprojekt, mit Shinylive exportiert, läuft ganz im Browser. <b>app.R ruft {nj} Funktionen von jellyqda auf</b>; jede führt zu ihrer Referenzseite und in die Karte des R-Pakets."
+ },
+ "rpkg.spec.jellyqda-names-packages-itself": {
+  "en": "jellyqda names {n_direct} packages itself in its DESCRIPTION; the other {ind} are installed because those need them. The bar shows how many pkg:: calls jellyqda makes.",
+  "de": "jellyqda nennt {n_direct} Pakete selbst in der DESCRIPTION; die übrigen {ind} kommen mit, weil diese sie brauchen. Die Leiste zeigt, wie viele paket::-Aufrufe jellyqda macht."
+ }
+}

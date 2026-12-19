@@ -17,7 +17,7 @@ import os
 import re
 
 import maplib
-from maplib import L
+from maplib import L, T
 
 REPO = maplib.OWNER + "/jellyqda"
 W = "website/"
@@ -139,7 +139,8 @@ def spec(root):
         add(id, "wiki", L(te, td), L(fe, fd), n=L(maplib.lines(text[fe]), maplib.lines(text[fd])),
             info=L(_first_para(text[fe]), _first_para(text[fd])),
             links=[[L("Page", "Seite"), L(f"~/wiki/{name}.html", f"~/wiki/de/{dname}.html")],
-                   [L("Edit on GitHub", "Auf GitHub bearbeiten"), L(f"https://github.com/{REPO}/edit/main/{fe}", f"https://github.com/{REPO}/edit/main/{fd}")]],
+                   [L("Edit on GitHub", "Auf GitHub bearbeiten"),
+                    L(f"https://github.com/{REPO}/edit/main/{fe}", f"https://github.com/{REPO}/edit/main/{fd}")]],
             chips=[files_chip(fe, fd)], find=[name, dname, name.replace("-", " "), dname.replace("-", " ")])
         nodes[id]["_paths"] = [fe, fd]
         wiki_of[name] = id
@@ -148,8 +149,7 @@ def spec(root):
     if side:
         add("wiki:_nav", "wiki", L("sidebar & footer", "Seitenleiste & Fußzeile"),
             L(wen.get("_Sidebar", side[0]), wde.get("_Sidebar", side[0])),
-            info=L("The wiki's own menu (_Sidebar.md) and footer (_Footer.md); the website reads its menu from hugo.toml (menus.wiki).",
-                   "Eigenes Menü (_Sidebar.md) und Fußzeile (_Footer.md) des Wikis; die Website liest ihr Menü aus hugo.toml (menus.wiki)."),
+            info=T("website.spec.the-wiki-s-own"),
             chips=[dict(title=L("Files", "Dateien"), items=[[f, maplib.blob(REPO, f), ""] for f in side])])
         nodes["wiki:_nav"]["_paths"] = side
 
@@ -196,13 +196,12 @@ def spec(root):
     e, d = W + "announcements/update-en.md", W + "announcements/update-de.md"
     if e in text:
         add("announcements", "data", "announcements/", L(e, d), chips=[files_chip(e, d)],
-            info=L("Box above the hero of the start page (Markdown, empty = no box).", "Kasten über dem Hero der Startseite (Markdown, leer = kein Kasten)."))
+            info=T("website.spec.box-above-the-hero"))
         nodes["announcements"]["_paths"] = [e, d]
     sh = [f for f in files if f.startswith(W + "shared/")]
     if sh:
         add("shared", "data", "shared/", W + "shared/README.md", dir=True,
-            info=L("The family footer shared with the tools (assistant, converter, drift & play, demo); their tools/family_footer.py copies it.",
-                   "Die gemeinsame Fußzeile der Familie (Assistenz, Converter, drift & play, Demo); deren tools/family_footer.py kopiert sie."),
+            info=T("website.spec.the-family-footer-shared"),
             chips=[dict(title=L("Files", "Dateien"), items=[[f[len(W):], maplib.blob(REPO, f), ""] for f in sh])])
         nodes["shared"]["path"] = W + "shared"
 
@@ -328,12 +327,11 @@ def spec(root):
         short=L("Website"),
         title=L("Map of the website", "Karte der Website"),
         h1=L("The jellyqda website: which page is made from what", "Die jellyqda-Website: woraus jede Seite entsteht"),
-        desc=L("Interactive map of the jellyqda website (Hugo): pages and wiki in both languages, templates, building blocks, styles, scripts and data, linked to their files.",
-               "Interaktive Karte der jellyqda-Website (Hugo): Seiten und Wiki in beiden Sprachen, Vorlagen, Bausteine, Styles, Skripte und Daten, verlinkt mit ihren Dateien."),
+        desc=T("website.spec.interactive-map-of-the"),
         lead=L(f"Every page and wiki page with the Markdown files behind it, in both languages, and the templates, building blocks, styles and data that make it. <b>{n_md} Markdown files in {n_pages} pages and {len(set(wiki_of.values()))} wiki pages.</b> Tap a page to open its text on GitHub.",
                f"Jede Seite und jede Wiki-Seite mit den Markdown-Dateien dahinter, in beiden Sprachen, und die Vorlagen, Bausteine, Styles und Daten, aus denen sie entsteht. <b>{n_md} Markdown-Dateien in {n_pages} Seiten und {len(set(wiki_of.values()))} Wiki-Seiten.</b> Tipp eine Seite an, um ihren Text auf GitHub zu öffnen."),
-        search=L("Search a page, file or text key, e.g. Coding", "Seite, Datei oder Textschlüssel suchen, z. B. Kodieren"),
-        metric=L("its length in lines (in the language of this page)", "ihre Länge in Zeilen (in der Sprache dieser Seite)"),
+        search=T("website.spec.search-a-page-file"),
+        metric=T("website.spec.its-length-in-lines"),
         cols=[dict(id="wiki", color=3, own=True, label=L("Wiki"), sub=L("docs/wiki")),
               dict(id="pages", color=1, own=True, label=L("Pages", "Seiten"), sub=L("content/en, content/de")),
               dict(id="shortcodes", color=2, own=True, label=L("Building blocks", "Bausteine"), sub=L("layouts/_shortcodes")),
@@ -356,39 +354,29 @@ def spec(root):
                ["wiki:Home", L("the wiki", "das Wiki")]],
         tasks=[
             dict(q=L("Change the text of a page", "Den Text einer Seite ändern"),
-                 a=L("Open the page here: both Markdown files are linked. Change English and German together.",
-                     "Die Seite hier antippen: beide Markdown-Dateien sind verlinkt. Englisch und Deutsch zusammen ändern."),
+                 a=T("website.spec.open-the-page-here"),
                  nodes=["page:ethics", "page:join", "page:impressum"]),
             dict(q=L("Change the start page", "Die Startseite ändern"),
-                 a=L("Mostly data, not Markdown: data/home/&lt;language&gt;.yaml, install commands in data/install.yaml, parts in layouts/_partials/home/.",
-                     "Vor allem Daten, kein Markdown: data/home/&lt;Sprache&gt;.yaml, Installationsbefehle in data/install.yaml, Teile in layouts/_partials/home/."),
+                 a=T("website.spec.mostly-data-not-markdown"),
                  nodes=["data:home", "data:install", "tpl:home.html", "announcements"]),
             dict(q=L("Fix or extend the wiki", "Das Wiki verbessern oder ergänzen"),
-                 a=L("docs/wiki/*.md (English) and docs/wiki/de/*.md (German); a German page names its English twin in its language line.",
-                     "docs/wiki/*.md (Englisch) und docs/wiki/de/*.md (Deutsch); eine deutsche Seite nennt ihren englischen Zwilling in der Sprachzeile."),
+                 a=T("website.spec.docs-wiki-md-english"),
                  nodes=["wiki:Home", "wiki:_nav", "tpl:_partials/wiki/adapter.html"]),
             dict(q=L("A new menu item or footer link", "Ein neuer Menüpunkt oder Fußzeilen-Link"),
-                 a=L("Menu: one entry per language in hugo.toml. Footer: data/footer.yaml. Short texts of header and footer: i18n/.",
-                     "Menü: ein Eintrag je Sprache in hugo.toml. Fußzeile: data/footer.yaml. Kurze Texte von Kopf- und Fußzeile: i18n/."),
+                 a=T("website.spec.menu-one-entry-per"),
                  nodes=["hugo.toml", "data:footer", "i18n", "tpl:_partials/header.html"]),
             dict(q=L("A new building block for Markdown", "Ein neuer Baustein für Markdown"),
-                 a=L("A file in layouts/_shortcodes/, its look in assets/scss/; list it in website/README.md.",
-                     "Eine Datei in layouts/_shortcodes/, ihr Aussehen in assets/scss/; in website/README.md aufführen."),
+                 a=T("website.spec.a-file-in-layouts"),
                  nodes=["tpl:_shortcodes/box.html", "tpl:_shortcodes/section.html"]),
             dict(q=L("Change colours or the look", "Farben oder Aussehen ändern"),
-                 a=L("Colours in _tokens.scss, every page loads style.scss; a page's own styles come from css: [...] in its front matter.",
-                     "Farben in _tokens.scss, jede Seite lädt style.scss; eigene Styles einer Seite kommen aus css: [...] in ihrem Kopf."),
+                 a=T("website.spec.colours-in-tokens-scss"),
                  nodes=["scss:tokens/part", "scss:style", "tpl:_partials/css.html"]),
         ],
         method=[
-            L("<b>Pages and wiki.</b> One node per page with both languages: pages are paired by <code>translationKey</code>, wiki pages by the German page's language line. The length is the file of the language you are reading in.",
-              "<b>Seiten und Wiki.</b> Ein Knoten je Seite mit beiden Sprachen: Seiten werden über <code>translationKey</code> gepaart, Wiki-Seiten über die Sprachzeile der deutschen Seite. Die Länge ist die der Datei in der Sprache, in der du liest."),
-            L("<b>Templates.</b> A line means: names it. <code>partial \"x.html\"</code>, <code>site.Data.x</code>, <code>T \"key\"</code>, <code>resources.Get</code>, the building blocks a page uses, its <code>layout</code>, <code>css</code> and <code>js</code>. Hugo's lookup rules are applied simply: home, wiki, maps, layout, else single.",
-              "<b>Vorlagen.</b> Eine Linie heißt: nennt sie. <code>partial \"x.html\"</code>, <code>site.Data.x</code>, <code>T \"key\"</code>, <code>resources.Get</code>, die Bausteine einer Seite, ihr <code>layout</code>, <code>css</code> und <code>js</code>. Hugos Suchregeln sind einfach nachgebaut: Startseite, Wiki, Karten, layout, sonst single."),
-            L("<b>Links and menu</b> (off at first): Markdown links between pages and wiki pages, the main menu in hugo.toml and the footer in data/footer.yaml.",
-              "<b>Links und Menü</b> (anfangs aus): Markdown-Links zwischen Seiten und Wiki-Seiten, das Hauptmenü in hugo.toml und die Fußzeile in data/footer.yaml."),
-            L("<b>When.</b> Rebuilt with the website on every push to main. Dates are the last commit of either language file.",
-              "<b>Wann.</b> Neu gebaut mit der Website bei jedem Push auf main. Die Daten sind der letzte Commit an einer der beiden Sprachdateien."),
+            T("website.spec.pages-and-wiki-one"),
+            T("website.spec.templates-a-line-means"),
+            T("website.spec.links-and-menu-off"),
+            T("website.spec.when-rebuilt-with-the"),
         ],
         sources=[[L("website analysis", "Website-Analyse"), "dev/depmap/map_website.py"], [L("shared parts", "gemeinsame Teile"), "dev/depmap/maplib.py"],
                  [L("page", "Seite"), "dev/depmap/template.html"], [L("build", "Bau"), "dev/depmap/build_depmap.py"],

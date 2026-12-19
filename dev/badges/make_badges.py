@@ -7,7 +7,8 @@ versions (512 px wide) are rendered from these SVGs with dev/badges/png.js.
 
 Look: the jellyfish of the jellyqda family logos on a coloured gradient
 medal, a small symbol for the action, the badge name and "jellyqda" below.
-Change names here, never in the SVG files themselves.
+The symbols and the jellyfish are SVG pieces in dev/assets/ (first line a
+comment). Change names here, never in the generated SVG files themselves.
 """
 from pathlib import Path
 
@@ -22,23 +23,19 @@ BADGES = [
     ("crew", ("#34d399", "#a78bfa", "#f78fb3"), "heart", "Co-creator", "Mitgestaltet"),
 ]
 
-# small symbols, drawn in a 24x24 box (white on the medal)
-SYMBOLS = {
-    "play": '<path d="M8 5.5v13l10.5-6.5z" fill="#fff"/>',
-    "share": '<g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'
-             '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13v6h14v-6"/></g>',
-    "bloom": '<g fill="#fff"><path d="M4 11a4 4 0 0 1 8 0z"/><path d="M12 7a4 4 0 0 1 8 0z"/>'
-             '<path d="M9 17a3.5 3.5 0 0 1 7 0z"/></g>',
-    "bubble": '<path d="M4 5h16v10h-8l-5 4v-4H4z" fill="#fff"/>',
-    "heart": '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" fill="#fff"/>',
-}
+ASSETS = Path(__file__).resolve().parents[1] / "assets"
 
-JELLY = '''
-    <path d="M70 92c0-27.6 22.4-50 50-50s50 22.4 50 50c0 6-4.5 9-9 9H79c-4.5 0-9-3-9-9z" fill="#fff"/>
-    <path d="M88 108c0 18-9 24-9 36M106 108c0 18 6 24 0 39M134 108c0 18-6 24 0 39M152 108c0 18 9 24 9 36"
-          stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>
-    <circle cx="105" cy="80" r="6.5" fill="#4c3fb0"/><circle cx="135" cy="80" r="6.5" fill="#4c3fb0"/>
-    <path d="M112 90q8 6 16 0" stroke="#4c3fb0" stroke-width="4" fill="none" stroke-linecap="round"/>'''
+
+def asset_lines(name):
+    """In: file name in dev/assets/. Out: its lines without the first one (the header comment)."""
+    return (ASSETS / name).read_text(encoding="utf-8").rstrip("\n").split("\n")[1:]
+
+
+# small symbols, drawn in a 24x24 box (white on the medal); lines joined without separator
+SYMBOLS = {name: "".join(asset_lines(f"{name}.svg")) for name in ("play", "share", "bloom", "bubble", "heart")}
+
+# the jellyfish on the medal (240x300 box), each line on its own line
+JELLY = "\n" + "\n".join(asset_lines("badge-jelly.svg"))
 
 
 def svg(bid, colours, symbol, name, lang):

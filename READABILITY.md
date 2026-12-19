@@ -47,7 +47,7 @@ and why. Every exception is listed here, openly.
 
 ## Exceptions and outliers
 
-Measured on 19 December 2026 (0.11.0.9014) over all R, JavaScript and
+Measured on 19 December 2026 (0.11.0.9015) over all R, JavaScript and
 Python files of the repository.
 
 * **RC-1, nesting (at most 3 levels):** counted are `if`, `for`, `while`,
@@ -99,16 +99,27 @@ Python files of the repository.
   script of the 404 page is `website/assets/theme-early.js`. Lines longer
   than 120 characters in `template.css` and `template.js` came along
   unchanged from `template.html`.
+  Since 0.11.0.9015 no icon is written as a string in code: the website
+  scripts (`nav.js`, `install.js`) draw theirs from the sprite
+  `website/assets/icons.svg`, the badge generator reads its symbols from
+  `dev/assets/`, the preview images use the logo
+  `website/jellyqda-logo.svg`. The long texts of the code maps
+  (`dev/depmap/map_*.py`, the hint in `maplib.py`) are in
+  `dev/depmap/texts.json` and are read with `T(key)`; short labels stay as
+  `L(en, de)`. Badges, preview images, website and code maps are byte for
+  byte (screenshots: pixel for pixel) the same as before.
   Deliberate exception: the `<style>` block of the family footer
-  (`website/shared/family_footer.py`). The footer is copied into every page
+  (`website/shared/family_footer.py`, `website/shared/family-footer.de.html`,
+  `website/shared/family-footer.en.html`). The footer is copied into every page
   of every family site, also sites without their own stylesheet, so it
   must carry its styles with it.
+  Not counted, because built from data: the SVG of the plots
+  (`R/plot_svg.R`) and the diagrams drawn in `dev/depmap/template.js` and
+  `dev/depmap/extra_rpkg.js`.
   Next steps: HTML of the report, the app and `qda_view()` into template
   files in `inst/` (with `htmltools`), the long German help texts into the
-  translation catalogue; the long texts of the code map tools into a
-  `texts.json`; the SVG icons of the website and the developer tools
-  (`make_badges.py`, `install.js`, `make_og.js`, `nav.js`,
-  `extra_rpkg.js`) into files.
+  translation catalogue; shorter lines in `dev/depmap/template.js` (small
+  functions for repeated pieces such as buttons).
 * **RC-6, header comments:** since 0.11.0.9014 every file starts with a
   comment on its task, also the entry stylesheets of the website
   (`ethics.scss`, `join.scss`, `legal.scss`, `maps.scss`),

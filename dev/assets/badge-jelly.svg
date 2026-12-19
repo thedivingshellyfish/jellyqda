@@ -1,0 +1,6 @@
+<!-- jellyqda :: dev/assets/badge-jelly.svg · jellyfish on the badge medal (240x300 box; dev/badges/make_badges.py) -->
+    <path d="M70 92c0-27.6 22.4-50 50-50s50 22.4 50 50c0 6-4.5 9-9 9H79c-4.5 0-9-3-9-9z" fill="#fff"/>
+    <path d="M88 108c0 18-9 24-9 36M106 108c0 18 6 24 0 39M134 108c0 18-6 24 0 39M152 108c0 18 9 24 9 36"
+          stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <circle cx="105" cy="80" r="6.5" fill="#4c3fb0"/><circle cx="135" cy="80" r="6.5" fill="#4c3fb0"/>
+    <path d="M112 90q8 6 16 0" stroke="#4c3fb0" stroke-width="4" fill="none" stroke-linecap="round"/>

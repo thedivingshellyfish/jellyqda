@@ -6,7 +6,7 @@
 //   * preselects the visitor's system from the browser (best guess; Linux
 //     distributions only where the browser names them, else Debian)
 //   * deep links: #install-fedora, #install-windows ... open that tab
-//   * a copy button on every command block
+//   * a copy button on every command block (icons from the sprite icons.svg)
 //   * video guides (macOS, Windows): the link .vidbtn opens the video in a
 //     pop-up (<dialog>). Video and poster are only set on click, so nothing
 //     is downloaded before that; closing stops the download. Without
@@ -14,6 +14,11 @@
 // Without JavaScript nothing breaks: all systems are listed one below the
 // other (the tabs are only shown once the class "js" is set here).
 (function () {
+  // In: name of a symbol in icons.svg (next to this script). Out: the HTML of that icon.
+  var sprite = new URL("icons.svg", document.currentScript.src).href;
+  function icon(name) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="' + sprite + "#" + name + '"></use></svg>';
+  }
   var sec = document.getElementById("install");
   if (!sec) return;
   sec.classList.add("js");
@@ -63,18 +68,18 @@
 
   // copy buttons on all command blocks
   var label = sec.getAttribute("data-copy") || "Copy", done = sec.getAttribute("data-copied") || "Copied";
-  var icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
-  var tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  var copyIcon = icon("copy"), tickIcon = icon("tick");
   [].forEach.call(sec.querySelectorAll("pre.cmd"), function (pre) {
     var box = document.createElement("div"); box.className = "cmdbox";
     pre.parentNode.insertBefore(box, pre); box.appendChild(pre);
     var b = document.createElement("button");
-    b.type = "button"; b.className = "cmdcopy"; b.title = label; b.setAttribute("aria-label", label); b.innerHTML = icon;
+    b.type = "button"; b.className = "cmdcopy"; b.title = label;
+    b.setAttribute("aria-label", label); b.innerHTML = copyIcon;
     box.appendChild(b);
     b.addEventListener("click", function () {
       function ok() {
-        b.classList.add("ok"); b.innerHTML = tick; b.title = done;
-        setTimeout(function () { b.classList.remove("ok"); b.innerHTML = icon; b.title = label; }, 1600);
+        b.classList.add("ok"); b.innerHTML = tickIcon; b.title = done;
+        setTimeout(function () { b.classList.remove("ok"); b.innerHTML = copyIcon; b.title = label; }, 1600);
       }
       function fallback() { var r = document.createRange(); r.selectNodeContents(pre); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pre.textContent).then(ok, fallback); else fallback();
@@ -89,7 +94,7 @@
     var close = document.createElement("button");
     close.type = "button"; close.className = "vidclose";
     close.setAttribute("aria-label", sec.getAttribute("data-close") || "Close");
-    close.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    close.innerHTML = icon("close");
     var video = document.createElement("video");
     video.controls = true; video.preload = "none"; video.playsInline = true;
     dlg.appendChild(close); dlg.appendChild(video);
