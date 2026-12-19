@@ -168,7 +168,7 @@
   src <- .resolve_source(source_id)
   text <- src$frozen_text
   esc <- htmltools::htmlEscape
-  lay <- .seg_layout(text, .segments_for(src))
+  lay <- .segment_layout(text, .segments_for(src))
   cods <- .codings_of(src$id)
   memos <- .passage_memos_of(src$id)
   dup_ids <- .dup_ids(cods)
@@ -198,9 +198,9 @@
 }
 
 #' Automatic (blank-line) segments plus the exact separators between them.
-#' Kept for compatibility; new code uses .segments_for() + .seg_layout().
+#' Kept for compatibility; new code uses .segments_for() + .segment_layout().
 #' @noRd
 .split_segments_full <- function(text) {
-  lay <- .seg_layout(text, .segments_of(text))
+  lay <- .segment_layout(text, .segments_of(text))
   list(segs = lay$segs, seps = lay$seps)
 }

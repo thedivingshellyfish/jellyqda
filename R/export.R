@@ -460,7 +460,7 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
   esc <- htmltools::htmlEscape
   src <- .resolve_source(source_id)
   text <- src$frozen_text
-  lay <- .seg_layout(text, .segments_for(src))
+  lay <- .segment_layout(text, .segments_for(src))
   segs <- lay$segs
   rc <- .codings_of(src$id)
   pm <- .passage_memos_of(src$id)
