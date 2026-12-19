@@ -22,17 +22,20 @@
 
 # --- In-vivo code: turn the marked text into a code name ---------------------
 # Collapse white space, drop punctuation/quotes at the edges, shorten to at
-# most `max` characters at a word boundary.
+# most `max_chars` characters at a word boundary.
+#' @param text the marked text
+#' @param max_chars longest label
+#' @return one label
 #' @noRd
-.invivo_label <- function(x, max = 60L) {
-  x <- gsub("\\s+", " ", trimws(as.character(x)))
-  x <- gsub("^[[:punct:]\u201e\u201c\u201d\u00bb\u00ab\u2013 ]+|[[:punct:]\u201e\u201c\u201d\u00bb\u00ab\u2013 ]+$", "", x, perl = TRUE)
-  if (nchar(x) > max) {
-    cut <- substr(x, 1, max)
-    sp <- regexpr(" [^ ]*$", cut)
-    x <- paste0(if (sp > 20) substr(cut, 1, sp - 1) else cut, "\u2026")
+.invivo_label <- function(text, max_chars = 60L) {
+  text <- gsub("\\s+", " ", trimws(as.character(text)))
+  text <- gsub("^[[:punct:]\u201e\u201c\u201d\u00bb\u00ab\u2013 ]+|[[:punct:]\u201e\u201c\u201d\u00bb\u00ab\u2013 ]+$", "", text, perl = TRUE)
+  if (nchar(text) > max_chars) {
+    shortened <- substr(text, 1, max_chars)
+    last_space <- regexpr(" [^ ]*$", shortened)
+    text <- paste0(if (last_space > 20) substr(shortened, 1, last_space - 1) else shortened, "\u2026")
   }
-  x
+  text
 }
 
 # --- Browser-tab icon (app and report) ------------------------------------------
@@ -40,9 +43,9 @@
 # embedded as a data URI: no extra request, works offline.
 #' @noRd
 .jq_favicon_uri <- function() {
-  f <- system.file("app", "www", "jellyqda-logo.svg", package = "jellyqda")
-  if (!nzchar(f) || !file.exists(f)) return("")
-  paste0("data:image/svg+xml;base64,", jsonlite::base64_enc(readBin(f, "raw", file.info(f)$size)))
+  logo_file <- system.file("app", "www", "jellyqda-logo.svg", package = "jellyqda")
+  if (!nzchar(logo_file) || !file.exists(logo_file)) return("")
+  paste0("data:image/svg+xml;base64,", jsonlite::base64_enc(readBin(logo_file, "raw", file.info(logo_file)$size)))
 }
 #' @noRd
 .jq_favicon <- function() {
@@ -123,5 +126,5 @@
 #' @noRd
 .jq_icon_registry <- function() {
   shiny::div(id = "jq-icons", style = "display:none",
-    lapply(.jq_icon_names(), function(n) shiny::span(`data-faicon` = n, fontawesome::fa(n))))
+    lapply(.jq_icon_names(), function(icon) shiny::span(`data-faicon` = icon, fontawesome::fa(icon))))
 }
