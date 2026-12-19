@@ -1,1 +1,4 @@
+// jellyqda website :: join.scss -- styles of the join page (content/en/join.md, content/de/mitmachen.md).
+// Entry file only: Hugo builds it into /assets/join.css (layouts/_partials/css.html);
+// the rules are in _join.scss. Builds on style.css.
 @use "join";

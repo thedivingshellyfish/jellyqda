@@ -47,7 +47,7 @@ and why. Every exception is listed here, openly.
 
 ## Exceptions and outliers
 
-Measured on 19 December 2026 (0.11.0.9013) over all R, JavaScript and
+Measured on 19 December 2026 (0.11.0.9014) over all R, JavaScript and
 Python files of the repository.
 
 * **RC-1, nesting (at most 3 levels):** counted are `if`, `for`, `while`,
@@ -61,13 +61,16 @@ Python files of the repository.
   heatmap (`R/plot_cooccurrence.R`, now `cell_marks()`) and
   `scrollToChar()` (`inst/app/www/js/01-helpers.js`, now with
   `scrollToCharInNode()` and `scrollableAncestor()`).
-  Still deeper, and not shipped with the package: the developer tools
-  `dev/depmap/extra_rpkg.js`, `dev/depmap/map_tools.py`,
-  `dev/depmap/map_website.py`, `dev/depmap/maplib.py`,
-  `dev/screenshots/shoot.js` and `website/shared/family_footer.py`
-  (4 levels, `maplib.py` 5). They are next in line.
+  Since 0.11.0.9014 the developer tools are within 3 levels as well
+  (`dev/depmap/maplib.py`, `map_tools.py`, `map_website.py`,
+  `dev/screenshots/shoot.js`, `website/shared/family_footer.py`; each
+  change checked by comparing the output before and after). One exception
+  stays: `dev/depmap/extra_rpkg.js` (4 levels in three one-line loops of
+  the package tree), dense code that is only inserted into the R package
+  map. `website/shared/family_footer.py` has copies in the tool repos;
+  they get the change with their next update.
   Counting each anonymous function (`function(x) ...` in `vapply()`,
-  callbacks in JavaScript) as a level as well, 7 files in `R/` and 2 in
+  callbacks in JavaScript) as a level as well, 6 files in `R/` and 2 in
   `inst/app/www/js/` reach 4 or 5 levels. Nearly all of these places
   build HTML with `sprintf()` inside `vapply()` (above all `.report_html()`
   in `R/export.R`); they go away with the move of the HTML to templates
@@ -88,6 +91,28 @@ Python files of the repository.
   planned. Strings are never split, because a split string is harder to
   search and to translate. The app JavaScript has 29 short HTML strings in
   4 files and no string longer than 120 characters.
+  Also since 0.11.0.9014: the jellyfish of the dark mode button is
+  `inst/app/www/jq-dive.svg` (no longer SVG strings in `R/app_helpers.R`),
+  the page of the code maps is split into `dev/depmap/template.html`,
+  `template.css` and `template.js` (put together by `maplib.template()`;
+  the two inline `style` attributes became classes), and the early theme
+  script of the 404 page is `website/assets/theme-early.js`. Lines longer
+  than 120 characters in `template.css` and `template.js` came along
+  unchanged from `template.html`.
+  Deliberate exception: the `<style>` block of the family footer
+  (`website/shared/family_footer.py`). The footer is copied into every page
+  of every family site, also sites without their own stylesheet, so it
+  must carry its styles with it.
+  Next steps: HTML of the report, the app and `qda_view()` into template
+  files in `inst/` (with `htmltools`), the long German help texts into the
+  translation catalogue; the long texts of the code map tools into a
+  `texts.json`; the SVG icons of the website and the developer tools
+  (`make_badges.py`, `install.js`, `make_og.js`, `nav.js`,
+  `extra_rpkg.js`) into files.
+* **RC-6, header comments:** since 0.11.0.9014 every file starts with a
+  comment on its task, also the entry stylesheets of the website
+  (`ethics.scss`, `join.scss`, `legal.scss`, `maps.scss`),
+  `layouts/baseof.html` and `dev/depmap/template.html`.
 * **RC-3, file length:** many files have more than about 120 lines of code.
   The translation catalogues (`R/i18n_catalog_*.R`) are data, not logic. For
   the others (largest: `R/export.R`, `R/utils.R`, `R/analysis.R`,

@@ -76,22 +76,15 @@
 # Same little jellyfish as the theme button of jellyqda drift & play
 # (css/16-logo-und-tauchknopf.css there) and of the landing page: in light
 # mode it floats near the surface, in dark mode it turns upside down and dives
-# into deep blue water, while three bubbles rise. Pure inline SVG (no
-# request, works offline); the classes are styled in css/05-toolbar.css
+# into deep blue water, while three bubbles rise. The SVG is in
+# inst/app/www/jq-dive.svg and goes inline into the page (no request, works
+# offline); the classes are styled in css/05-toolbar.css
 # (light) and css/07-dark-mode.css (dark, keyed on data-bs-theme="dark"), so
 # the icon follows the theme without any extra JavaScript.
 #' @noRd
 .jq_dive_icon <- function() {
-  shiny::HTML(paste0(
-    '<svg class="jq-dive" viewBox="0 0 64 64" aria-hidden="true" focusable="false">',
-    '<rect class="tw" x="2" y="2" width="60" height="60" rx="16"/>',
-    '<g class="tbubs"><circle cx="14" cy="50" r="2.4"/><circle cx="50" cy="44" r="1.8"/>',
-    '<circle cx="46" cy="56" r="1.5"/></g>',
-    '<g class="tj"><g class="tj-in">',
-    '<path class="tbell" d="M16 30c0-9 7-16 16-16s16 7 16 16c0 2-1.5 3-3 3H19c-1.5 0-3-1-3-3z"/>',
-    '<path class="ttent" d="M22 35c0 6-3 8-3 12M28 35c0 6 2 8 0 13M36 35c0 6-2 8 0 13M42 35c0 6 3 8 3 12"/>',
-    '<circle class="teye" cx="27" cy="25" r="2.3"/><circle class="teye" cx="37" cy="25" r="2.3"/>',
-    '</g></g></svg>'))
+  lines <- readLines(system.file("app", "www", "jq-dive.svg", package = "jellyqda"), encoding = "UTF-8", warn = FALSE)
+  shiny::HTML(paste(lines[!grepl("^<!--", lines)], collapse = ""))
 }
 
 # --- Links to the web extras: assistant and converter (since 0.11.0) ----------

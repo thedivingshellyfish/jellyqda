@@ -92,19 +92,11 @@ class Builder:
                 owners[d].append(id)
         for id, c in clean.items():
             cnt = collections.Counter()
-            for m in maplib.JS_IDENT.finditer(c):
-                name = m.group(1)
-                if name in defs[id]:
-                    continue
-                for o in owners.get(name, ()):
-                    cnt[o] += 1
+            names = (m.group(1) for m in maplib.JS_IDENT.finditer(c))
+            cnt.update(o for name in names if name not in defs[id] for o in owners.get(name, ()))
             if props:
-                for m in re.finditer(r"\.([A-Za-z_$][\w$]{3,})\b", c):
-                    p = "." + m.group(1)
-                    if p in defs[id]:
-                        continue
-                    for o in owners.get(p, ()):
-                        cnt[o] += 1
+                used_props = ("." + m.group(1) for m in re.finditer(r"\.([A-Za-z_$][\w$]{3,})\b", c))
+                cnt.update(o for p in used_props if p not in defs[id] for o in owners.get(p, ()))
             for o, w in cnt.items():
                 self.edge(id, o, w, "c")
         for id, ds in defs.items():
@@ -117,10 +109,11 @@ class Builder:
         """Script/page nodes that name a class defined in exactly one CSS node."""
         where = collections.defaultdict(set)
         for id, n in self.nodes.items():
-            if n["_css"]:
-                for f in n["_files"]:
-                    for c in maplib.css_classes(self.read(f)):
-                        where[c].add(id)
+            if not n["_css"]:
+                continue
+            for f in n["_files"]:
+                for c in maplib.css_classes(self.read(f)):
+                    where[c].add(id)
         only = {c: next(iter(s)) for c, s in where.items() if len(s) == 1}
         for id, n in self.nodes.items():
             if n["_css"] or not (n["_js"] or (users and id in users)):

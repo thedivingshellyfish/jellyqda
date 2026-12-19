@@ -1,1 +1,5 @@
+// jellyqda website :: maps.scss -- styles of the code maps overview
+// (content/en/maps, content/de/karten, layouts/maps/).
+// Entry file only: Hugo builds it into /assets/maps.css (layouts/_partials/css.html);
+// the rules are in _maps.scss. Builds on style.css.
 @use "maps";

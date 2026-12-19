@@ -1,5 +1,22 @@
 # jellyqda (development version)
 
+## Readable code, part 3 (0.11.0.9014)
+
+No change in behaviour: the app, the website and the code maps look and
+work as in 0.11.0.9013 (checked by comparing the output before and after).
+
+  * **Nesting** (ClearFOSS RC-1): reading undo steps back from the
+    database (`R/history.R`) and the developer tools (code maps,
+    screenshots, family footer) are nested at most three levels deep.
+  * **One language per file** (RC-5, RC-5a): the jellyfish of the dark
+    mode button is now `inst/app/www/jq-dive.svg`; the page of the code
+    maps is split into HTML, CSS and JavaScript files; the early theme
+    script of the 404 page is its own file.
+  * **Header comments** (RC-6): the entry stylesheets of the website, the
+    page frame `baseof.html` and the code map template now say what they
+    are for.
+  * `READABILITY.md` lists what is left and the deliberate exceptions.
+
 ## Readable code, part 2 (0.11.0.9013)
 
 No change in behaviour: the Word codebook, the HTML report, the document

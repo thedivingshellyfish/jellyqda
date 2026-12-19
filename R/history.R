@@ -320,17 +320,24 @@ qda_redo <- function() {
 #' @noRd
 .changes_from_json <- function(json) {
   parsed <- jsonlite::fromJSON(json, simplifyVector = FALSE)
-  # rows_to_table(): JSON rows (a list of lists; null = missing) -> data frame
-  rows_to_table <- function(rows, table) {
-    if (length(rows) == 0) return(.snapshot_as_table(NULL, table))
-    table_rows <- do.call(rbind, lapply(rows, function(row) {
-      as.data.frame(lapply(row, function(value) if (is.null(value)) NA else value),
-                    stringsAsFactors = FALSE)
-    }))
-    .snapshot_as_table(table_rows, table)
-  }
   lapply(parsed$changes, function(change) {
-    list(table = change$table, before = rows_to_table(change$before, change$table),
-         after = rows_to_table(change$after, change$table))
+    list(table = change$table, before = .json_rows_to_table(change$before, change$table),
+         after = .json_rows_to_table(change$after, change$table))
   })
+}
+
+#' Rows of one table in an event's JSON as a snapshot data frame.
+#' In: `rows` (a list of lists, as parsed without simplification; null =
+#' missing value), `table` (table name). Out: the rows as data frame with the
+#' columns of the table's snapshot (.snapshot_as_table()).
+#' @noRd
+.json_rows_to_table <- function(rows, table) {
+  if (length(rows) == 0) return(.snapshot_as_table(NULL, table))
+  .snapshot_as_table(do.call(rbind, lapply(rows, .json_row_to_frame)), table)
+}
+
+#' One JSON row (a list; NULL = missing value) as a one-row data frame.
+#' @noRd
+.json_row_to_frame <- function(row) {
+  as.data.frame(lapply(row, function(value) if (is.null(value)) NA else value), stringsAsFactors = FALSE)
 }

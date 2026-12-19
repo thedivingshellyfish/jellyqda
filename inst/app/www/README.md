@@ -19,6 +19,13 @@ After installation this folder is `app/www/` in the package folder. After
 changing CSS or JS: reinstall the package (`devtools::install()`) or run
 `devtools::load_all()` and restart R.
 
+## Pictures
+
+| File | Content |
+|------|---------|
+| `jellyqda-logo.svg` | Logo of the app |
+| `jq-dive.svg` | Jellyfish of the dark mode button (read by `.jq_dive_icon()` in `R/app_helpers.R`) |
+
 ## Stylesheet: `css/`
 
 | File | Content |

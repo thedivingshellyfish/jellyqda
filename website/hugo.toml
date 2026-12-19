@@ -210,5 +210,6 @@ defaultContentLanguageInSubdir = false
   excludeFiles = [
     "hugo.toml", "README.md", "content", "layouts", "data", "i18n",
     "assets/scss", "resources", "public", ".hugo_build.lock",
-    "announcements", "assets/lost.js",   # built into the start page and the 404 page               # read by the start page (layouts/_partials/home/announcement.html)
+    "announcements",                     # read by the start page (layouts/_partials/home/announcement.html)
+    "assets/lost.js", "assets/theme-early.js",   # built into the 404 page
   ]

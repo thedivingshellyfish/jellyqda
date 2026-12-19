@@ -122,23 +122,43 @@ def history(repo, path, ref="main"):
 _DECOR = re.compile(r"^[\s=*\-–—·#/]*$")
 
 
+def _slash_comment_lines(text):
+    """The leading // comment lines of a JS/CSS file, without the //; a
+    "use strict" line or a blank line may follow the comment."""
+    body = []
+    for ln in text.splitlines():
+        line = ln.strip()
+        if line.startswith("//"):
+            body.append(line[2:])
+            continue
+        if line in ('"use strict";', "'use strict';", "") and not body:
+            continue
+        break
+    return body
+
+
+def _hash_comment_lines(text):
+    """The leading # comment lines of an R/shell/YAML/TOML file, without the
+    #; a #! line is skipped, roxygen lines (#') end the comment."""
+    body = []
+    for ln in text.splitlines():
+        if ln.startswith("#!"):
+            continue
+        if ln.startswith("#") and not ln.startswith("#'"):
+            body.append(ln.lstrip("#"))
+            continue
+        if body or ln.strip():
+            break
+    return body
+
+
 def header_comment(text, ext, limit=300):
     """The first comment block of a file as one line of plain text."""
     t = text.lstrip("﻿")
     body = []
     if ext in (".js", ".css", ".scss"):
         m = re.match(r"\s*/\*+(.*?)\*/", t, re.S)
-        if m:
-            body = m.group(1).splitlines()
-        else:
-            for ln in t.splitlines():
-                if ln.strip().startswith("//"):
-                    body.append(ln.strip()[2:])
-                elif ln.strip() in ('"use strict";', "'use strict';", ""):
-                    if body:
-                        break
-                else:
-                    break
+        body = m.group(1).splitlines() if m else _slash_comment_lines(t)
     elif ext in (".py",):
         m = re.match(r'(?:#![^\n]*\n)?\s*(?:"""|\'\'\')(.*?)(?:"""|\'\'\')', t, re.S)
         if m:
@@ -146,13 +166,7 @@ def header_comment(text, ext, limit=300):
         else:
             body = [ln[1:] for ln in t.splitlines()[:12] if ln.startswith("#") and not ln.startswith("#!")]
     elif ext in (".r", ".sh", ".yml", ".yaml", ".toml"):
-        for ln in t.splitlines():
-            if ln.startswith("#!"):
-                continue
-            if ln.startswith("#") and not ln.startswith("#'"):
-                body.append(ln.lstrip("#"))
-            elif body or ln.strip():
-                break
+        body = _hash_comment_lines(t)
     elif ext in (".html", ".gotmpl", ".xml"):
         m = re.search(r"\{\{-?\s*/\*(.*?)\*/\s*-?\}\}", t[:4000], re.S) or re.search(r"<!--(.*?)-->", t[:4000], re.S)
         if m:
@@ -287,11 +301,8 @@ def css_classes(text):
 def class_uses(raw, classes):
     """Counter of CSS class names that appear as words in strings / attributes."""
     c = collections.Counter()
-    for s in re.findall(r"""class(?:Name)?\s*[=:]\s*["'`]([^"'`]+)|classList\.(?:add|remove|toggle|contains)\(\s*["'`]([^"'`]+)|["'`]([\w\- ]{3,80})["'`]""", raw):
-        for chunk in s:
-            for w in chunk.split():
-                if w in classes:
-                    c[w] += 1
+    for groups in re.findall(r"""class(?:Name)?\s*[=:]\s*["'`]([^"'`]+)|classList\.(?:add|remove|toggle|contains)\(\s*["'`]([^"'`]+)|["'`]([\w\- ]{3,80})["'`]""", raw):
+        c.update(w for chunk in groups for w in chunk.split() if w in classes)
     return c
 
 
@@ -381,7 +392,7 @@ def render(spec, lang, site, maps_index, built, extra_js=""):
     maps = [dict(t=pick(m["short"], lang), href=root + m["path"][lang], me=m["key"] == spec["key"]) for m in maps_index]
     data = dict(spec=Ls, ui=ui, maps=maps, built=built, repo=spec["repo"], self=OWNER + "/jellyqda",
                 gh=GH, root=root, lang=lang)
-    tpl = read(os.path.join(HERE, "template.html"))
+    tpl = template()
     rep = {
         "LANG": lang, "TITLE": html.escape(Ls["title"] + " · jellyqda"), "DESC": html.escape(Ls["desc"]),
         "CANON": SITE_URL + "jellyqda/" + path,
@@ -397,6 +408,15 @@ def render(spec, lang, site, maps_index, built, extra_js=""):
     blob_ = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     out = out.replace("/*%%EXTRA%%*/", extra_js)
     return out.replace("/*%%DATA%%*/null", blob_)
+
+
+def template():
+    """template.html with template.css and template.js put in; the first
+    line of each file (its header comment) is left out."""
+    part = lambda name: read(os.path.join(HERE, name)).split("\n", 1)[1]
+    page = part("template.html")
+    page = page.replace("/*%%TEMPLATE_CSS%%*/\n", part("template.css"))
+    return page.replace("/*%%TEMPLATE_JS%%*/\n", part("template.js"))
 
 
 def write_map(spec, site, maps_index, built, extra_js=""):

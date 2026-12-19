@@ -109,6 +109,45 @@ function waitForApp(port, tries = 120) {
   });
 }
 
+// One screenshot: start a fresh app (and project) for it, so no state is
+// left from the shot before, run its action, save the picture, stop the app.
+// in: browser, lang ('en'/'de'), dir (output folder), name, act (async
+// action on the page), take ([selector, padding] or undefined = whole
+// page), opt ({dark}); out: the PNG <dir>/<name>.png, exit code 1 on failure
+async function shoot(browser, lang, dir, name, act, take, opt) {
+  const app = spawn('Rscript', [path.join('dev', 'screenshots', 'app.R'), lang, String(PORT)],
+                    { cwd: ROOT, stdio: ['ignore', 'ignore', 'pipe'], detached: true,
+                      env: { ...process.env, LC_ALL: 'C.UTF-8' } });
+  let log = ''; app.stderr.on('data', (d) => { log += d; });
+  try {
+    await waitForApp(PORT);
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2,
+                                           reducedMotion: 'reduce', colorScheme: opt.dark ? 'dark' : 'light' });
+    await ctx.addInitScript((dark) => {
+      localStorage.clear();
+      if (dark) localStorage.setItem('jellyqda_dark', '1');
+    }, !!opt.dark);
+    const page = await ctx.newPage();
+    page.jqLang = lang;
+    await page.goto(`http://127.0.0.1:${PORT}/?lang=${lang}`);
+    await page.waitForSelector('#code_tree [data-selcode]', { timeout: 60000 });
+    await idle(page, 800);
+    await act(page);
+    const file = path.join(dir, name + '.png');
+    if (take) await shotOf(page, take[0], file, take[1]); else await page.screenshot({ path: file });
+    console.log(lang, name, '->', path.relative(ROOT, file));
+    await ctx.close();
+  } catch (e) {
+    console.error(lang, name, 'FAILED:', e.message, '\n', log.slice(-2000));
+    process.exitCode = 1;
+  } finally {
+    // Rscript starts R as a child process: stop the whole group, so the
+    // port is free for the next shot
+    try { process.kill(-app.pid); } catch (e) { /* already gone */ }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+}
+
 (async () => {
   const browser = await chromium.launch();
   for (const lang of LANGS) {
@@ -116,38 +155,7 @@ function waitForApp(port, tries = 120) {
     fs.mkdirSync(dir, { recursive: true });
     for (const [name, act, take, opt = {}] of SHOTS) {
       if (ONLY.length && !ONLY.some((o) => name.startsWith(o))) continue;
-      // a fresh app (and project) for every shot: no state from the one before
-      const app = spawn('Rscript', [path.join('dev', 'screenshots', 'app.R'), lang, String(PORT)],
-                        { cwd: ROOT, stdio: ['ignore', 'ignore', 'pipe'], detached: true,
-                          env: { ...process.env, LC_ALL: 'C.UTF-8' } });
-      let log = ''; app.stderr.on('data', (d) => { log += d; });
-      try {
-        await waitForApp(PORT);
-        const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2,
-                                               reducedMotion: 'reduce', colorScheme: opt.dark ? 'dark' : 'light' });
-        await ctx.addInitScript((dark) => {
-          localStorage.clear();
-          if (dark) localStorage.setItem('jellyqda_dark', '1');
-        }, !!opt.dark);
-        const page = await ctx.newPage();
-        page.jqLang = lang;
-        await page.goto(`http://127.0.0.1:${PORT}/?lang=${lang}`);
-        await page.waitForSelector('#code_tree [data-selcode]', { timeout: 60000 });
-        await idle(page, 800);
-        await act(page);
-        const file = path.join(dir, name + '.png');
-        if (take) await shotOf(page, take[0], file, take[1]); else await page.screenshot({ path: file });
-        console.log(lang, name, '->', path.relative(ROOT, file));
-        await ctx.close();
-      } catch (e) {
-        console.error(lang, name, 'FAILED:', e.message, '\n', log.slice(-2000));
-        process.exitCode = 1;
-      } finally {
-        // Rscript starts R as a child process: stop the whole group, so the
-        // port is free for the next shot
-        try { process.kill(-app.pid); } catch (e) { /* already gone */ }
-        await new Promise((r) => setTimeout(r, 1000));
-      }
+      await shoot(browser, lang, dir, name, act, take, opt);
     }
   }
   await browser.close();

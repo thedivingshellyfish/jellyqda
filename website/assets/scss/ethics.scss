@@ -1,1 +1,4 @@
+// jellyqda website :: ethics.scss -- styles of the ethics page (content/en/ethics.md, content/de/ethik.md).
+// Entry file only: Hugo builds it into /assets/ethics.css (layouts/_partials/css.html);
+// the rules are in _ethics.scss. Builds on style.css.
 @use "ethics";

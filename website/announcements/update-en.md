@@ -20,7 +20,7 @@ Example to copy below this comment (only the text between the lines):
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**New development version 0.11.0.9013 (19 December 2026)** with the fixes from
+**New development version 0.11.0.9014 (19 December 2026)** with the fixes from
 the stress test and the audit (among them clear messages on wrong input, no more
 empty undo steps, merging codes no longer loses memos in older projects, and a
 memo typed for an already coded passage is no longer lost);
