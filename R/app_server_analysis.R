@@ -31,30 +31,27 @@
   rv$may_tick <- 0
   shiny::observeEvent(input$analysis_btn, {
     filter_choices <- analysis_choices()
-    # in: input id, label, choices; out: a plain (not selectize) select box
-    select_box <- function(id, label, choices)
-      shiny::selectInput(id, label, choices, selectize = FALSE)
     shiny::showModal(shiny::modalDialog(
       title = .t("Analyse"), size = "xl", easyClose = TRUE,
       footer = shiny::modalButton(.t("Schlie\u00dfen")),
       shiny::tabsetPanel(id = "analysis_tab", type = "tabs", selected = rv$an_tab %||% "words",
         shiny::tabPanel(.t("Worth\u00e4ufigkeiten"), value = "words",
           shiny::div(class = "anfilters",
-            select_box("words_src", .t("Dokument"), filter_choices$docs),
-            select_box("words_code", .t("nur Text in Codings von"), filter_choices$codes),
+            .select_box("words_src", .t("Dokument"), filter_choices$docs),
+            .select_box("words_code", .t("nur Text in Codings von"), filter_choices$codes),
             shiny::numericInput("words_n", .t("Anzahl W\u00f6rter"), 40, min = 10, max = 500, step = 10)),
           shiny::p(class = "jq-sub", .t("Ohne Zahlen, Zeitmarken, F\u00fcll- und Stoppw\u00f6rter. Wort anklicken = Stichwort im Kontext.")),
           shiny::uiOutput("words_table")),
         shiny::tabPanel(.t("Stichwort im Kontext"), value = "kwic",
           shiny::div(class = "anfilters",
             shiny::textInput("kwic_q", .t("Wort oder Phrase"), placeholder = .t("z. B. Familie")),
-            select_box("kwic_src", .t("Dokument"), filter_choices$docs),
+            .select_box("kwic_src", .t("Dokument"), filter_choices$docs),
             shiny::checkboxInput("kwic_whole", .t("nur ganze W\u00f6rter"), TRUE)),
           shiny::uiOutput("kwic_table")),
         shiny::tabPanel(.t("Zusammenfassung (Mayring)"), value = "mayring",
           shiny::div(class = "anfilters",
-            select_box("may_code", .t("Code (mit Subcodes)"), filter_choices$codes),
-            select_box("may_src", .t("Dokument"), filter_choices$docs),
+            .select_box("may_code", .t("Code (mit Subcodes)"), filter_choices$codes),
+            .select_box("may_src", .t("Dokument"), filter_choices$docs),
             shiny::downloadButton("may_csv", .t("Tabelle f\u00fcr Excel (CSV)"), class = "btn-sm btn-outline-secondary")),
           shiny::p(class = "jq-sub", .t("Je Coding: Paraphrase und Generalisierung (Mayring). Die thematische Zusammenfassung je Code und Dokument (Kuckartz) steht im Summary-Grid.")),
           shiny::p(class = "jq-sub", shiny::strong(.t("Paraphrase")), .t(" = Inhalt kurz in eigenen Worten \u00b7 "),
@@ -123,16 +120,13 @@
     rv$may_tick   # not rv$tick: the field would lose the focus on saving otherwise
     codings <- may_rows()
     if (nrow(codings) == 0) return(shiny::div(class = "jq-hint", .t("Keine Codings f\u00fcr diese Auswahl.")))
-    # in: texts, max_chars; out: the texts cut to max_chars, with "..." where cut
-    shorten <- function(text, max_chars = 320)
-      ifelse(nchar(text) > max_chars, paste0(substr(text, 1, max_chars), "\u2026"), text)
     rows <- sprintf(paste0(.t('<tr><td class="mref">%s<br><span class="jq-sub">#%d \u00b7 Z. %d\u2013%d</span></td>'),
                            '<td class="mtext">%s</td>',
                            '<td><textarea class="form-control form-control-sm" rows="3" data-mayid="%d" data-mayfield="paraphrase" aria-label="Paraphrase">%s</textarea></td>',
                            .t('<td><textarea class="form-control form-control-sm" rows="3" data-mayid="%d" data-mayfield="generalization" aria-label="Generalisierung">%s</textarea></td>'),
                            '<td class="mcode"><span class="swatch%s" style="--c:%s"></span> %s</td></tr>'),
                     esc(codings$source), codings$id, codings$start, codings$end,
-                    esc(shorten(gsub("\\s+", " ", codings$text))),
+                    esc(.shorten(codings$text, 320, squish = TRUE)),
                     codings$id, esc(codings$paraphrase), codings$id, esc(codings$generalization),
                     ifelse(codings$depth > 1L, " sub", ""), esc(codings$color), esc(codings$path))
     shiny::HTML(paste0(.t('<table class="antable mayring"><thead><tr><th>Fall</th><th>Textstelle</th><th>Paraphrase</th><th>Generalisierung</th><th>Reduktion (Code)</th></tr></thead><tbody>'),

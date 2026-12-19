@@ -15,9 +15,6 @@
 #' @noRd
 .srv_visuals <- function(input, output, session, rv, shared) {
   esc <- shared$esc
-  # in: input id, label, choices, selected; out: a plain (not selectize) select box
-  select_box <- function(id, label, choices, selected = NULL)
-    shiny::selectInput(id, label, choices, selected = selected, selectize = FALSE)
   unit_choices <- function() stats::setNames(c("segment", "document", "overlap"),
     .t(c("im selben Segment", "im selben Dokument", "Codings \u00fcberlappen")))
   level_choices <- function() stats::setNames(c("code", "top"),
@@ -32,12 +29,12 @@
       title = .t("Grafiken"), size = "xl", easyClose = TRUE,
       footer = shiny::modalButton(.t("Schlie\u00dfen")),
       shiny::div(class = "anfilters",
-        select_box("viz_unit", .t("Gemeinsam hei\u00dft"), unit_choices(), rv$viz_unit),
-        select_box("viz_level", .t("Kategorien"), level_choices(), rv$viz_level)),
+        .select_box("viz_unit", .t("Gemeinsam hei\u00dft"), unit_choices(), rv$viz_unit),
+        .select_box("viz_level", .t("Kategorien"), level_choices(), rv$viz_level)),
       shiny::tabsetPanel(id = "viz_tab", type = "tabs", selected = rv$viz_tab %||% "cooc",
         shiny::tabPanel(.t("\u00dcberschneidungen"), value = "cooc",
           shiny::div(class = "anfilters",
-            select_box("viz_measure", .t("Zahl in der Zelle"),
+            .select_box("viz_measure", .t("Zahl in der Zelle"),
                 stats::setNames(c("n", "jaccard"), .t(c("Anzahl", "Jaccard (0\u20131)"))), rv$viz_measure),
             svg_button("viz_cooc_svg")),
           shiny::p(class = "jq-sub", .t("Welche Codes kommen gemeinsam vor? Je dunkler, desto h\u00e4ufiger. Zelle anklicken = Textstellen unten.")),
@@ -46,7 +43,7 @@
         shiny::tabPanel(.t("Code-Netzwerk"), value = "net",
           shiny::div(class = "anfilters",
             shiny::numericInput("viz_min_n", .t("Linien ab (mal gemeinsam)"), rv$viz_min_n %||% 1, min = 1, step = 1),
-            select_box("viz_layout", .t("Anordnung"),
+            .select_box("viz_layout", .t("Anordnung"),
                 stats::setNames(c("circle", "force"), .t(c("Kreis (Codebaum-Reihenfolge)", "nach Verbindungen"))), rv$viz_layout),
             svg_button("viz_net_svg")),
           shiny::p(class = "jq-sub", .t("Kreis = Code (Gr\u00f6\u00dfe = H\u00e4ufigkeit), Linie = gemeinsam (St\u00e4rke = wie oft). Linie anklicken = Textstellen unten.")),
@@ -96,17 +93,13 @@
                          error = function(e) NULL)
     if (is.null(passages)) return(NULL)
     path_label <- function(code_path) gsub(" / ", " \u203a ", code_path, fixed = TRUE)
-    shorten <- function(text, max_chars = 240) {
-      text <- gsub("\\s+", " ", text)
-      ifelse(nchar(text) > max_chars, paste0(substr(text, 1, max_chars), "\u2026"), text)
-    }
     shown <- utils::head(passages, 100)
     rows <- if (nrow(shown) == 0) "" else vapply(seq_len(nrow(shown)), function(i) {
       passage <- shown[i, ]
       where <- if (is.na(passage$segment)) esc(passage$source)
                else sprintf('%s<br><span class="jq-sub">Seg %d</span>', esc(passage$source), passage$segment)
       sprintf('<tr><td class="kref">%s</td><td class="mtext">%s</td><td class="icbtns"><button class="btn btn-sm btn-outline-secondary" data-jump="1" data-src="%d" data-pos="%d">%s</button></td></tr>',
-              where, esc(shorten(passage$text)), passage$source_id, passage$start, .t("Zeigen"))
+              where, esc(.shorten(passage$text, 240, squish = TRUE)), passage$source_id, passage$start, .t("Zeigen"))
     }, character(1))
     shiny::HTML(paste0(
       sprintf(.t('<h6 class="ich">%s + %s: %d Stelle(n)%s</h6>'), esc(path_label(pair$a)), esc(path_label(pair$b)), nrow(passages),

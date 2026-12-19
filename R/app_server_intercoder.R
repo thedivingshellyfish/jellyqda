@@ -13,8 +13,6 @@
 #' The tab panel inside the analysis window (R/app_server_analysis.R).
 #' @noRd
 .ic_tab_ui <- function() {
-  # in: input id, label, choices; out: a plain (not selectize) select box
-  select_box <- function(id, label, choices) shiny::selectInput(id, label, choices, selectize = FALSE)
   # in: step number, title, content; out: one numbered step of the workflow
   step_box <- function(step_number, title, ...) shiny::div(class = "icstep", shiny::span(class = "icnum", step_number),
                                                            shiny::div(shiny::strong(title), ...))
@@ -30,9 +28,9 @@
         shiny::fileInput("ic_file", NULL, accept = ".jellyqda", buttonLabel = .t("Datei w\u00e4hlen\u2026"),
                          placeholder = .t("keine Datei gew\u00e4hlt")))),
     shiny::div(class = "anfilters",
-      select_box("ic_unit", .t("Analyseeinheit"),
+      .select_box("ic_unit", .t("Analyseeinheit"),
           stats::setNames(c("segment", "document"), .t(c("Segmente", "Dokumente")))),
-      select_box("ic_level", .t("Kategorien"),
+      .select_box("ic_level", .t("Kategorien"),
           stats::setNames(c("code", "top"), .t(c("jeder Code und Subcode", "Code-Familien (Code mit Subcodes)")))),
       shiny::downloadButton("ic_csv", .t("Tabelle f\u00fcr Excel (CSV)"), class = "btn-sm btn-outline-secondary")),
     shiny::uiOutput("ic_result"))
@@ -177,11 +175,6 @@
 
     diff_table <- result$diff
     shown <- utils::head(diff_table, 200)
-    # in: texts, max_chars; out: one-line texts cut to max_chars, "..." where cut
-    shorten <- function(text, max_chars = 220) {
-      text <- gsub("\\s+", " ", text)
-      ifelse(nchar(text) > max_chars, paste0(substr(text, 1, max_chars), "\u2026"), text)
-    }
     diff_rows <- if (nrow(shown) == 0) "" else vapply(seq_len(nrow(shown)), function(i) {
       diff_row <- shown[i, ]
       where <- if (is.na(diff_row$segment)) esc(diff_row$source) else sprintf("%s<br><span class=\"jq-sub\">Seg %d</span>", esc(diff_row$source), diff_row$segment)
@@ -192,7 +185,7 @@
       sprintf('<tr><td class="kref">%s</td><td><span class="swatch" style="--c:%s"></span> %s</td><td><span class="icwho %s">%s</span></td><td class="mtext">%s</td><td class="icbtns"><button class="btn btn-sm btn-outline-secondary" data-icgoto="1" data-src="%d" data-pos="%d">%s</button> %s</td></tr>',
               where, esc(col_of(diff_row$code)), esc(path_label(diff_row$code)),
               if (diff_row$coded_by == "A") "a" else "b",
-              esc(sprintf(.t("nur %s"), diff_row$coder)), esc(shorten(diff_row$text)), diff_row$source_id, diff_row$start, .t("Zeigen"), adopt)
+              esc(sprintf(.t("nur %s"), diff_row$coder)), esc(.shorten(diff_row$text, 220, squish = TRUE)), diff_row$source_id, diff_row$start, .t("Zeigen"), adopt)
     }, character(1))
     diff_html <- if (nrow(diff_table) == 0) paste0('<div class="jq-hint">', .t("Keine Abweichungen \u2013 beide haben alle Einheiten gleich kodiert."), "</div>") else
       paste0(sprintf(.t('<p class="jq-sub">%d Abweichung(en)%s. Grundlage f\u00fcr die Konsens-Diskussion: \u201eZeigen\u201c springt zur Stelle, \u201e\u00dcbernehmen\u201c kopiert das Coding von B (Strg+Z macht es r\u00fcckg\u00e4ngig).</p>'),

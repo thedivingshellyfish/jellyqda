@@ -27,9 +27,6 @@
     parsed <- tryCatch(as.POSIXct(timestamp, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"), error = function(e) NA)
     ifelse(is.na(parsed), "", format(parsed, "%d.%m.%Y %H:%M", tz = ""))
   }
-  # in: texts, max_chars; out: the texts cut to max_chars, with "..." where cut
-  shorten <- function(text, max_chars = 80)
-    ifelse(nchar(text) > max_chars, paste0(substr(text, 1, max_chars), "\u2026"), text)
 
   # all entries of the panel as one table: memos + comments on codings;
   # in: nothing; out: data.frame(key, id, kind, title, text, ref, source_id,
@@ -49,7 +46,7 @@
     ref <- vapply(seq_len(nrow(memos)), function(i) {
       switch(memos$kind[i],
         passage = sprintf(.t("%s \u00b7 Seg %s \u00b7 \u201e%s\u201c"), memos$source[i],
-                          segment_number(memos$source_id[i], memos$start[i]), shorten(memos$passage[i], 60)),
+                          segment_number(memos$source_id[i], memos$start[i]), .shorten(memos$passage[i], 60)),
         document = memos$source[i] %||% "",
         code = paste("Code:", memos$code[i]),
         project = .t("Projekt"))
@@ -64,7 +61,7 @@
     if (nrow(commented) > 0) {
       entries <- rbind(entries, data.frame(
         key = sprintf("cod_%d", commented$id), id = commented$id, kind = "comment", title = "",
-        text = commented$memo, ref = sprintf(.t("%s \u00b7 %s \u00b7 \u201e%s\u201c"), commented$source, commented$code, shorten(commented$text, 60)),
+        text = commented$memo, ref = sprintf(.t("%s \u00b7 %s \u00b7 \u201e%s\u201c"), commented$source, commented$code, .shorten(commented$text, 60)),
         source_id = commented$source_id, code_id = commented$code_id, start = commented$start, updated = NA_character_,
         stringsAsFactors = FALSE))
     }
@@ -102,7 +99,7 @@
     ref <- switch(new_memo$kind,
       passage = {
         source <- .resolve_source(new_memo$source)
-        sprintf(.t("%s \u00b7 \u201e%s\u201c"), source$name, shorten(substring(source$frozen_text, new_memo$start, new_memo$end), 90))
+        sprintf(.t("%s \u00b7 \u201e%s\u201c"), source$name, .shorten(substring(source$frozen_text, new_memo$start, new_memo$end), 90))
       },
       document = .resolve_source(new_memo$source)$name,
       code = paste("Code:", qda_codes()$label[qda_codes()$id == new_memo$code]),

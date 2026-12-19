@@ -75,17 +75,12 @@
                     nrow(hit_table), length(unique(hit_table$source_id)), info$units, unit_label, info$documents)
     if (nrow(hit_table) == 0) return(shiny::HTML(paste0(header_html, '<div class="jq-hint">', .t("Keine Stelle erf\u00fcllt diese Abfrage."), "</div>")))
     shown <- utils::head(hit_table, 200)
-    # in: texts, max_chars; out: one-line texts cut to max_chars, "..." where cut
-    shorten <- function(text, max_chars = 260) {
-      text <- gsub("\\s+", " ", text)
-      ifelse(nchar(text) > max_chars, paste0(substr(text, 1, max_chars), "\u2026"), text)
-    }
     where <- ifelse(is.na(shown$segment), esc(shown$source),
                     sprintf('%s<br><span class="jq-sub">Seg %s</span>', esc(shown$source), shown$segment))
     chips <- vapply(strsplit(shown$codes, ", ", fixed = TRUE), function(code_list)
       paste(sprintf('<span class="qchip">%s</span>', esc(gsub(" / ", " \u203a ", code_list, fixed = TRUE))), collapse = " "), character(1))
     rows <- sprintf('<tr><td class="kref">%s</td><td class="mtext">%s<div class="qchips">%s</div></td><td class="icbtns"><button class="btn btn-sm btn-outline-secondary" data-jump="1" data-src="%d" data-pos="%d">%s</button></td></tr>',
-                    where, esc(shorten(shown$text)), chips, shown$source_id, shown$start, .t("Zeigen"))
+                    where, esc(.shorten(shown$text, 260, squish = TRUE)), chips, shown$source_id, shown$start, .t("Zeigen"))
     shiny::HTML(paste0(header_html, if (nrow(hit_table) > 200) .t('<p class="jq-sub">Die ersten 200 Treffer sind gezeigt; die CSV-Tabelle enth\u00e4lt alle.</p>') else "",
                        '<div class="vizpairs"><table class="antable icdiff"><tbody>', paste(rows, collapse = ""), "</tbody></table></div>"))
   })

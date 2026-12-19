@@ -63,14 +63,9 @@
     }
     case_row <- cases[cases$id == selected_case, ]
     members <- qda_case_members(selected_case)
-    # in: texts, max_chars; out: one-line texts cut to max_chars, "..." where cut
-    shorten <- function(text, max_chars = 90) {
-      text <- gsub("\\s+", " ", text)
-      ifelse(nchar(text) > max_chars, paste0(substr(text, 1, max_chars), "\u2026"), text)
-    }
     members_ui <- if (nrow(members) == 0) shiny::div(class = "jq-sub", .t("Noch nichts zugeordnet.")) else shiny::HTML(paste0(
       '<ul class="cslist">', paste(sprintf('<li><b>%s</b> %s <button class="mini" title="%s" onclick="Shiny.setInputValue(\'case_unassign\', %d, {priority: \'event\'})">\u00d7</button></li>',
-        esc(members$source), ifelse(is.na(members$start), .t("(ganzes Dokument)"), paste0("\u00b7 \u201e", esc(shorten(members$text)), "\u201c")),
+        esc(members$source), ifelse(is.na(members$start), .t("(ganzes Dokument)"), paste0("\u00b7 \u201e", esc(.shorten(members$text, 90, squish = TRUE)), "\u201c")),
         .t("Aus dem Fall nehmen"), members$id), collapse = ""), "</ul>"))
     case_vars <- qda_case_vars(selected_case)
     case_vars_ui <- if (length(case_vars)) shiny::HTML(paste0('<ul class="cslist">', paste(sprintf('<li>%s = <b>%s</b> <button class="mini" onclick="Shiny.setInputValue(\'case_var_del\', \'%s\', {priority: \'event\'})">\u00d7</button></li>',
@@ -97,7 +92,7 @@
             shiny::actionButton("case_assign_sel", .t("Markierte Stelle zuordnen"), icon = .jq_ico("highlighter"),
                                 class = "btn-sm btn-outline-primary",
                                 disabled = if (is.null(selection) || !has_doc) "disabled")),
-          if (!is.null(selection) && has_doc) shiny::p(class = "jq-sub", sprintf(.t("Markiert: \u201e%s\u201c"), shorten(selection$text %||% "", 70)))),
+          if (!is.null(selection) && has_doc) shiny::p(class = "jq-sub", sprintf(.t("Markiert: \u201e%s\u201c"), .shorten(selection$text %||% "", 70, squish = TRUE)))),
         shiny::div(
           shiny::h6(.t("Fallvariablen")), case_vars_ui,
           shiny::div(class = "csrow",

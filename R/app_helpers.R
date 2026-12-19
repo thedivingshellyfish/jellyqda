@@ -1,6 +1,6 @@
 # jellyqda :: app_helpers.R -- small helpers of the Shiny app qda_app():
-# button icons, in-vivo code names, the report as HTTP response and the
-# icon registry.
+# button icons, plain select boxes, shortened texts, in-vivo code names, the
+# report as HTTP response and the icon registry.
 
 # --- Button icons ----------------------------------------------------------------
 # fontawesome::fa() returns an SVG. Older shiny versions (< 1.8.1, e.g. from
@@ -8,6 +8,24 @@
 # icon"). Hence the SVG is wrapped in an <i>: works everywhere.
 #' @noRd
 .jq_ico <- function(name) shiny::tags$i(class = "jq-btnico", fontawesome::fa(name))
+
+# --- Plain select box (no selectize: smaller, works with the keyboard) --------
+#' @param id,label,choices,selected as in shiny::selectInput()
+#' @return a select input
+#' @noRd
+.select_box <- function(id, label, choices, selected = NULL)
+  shiny::selectInput(id, label, choices, selected = selected, selectize = FALSE)
+
+# --- Shortened text for lists in the app --------------------------------------
+#' @param text texts
+#' @param max_chars longest text kept whole
+#' @param squish collapse white space (line breaks too) to single spaces first
+#' @return the texts, cut to `max_chars` characters with "..." where cut
+#' @noRd
+.shorten <- function(text, max_chars, squish = FALSE) {
+  if (squish) text <- gsub("\\s+", " ", text)
+  ifelse(nchar(text) > max_chars, paste0(substr(text, 1, max_chars), "\u2026"), text)
+}
 
 # --- Chevron in a panel header: collapse / expand (since 0.11.0 a button) -------
 # Keyboard: Tab to it, Enter or Space toggles. The whole header toggles on a
