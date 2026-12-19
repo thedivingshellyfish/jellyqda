@@ -11,7 +11,7 @@ is shown. Change website/announcements/update-de.md
 Example to copy below this comment (only the text between the lines):
 
 -----
-**New version 0.11.1 (5 December 2026).** Please update jellyqda: restart R
+**New version 0.12.0 (DATE).** Please update jellyqda: restart R
 (RStudio: *Session → Restart R*) and run
 
     install.packages("jellyqda",
@@ -20,7 +20,7 @@ Example to copy below this comment (only the text between the lines):
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**New development version 0.11.0.9015 (19 December 2026)** with the fixes from
+**New development version 0.11.0.9016 (19 December 2026)** with the fixes from
 the stress test and the audit (among them clear messages on wrong input, no more
 empty undo steps, merging codes no longer loses memos in older projects, and a
 memo typed for an already coded passage is no longer lost);

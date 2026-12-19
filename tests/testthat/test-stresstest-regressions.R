@@ -717,13 +717,23 @@ test_that("ST-24: an undoable event without description and without label does n
   qda_code_add("A")
   before <- jellyqda:::.snapshot_rows("codes", 1L)
   DBI::dbExecute(qda_con(), "UPDATE codes SET label = 'B' WHERE id = 1")
-  # an action name that has no entry in .ACTION_DE, logged without desc
+  # an undoable action logged without desc and without label in the details
   after <- jellyqda:::.snapshot_rows("codes", 1L)
   jellyqda:::log_event("case_add", list(code_id = 1L),
                        changes = list(jellyqda:::.change_record("codes", before, after)))
-  expect_identical(qda_history()$undo, "case_add")                 # before: "subscript out of bounds"
+  expect_identical(qda_history()$undo, "Fall angelegt")            # before: "subscript out of bounds"
   undone <- qda_undo()
-  expect_identical(undone$detail, "case_add")
+  expect_identical(undone$detail, "Fall angelegt")
   expect_identical(qda_codes()$label, "A")
-  expect_identical(qda_history()$redo, "case_add")                 # undo was logged: history not blocked
+  expect_identical(qda_history()$redo, "Fall angelegt")            # undo was logged: history not blocked
+  # an action name without entry in .ACTION_DE: the name itself, no error
+  expect_identical(jellyqda:::.describe_event("no_such_action", "{}"), "no_such_action")
+})
+
+test_that("F-10: every undoable action has a German label with an English translation", {
+  labels <- jellyqda:::.ACTION_DE
+  expect_identical(setdiff(jellyqda:::.UNDOABLE, names(labels)), character())
+  expect_identical(setdiff(unname(labels), names(jellyqda:::.I18N_EN)), character())
+  old <- options(jellyqda.lang = "en"); on.exit(options(old))
+  expect_identical(jellyqda:::.describe_event("case_var_set", '{"key":"Alter"}'), "Case variable set: 'Alter'")
 })

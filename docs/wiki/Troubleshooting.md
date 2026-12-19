@@ -83,7 +83,7 @@ since 0.11.0.9008.*
 A bug in version 0.11.0: these panels start collapsed and stay empty when
 opened. Open the panel, then reload the page (browser reload, in RStudio
 the refresh button of the viewer); the panel stays open and is filled.
-Fixed in the development version and in 0.11.1: `packageVersion("jellyqda")`
+Fixed in the development version and in 0.12.0: `packageVersion("jellyqda")`
 shows which one you have.
 
 ### The layout is messed up

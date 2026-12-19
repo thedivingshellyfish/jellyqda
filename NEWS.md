@@ -1,5 +1,20 @@
 # jellyqda (development version)
 
+## Undo labels for cases, version plan (0.11.0.9016)
+
+  * **Undo and redo of case actions** show a readable label in the app
+    language ("Fall angelegt" / "Case created", "Fallvariable gesetzt:
+    'Alter'" ...) instead of the raw action name (`case_add`,
+    `case_var_set` ...), also for steps without their own description
+    (audit F-10). A test checks that every undoable action has a label
+    with an English translation. An unknown action name still shows the
+    name itself, without an error (ST-24).
+  * **Version plan:** the next release after the CRAN decision on 0.11.0
+    is **0.12.0**, not 0.11.1: besides fixes, the development version has
+    new functions (e.g. `qda_rescue()`). README, wiki, announcement
+    template and CITATION.cff say so; the entries below that still name
+    0.11.1 were written before this change.
+
 ## Readable code, part 4 (0.11.0.9015)
 
 No change in behaviour: badges, preview images, website and code maps are
