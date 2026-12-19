@@ -9,70 +9,76 @@
 # path of the top-level code (the whole code family).
 
 #' Units of analysis for some documents.
-#' @param src data frame with id, name, frozen_text (one row per document)
+#' @param sources data frame with id, name, frozen_text (one row per document)
 #' @param unit "segment" or "document"
 #' @return data.frame source_id, source, segment, start, end (segments of one
 #'   document in text order, not overlapping)
 #' @noRd
-.units_for <- function(src, unit = c("segment", "document")) {
+.units_for <- function(sources, unit = c("segment", "document")) {
   unit <- match.arg(unit)
   empty <- data.frame(source_id = integer(), source = character(), segment = integer(),
                       start = integer(), end = integer(), stringsAsFactors = FALSE)
-  if (nrow(src) == 0) return(empty)
+  if (nrow(sources) == 0) return(empty)
   # stored segments of all documents in one query (instead of loading every
   # text again per document); documents without stored segments use the
   # automatic blank-line segments of the text we already have
-  stored <- if (unit == "segment") DBI::dbGetQuery(qda_con(), sprintf(
+  stored_segments <- if (unit == "segment") DBI::dbGetQuery(qda_con(), sprintf(
     "SELECT source_id, start, end FROM segments WHERE source_id IN (%s) ORDER BY source_id, start",
-    paste(as.integer(src$id), collapse = ","))) else NULL
-  out <- lapply(seq_len(nrow(src)), function(i) {
+    paste(as.integer(sources$id), collapse = ","))) else NULL
+  units <- lapply(seq_len(nrow(sources)), function(i) {
     if (unit == "document") {
-      n <- nchar(src$frozen_text[i], type = "chars")
-      if (is.na(n) || n == 0) return(NULL)
-      return(data.frame(source_id = src$id[i], source = src$name[i], segment = NA_integer_,
-                        start = 1L, end = n, stringsAsFactors = FALSE))
+      text_length <- nchar(sources$frozen_text[i], type = "chars")
+      if (is.na(text_length) || text_length == 0) return(NULL)
+      return(data.frame(source_id = sources$id[i], source = sources$name[i], segment = NA_integer_,
+                        start = 1L, end = text_length, stringsAsFactors = FALSE))
     }
-    st <- stored[stored$source_id == src$id[i], , drop = FALSE]
-    sg <- if (nrow(st)) data.frame(segment = seq_len(nrow(st)), start = st$start, end = st$end)
-          else .segments_of(src$frozen_text[i])
-    if (nrow(sg) == 0) return(NULL)
-    data.frame(source_id = rep(src$id[i], nrow(sg)), source = rep(src$name[i], nrow(sg)),
-               segment = sg$segment, start = sg$start, end = sg$end, stringsAsFactors = FALSE)
+    stored_of_source <- stored_segments[stored_segments$source_id == sources$id[i], , drop = FALSE]
+    segments <- if (nrow(stored_of_source)) {
+      data.frame(segment = seq_len(nrow(stored_of_source)), start = stored_of_source$start,
+                 end = stored_of_source$end)
+    } else .segments_of(sources$frozen_text[i])
+    if (nrow(segments) == 0) return(NULL)
+    data.frame(source_id = rep(sources$id[i], nrow(segments)), source = rep(sources$name[i], nrow(segments)),
+               segment = segments$segment, start = segments$start, end = segments$end, stringsAsFactors = FALSE)
   })
-  out <- do.call(rbind, out)
-  if (is.null(out)) empty else out
+  units <- do.call(rbind, units)
+  if (is.null(units)) empty else units
 }
 
 #' Logical matrix units x categories: TRUE where a coding of the category
 #' overlaps the unit by at least `min_overlap` characters.
 #' @param units from .units_for()
-#' @param cd data frame with sid (source id of the unit), start, end, cat
-#' @param cats character vector of categories (the columns)
+#' @param codings data frame with sid (source id of the unit), start, end, cat
+#' @param categories character vector of categories (the columns)
+#' @param min_overlap characters a coding must share with a unit
+#' @return logical matrix, one row per unit, one column per category
 #' @noRd
-.mark_units <- function(units, cd, cats, min_overlap = 1L) {
-  M <- matrix(FALSE, nrow(units), length(cats))   # columns in the order of `cats`
-  if (nrow(cd) == 0 || nrow(units) == 0 || length(cats) == 0) return(M)
-  cd <- cd[cd$cat %in% cats, , drop = FALSE]
-  j_all <- match(cd$cat, cats)
+.mark_units <- function(units, codings, categories, min_overlap = 1L) {
+  present <- matrix(FALSE, nrow(units), length(categories))   # columns in the order of `cats`
+  if (nrow(codings) == 0 || nrow(units) == 0 || length(categories) == 0) return(present)
+  codings <- codings[codings$cat %in% categories, , drop = FALSE]
+  category_column <- match(codings$cat, categories)
   # per document: units are sorted and do not overlap, so the units a coding
   # touches are found with findInterval() instead of comparing all units
-  for (sid in unique(cd$sid)) {
-    ui <- which(units$source_id == sid)
-    if (length(ui) == 0) next
-    us <- units$start[ui]; ue <- units$end[ui]
-    rows <- which(cd$sid == sid)
-    first <- findInterval(cd$start[rows] - 1L, ue) + 1L   # first unit ending at/after start
-    last <- findInterval(cd$end[rows], us)                # last unit starting at/before end
-    for (k in seq_along(rows)) {
-      if (first[k] > last[k]) next
-      cand <- first[k]:last[k]
-      r <- rows[k]
-      ov <- pmin(ue[cand], cd$end[r]) - pmax(us[cand], cd$start[r]) + 1L
-      hit <- ui[cand[ov >= min_overlap]]
-      if (length(hit)) M[hit, j_all[r]] <- TRUE
+  for (source_id in unique(codings$sid)) {
+    unit_rows <- which(units$source_id == source_id)
+    if (length(unit_rows) == 0) next
+    unit_starts <- units$start[unit_rows]; unit_ends <- units$end[unit_rows]
+    coding_rows <- which(codings$sid == source_id)
+    first_unit <- findInterval(codings$start[coding_rows] - 1L, unit_ends) + 1L   # first unit ending at/after start
+    last_unit <- findInterval(codings$end[coding_rows], unit_starts)                # last unit starting at/before end
+    for (k in seq_along(coding_rows)) {
+      if (first_unit[k] > last_unit[k]) next
+      candidates <- first_unit[k]:last_unit[k]
+      coding_row <- coding_rows[k]
+      # characters the coding shares with each candidate unit
+      overlap <- pmin(unit_ends[candidates], codings$end[coding_row]) -
+        pmax(unit_starts[candidates], codings$start[coding_row]) + 1L
+      hit_rows <- unit_rows[candidates[overlap >= min_overlap]]
+      if (length(hit_rows)) present[hit_rows, category_column[coding_row]] <- TRUE
     }
   }
-  M
+  present
 }
 
 #' Codes of the active project with path, root path, colours and depth (tree
@@ -81,15 +87,17 @@
 .code_categories <- function() {
   codes <- DBI::dbGetQuery(qda_con(), "SELECT id, label, parent_id, color FROM codes ORDER BY id")
   codes$label <- .mark_utf8(codes$label)
-  tr <- .code_tree(codes)
-  tr$path <- .code_paths(tr)
-  tr$root_path <- tr$path[match(tr$root_id, tr$id)]
-  tr
+  code_tree <- .code_tree(codes)
+  code_tree$path <- .code_paths(code_tree)
+  code_tree$root_path <- code_tree$path[match(code_tree$root_id, code_tree$id)]
+  code_tree
 }
 
 #' Category of each code id: its path or the path of its top-level code.
+#' In: `code_tree` (from .code_categories()), `code_ids`, `level` ("code" or
+#' "top"). Out: one category per code id (NA for an unknown id).
 #' @noRd
-.category_of <- function(tr, code_ids, level = "code") {
-  key <- if (level == "top") tr$root_path else tr$path
-  key[match(code_ids, tr$id)]
+.category_of <- function(code_tree, code_ids, level = "code") {
+  categories <- if (level == "top") code_tree$root_path else code_tree$path
+  categories[match(code_ids, code_tree$id)]
 }

@@ -412,8 +412,8 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
   }, character(1)), collapse = "\n")
 
   ic_html <- .ic_report_html(esc, path_lab)   # last intercoder check (R/report_intercoder.R)
-  cooc_html <- .viz_report_cooc()             # graphics (R/report_visuals.R)
-  portrait_html <- .viz_report_portraits()
+  cooc_html <- .report_cooccurrence_section()             # graphics (R/report_visuals.R)
+  portrait_html <- .report_portrait_section()
 
   sec <- 0L
   h2 <- function(title, style = "") { sec <<- sec + 1L; sprintf('<h2%s>%d %s</h2>', style, sec, title) }
