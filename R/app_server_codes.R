@@ -12,7 +12,8 @@
 # code system tree (left bottom)
 #' @noRd
 .srv_code_system <- function(input, output, session, rv, shared) {
-  bump <- shared$bump; esc <- shared$esc; notify_undo <- shared$notify_undo; code_agg <- shared$code_agg; assign_sel <- shared$assign_sel
+  bump <- shared$bump; esc <- shared$esc; notify_undo <- shared$notify_undo
+  code_agg <- shared$code_agg; assign_sel <- shared$assign_sel
 
   # code system (left bottom) ---------------------------------------------------
   # Click on a code: show its segments -- or, while text is marked, code the
@@ -39,18 +40,20 @@
     if (nrow(codes) == 0) {
       return(shiny::HTML(.t('<ul class="ctree" data-ctree="1"></ul><div class="jq-hint ctree-empty">Noch keine Codes. Oben rechts \u201e+ Code\u201c anklicken.</div>')))
     }
-    tr <- .code_tree(codes)
-    agg <- stats::setNames(code_agg(tr), tr$id)
+    code_tree <- .code_tree(codes)
+    codings_with_subcodes <- stats::setNames(code_agg(code_tree), code_tree$id)
     with_memo <- unique(qda_memos(kind = "code")$code_id)
-    node <- function(k) {
-      id <- tr$id[k]; d <- tr$depth[k]
-      kids <- which(!is.na(tr$parent_id) & tr$parent_id == id)
+    # in: row number in code_tree; out: HTML of the code's <li>, with its
+    # subcodes nested (recursive)
+    node_html <- function(code_index) {
+      id <- code_tree$id[code_index]; depth <- code_tree$depth[code_index]
+      children <- which(!is.na(code_tree$parent_id) & code_tree$parent_id == id)
       memo_icon <- if (id %in% with_memo) {
         sprintf(.t('<span class="memoicon" data-codememo="%d" title="Code-Memo anzeigen"><i class="fa-solid fa-note-sticky"></i></span>'), id)
       } else ""
-      color <- if (d == 1L) {
+      color <- if (depth == 1L) {
         sprintf(.t('<label class="colordot" title="Farbe der Code-Familie \u00e4ndern"><input type="color" value="%s" data-codecolor="%d" aria-label="Farbe von %s"></label>'),
-                esc(tr$color[k]), id, esc(tr$label[k], attribute = TRUE))
+                esc(code_tree$color[code_index]), id, esc(code_tree$label[code_index], attribute = TRUE))
       } else ""
       row <- sprintf(paste0(
         '<div class="coderow" draggable="true" data-selcode="%d" data-codeid="%d" data-depth="%d" ',
@@ -62,116 +65,121 @@
         .t('<button class="mini" data-mergecode="%d" title="Mit einem anderen Code zusammenf\u00fchren"><i class="fa-solid fa-code-merge"></i></button>'),
         .t('<button class="mini del" data-delcode="%d" title="%s l\u00f6schen (mit R\u00fcckfrage)"><i class="fa-solid fa-trash"></i></button></span>'),
         .t('<span class="fmt" title="eigene Codings">%d</span>%s</div>')),
-        id, id, d, length(.code_descendants(tr, id)) - 1L, as.integer(agg[[as.character(id)]]),
-        esc(tr$label[k], attribute = TRUE), esc(gsub(" / ", " \u203a ", tr$path[k], fixed = TRUE), attribute = TRUE),
-        esc(tr$path[k], attribute = TRUE),
-        if (length(kids)) "" else " none", id,
-        color, esc(tr$label[k]), memo_icon,
-        if (d < 3L) sprintf(.t('<button class="mini" data-addsub="%d" title="Subcode unter \u201e%s\u201c anlegen">+ Subcode</button>'),
-                            id, esc(tr$label[k], attribute = TRUE)) else "",
-        id, id, id, id, if (d == 1L) "Code" else "Subcode",
-        tr$n_codings[k],
-        if (length(kids)) sprintf(.t('<span class="agg" title="mit allen Subcodes">\u03a3 %d</span>'), as.integer(agg[[as.character(id)]])) else "")
+                     id, id, depth, length(.code_descendants(code_tree, id)) - 1L,
+                     as.integer(codings_with_subcodes[[as.character(id)]]),
+                     esc(code_tree$label[code_index], attribute = TRUE),
+                     esc(gsub(" / ", " \u203a ", code_tree$path[code_index], fixed = TRUE), attribute = TRUE),
+                     esc(code_tree$path[code_index], attribute = TRUE),
+                     if (length(children)) "" else " none", id,
+                     color, esc(code_tree$label[code_index]), memo_icon,
+                     if (depth < 3L) sprintf(.t('<button class="mini" data-addsub="%d" title="Subcode unter \u201e%s\u201c anlegen">+ Subcode</button>'),
+                                             id, esc(code_tree$label[code_index], attribute = TRUE)) else "",
+                     id, id, id, id, if (depth == 1L) "Code" else "Subcode",
+                     code_tree$n_codings[code_index],
+                     if (length(children)) sprintf(.t('<span class="agg" title="mit allen Subcodes">\u03a3 %d</span>'), as.integer(codings_with_subcodes[[as.character(id)]])) else "")
       sprintf('<li class="cnode lvl%d" data-cnode="%d" style="--c:%s">%s%s</li>',
-              min(d, 3L), id, esc(tr$root_color[k]), row,
-              if (length(kids)) paste0('<ul class="cchildren">', paste(vapply(kids, node, character(1)), collapse = ""), "</ul>") else "")
+              min(depth, 3L), id, esc(code_tree$root_color[code_index]), row,
+              if (length(children)) paste0('<ul class="cchildren">', paste(vapply(children, node_html, character(1)), collapse = ""), "</ul>") else "")
     }
     shiny::HTML(paste0('<ul class="ctree" data-ctree="1">',
-                       paste(vapply(which(tr$depth == 1L), node, character(1)), collapse = ""), "</ul>",
+                       paste(vapply(which(code_tree$depth == 1L), node_html, character(1)), collapse = ""), "</ul>",
                        .t('<div class="ctree-topdrop">Hierher ziehen = Code auf oberster Ebene</div>')))
   })
   # new code / subcode (input field in the tree, js/15-code-tree.js) -> {label, parent}
   shiny::observeEvent(input$add_code, {
-    lab <- trimws(input$add_code$label %||% "")
-    if (!nzchar(lab)) return()
-    par <- input$add_code$parent
-    par <- if (is.null(par) || identical(par, "") || is.na(suppressWarnings(as.integer(par)))) NULL else as.integer(par)
-    res <- tryCatch(qda_code_add(lab, parent = par), error = function(e) {
+    code_label <- trimws(input$add_code$label %||% "")
+    if (!nzchar(code_label)) return()
+    parent_id <- input$add_code$parent
+    parent_id <- if (is.null(parent_id) || identical(parent_id, "") || is.na(suppressWarnings(as.integer(parent_id)))) NULL else as.integer(parent_id)
+    result <- tryCatch(qda_code_add(code_label, parent = parent_id), error = function(e) {
       shiny::showNotification(conditionMessage(e), type = "warning"); NULL })
-    if (!is.null(res)) {
+    if (!is.null(result)) {
       bump()
-      notify_undo(sprintf(.t("%s \u201e%s\u201c angelegt."), if (is.null(par)) "Code" else "Subcode", lab))
+      notify_undo(sprintf(.t("%s \u201e%s\u201c angelegt."), if (is.null(parent_id)) "Code" else "Subcode", code_label))
     }
   })
   # rename (double click in the tree) -> {id, label}
   shiny::observeEvent(input$rename_code, {
-    lab <- trimws(input$rename_code$label %||% "")
+    code_label <- trimws(input$rename_code$label %||% "")
     id <- as.integer(input$rename_code$id)
-    if (!nzchar(lab) || is.na(id)) return()
-    old <- qda_codes()$label[qda_codes()$id == id]
-    if (identical(old, lab)) return()
-    res <- tryCatch(qda_code_rename(id, lab), error = function(e) {
+    if (!nzchar(code_label) || is.na(id)) return()
+    old_label <- qda_codes()$label[qda_codes()$id == id]
+    if (identical(old_label, code_label)) return()
+    result <- tryCatch(qda_code_rename(id, code_label), error = function(e) {
       shiny::showNotification(conditionMessage(e), type = "warning"); NULL })
-    if (!is.null(res)) {
+    if (!is.null(result)) {
       bump()
-      notify_undo(sprintf(.t("Umbenannt: \u201e%s\u201c \u2192 \u201e%s\u201c"), old, lab))
+      notify_undo(sprintf(.t("Umbenannt: \u201e%s\u201c \u2192 \u201e%s\u201c"), old_label, code_label))
     }
   })
   # coding guideline (book icon on a code): dialog with three fields
   shiny::observeEvent(input$guide_code, {
     id <- as.integer(input$guide_code)
-    c <- qda_codes(); c <- c[c$id == id, , drop = FALSE]
-    if (nrow(c) == 0) return()
-    ta <- function(idf, label, value, hint, rows) shiny::div(class = "mb-2",
-      shiny::tags$label(`for` = idf, class = "form-label", shiny::strong(label), shiny::span(class = "jq-sub", hint)),
-      shiny::tags$textarea(id = idf, class = "form-control", rows = rows, value))
+    code_row <- qda_codes(); code_row <- code_row[code_row$id == id, , drop = FALSE]
+    if (nrow(code_row) == 0) return()
+    # in: textarea id, label, current value, hint, height in rows; out: a labelled textarea
+    guide_field <- function(field_id, label, value, hint, rows) shiny::div(class = "mb-2",
+                                                                           shiny::tags$label(`for` = field_id, class = "form-label", shiny::strong(label),
+                                                                                             shiny::span(class = "jq-sub", hint)),
+                                                                           shiny::tags$textarea(id = field_id, class = "form-control", rows = rows, value))
     shiny::showModal(shiny::modalDialog(
-      title = sprintf(.t("Kodierleitfaden: %s"), gsub(" / ", " \u203a ", c$path, fixed = TRUE)),
-      ta("guide_def", .t("Definition"), c$description, .t(" \u2013 was geh\u00f6rt in diese Kategorie?"), 3),
-      ta("guide_anchor", .t("Ankerbeispiele"), c$anchor, .t(" \u2013 typische Textstellen, eine pro Zeile (im Text: Coding anklicken \u2192 \u201eAls Ankerbeispiel\u201c)"), 4),
-      ta("guide_rule", .t("Kodierregel"), c$coding_rule, .t(" \u2013 wie werden Grenzf\u00e4lle entschieden?"), 3),
+      title = sprintf(.t("Kodierleitfaden: %s"), gsub(" / ", " \u203a ", code_row$path, fixed = TRUE)),
+      guide_field("guide_def", .t("Definition"), code_row$description, .t(" \u2013 was geh\u00f6rt in diese Kategorie?"), 3),
+      guide_field("guide_anchor", .t("Ankerbeispiele"), code_row$anchor, .t(" \u2013 typische Textstellen, eine pro Zeile (im Text: Coding anklicken \u2192 \u201eAls Ankerbeispiel\u201c)"), 4),
+      guide_field("guide_rule", .t("Kodierregel"), code_row$coding_rule, .t(" \u2013 wie werden Grenzf\u00e4lle entschieden?"), 3),
       easyClose = TRUE,
       footer = shiny::tagList(shiny::modalButton(.t("Abbrechen")),
-        shiny::tags$button(class = "btn btn-primary", `data-guidesave` = id, .t("Speichern")))))
+                              shiny::tags$button(class = "btn btn-primary", `data-guidesave` = id, .t("Speichern")))))
   })
   shiny::observeEvent(input$guide_save, {
-    g <- input$guide_save
+    guide <- input$guide_save
     n_before <- qda_history()$n_undo
-    res <- tryCatch(qda_code_guide(as.integer(g$id), definition = g$def %||% "", anchor = g$anchor %||% "",
-                                   rule = g$rule %||% ""),
-                    error = function(e) { shiny::showNotification(conditionMessage(e), type = "warning"); NULL })
+    result <- tryCatch(qda_code_guide(as.integer(guide$id), definition = guide$def %||% "", anchor = guide$anchor %||% "",
+                                      rule = guide$rule %||% ""),
+                       error = function(e) { shiny::showNotification(conditionMessage(e), type = "warning"); NULL })
     shiny::removeModal()
     # unchanged guideline: no step, so no "Undo" link that would undo an older action (ST-16)
-    if (!is.null(res)) {
+    if (!is.null(result)) {
       bump()
-      if (qda_history()$n_undo > n_before) notify_undo(sprintf(.t("Kodierleitfaden von \u201e%s\u201c gespeichert."), res$label))
+      if (qda_history()$n_undo > n_before) notify_undo(sprintf(.t("Kodierleitfaden von \u201e%s\u201c gespeichert."), result$label))
     }
   })
   # merge two codes (selection in the tree, js/16-analysis-tools.js) -> {from, into}
   shiny::observeEvent(input$merge_code, {
-    m <- input$merge_code
+    merge_request <- input$merge_code
     codes <- qda_codes()
-    from <- codes$label[codes$id == as.integer(m$from)]; into <- codes$label[codes$id == as.integer(m$into)]
-    res <- tryCatch(qda_code_merge(as.integer(m$from), as.integer(m$into)),
-                    error = function(e) { shiny::showNotification(conditionMessage(e), type = "warning"); NULL })
-    if (!is.null(res)) {
-      if (identical(rv$sel_code, as.integer(m$from))) rv$sel_code <- NULL
+    from_label <- codes$label[codes$id == as.integer(merge_request$from)]
+    into_label <- codes$label[codes$id == as.integer(merge_request$into)]
+    result <- tryCatch(qda_code_merge(as.integer(merge_request$from), as.integer(merge_request$into)),
+                       error = function(e) { shiny::showNotification(conditionMessage(e), type = "warning"); NULL })
+    if (!is.null(result)) {
+      if (identical(rv$sel_code, as.integer(merge_request$from))) rv$sel_code <- NULL
       rv$clicked <- NULL
       bump()
-      notify_undo(sprintf(.t("\u201e%s\u201c in \u201e%s\u201c zusammengef\u00fchrt (%d Codings)."), from, into, res$codings_moved))
+      notify_undo(sprintf(.t("\u201e%s\u201c in \u201e%s\u201c zusammengef\u00fchrt (%d Codings)."), from_label, into_label, result$codings_moved))
     }
   })
   # colour of a code family (colour dot on the code)
   shiny::observeEvent(input$code_color, {
     n_before <- qda_history()$n_undo
-    res <- tryCatch(qda_code_set_color(as.integer(input$code_color$id), input$code_color$color),
-                    error = function(e) { shiny::showNotification(conditionMessage(e), type = "warning"); NULL })
+    result <- tryCatch(qda_code_set_color(as.integer(input$code_color$id), input$code_color$color),
+                       error = function(e) { shiny::showNotification(conditionMessage(e), type = "warning"); NULL })
     # the same colour again is no step (ST-17): then no "Undo" link that would undo an older action
-    if (!is.null(res)) { bump(); if (qda_history()$n_undo > n_before) notify_undo(.t("Farbe ge\u00e4ndert.")) }
+    if (!is.null(result)) { bump(); if (qda_history()$n_undo > n_before) notify_undo(.t("Farbe ge\u00e4ndert.")) }
   })
   # delete (after the confirmation in the tree, js/15-code-tree.js)
   shiny::observeEvent(input$del_code_id, {
     id <- as.integer(input$del_code_id)
     codes <- qda_codes()
     if (!id %in% codes$id) return()
-    lab <- codes$label[codes$id == id]
-    sub <- is.na(codes$parent_id[codes$id == id]) == FALSE
-    res <- qda_code_delete(id)
+    code_label <- codes$label[codes$id == id]
+    is_subcode <- is.na(codes$parent_id[codes$id == id]) == FALSE
+    result <- qda_code_delete(id)
     if (identical(rv$sel_code, id)) rv$sel_code <- NULL
     rv$clicked <- NULL
     bump()
-    notify_undo(sprintf(.t("%s \u201e%s\u201c gel\u00f6scht (%d Codings)."), if (sub) "Subcode" else "Code",
-                        lab, res$codings_deleted), type = "warning")
+    notify_undo(sprintf(.t("%s \u201e%s\u201c gel\u00f6scht (%d Codings)."), if (is_subcode) "Subcode" else "Code",
+                        code_label, result$codings_deleted), type = "warning")
   })
 }
 
@@ -185,10 +193,10 @@
     rv$tick
     if (!is.null(rv$sel_code)) {
       codes <- qda_codes()
-      lab <- codes$label[codes$id == rv$sel_code]
-      if (length(lab) == 0) lab <- "?"
+      code_label <- codes$label[codes$id == rv$sel_code]
+      if (length(code_label) == 0) code_label <- "?"
       ids <- .code_descendants(codes, rv$sel_code)
-      shiny::span(sprintf(.t("Codierte Stellen: %s%s (%d)"), lab, if (length(ids) > 1) .t(" + Subcodes") else "",
+      shiny::span(sprintf(.t("Codierte Stellen: %s%s (%d)"), code_label, if (length(ids) > 1) .t(" + Subcodes") else "",
                           sum(qda_codings()$code_id %in% ids)))
     } else {
       shiny::span(sprintf(.t("Alle Codings (%d)"),
@@ -197,33 +205,37 @@
   })
   output$seg_panel <- shiny::renderUI({
     rv$tick
-    df <- if (!is.null(rv$sel_code)) {
-      d <- qda_codings()
-      d[d$code_id %in% .code_descendants(qda_codes(), rv$sel_code), , drop = FALSE]
+    codings <- if (!is.null(rv$sel_code)) {
+      all_codings <- qda_codings()
+      all_codings[all_codings$code_id %in% .code_descendants(qda_codes(), rv$sel_code), , drop = FALSE]
     } else {
       qda_codings()
     }
     # optional filter: only documents having a certain variable value
     if (!is.null(rv$var_filter) && nzchar(rv$var_filter)) {
-      kv <- strsplit(rv$var_filter, "=", fixed = TRUE)[[1]]
-      av <- .all_source_vars()
-      keep <- vapply(av, function(v) !is.na(v[kv[1]]) && v[[kv[1]]] == kv[2], logical(1))
-      df <- df[df$source_id %in% as.integer(names(av))[keep], , drop = FALSE]
+      filter_pair <- strsplit(rv$var_filter, "=", fixed = TRUE)[[1]]
+      source_vars <- .all_source_vars()
+      keep <- vapply(source_vars,
+                     function(vars_of_source) !is.na(vars_of_source[filter_pair[1]]) &&
+                       vars_of_source[[filter_pair[1]]] == filter_pair[2],
+                     logical(1))
+      codings <- codings[codings$source_id %in% as.integer(names(source_vars))[keep], , drop = FALSE]
     }
-    if (nrow(df) == 0) return(shiny::tags$div(class = "jq-hint", .t("Noch keine Codings.")))
+    if (nrow(codings) == 0) return(shiny::tags$div(class = "jq-hint", .t("Noch keine Codings.")))
     # large projects: show the first rows only (thousands of rows made the
     # page slow, see dev/stress-test-results.md); filtering narrows the list
-    total <- nrow(df); max_rows <- 300L
-    df <- utils::head(df, max_rows)
-    snippet <- ifelse(nchar(df$text) > 80, paste0(substr(df$text, 1, 80), "..."), df$text)
-    memo <- ifelse(nzchar(df$memo), sprintf(.t('<span class="memo">Memo: %s</span>'), esc(df$memo)), "")
+    total <- nrow(codings); max_rows <- 300L
+    codings <- utils::head(codings, max_rows)
+    snippet <- ifelse(nchar(codings$text) > 80, paste0(substr(codings$text, 1, 80), "..."), codings$text)
+    memo <- ifelse(nzchar(codings$memo), sprintf(.t('<span class="memo">Memo: %s</span>'), esc(codings$memo)), "")
     rows <- sprintf(.t('<div class="segrow" data-goto="%d" title="Im Dokument-Browser zeigen">
                <span class="snippet">#%d <b>%s</b> &rarr; <b>%s</b> (%d-%d) %s%s</span>
                <button class="mini" data-delcoding="%d" title="Coding l\u00f6schen (Strg+Z macht es r\u00fcckg\u00e4ngig)"><i class="fa-solid fa-trash"></i> L\u00f6schen</button></div>'),
-              df$id, df$id, esc(df$source), esc(df$code), df$start, df$end, esc(snippet), memo, df$id)
-    more <- if (total > max_rows) sprintf(.t('<div class="jq-hint">Gezeigt: die ersten %d von %d Codings. Einen Code im Codebaum anklicken oder nach einer Variable filtern, um die Liste einzugrenzen.</div>'),
-                                          max_rows, total) else ""
-    shiny::HTML(paste0(paste(rows, collapse = ""), more))
+                    codings$id, codings$id, esc(codings$source), esc(codings$code), codings$start, codings$end,
+                    esc(snippet), memo, codings$id)
+    more_hint <- if (total > max_rows) sprintf(.t('<div class="jq-hint">Gezeigt: die ersten %d von %d Codings. Einen Code im Codebaum anklicken oder nach einer Variable filtern, um die Liste einzugrenzen.</div>'),
+                                               max_rows, total) else ""
+    shiny::HTML(paste0(paste(rows, collapse = ""), more_hint))
   })
 }
 
@@ -234,13 +246,13 @@
 
   # re-parent a code by drag & drop in the code tree ----------------------------
   shiny::observeEvent(input$reparent_code, {
-    res <- tryCatch(
+    result <- tryCatch(
       qda_code_move(input$reparent_code$code, input$reparent_code$parent),
       error = function(e) {
         shiny::showNotification(paste(.t("Umh\u00e4ngen nicht m\u00f6glich:"), conditionMessage(e)), type = "warning")
         NULL
       })
-    if (!is.null(res)) {
+    if (!is.null(result)) {
       bump()
       shiny::showNotification(.t("Code verschoben (neuer Parent)."), type = "message")
     }
