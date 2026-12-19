@@ -30,8 +30,8 @@ test_that("qda_code_merge moves codings + subcodes, merges equal labels, undo re
   setup_analysis(); on.exit(qda_close(), add = TRUE)
   qda_memo_add("Memo zu A", code = "A")
   qda_code_guide("A", definition = "Def A")
-  res <- qda_code_merge("A", into = "B")
-  expect_equal(res$codings_moved, 1L)
+  merged <- qda_code_merge("A", into = "B")
+  expect_equal(merged$codings_moved, 1L)
   cc <- qda_codes()
   expect_false("A" %in% cc$label)
   expect_equal(sum(cc$label == "A1"), 1L)                    # A/A1 merged into B/A1

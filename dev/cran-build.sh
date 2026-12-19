@@ -15,10 +15,10 @@
 #   R CMD check --as-cran jellyqda_<version>.tar.gz
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
-git -C "$root" archive --format=tar HEAD | tar -x -C "$tmp"
-cp "$root/dev/cran/LICENSE" "$tmp/LICENSE"
-(cd "$tmp/.." && R CMD build "$(basename "$tmp")")
-mv "$tmp/../"jellyqda_*.tar.gz .
+build_dir="$(mktemp -d)"
+trap 'rm -rf "$build_dir"' EXIT
+git -C "$root" archive --format=tar HEAD | tar -x -C "$build_dir"
+cp "$root/dev/cran/LICENSE" "$build_dir/LICENSE"
+(cd "$build_dir/.." && R CMD build "$(basename "$build_dir")")
+mv "$build_dir/../"jellyqda_*.tar.gz .
 ls -1 jellyqda_*.tar.gz

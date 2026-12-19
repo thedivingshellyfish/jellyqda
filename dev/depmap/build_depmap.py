@@ -72,12 +72,12 @@ def main(argv):
 
     index = [dict(key=s["key"], short=s["short"], path=s["path"]) for s in specs]
     built = datetime.date.today().isoformat()
-    tmp = tempfile.TemporaryDirectory() if is_check else None
-    site = tmp.name if tmp else argv[1]
+    check_dir = tempfile.TemporaryDirectory() if is_check else None
+    site = check_dir.name if check_dir else argv[1]
     for s in specs:
         maplib.write_map(s, site, index, built, extras.get(s["key"], ""))
-    if tmp:
-        tmp.cleanup()
+    if check_dir:
+        check_dir.cleanup()
     for s in specs:
         print(f"map {s['key']}: {len(s['nodes'])} nodes, {len(s['edges'])} lines")
     return 0

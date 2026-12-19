@@ -82,27 +82,7 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
     code_memos <- qda_memos(kind = "code")
     docx <- officer::read_docx()
     docx <- officer::body_add_par(docx, .t("Codebuch"), style = "heading 1")
-    if (nrow(table) > 0) {
-      for (code_row in seq_len(nrow(table))) {
-        # Code = Ueberschrift 2, Subcode = Ueberschrift 3, tiefer = fetter Absatz
-        title <- sprintf(.t("%s (%d Codings)"), table$label[code_row], table$n_codings[code_row])
-        docx <- if (table$depth[code_row] <= 2L) {
-          officer::body_add_par(docx, title, style = if (table$depth[code_row] == 1L) "heading 2" else "heading 3")
-        } else {
-          officer::body_add_fpar(docx, officer::fpar(officer::ftext(
-            paste0(strrep("    ", table$depth[code_row] - 3L), "\u21b3 ", title), officer::fp_text(bold = TRUE))))
-        }
-        if (table$depth[code_row] > 1L) docx <- officer::body_add_par(docx, paste(.t("Pfad:"), gsub(" / ", " > ", table$path[code_row], fixed = TRUE)))
-        if (nzchar(table$description[code_row])) docx <- officer::body_add_par(docx, paste(.t("Definition:"), table$description[code_row]))
-        if (nzchar(table$anchor[code_row])) docx <- officer::body_add_par(docx, paste(.t("Ankerbeispiel:"), table$anchor[code_row]))
-        if (nzchar(table$coding_rule[code_row])) docx <- officer::body_add_par(docx, paste(.t("Kodierregel:"), table$coding_rule[code_row]))
-        memos_of_code <- code_memos[!is.na(code_memos$code_id) & code_memos$code_id == table$id[code_row], ,
-                                    drop = FALSE]
-        for (memo_row in seq_len(nrow(memos_of_code))) {
-          docx <- officer::body_add_par(docx, paste0(if (nzchar(memos_of_code$title[memo_row])) paste0(memos_of_code$title[memo_row], ": ") else "", memos_of_code$text_[memo_row]))
-        }
-      }
-    }
+    docx <- .codebook_docx_entries(docx, table, code_memos)
     docx_file <- file.path(dir, paste0("codebook_", timestamp, ".docx"))
     print(docx, target = docx_file)
     add_file(docx_file, "codebook", nrow(table))
@@ -132,6 +112,63 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
   files <- vapply(written, function(entry) entry$file, character(1))
   log_event("export", list(what = what, files = files))
   invisible(do.call(rbind, written))
+}
+
+#' Word codebook: one entry per code, in code-tree order.
+#' In: `docx` (officer document), `table` (codebook rows with label,
+#' n_codings, depth, path, description, anchor, coding_rule, id),
+#' `code_memos` (qda_memos(kind = "code")).
+#' Out: the document with all entries added.
+#' @noRd
+.codebook_docx_entries <- function(docx, table, code_memos) {
+  for (code_row in seq_len(nrow(table))) {
+    title <- sprintf(.t("%s (%d Codings)"), table$label[code_row], table$n_codings[code_row])
+    docx <- .codebook_docx_heading(docx, title, table$depth[code_row])
+    if (table$depth[code_row] > 1L) {
+      docx <- officer::body_add_par(docx, paste(.t("Pfad:"), gsub(" / ", " > ", table$path[code_row], fixed = TRUE)))
+    }
+    if (nzchar(table$description[code_row])) {
+      docx <- officer::body_add_par(docx, paste(.t("Definition:"), table$description[code_row]))
+    }
+    if (nzchar(table$anchor[code_row])) {
+      docx <- officer::body_add_par(docx, paste(.t("Ankerbeispiel:"), table$anchor[code_row]))
+    }
+    if (nzchar(table$coding_rule[code_row])) {
+      docx <- officer::body_add_par(docx, paste(.t("Kodierregel:"), table$coding_rule[code_row]))
+    }
+    memos_of_code <- code_memos[!is.na(code_memos$code_id) & code_memos$code_id == table$id[code_row], , drop = FALSE]
+    for (memo_row in seq_len(nrow(memos_of_code))) {
+      memo_title <- memos_of_code$title[memo_row]
+      prefix <- if (nzchar(memo_title)) paste0(memo_title, ": ") else ""
+      docx <- officer::body_add_par(docx, paste0(prefix, memos_of_code$text_[memo_row]))
+    }
+  }
+  docx
+}
+
+#' Heading of one codebook entry: code = heading 2, subcode = heading 3,
+#' deeper levels = bold paragraph, indented and marked with an arrow.
+#' In: `docx` (officer document), `title` (entry title), `depth` (1 = code).
+#' Out: the document with the heading added.
+#' @noRd
+.codebook_docx_heading <- function(docx, title, depth) {
+  if (depth <= 2L) {
+    return(officer::body_add_par(docx, title, style = if (depth == 1L) "heading 2" else "heading 3"))
+  }
+  indented <- paste0(strrep("    ", depth - 3L), "\u21b3 ", title)
+  officer::body_add_fpar(docx, officer::fpar(officer::ftext(indented, officer::fp_text(bold = TRUE))))
+}
+
+#' Static CSS from inst/report/ (report.css, view.css).
+#' In: `file` (file name in inst/report), `sep` (joins the lines; "\n" for
+#' the report, "" for qda_view()).
+#' Out: one string; comment lines (a whole line in /* ... */) and blank lines
+#' are left out, so the output is the same as when the CSS was written in R.
+#' @noRd
+.report_css <- function(file, sep = "\n") {
+  lines <- readLines(system.file("report", file, package = "jellyqda"), encoding = "UTF-8", warn = FALSE)
+  keep <- nzchar(trimws(lines)) & !grepl("^\\s*/\\*.*\\*/\\s*$", lines)
+  paste(lines[keep], collapse = sep)
 }
 
 # --- standalone HTML report ---------------------------------------------------
@@ -174,70 +211,7 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
            "@bottom-left{content:'jellyqda \\00b7 ", gsub("['\\\\\n]", "", project_name), "';font:8pt sans-serif;color:#666}",
            if (.lang() == "de") "@bottom-right{content:'Seite ' counter(page) ' von ' counter(pages);font:8pt sans-serif;color:#666}}"
            else "@bottom-right{content:'Page ' counter(page) ' of ' counter(pages);font:8pt sans-serif;color:#666}}"),
-    ":root{--ink:#1a1a1a;--muted:#5a5a5a;--rule:#cfcfcf}",
-    "*{box-sizing:border-box}",
-    "html{background:#c9d0d8}",
-    "body{margin:0;padding:24px 12px 48px;font:10.5pt/1.5 'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif;color:var(--ink)}",
-    ".sheet{width:210mm;max-width:100%;min-height:297mm;margin:0 auto 24px;background:#fff;padding:18mm 17mm 16mm;box-shadow:0 2px 12px rgba(0,0,0,.25)}",
-    ".bar{width:210mm;max-width:100%;margin:0 auto 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:9.5pt;color:#1d2630}",
-    ".bar button{font:inherit;border:1px solid #2c6fbb;background:#2c6fbb;color:#fff;border-radius:6px;padding:5px 12px;cursor:pointer}",
-    "h1{font-size:19pt;margin:0 0 2px}",
-    "h2{font-size:12.5pt;margin:22px 0 8px;padding-bottom:3px;border-bottom:1.5px solid var(--ink);break-after:avoid}",
-    "h3{font-size:10.5pt;margin:14px 0 6px;break-after:avoid}",
-    ".meta{color:var(--muted);font-size:9pt}",
-    ".kpis{display:flex;flex-wrap:wrap;gap:6px 26px;margin:14px 0 4px;font-size:9pt;color:var(--muted)}",
-    ".kpis b{display:block;font-size:15pt;color:var(--ink);font-variant-numeric:tabular-nums}",
-    "table{border-collapse:collapse;width:100%;font-size:9pt;font-variant-numeric:tabular-nums}",
-    ".rsvg{margin:6px 0 12px;break-inside:avoid}.rsvg svg{max-width:100%;height:auto}",
-    "th{overflow-wrap:anywhere;font-weight:600;color:var(--muted);font-size:7.5pt;text-transform:uppercase;letter-spacing:.05em;text-align:right;padding:4px 5px;border-bottom:1px solid var(--ink);vertical-align:bottom}",
-    "td{padding:4px 5px;border-bottom:1px solid var(--rule);text-align:right;vertical-align:top}",
-    "th:first-child,td:first-child{text-align:left}",
-    "tr{break-inside:avoid}",
-    "tr.top td{font-weight:600}",
-    "tr.total td{border-top:1.5px solid var(--ink);border-bottom:0;font-weight:700}",
-    ".rc{display:flex;align-items:center;gap:6px}",
-    ".sw{display:inline-block;width:10px;height:10px;border-radius:2px;border:5px solid var(--c);flex:none}",
-    ".sw.sub{border-width:2px}",
-    ".pc{display:flex;align-items:center;justify-content:flex-end;gap:6px;white-space:nowrap}",
-    ".pc .track{width:70px;height:7px;position:relative;border-left:1px solid var(--rule)}",
-    ".pc .fill{position:absolute;left:0;top:0;height:7px;border-top:7px solid var(--c)}",
-    ".pc .fill.sub{border:1.5px solid var(--c)}",
-    ".legend{font-size:8pt;color:var(--muted);margin-top:6px}",
-    ".cb td{font-size:9pt}",
-    ".memo{border-left:3px solid #b58900;padding:2px 0 2px 9px;margin:0 0 9px;break-inside:avoid}",
-    ".memo .ref{display:block;font-size:8pt;color:var(--muted)}",
-    ".quote{border-left:3px solid var(--c);padding:1px 0 1px 9px;margin:0 0 9px;break-inside:avoid}",
-    ".quote .ref{display:block;font-size:8pt;color:var(--muted)}",
-    ".quote q{font-family:Georgia,'Times New Roman',serif;quotes:none}",
-    ".quote .cmt{display:block;font-size:8.5pt;color:var(--muted);font-style:italic}",
-    ".doc + .doc{page-break-before:always;break-before:page}",
-    ".gl{margin:0 0 3px}.gl span{display:inline-block;min-width:92px;font-size:7.5pt;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}",
-    "table.may td{font-size:8.5pt}",
-    # document: text on the left, margin column on the right, threads in the colour of the code family
-    ".rdoc{margin:.4rem 0 1rem}",
-    ".rseg{display:grid;grid-template-columns:minmax(0,1fr) 36%;column-gap:18px;margin:.15rem 0 .45rem;break-inside:auto}",
-    ".rtext{white-space:pre-wrap;font-family:Georgia,'Times New Roman',serif;font-size:9.5pt;line-height:1.7;min-width:0}",
-    ".rmargin{display:flex;flex-direction:column;gap:5px;border-left:1px dotted var(--rule);padding-left:9px;min-width:0}",
-    ".card{position:relative;border-left:3px solid var(--c,#888);padding:1px 0 2px 7px;font-size:7.8pt;line-height:1.35;break-inside:avoid}",
-    ".card::before{content:'';position:absolute;left:-28px;top:.75em;width:24px;border-top:1.5px solid var(--c,#888)}",
-    ".card .rc{display:inline-flex;gap:4px;vertical-align:baseline}",
-    ".card .cmt{color:var(--muted);font-style:italic;margin-top:1px}",
-    ".card.mcard{--c:#b58900}",
-    ".anc{display:inline-block;min-width:1.45em;padding:0 .2em;margin-right:3px;border:1.2px solid var(--c,#888);border-radius:.8em;font:700 6.5pt/1.3 'Segoe UI',system-ui,sans-serif;color:var(--ink);text-align:center;vertical-align:.3em;white-space:nowrap}",
-    ".anc.memo{--c:#b58900;border-style:dashed}",
-    ".card > .anc{vertical-align:.1em}",
-    ".segtext{position:relative;padding-left:2.6rem}",
-    ".segtext::before{content:'Seg ' attr(data-seg);position:absolute;left:0;top:.2rem;font:7pt sans-serif;color:#8a8a8a}",
-    ".segtext.pre::before{content:''}",
-    # marks without background: underline in the colour of the code family
-    ".rdoc mark{background:none!important;color:inherit;padding:0;border-bottom:2.5px solid var(--c,#777)}",
-    ".rdoc mark.sub{border-bottom-style:dashed}",
-    ".rdoc mark.sub.tagstart::before{content:attr(data-tag);font:600 6.5pt/1.2 sans-serif;border:1px solid var(--c);border-radius:2px;padding:0 3px;margin-right:3px;vertical-align:.2em}",
-    ".rdoc mark.ovl{border-bottom:2.5px dotted #555}",
-    ".rdoc mark.ovl.ovl-start::before{content:attr(data-n);font:700 6.5pt/1.2 sans-serif;border:1px solid #555;border-radius:8px;padding:0 3px;margin-right:2px;vertical-align:.2em}",
-    ".rdoc mark.memomark{border-bottom:1.5px solid #b58900}",
-    ".rdoc mark.dup{outline:1.5px dashed #d81b60;outline-offset:1px}",
-    "@media print{html{background:none}body{padding:0}.sheet{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}.bar{display:none}}",
+    .report_css("report.css"),
     sep = "\n")
 
   # 1 code system and frequencies ------------------------------------------------

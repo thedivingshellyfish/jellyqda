@@ -124,6 +124,17 @@
             paste(codings$id[rows], collapse = " "), n_rows, escape(stops),
             escape(paste0(n_rows, .t(" Codings: "), paste(codings$label[rows], collapse = ", "))))
   }
+  # numbered anchor badge where a coding (number) or memo (M + number) starts;
+  # "" for a row without number in `anchors` (report only)
+  anchor_badge <- function(row) {
+    if (is_memo[row]) {
+      anchor_no <- anchors$memo[as.character(codings$id[row])]
+      return(if (is.na(anchor_no)) "" else sprintf('<span class="anc memo">M%d</span>', anchor_no))
+    }
+    anchor_no <- anchors$cod[as.character(codings$id[row])]
+    if (is.na(anchor_no)) "" else sprintf('<span class="anc" style="--c:%s">%d</span>',
+                                          escape(codings$color[row]), anchor_no)
+  }
 
   cut_points <- sort(unique(c(from, visible_start, visible_end + 1L, to + 1L)))
   cut_points <- cut_points[cut_points >= from & cut_points <= to + 1L]
@@ -149,17 +160,7 @@
     if (!is.null(anchors)) {
       starting <- visible[codings$start[visible] == piece_start]
       if (length(starting)) {
-        badges <- vapply(starting, function(row) {
-          if (is_memo[row]) {
-            anchor_no <- anchors$memo[as.character(codings$id[row])]
-            if (is.na(anchor_no)) "" else sprintf('<span class="anc memo">M%d</span>', anchor_no)
-          } else {
-            anchor_no <- anchors$cod[as.character(codings$id[row])]
-            if (is.na(anchor_no)) "" else sprintf('<span class="anc" style="--c:%s">%d</span>',
-                                                  escape(codings$color[row]), anchor_no)
-          }
-        }, character(1))
-        piece <- paste0(paste(badges, collapse = ""), piece)
+        piece <- paste0(paste(vapply(starting, anchor_badge, character(1)), collapse = ""), piece)
       }
     }
     pieces[piece_no] <- piece

@@ -66,8 +66,8 @@ test_that("ST-4: qda_code_add() checks the colour like qda_code_set_color()", {
 test_that("ST-5: a damaged .docx is imported with a clear warning", {
   new_project(); on.exit(qda_close())
   f <- tempfile(fileext = ".docx"); writeBin(as.raw(1:200), f)
-  expect_warning(res <- qda_import(f), "not a readable Word file")
-  expect_match(res$status, "warning")
+  expect_warning(imported <- qda_import(f), "not a readable Word file")
+  expect_match(imported$status, "warning")
 })
 
 test_that("ST-6: actions that change nothing do not add an undo step", {
@@ -567,8 +567,8 @@ test_that("F-6: a project file replaced by another file while open is noticed an
   other <- file.path(dirname(p), "andere.jellyqda")
   local({ qda_close(); qda_open(other); qda_code_add("Andere"); qda_close() })
   qda_open(p); qda_code_add("Offen")
-  tmp <- file.path(dirname(p), ".sync-tmp")
-  file.copy(other, tmp); file.rename(tmp, p)
+  staging_file <- file.path(dirname(p), ".sync-tmp")
+  file.copy(other, staging_file); file.rename(staging_file, p)
   expect_true(file.exists(p))
   Sys.sleep(0.6)                                 # .project_replaced() checks every 0.5 s
   expect_true(jellyqda:::.project_gone())
@@ -595,8 +595,8 @@ test_that("F-6: the app shows the rescue dialog when the project file was replac
   shiny::testServer(jellyqda:::.jellyqda_server, {
     session$elapse(2100)
     expect_false(gone_shown())
-    tmp <- file.path(dirname(p), ".sync-tmp")
-    file.copy(p, tmp); file.rename(tmp, p)       # same content, other file
+    staging_file <- file.path(dirname(p), ".sync-tmp")
+    file.copy(p, staging_file); file.rename(staging_file, p)   # same content, other file
     Sys.sleep(0.6)
     session$elapse(2100); session$elapse(2100)
     expect_true(gone_shown())
@@ -722,8 +722,8 @@ test_that("ST-24: an undoable event without description and without label does n
   jellyqda:::log_event("case_add", list(code_id = 1L),
                        changes = list(jellyqda:::.change_record("codes", before, after)))
   expect_identical(qda_history()$undo, "case_add")                 # before: "subscript out of bounds"
-  res <- qda_undo()
-  expect_identical(res$detail, "case_add")
+  undone <- qda_undo()
+  expect_identical(undone$detail, "case_add")
   expect_identical(qda_codes()$label, "A")
   expect_identical(qda_history()$redo, "case_add")                 # undo was logged: history not blocked
 })

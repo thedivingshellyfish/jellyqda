@@ -33,8 +33,8 @@ test_that("pseudonymised import: text and name replaced, no original copy, no na
   prev <- qda_pseudonymise_preview(f, key)
   expect_equal(prev$n[prev$original == "Hamburg"], 2L)
   expect_equal(prev$n[prev$original == "Anna"], 2L)              # in the text + in the file name
-  expect_message(res <- qda_import(f, pseudonyms = key), "not copied")
-  expect_match(res$status, "pseudonymised \\(7 replacements\\)")
+  expect_message(imported <- qda_import(f, pseudonyms = key), "not copied")
+  expect_match(imported$status, "pseudonymised \\(7 replacements\\)")
   s <- qda_sources()
   expect_equal(s$name, "interview_[Person A]_[Person A].txt")
   txt <- qda_source_segments(1)$text

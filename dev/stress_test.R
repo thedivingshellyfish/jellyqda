@@ -148,6 +148,6 @@ for (n in sizes) {
   qda_close()
 }
 
-res <- do.call(rbind, results)
-utils::write.csv(res, file.path("dev", "stress-test-results.csv"), row.names = FALSE)
+results_table <- do.call(rbind, results)
+utils::write.csv(results_table, file.path("dev", "stress-test-results.csv"), row.names = FALSE)
 cat("\nResults written to dev/stress-test-results.csv\n")

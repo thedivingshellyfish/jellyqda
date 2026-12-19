@@ -131,14 +131,14 @@ local({
   on.exit(options(old_opts), add = TRUE)
   if (Sys.info()[["sysname"]] == "Linux" && R.version$arch == "x86_64" &&
       isTRUE(getOption("jellyqda.install.binaries", TRUE))) {
-    rel <- tryCatch(readLines("/etc/os-release", warn = FALSE), error = function(e) character())
-    val <- function(key) {
-      x <- grep(paste0("^", key, "="), rel, value = TRUE)
+    os_release <- tryCatch(readLines("/etc/os-release", warn = FALSE), error = function(e) character())
+    os_release_value <- function(key) {
+      x <- grep(paste0("^", key, "="), os_release, value = TRUE)
       if (length(x)) gsub('^[^=]*=|"', "", x[1]) else ""
     }
-    code <- val("UBUNTU_CODENAME")            # Pop!_OS, Mint … name their Ubuntu base
-    if (!nzchar(code)) code <- val("VERSION_CODENAME")
-    family <- tolower(paste(val("ID"), val("ID_LIKE")))
+    code <- os_release_value("UBUNTU_CODENAME")   # Pop!_OS, Mint … name their Ubuntu base
+    if (!nzchar(code)) code <- os_release_value("VERSION_CODENAME")
+    family <- tolower(paste(os_release_value("ID"), os_release_value("ID_LIKE")))
     if (nzchar(code) && grepl("ubuntu|debian", family)) {
       ppm <- sprintf("https://packagemanager.posit.co/cran/__linux__/%s/latest", code)
       probe <- function(u) tryCatch({
@@ -193,9 +193,9 @@ local({
 
   # --- 3. get + install jellyqda ---------------------------------------------------
   step(3, tx("jellyqda installieren", "Install jellyqda"))
-  tmp <- tempfile("jellyqda-install-")
-  dir.create(tmp)
-  on.exit(unlink(tmp, recursive = TRUE), add = TRUE)
+  work_dir <- tempfile("jellyqda-install-")
+  dir.create(work_dir)
+  on.exit(unlink(work_dir, recursive = TRUE), add = TRUE)
 
   if (!is.null(path)) {
     path <- normalizePath(path.expand(path), mustWork = FALSE)
@@ -205,13 +205,13 @@ local({
       info(sprintf(tx("aus lokalem Ordner: %s", "from local folder: %s"), path))
     } else {
       info(sprintf(tx("aus lokaler ZIP-Datei: %s", "from local ZIP file: %s"), path))
-      utils::unzip(path, exdir = tmp)
+      utils::unzip(path, exdir = work_dir)
       src <- NULL
     }
   } else {
     url <- zip_url %||% sprintf("https://github.com/%s/archive/refs/heads/%s.zip", repo, ref)
     info(if (is.null(zip_url)) sprintf(tx("von GitHub: %s (Branch '%s')", "from GitHub: %s (branch '%s')"), repo, ref) else sprintf(tx("von %s", "from %s"), url))
-    zipfile <- file.path(tmp, "jellyqda.zip")
+    zipfile <- file.path(work_dir, "jellyqda.zip")
     got <- tryCatch({
       utils::download.file(url, zipfile, mode = "wb", quiet = TRUE); TRUE
     }, error = function(e) FALSE, warning = function(w) FALSE)
@@ -222,11 +222,11 @@ local({
       }, error = function(e) FALSE, warning = function(w) FALSE)
     }
     if (!got) fail(sprintf(tx("Download fehlgeschlagen (%s). Internet/Branch-Name pruefen.", "Download failed (%s). Check the internet connection/branch name."), url))
-    utils::unzip(zipfile, exdir = tmp)
+    utils::unzip(zipfile, exdir = work_dir)
     src <- NULL
   }
   if (is.null(src)) {   # the folder inside the zip that holds DESCRIPTION
-    desc <- list.files(tmp, pattern = "^DESCRIPTION$", recursive = TRUE, full.names = TRUE)
+    desc <- list.files(work_dir, pattern = "^DESCRIPTION$", recursive = TRUE, full.names = TRUE)
     desc <- desc[grepl("^Package:\\s*jellyqda\\s*$",
                        vapply(desc, function(f) readLines(f, n = 1, warn = FALSE), character(1)))]
     if (length(desc) == 0) fail(tx("Im Download/ZIP wurde kein jellyqda-Paket (DESCRIPTION) gefunden.", "No jellyqda package (DESCRIPTION) found in the download/ZIP."))
@@ -245,10 +245,12 @@ local({
     }
     info(tx("alte, geladene Version entladen", "old loaded version unloaded"))
   }
-  res <- tryCatch({
+  install_result <- tryCatch({
     utils::install.packages(src, repos = NULL, type = "source", quiet = TRUE); TRUE
   }, warning = function(w) conditionMessage(w), error = function(e) conditionMessage(e))
-  if (!isTRUE(res)) fail(sprintf(tx("Installation fehlgeschlagen: %s", "Installation failed: %s"), res))
+  if (!isTRUE(install_result)) {
+    fail(sprintf(tx("Installation fehlgeschlagen: %s", "Installation failed: %s"), install_result))
+  }
   ok(sprintf(tx("jellyqda %s installiert", "jellyqda %s installed"), utils::packageVersion("jellyqda")))
 
   # --- 4. check ------------------------------------------------------------------

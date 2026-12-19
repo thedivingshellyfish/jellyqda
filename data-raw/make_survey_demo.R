@@ -44,7 +44,7 @@ rows <- lapply(seq_len(n), function(i) {
     `Satisfaction with your studies (1-5)` = as.character(sample(1:5, 1)),
     check.names = FALSE, stringsAsFactors = FALSE)
 })
-df <- do.call(rbind, rows)
-df[11, 6:8] <- ""                       # one respondent left all open questions empty
-readr::write_csv(df, "inst/extdata/survey_demo.csv")
-cat("inst/extdata/survey_demo.csv:", nrow(df), "rows\n")
+survey_table <- do.call(rbind, rows)
+survey_table[11, 6:8] <- ""                       # one respondent left all open questions empty
+readr::write_csv(survey_table, "inst/extdata/survey_demo.csv")
+cat("inst/extdata/survey_demo.csv:", nrow(survey_table), "rows\n")

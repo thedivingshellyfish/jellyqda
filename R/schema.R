@@ -1,4 +1,5 @@
-# jellyqda :: schema.R -- CREATE TABLE IF NOT EXISTS for the whole project DB
+# jellyqda :: schema.R -- create or upgrade the project database
+# The CREATE statements are in inst/sql/schema.sql (one language per file).
 # Tables: sources, codes, codings, memos, summaries, segments, cases,
 # case_members, events. sources.frozen_text
 # is the frozen import text all offsets refer to; meta_json holds import
@@ -14,41 +15,7 @@
 #' @return invisible NULL
 #' @noRd
 create_schema <- function(con) {
-  DBI::dbExecute(con, "
-    CREATE TABLE IF NOT EXISTS sources (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      format TEXT NOT NULL,
-      frozen_text TEXT NOT NULL,
-      meta_json TEXT NOT NULL DEFAULT '{}'
-    )")
-  DBI::dbExecute(con, "
-    CREATE TABLE IF NOT EXISTS codes (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      label TEXT NOT NULL,
-      parent_id INTEGER REFERENCES codes(id) ON DELETE CASCADE,
-      color TEXT NOT NULL DEFAULT '#E69F00',
-      description TEXT NOT NULL DEFAULT ''
-    )")
-  DBI::dbExecute(con, "
-    CREATE UNIQUE INDEX IF NOT EXISTS idx_codes_label_parent
-    ON codes(label, IFNULL(parent_id, 0))")
-  DBI::dbExecute(con, "
-    CREATE TABLE IF NOT EXISTS codings (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
-      code_id INTEGER NOT NULL REFERENCES codes(id) ON DELETE CASCADE,
-      start INTEGER NOT NULL,
-      end INTEGER NOT NULL,
-      memo TEXT NOT NULL DEFAULT '',
-      CHECK (start >= 1 AND end >= start)
-    )")
-  DBI::dbExecute(con, "
-    CREATE TABLE IF NOT EXISTS memos (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      text_ TEXT NOT NULL,
-      created_at TEXT NOT NULL
-    )")
+  .run_schema_block(con, "core")
   # V3: four kinds of memos (memos.R). Added with ALTER TABLE so that older
   # project files are upgraded in place; existing memos become 'project'.
   #   kind = 'passage'  -> source_id + start/end (a text passage)
@@ -78,59 +45,33 @@ create_schema <- function(con) {
   add_column("codes", "coding_rule", "TEXT DEFAULT ''")
   add_column("codings", "paraphrase", "TEXT DEFAULT ''")
   add_column("codings", "generalization", "TEXT DEFAULT ''")
-  DBI::dbExecute(con, "
-    CREATE TABLE IF NOT EXISTS events (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      action TEXT NOT NULL,
-      details TEXT NOT NULL DEFAULT '{}',
-      created_at TEXT NOT NULL
-    )")
-  # V2: one summary text per (code, source) cell of the summary grid
-  DBI::dbExecute(con, "
-    CREATE TABLE IF NOT EXISTS summaries (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      code_id INTEGER NOT NULL REFERENCES codes(id) ON DELETE CASCADE,
-      source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
-      text_ TEXT NOT NULL DEFAULT '',
-      updated_at TEXT NOT NULL,
-      UNIQUE (code_id, source_id)
-    )")
-  # V3: stored segments per source (speaker turns, own segments). A source
-  # without rows here uses the automatic blank-line segmentation (segments.R).
-  DBI::dbExecute(con, "
-    CREATE TABLE IF NOT EXISTS segments (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
-      start INTEGER NOT NULL,
-      end INTEGER NOT NULL,
-      CHECK (start >= 1 AND end >= start)
-    )")
-  # V6 (0.10.0): cases independent of documents (cases.R). A case is a
-  # person, group, organisation ... with its own variables (meta_json). It
-  # consists of whole documents (start/end NULL) and/or passages of documents
-  # (start/end, e.g. the speaker turns of one person in a group interview).
-  DBI::dbExecute(con, "
-    CREATE TABLE IF NOT EXISTS cases (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL UNIQUE,
-      description TEXT DEFAULT '',
-      meta_json TEXT DEFAULT '{}'
-    )")
-  DBI::dbExecute(con, "
-    CREATE TABLE IF NOT EXISTS case_members (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      case_id INTEGER NOT NULL REFERENCES cases(id) ON DELETE CASCADE,
-      source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
-      start INTEGER,
-      end INTEGER,
-      CHECK ((start IS NULL AND end IS NULL) OR (start >= 1 AND end >= start))
-    )")
-  DBI::dbExecute(con, "CREATE INDEX IF NOT EXISTS idx_case_members_case ON case_members(case_id)")
-  DBI::dbExecute(con, "CREATE INDEX IF NOT EXISTS idx_segments_source ON segments(source_id)")
-  DBI::dbExecute(con, "CREATE INDEX IF NOT EXISTS idx_memos_source ON memos(source_id)")
-  DBI::dbExecute(con, "CREATE INDEX IF NOT EXISTS idx_memos_code ON memos(code_id)")
-  DBI::dbExecute(con, "CREATE INDEX IF NOT EXISTS idx_codings_source ON codings(source_id)")
-  DBI::dbExecute(con, "CREATE INDEX IF NOT EXISTS idx_codings_code ON codings(code_id)")
-  DBI::dbExecute(con, "CREATE INDEX IF NOT EXISTS idx_events_action ON events(action)")
+  .run_schema_block(con, "later")
+  .run_schema_block(con, "indexes")
   invisible(NULL)
+}
+
+#' Run one block of inst/sql/schema.sql.
+#' In: `con` (open DBI connection), `block` (name after "-- block:").
+#' Out: invisible NULL; each statement of the block is executed in order.
+#' @noRd
+.run_schema_block <- function(con, block) {
+  for (statement in .schema_statements(block)) DBI::dbExecute(con, statement)
+  invisible(NULL)
+}
+
+#' Statements of one block of inst/sql/schema.sql.
+#' In: `block` (name after "-- block:").
+#' Out: character vector, one statement each, without the closing ";";
+#' comment lines ("--") are left out. Stops if the block does not exist.
+#' @noRd
+.schema_statements <- function(block) {
+  lines <- readLines(system.file("sql", "schema.sql", package = "jellyqda"), encoding = "UTF-8", warn = FALSE)
+  block_starts <- grep("^-- block: ", lines)
+  first <- block_starts[lines[block_starts] == paste("-- block:", block)]
+  if (length(first) != 1) stop("schema.sql has no block '", block, "'", call. = FALSE)
+  last <- c(block_starts[block_starts > first], length(lines) + 1L)[1] - 1L
+  block_lines <- lines[seq(first + 1L, last)]
+  block_lines <- block_lines[!grepl("^\\s*--", block_lines) & nzchar(trimws(block_lines))]
+  statements <- strsplit(paste(block_lines, collapse = "\n"), ";(\n|$)")[[1]]
+  statements[nzchar(trimws(statements))]
 }
