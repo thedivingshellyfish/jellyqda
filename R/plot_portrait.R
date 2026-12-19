@@ -41,7 +41,7 @@ qda_plot_portrait <- function(x = NULL, width = 760, interactive = TRUE, file = 
   }
   docs <- unique(x[, c("source_id", "source")])
   labs <- .svg_short(docs$source, 30)
-  lw <- .svg_text_w(labs) + 12
+  lw <- .svg_text_width(labs) + 12
   strip_h <- 18; row_h <- 26
   W <- lw + width + 10
   out <- character()

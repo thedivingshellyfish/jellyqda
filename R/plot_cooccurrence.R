@@ -57,8 +57,8 @@ qda_plot_cooccurrence <- function(x = NULL, measure = c("n", "jaccard"), max_cod
   vmax <- max(val, na.rm = TRUE)
   labs <- paste0(strrep("\u2002", pmax(0L, codes$depth - 1L)), .svg_short(codes$label, 26))
   cell <- 26; gap <- 2
-  lw <- .svg_text_w(labs) + 22                       # row labels + swatch
-  top <- ceiling(.svg_text_w(labs) * 0.72) + 16       # column labels at -45 degrees
+  lw <- .svg_text_width(labs) + 22                       # row labels + swatch
+  top <- ceiling(.svg_text_width(labs) * 0.72) + 16       # column labels at -45 degrees
   rows <- 2:k; cols <- 1:(k - 1)
   x0 <- lw; y0 <- top
   W <- x0 + length(cols) * cell + top; H <- y0 + length(rows) * cell + 8   # room for the rotated labels

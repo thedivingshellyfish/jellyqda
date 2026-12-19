@@ -19,15 +19,19 @@
 .VIZ_SEQ_DARK  <- c("#16324f", "#1b4f8a", "#1f64b4", "#2f80dc", "#5a9ded", "#8cbcf4", "#c4defb")
 
 #' Step (1..7) of a value on the sequential ramp; 0 = value 0 / NA.
+#' @param values numeric vector
+#' @param max_value the value of step 7
+#' @return integer vector of steps 0..7
 #' @noRd
-.viz_step <- function(v, vmax) {
-  out <- integer(length(v))
-  ok <- !is.na(v) & v > 0 & is.finite(vmax) & vmax > 0
-  out[ok] <- pmin(7L, pmax(1L, as.integer(ceiling(7 * v[ok] / vmax))))
-  out
+.viz_step <- function(values, max_value) {
+  steps <- integer(length(values))
+  positive <- !is.na(values) & values > 0 & is.finite(max_value) & max_value > 0
+  steps[positive] <- pmin(7L, pmax(1L, as.integer(ceiling(7 * values[positive] / max_value))))
+  steps
 }
 
 #' Stylesheet for the graphics (light + dark mode of the app).
+#' @return one CSS string
 #' @noRd
 .viz_css <- function() {
   light <- paste(sprintf(".jqv .q%d{fill:%s}", 1:7, .VIZ_SEQ_LIGHT), collapse = "")
@@ -57,19 +61,32 @@
     dark)
 }
 
-#' Escape text for SVG.
+#' Escape text for SVG (also for attribute values).
+#' @param text character vector
+#' @return escaped character vector
 #' @noRd
-.svg_esc <- function(x) htmltools::htmlEscape(as.character(x), attribute = TRUE)
+.svg_esc <- function(text) htmltools::htmlEscape(as.character(text), attribute = TRUE)
 
 #' Shorten labels for axes ("..." at the end).
+#' @param text character vector
+#' @param max_chars longest label kept as is
+#' @return character vector of at most `max_chars` characters each
 #' @noRd
-.svg_short <- function(x, n = 28) ifelse(nchar(x) > n, paste0(substr(x, 1, n - 1), "\u2026"), x)
+.svg_short <- function(text, max_chars = 28) ifelse(nchar(text) > max_chars, paste0(substr(text, 1, max_chars - 1), "\u2026"), text)
 
-#' Approximate text width in pixels (11px system font).
+#' Approximate width of the longest text in pixels (11px system font).
+#' @param text character vector
+#' @param px_per_char average width of a character
+#' @return one whole number of pixels
 #' @noRd
-.svg_text_w <- function(x, px = 6.3) ceiling(max(c(0, nchar(x))) * px)
+.svg_text_width <- function(text, px_per_char = 6.3) ceiling(max(c(0, nchar(text))) * px_per_char)
 
 #' Assemble a complete <svg> element.
+#' @param width,height size in pixels
+#' @param body SVG marks (character vector)
+#' @param title accessible name and tooltip
+#' @param desc longer description
+#' @return one SVG string
 #' @noRd
 .svg_doc <- function(width, height, body, title, desc = "") {
   sprintf(paste0('<svg class="jqv" xmlns="%s" width="%d" height="%d" ',
@@ -80,30 +97,37 @@
 }
 
 #' Legend for code families: swatch + name, wrapped into rows.
+#' @param labels,colors names and colours of the families
+#' @param x0,y0 top left corner
+#' @param width available width
 #' @return list(svg = character, height = numeric)
 #' @noRd
 .svg_legend <- function(labels, colors, x0, y0, width) {
   if (length(labels) == 0) return(list(svg = "", height = 0))
-  x <- x0; y <- y0; out <- character()
-  for (i in seq_along(labels)) {
-    w <- 18 + .svg_text_w(labels[i]) + 16
-    if (x + w > x0 + width && x > x0) { x <- x0; y <- y + 18 }
-    out <- c(out, sprintf('<rect x="%.1f" y="%.1f" width="11" height="11" rx="3" fill="%s"/><text x="%.1f" y="%.1f">%s</text>',
-                          x, y, .svg_esc(colors[i]), x + 16, y + 9.5, .svg_esc(labels[i])))
-    x <- x + w
+  x_pos <- x0; y_pos <- y0; marks <- character()
+  for (item in seq_along(labels)) {
+    item_width <- 18 + .svg_text_width(labels[item]) + 16
+    if (x_pos + item_width > x0 + width && x_pos > x0) { x_pos <- x0; y_pos <- y_pos + 18 }
+    marks <- c(marks, sprintf('<rect x="%.1f" y="%.1f" width="11" height="11" rx="3" fill="%s"/><text x="%.1f" y="%.1f">%s</text>',
+                          x_pos, y_pos, .svg_esc(colors[item]), x_pos + 16, y_pos + 9.5, .svg_esc(labels[item])))
+    x_pos <- x_pos + item_width
   }
-  list(svg = paste(out, collapse = ""), height = y - y0 + 18)
+  list(svg = paste(marks, collapse = ""), height = y_pos - y0 + 18)
 }
 
 #' Return value of the qda_plot_*() functions: the SVG, shown in the RStudio
 #' Viewer when printed, or written to `file`.
+#' @param svg SVG string
+#' @param file optional path
+#' @param data table behind the graphic
+#' @return invisibly `file`, or an htmltools object with attribute "data"
 #' @noRd
 .svg_out <- function(svg, file = NULL, data = NULL) {
   if (!is.null(file)) {
     writeLines(enc2utf8(svg), file, useBytes = TRUE)
     return(invisible(file))
   }
-  out <- htmltools::browsable(htmltools::HTML(svg))
-  attr(out, "data") <- data
-  out
+  widget <- htmltools::browsable(htmltools::HTML(svg))
+  attr(widget, "data") <- data
+  widget
 }

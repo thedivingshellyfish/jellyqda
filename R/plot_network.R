@@ -82,7 +82,7 @@ qda_plot_network <- function(x = NULL, min_n = 1L, layout = c("circle", "force")
   edges <- edges[!is.na(edges$a) & !is.na(edges$b), , drop = FALSE]
   pos <- .net_layout(k, edges, layout)
   labs <- .svg_short(codes$label, 24)
-  pad_x <- .svg_text_w(labs) + 24; pad_y <- 34
+  pad_x <- .svg_text_width(labs) + 24; pad_y <- 34
   W <- size + 2 * pad_x; H <- size + 2 * pad_y
   px <- pad_x + pos[, 1] * size; py <- pad_y + pos[, 2] * size
   nmax <- max(1, codes$n); wmax <- if (nrow(edges)) max(edges$w) else 1
