@@ -84,7 +84,7 @@ qda_memo_add <- function(text_, source = NULL, start = NULL, end = NULL, code = 
     params = list(kind, as.character(title), as.character(text_), src_id, code_id, s, e, now, now))
   id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
   log_event("memo_add", list(memo_id = id, kind = kind, text = as.character(text_)),
-            changes = list(.chg("memos", .snap("memos", integer()), .snap("memos", id))),
+            changes = list(.change_record("memos", .snapshot_rows("memos", integer()), .snapshot_rows("memos", id))),
             desc = sprintf(.t("%s-Memo angelegt%s"), .t(.MEMO_KINDS[[kind]]), if (nzchar(ref)) paste0(" (", ref, ")") else ""))
   invisible(qda_memos()[qda_memos()$id == id, , drop = FALSE])
 }
@@ -155,10 +155,10 @@ qda_memo_delete <- function(memo) {
   row <- DBI::dbGetQuery(con, "SELECT id, kind, text_, created_at FROM memos WHERE id = ?",
                          params = list(id))
   if (nrow(row) == 0) stop(sprintf("No memo found with id '%s'.", memo), call. = FALSE)
-  before <- .snap("memos", id)
+  before <- .snapshot_rows("memos", id)
   DBI::dbExecute(con, "DELETE FROM memos WHERE id = ?", params = list(id))
   log_event("memo_delete", list(memo_id = id, text = row$text_[1], created_at = row$created_at[1]),
-            changes = list(.chg("memos", before, .snap("memos", integer()))),
+            changes = list(.change_record("memos", before, .snapshot_rows("memos", integer()))),
             desc = sprintf(.t("%s-Memo #%d gel\u00f6scht"), .t(.MEMO_KINDS[[row$kind[1]]]), id))
   invisible(NULL)
 }
@@ -188,13 +188,13 @@ qda_memo_update <- function(memo, text_ = NULL, title = NULL) {
       identical(as.character(title %||% row$title), row$title[1])) {   # unchanged: no undo step (ST-6)
     return(invisible(qda_memos()[qda_memos()$id == id, , drop = FALSE]))
   }
-  before <- .snap("memos", id)
+  before <- .snapshot_rows("memos", id)
   DBI::dbExecute(con, "UPDATE memos SET text_ = ?, title = ?, updated_at = ? WHERE id = ?",
                  params = list(as.character(text_ %||% row$text_), as.character(title %||% row$title),
                                .now(), id))
   log_event("memo_update", list(memo_id = id, text = as.character(text_ %||% row$text_),
                                 old_text = row$text_[1]),
-            changes = list(.chg("memos", before, .snap("memos", id))),
+            changes = list(.change_record("memos", before, .snapshot_rows("memos", id))),
             desc = sprintf(.t("%s-Memo #%d ge\u00e4ndert"), .t(.MEMO_KINDS[[row$kind[1]]]), id))
   invisible(qda_memos()[qda_memos()$id == id, , drop = FALSE])
 }

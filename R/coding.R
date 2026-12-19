@@ -94,7 +94,8 @@ qda_code <- function(source, code, segment = NULL, start = NULL, end = NULL, mem
   id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
   log_event("coding_add", list(coding_id = id, source_id = src$id, code_id = cod$id,
                                start = start, end = end, memo = as.character(memo)),
-            changes = list(.chg("codings", .snap("codings", integer()), .snap("codings", id))),
+            changes = list(.change_record("codings", .snapshot_rows("codings", integer()),
+                                          .snapshot_rows("codings", id))),
             desc = sprintf(.t("Coding hinzugef\u00fcgt: '%s' in %s (Zeichen %d-%d)"),
                            cod$label, src$name, start, end))
   invisible(tibble::tibble(id = id, source_id = src$id, code_id = cod$id,
@@ -159,12 +160,12 @@ qda_coding_set_memo <- function(coding, memo) {
   con <- qda_con()
   row <- .resolve_coding(coding)
   .check_string(memo, "memo")
-  before <- .snap("codings", row$id)
+  before <- .snapshot_rows("codings", row$id)
   DBI::dbExecute(con, "UPDATE codings SET memo = ? WHERE id = ?",
                  params = list(as.character(memo), row$id))
   log_event("coding_memo", list(coding_id = row$id, memo = as.character(memo),
                                 old_memo = as.character(row$memo)),
-            changes = list(.chg("codings", before, .snap("codings", row$id))),
+            changes = list(.change_record("codings", before, .snapshot_rows("codings", row$id))),
             desc = sprintf(.t("Memo von Coding #%d ge\u00e4ndert"), row$id))
   invisible(tibble::tibble(id = row$id, source_id = row$source_id, code_id = row$code_id,
                            start = row$start, end = row$end, memo = as.character(memo)))
@@ -187,12 +188,12 @@ qda_coding_set_memo <- function(coding, memo) {
 qda_coding_delete <- function(coding) {
   con <- qda_con()
   row <- .resolve_coding(coding)
-  before <- .snap("codings", row$id)
+  before <- .snapshot_rows("codings", row$id)
   DBI::dbExecute(con, "DELETE FROM codings WHERE id = ?", params = list(row$id))
   log_event("coding_delete", list(coding_id = row$id, source_id = row$source_id,
                                   code_id = row$code_id, start = row$start, end = row$end,
                                   memo = as.character(row$memo)),
-            changes = list(.chg("codings", before, .snap("codings", integer()))),
+            changes = list(.change_record("codings", before, .snapshot_rows("codings", integer()))),
             desc = sprintf(.t("Coding #%d gel\u00f6scht (Zeichen %d-%d)"), row$id, row$start, row$end))
   invisible(NULL)
 }
@@ -231,12 +232,12 @@ qda_coding_recode <- function(coding, code) {
     stop(sprintf(.t("Diese Stelle hat den Code '%s' schon (Coding #%d); Coding #%d l\u00f6schen statt umkodieren."),
                  new$label, twin$id[1], row$id), call. = FALSE)
   }
-  before <- .snap("codings", row$id)
+  before <- .snapshot_rows("codings", row$id)
   DBI::dbExecute(con, "UPDATE codings SET code_id = ? WHERE id = ?",
                  params = list(new$id, row$id))
   log_event("coding_update", list(coding_id = row$id, old_code_id = row$code_id,
                                   new_code_id = new$id),
-            changes = list(.chg("codings", before, .snap("codings", row$id))),
+            changes = list(.change_record("codings", before, .snapshot_rows("codings", row$id))),
             desc = sprintf(.t("Coding #%d umkodiert -> '%s'"), row$id, new$label))
   invisible(tibble::tibble(id = row$id, source_id = row$source_id, code_id = new$id,
                            start = row$start, end = row$end))

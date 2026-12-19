@@ -184,8 +184,9 @@ qda_query_to_code <- function(hits, code, parent = NULL) {
     })
     label <- DBI::dbGetQuery(con, "SELECT label FROM codes WHERE id = ?", params = list(cid))$label
     log_event("coding_add", list(code_id = cid, query = TRUE, n = length(ids), new_code = length(new_code) > 0),
-              changes = c(if (length(new_code)) list(.chg("codes", .snap("codes", integer()), .snap("codes", new_code))),
-                          list(.chg("codings", .snap("codings", integer()), .snap("codings", ids)))),
+              changes = c(if (length(new_code)) list(.change_record("codes", .snapshot_rows("codes", integer()),
+                                                                    .snapshot_rows("codes", new_code))),
+                          list(.change_record("codings", .snapshot_rows("codings", integer()), .snapshot_rows("codings", ids)))),
               desc = sprintf(.t("Abfrage-Treffer codiert: %d Stellen mit '%s'"), length(ids), .utf8(label)))
   }
   invisible(tibble::tibble(id = ids, source_id = as.integer(new$source_id), code_id = as.integer(cid),

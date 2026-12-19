@@ -47,7 +47,7 @@ qda_summary_set <- function(code, source, text_) {
     return(invisible(tibble::tibble(code_id = cod$id, source_id = src$id, text_ = as.character(text_),
                                     updated_at = if (nrow(cur)) cur$updated_at[1] else NA_character_)))
   }
-  before <- .snap("summaries", sum_id())
+  before <- .snapshot_rows("summaries", sum_id())
   DBI::dbExecute(con, "
     INSERT INTO summaries (code_id, source_id, text_, updated_at)
     VALUES (?, ?, ?, ?)
@@ -56,7 +56,7 @@ qda_summary_set <- function(code, source, text_) {
     params = list(cod$id, src$id, as.character(text_), .now()))
   log_event("summary_set", list(code_id = cod$id, source_id = src$id,
                                 text = as.character(text_)),
-            changes = list(.chg("summaries", before, .snap("summaries", sum_id()))),
+            changes = list(.change_record("summaries", before, .snapshot_rows("summaries", sum_id()))),
             desc = sprintf(.t("Zusammenfassung ge\u00e4ndert (Summary-Grid): '%s' \u00d7 %s"), cod$label, src$name))
   invisible(tibble::tibble(code_id = cod$id, source_id = src$id,
                            text_ = as.character(text_), updated_at = .now()))

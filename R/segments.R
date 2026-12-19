@@ -199,7 +199,7 @@ qda_source_segments <- function(source) {
     return(invisible(.segments_for(src)))
   }
   old_ids <- old$id
-  before <- .snap("segments", old_ids)
+  before <- .snapshot_rows("segments", old_ids)
   DBI::dbWithTransaction(con, {
     DBI::dbExecute(con, "DELETE FROM segments WHERE source_id = ?", params = list(src$id))
     if (length(s) > 0) {
@@ -209,7 +209,7 @@ qda_source_segments <- function(source) {
   new_ids <- DBI::dbGetQuery(con, "SELECT id FROM segments WHERE source_id = ?",
                              params = list(src$id))$id
   log_event(action, c(list(source_id = src$id, n_segments = length(s)), details),
-            changes = list(.chg("segments", before, .snap("segments", new_ids))),
+            changes = list(.change_record("segments", before, .snapshot_rows("segments", new_ids))),
             desc = desc)
   invisible(.segments_for(src))
 }

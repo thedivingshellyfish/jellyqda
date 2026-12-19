@@ -99,11 +99,11 @@ qda_source_set_var <- function(source, key, value) {
     return(invisible(qda_source_vars(src$id)))
   }
   m$variables[[as.character(key)]] <- as.character(value)
-  before <- .snap("sources", src$id)
+  before <- .snapshot_rows("sources", src$id)
   DBI::dbExecute(con, "UPDATE sources SET meta_json = ? WHERE id = ?",
                  params = list(.to_json(m), src$id))
   log_event("source_var_set", list(source_id = src$id, key = key, value = as.character(value)),
-            changes = list(.chg("sources", before, .snap("sources", src$id))),
+            changes = list(.change_record("sources", before, .snapshot_rows("sources", src$id))),
             desc = sprintf(.t("Variable gesetzt: %s = '%s' (%s)"), key, value, src$name))
   invisible(qda_source_vars(src$id))
 }
@@ -130,11 +130,11 @@ qda_source_del_var <- function(source, key) {
     return(invisible(qda_source_vars(src$id)))
   }
   m$variables[[as.character(key)]] <- NULL
-  before <- .snap("sources", src$id)
+  before <- .snapshot_rows("sources", src$id)
   DBI::dbExecute(con, "UPDATE sources SET meta_json = ? WHERE id = ?",
                  params = list(.to_json(m), src$id))
   log_event("source_var_del", list(source_id = src$id, key = key),
-            changes = list(.chg("sources", before, .snap("sources", src$id))),
+            changes = list(.change_record("sources", before, .snapshot_rows("sources", src$id))),
             desc = sprintf(.t("Variable gel\u00f6scht: %s (%s)"), key, src$name))
   invisible(qda_source_vars(src$id))
 }

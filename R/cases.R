@@ -113,8 +113,8 @@ qda_case_add <- function(name, sources = NULL, description = "") {
     }
   })
   log_event("case_add", list(case_id = cid, name = name, documents = length(unique(sids))),
-            changes = list(.chg("cases", .snap("cases", integer()), .snap("cases", cid)),
-                           .chg("case_members", .snap("case_members", integer()), .snap("case_members", .case_member_ids(cid)))),
+            changes = list(.change_record("cases", .snapshot_rows("cases", integer()), .snapshot_rows("cases", cid)),
+                           .change_record("case_members", .snapshot_rows("case_members", integer()), .snapshot_rows("case_members", .case_member_ids(cid)))),
             desc = sprintf(.t("Fall angelegt: %s"), name))
   invisible(qda_cases()[qda_cases()$id == cid, ])
 }
@@ -140,10 +140,11 @@ qda_case_update <- function(case, name = NULL, description = NULL) {
   if (new_name != cs$name && nrow(DBI::dbGetQuery(con, "SELECT id FROM cases WHERE name = ?", params = list(new_name)))) {
     stop(sprintf("A case named '%s' already exists.", new_name), call. = FALSE)
   }
-  before <- .snap("cases", cs$id)
+  before <- .snapshot_rows("cases", cs$id)
   DBI::dbExecute(con, "UPDATE cases SET name = ?, description = ? WHERE id = ?",
                  params = list(new_name, as.character(description %||% cs$description), cs$id))
-  log_event("case_update", list(case_id = cs$id), changes = list(.chg("cases", before, .snap("cases", cs$id))),
+  log_event("case_update", list(case_id = cs$id),
+            changes = list(.change_record("cases", before, .snapshot_rows("cases", cs$id))),
             desc = if (new_name != cs$name) sprintf(.t("Fall umbenannt: %s -> %s"), cs$name, new_name)
                    else sprintf(.t("Fall bearbeitet: %s"), cs$name))
   invisible(qda_cases()[qda_cases()$id == cs$id, ])
@@ -167,11 +168,11 @@ qda_case_delete <- function(case) {
   con <- qda_con()
   cs <- .resolve_case(case)
   mids <- .case_member_ids(cs$id)
-  before <- list(.snap("cases", cs$id), .snap("case_members", mids))
+  before <- list(.snapshot_rows("cases", cs$id), .snapshot_rows("case_members", mids))
   DBI::dbExecute(con, "DELETE FROM cases WHERE id = ?", params = list(cs$id))   # members: ON DELETE CASCADE
   log_event("case_delete", list(case_id = cs$id, name = cs$name),
-            changes = list(.chg("cases", before[[1]], .snap("cases", integer())),
-                           .chg("case_members", before[[2]], .snap("case_members", integer()))),
+            changes = list(.change_record("cases", before[[1]], .snapshot_rows("cases", integer())),
+                           .change_record("case_members", before[[2]], .snapshot_rows("case_members", integer()))),
             desc = sprintf(.t("Fall gel\u00f6scht: %s"), cs$name))
   invisible(TRUE)
 }
@@ -230,7 +231,8 @@ qda_case_assign <- function(case, source, start = NULL, end = NULL, segment = NU
   })
   new_ids <- setdiff(.case_member_ids(cs$id), before_ids)
   log_event("case_assign", list(case_id = cs$id, source_id = src$id, n = length(new_ids)),
-            changes = list(.chg("case_members", .snap("case_members", integer()), .snap("case_members", new_ids))),
+            changes = list(.change_record("case_members", .snapshot_rows("case_members", integer()),
+                                          .snapshot_rows("case_members", new_ids))),
             desc = if (is.na(ranges$start[1])) sprintf(.t("Dokument zum Fall %s: %s"), cs$name, .utf8(src$name))
                    else sprintf(.t("%d Stelle(n) aus %s zum Fall %s"), length(new_ids), .utf8(src$name), cs$name))
   invisible(qda_case_members(cs$id))
@@ -259,10 +261,10 @@ qda_case_unassign <- function(case, source = NULL, member = NULL) {
          else if (!is.null(source)) m$id[m$source_id == .resolve_source(source)$id]
          else stop("Give `source` or `member`.", call. = FALSE)
   if (length(ids) == 0) return(invisible(qda_case_members(cs$id)))
-  before <- .snap("case_members", ids)
+  before <- .snapshot_rows("case_members", ids)
   DBI::dbExecute(con, sprintf("DELETE FROM case_members WHERE id IN (%s)", paste(ids, collapse = ",")))
   log_event("case_unassign", list(case_id = cs$id, n = length(ids)),
-            changes = list(.chg("case_members", before, .snap("case_members", integer()))),
+            changes = list(.change_record("case_members", before, .snapshot_rows("case_members", integer()))),
             desc = sprintf(.t("%d Teil(e) aus dem Fall %s entfernt"), length(ids), cs$name))
   invisible(qda_case_members(cs$id))
 }

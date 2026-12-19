@@ -24,7 +24,7 @@
 
 # Columns stored in snapshots. sources: only meta_json (variables), never the
 # (possibly huge and anyway immutable) frozen text.
-.SNAP_COLS <- list(
+.SNAPSHOT_COLUMNS <- list(
   sources   = c("id", "meta_json"),
   codes     = c("id", "label", "parent_id", "color", "description", "anchor", "coding_rule"),
   codings   = c("id", "source_id", "code_id", "start", "end", "memo", "paraphrase", "generalization"),
@@ -38,42 +38,51 @@
 
 # Order in which tables are written when restoring (parents before children)
 # and deleted (children before parents).
-.SNAP_ORDER <- c("sources", "codes", "codings", "memos", "summaries", "segments",
-                 "cases", "case_members")
+.SNAPSHOT_TABLE_ORDER <- c("sources", "codes", "codings", "memos", "summaries", "segments",
+                           "cases", "case_members")
 
-#' Read the current rows `ids` of `table` (only the snapshot columns).
+#' Read the current rows of a table, only the columns kept in snapshots.
+#' In: `table` (name, one of .SNAPSHOT_COLUMNS), `ids` (row ids; NA and
+#' repeated ids are ignored).
+#' Out: a data frame, sorted by id; no rows (but all columns) if `ids` is empty.
 #' @noRd
-.snap <- function(table, ids) {
-  cols <- .SNAP_COLS[[table]]
+.snapshot_rows <- function(table, ids) {
+  columns <- .SNAPSHOT_COLUMNS[[table]]
   ids <- unique(as.integer(ids[!is.na(ids)]))
   if (length(ids) == 0) {
     return(DBI::dbGetQuery(qda_con(), sprintf(
-      "SELECT %s FROM %s WHERE 0", paste0("\"", cols, "\"", collapse = ", "), table)))
+      "SELECT %s FROM %s WHERE 0", paste0("\"", columns, "\"", collapse = ", "), table)))
   }
   DBI::dbGetQuery(qda_con(), sprintf(
     "SELECT %s FROM %s WHERE id IN (%s) ORDER BY id",
-    paste0("\"", cols, "\"", collapse = ", "), table, paste(ids, collapse = ",")))
+    paste0("\"", columns, "\"", collapse = ", "), table, paste(ids, collapse = ",")))
 }
 
 #' One change record for log_event(changes = ...).
+#' In: `table` (name), `before` and `after` (rows from .snapshot_rows()).
+#' Out: list(table, before, after).
 #' @noRd
-.chg <- function(table, before, after) {
+.change_record <- function(table, before, after) {
   list(table = table, before = before, after = after)
 }
 
-#' Run `expr` (which modifies rows `ids` of the given tables) and return the
-#' value of `expr` with the before/after snapshot attached as attribute
-#' "changes". `ids_after` may be a function evaluated after `expr` (for rows
+#' Run `expr` and return its value with the before/after snapshot attached
+#' as attribute "changes".
+#' In: `tables_ids` (named list: table name -> ids of the rows `expr`
+#' changes), `expr` (the code that changes them), `ids_after` (optional
+#' function, called after `expr`, returning a list of the same kind for rows
 #' that only exist afterwards, e.g. a new coding id).
+#' Out: the value of `expr`, with a list of .change_record() entries as
+#' attribute "changes".
 #' @noRd
 .with_changes <- function(tables_ids, expr, ids_after = NULL) {
-  before <- lapply(names(tables_ids), function(t) .snap(t, tables_ids[[t]]))
+  before <- lapply(names(tables_ids), function(table) .snapshot_rows(table, tables_ids[[table]]))
   names(before) <- names(tables_ids)
   value <- force(expr)
-  extra <- if (is.function(ids_after)) ids_after() else list()
-  changes <- lapply(names(tables_ids), function(t) {
-    ids <- c(tables_ids[[t]], extra[[t]])
-    .chg(t, before[[t]], .snap(t, ids))
+  extra_ids <- if (is.function(ids_after)) ids_after() else list()
+  changes <- lapply(names(tables_ids), function(table) {
+    ids <- c(tables_ids[[table]], extra_ids[[table]])
+    .change_record(table, before[[table]], .snapshot_rows(table, ids))
   })
   attr(value, "changes") <- changes
   value
@@ -81,66 +90,73 @@
 
 # Restore ----------------------------------------------------------------------
 
-#' Rows of a snapshot as data.frame (handles the JSON round trip: an empty
-#' snapshot comes back as list(), missing values as missing fields).
+#' Rows of a snapshot as data frame. Handles the JSON round trip: an empty
+#' snapshot comes back as list(), missing values as missing fields.
+#' In: `x` (rows: data frame, list, NULL), `table` (name).
+#' Out: a data frame with exactly the snapshot columns of `table`, in their
+#' order; missing columns are NA.
 #' @noRd
-.rows <- function(x, table) {
-  cols <- .SNAP_COLS[[table]]
+.snapshot_as_table <- function(x, table) {
+  columns <- .SNAPSHOT_COLUMNS[[table]]
   if (is.null(x) || length(x) == 0) {
-    df <- as.data.frame(stats::setNames(replicate(length(cols), logical(), simplify = FALSE), cols))
-    return(df)
+    table_rows <- as.data.frame(stats::setNames(replicate(length(columns), logical(), simplify = FALSE), columns))
+    return(table_rows)
   }
-  df <- as.data.frame(x, stringsAsFactors = FALSE)
-  for (c in setdiff(cols, names(df))) df[[c]] <- NA
-  df[, cols, drop = FALSE]
+  table_rows <- as.data.frame(x, stringsAsFactors = FALSE)
+  for (column in setdiff(columns, names(table_rows))) table_rows[[column]] <- NA
+  table_rows[, columns, drop = FALSE]
 }
 
 #' Bring the given tables into state `which` ("before" or "after") of a
 #' change list. Rows present in the other state but not in the target state
 #' are deleted; all target rows are inserted or updated (upsert, so existing
 #' rows are never deleted+reinserted, which would trigger ON DELETE CASCADE).
+#' In: `changes` (list of .change_record() entries), `which` ("before" for
+#' undo, "after" for redo).
+#' Out: invisible NULL; the database is changed in one transaction.
 #' @noRd
 .apply_changes <- function(changes, which = c("before", "after")) {
   which <- match.arg(which)
-  other <- if (which == "before") "after" else "before"
+  other_state <- if (which == "before") "after" else "before"
   con <- qda_con()
-  tabs <- vapply(changes, function(ch) ch$table, character(1))
-  ord_up <- order(match(tabs, .SNAP_ORDER))
-  ord_del <- rev(ord_up)
+  tables <- vapply(changes, function(change) change$table, character(1))
+  write_order <- order(match(tables, .SNAPSHOT_TABLE_ORDER))
+  delete_order <- rev(write_order)
   DBI::dbWithTransaction(con, {
     # foreign keys are checked at COMMIT, so e.g. a code and its sub-codes
     # can be restored in any order
     DBI::dbExecute(con, "PRAGMA defer_foreign_keys = ON")
-    for (i in ord_up) {
-      ch <- changes[[i]]; t <- ch$table
-      target <- .rows(ch[[which]], t)
-      if (nrow(target) == 0) next
-      cols <- names(target)
-      q <- paste0("\"", cols, "\"")
-      upd <- setdiff(cols, "id")
+    for (change_index in write_order) {
+      change <- changes[[change_index]]; table <- change$table
+      target_rows <- .snapshot_as_table(change[[which]], table)
+      if (nrow(target_rows) == 0) next
+      columns <- names(target_rows)
+      quoted_columns <- paste0("\"", columns, "\"")
+      update_columns <- setdiff(columns, "id")
       sql <- sprintf(
         "INSERT INTO %s (%s) VALUES (%s) ON CONFLICT(id) DO UPDATE SET %s",
-        t, paste(q, collapse = ", "), paste(rep("?", length(cols)), collapse = ", "),
-        paste(sprintf("\"%s\" = excluded.\"%s\"", upd, upd), collapse = ", "))
-      if (t == "sources") {
+        table, paste(quoted_columns, collapse = ", "), paste(rep("?", length(columns)), collapse = ", "),
+        paste(sprintf("\"%s\" = excluded.\"%s\"", update_columns, update_columns), collapse = ", "))
+      if (table == "sources") {
         # sources are never created or deleted by undo; only update variables
         sql <- "UPDATE sources SET meta_json = ? WHERE id = ?"
-        for (r in seq_len(nrow(target))) {
-          DBI::dbExecute(con, sql, params = list(target$meta_json[r], target$id[r]))
+        for (row in seq_len(nrow(target_rows))) {
+          DBI::dbExecute(con, sql, params = list(target_rows$meta_json[row], target_rows$id[row]))
         }
         next
       }
-      for (r in seq_len(nrow(target))) {
-        DBI::dbExecute(con, sql, params = unname(as.list(target[r, , drop = FALSE])))
+      for (row in seq_len(nrow(target_rows))) {
+        DBI::dbExecute(con, sql, params = unname(as.list(target_rows[row, , drop = FALSE])))
       }
     }
-    for (i in ord_del) {
-      ch <- changes[[i]]; t <- ch$table
-      if (t == "sources") next
-      gone <- setdiff(.rows(ch[[other]], t)$id, .rows(ch[[which]], t)$id)
-      if (length(gone) > 0) {
-        DBI::dbExecute(con, sprintf("DELETE FROM %s WHERE id IN (%s)", t,
-                                    paste(as.integer(gone), collapse = ",")))
+    for (change_index in delete_order) {
+      change <- changes[[change_index]]; table <- change$table
+      if (table == "sources") next
+      removed_ids <- setdiff(.snapshot_as_table(change[[other_state]], table)$id,
+                             .snapshot_as_table(change[[which]], table)$id)
+      if (length(removed_ids) > 0) {
+        DBI::dbExecute(con, sprintf("DELETE FROM %s WHERE id IN (%s)", table,
+                                    paste(as.integer(removed_ids), collapse = ",")))
       }
     }
   })
@@ -165,7 +181,8 @@
 
 #' Recompute the undo and redo stacks from the audit trail.
 #'
-#' Walks all events in order: an undoable action is pushed on the undo stack
+#' Walks the events in order (only those added since the last call, see
+#' below): an undoable action is pushed on the undo stack
 #' (and clears the redo stack, as in every editor); 'undo' moves the event
 #' to the redo stack; 'redo' moves it back.
 #' @return list(undo = data.frame, redo = data.frame), each with columns
@@ -177,54 +194,57 @@
   # call are kept (per open project, .jellyqda_env$hist; reset by
   # qda_open/qda_close) and only the new events are walked. In a project with
   # thousands of actions, re-walking everything cost time on every action.
-  h <- .jellyqda_env$hist
-  if (is.null(h)) h <- list(max_id = 0L, undo = integer(), redo = integer(), action = character())
+  cache <- .jellyqda_env$hist
+  # cache: max_id (last event walked), undo / redo (event ids), action (event id -> action name)
+  if (is.null(cache)) cache <- list(max_id = 0L, undo = integer(), redo = integer(), action = character())
   # details (with before/after snapshots) can be large: read them only for
   # undo/redo events (to know which event they refer to) and, at the end,
   # for the last entry of each stack; has_snap is computed in SQL
-  ev <- DBI::dbGetQuery(qda_con(), sprintf(
+  events <- DBI::dbGetQuery(qda_con(), sprintf(
     "SELECT id, action,
             CASE WHEN action IN ('undo', 'redo') THEN details ELSE NULL END AS details,
             instr(details, '\"changes\"') > 0 AS has_snap
      FROM events
      WHERE id > %d AND (action IN ('undo', 'redo', 'memo_migrate') OR action IN (%s)) ORDER BY id",
-    as.integer(h$max_id), paste0("'", .UNDOABLE, "'", collapse = ",")))
-  undo <- h$undo; redo <- h$redo
-  for (i in seq_len(nrow(ev))) {
-    a <- ev$action[i]
+    as.integer(cache$max_id), paste0("'", .UNDOABLE, "'", collapse = ",")))
+  undo <- cache$undo; redo <- cache$redo
+  for (i in seq_len(nrow(events))) {
+    event_action <- events$action[i]
     # the one-time memo migration is a barrier: nothing before it can be
     # undone (old events may reference the removed reserved 'Memo' code)
-    if (a == "memo_migrate") { undo <- integer(); redo <- integer(); next }
-    if (a == "undo" || a == "redo") {
-      d <- jsonlite::fromJSON(ev$details[i])
-      id <- if (a == "undo") d$undid_event_id else d$redid_event_id
-      if (is.null(id)) next
-      if (a == "undo") { undo <- setdiff(undo, id); redo <- c(redo, id) }
-      else             { redo <- setdiff(redo, id); undo <- c(undo, id) }
+    if (event_action == "memo_migrate") { undo <- integer(); redo <- integer(); next }
+    if (event_action == "undo" || event_action == "redo") {
+      details <- jsonlite::fromJSON(events$details[i])
+      event_id <- if (event_action == "undo") details$undid_event_id else details$redid_event_id
+      if (is.null(event_id)) next
+      if (event_action == "undo") { undo <- setdiff(undo, event_id); redo <- c(redo, event_id) }
+      else { redo <- setdiff(redo, event_id); undo <- c(undo, event_id) }
     } else {
-      has_snap <- isTRUE(as.logical(ev$has_snap[i]))
+      has_snap <- isTRUE(as.logical(events$has_snap[i]))
       # legacy events without snapshot that the old logic cannot undo are
       # skipped, so they never block the undo stack
-      if (has_snap || a %in% .LEGACY_UNDOABLE) {
-        undo <- c(undo, ev$id[i]); redo <- integer()
+      if (has_snap || event_action %in% .LEGACY_UNDOABLE) {
+        undo <- c(undo, events$id[i]); redo <- integer()
       }
     }
   }
-  action <- h$action
-  keep <- ev$action != "undo" & ev$action != "redo" & ev$action != "memo_migrate"
-  if (any(keep)) action[as.character(ev$id[keep])] <- ev$action[keep]
-  .jellyqda_env$hist <- list(max_id = max(c(h$max_id, ev$id)), undo = undo, redo = redo, action = action)
-  pick <- function(ids) {
-    if (length(ids) == 0) return(data.frame(id = integer(), action = character(), details = character()))
-    out <- data.frame(id = as.integer(ids), action = unname(action[as.character(ids)]),
+  action <- cache$action
+  keep <- events$action != "undo" & events$action != "redo" & events$action != "memo_migrate"
+  if (any(keep)) action[as.character(events$id[keep])] <- events$action[keep]
+  .jellyqda_env$hist <- list(max_id = max(c(cache$max_id, events$id)), undo = undo, redo = redo,
+                             action = action)
+  # stack_table(): event ids of one stack -> data frame id, action, details
+  stack_table <- function(event_ids) {
+    if (length(event_ids) == 0) return(data.frame(id = integer(), action = character(), details = character()))
+    out <- data.frame(id = as.integer(event_ids), action = unname(action[as.character(event_ids)]),
                       details = NA_character_, stringsAsFactors = FALSE)
     # full details only for the last entry (the next one to undo / redo)
-    n <- nrow(out)
-    out$details[n] <- DBI::dbGetQuery(qda_con(), "SELECT details FROM events WHERE id = ?",
-                                      params = list(out$id[n]))$details
+    last <- nrow(out)
+    out$details[last] <- DBI::dbGetQuery(qda_con(), "SELECT details FROM events WHERE id = ?",
+                                         params = list(out$id[last]))$details
     out
   }
-  list(undo = pick(undo), redo = pick(redo))
+  list(undo = stack_table(undo), redo = stack_table(redo))
 }
 
 # German, human-readable labels for the undo/redo tooltips -----------------------
@@ -242,13 +262,16 @@
 
 #' Short description of an event, e.g. "Coding hinzugefuegt: 'Thema A' in
 #' interview_01.txt (Zeichen 120-340)". New events carry details$desc.
+#' In: `action` (action name), `details_json` (the event's details as JSON).
+#' Out: one string in the app language; without details$desc the label of
+#' the action (or the action name itself) and, if known, the label or key.
 #' @noRd
 .describe_event <- function(action, details_json) {
-  d <- tryCatch(jsonlite::fromJSON(details_json), error = function(e) list())
-  if (!is.null(d$desc) && nzchar(d$desc)) return(d$desc)
-  lbl <- if (is.null(.ACTION_DE[[action]])) action else .t(.ACTION_DE[[action]])
-  extra <- d$label %||% d$new_label %||% d$key %||% NULL
-  if (!is.null(extra)) paste0(lbl, ": '", extra, "'") else lbl
+  details <- tryCatch(jsonlite::fromJSON(details_json), error = function(error) list())
+  if (!is.null(details$desc) && nzchar(details$desc)) return(details$desc)
+  label <- if (is.null(.ACTION_DE[[action]])) action else .t(.ACTION_DE[[action]])
+  extra <- details$label %||% details$new_label %||% details$key %||% NULL
+  if (!is.null(extra)) paste0(label, ": '", extra, "'") else label
 }
 
 # Public API ---------------------------------------------------------------------
@@ -257,7 +280,8 @@
 #'
 #' @return A list with `undo` and `redo`: each either `NULL` (nothing to
 #'   undo/redo) or a description string such as
-#'   `"Coding hinzugefuegt: 'Thema A' in interview_01.txt (Zeichen 120-340)"`.
+#'   `"Coding hinzugefuegt: 'Thema A' in interview_01.txt (Zeichen 120-340)"`;
+#'   and `n_undo`, `n_redo`: how many actions can be undone / redone.
 #' @export
 #' @examples
 #' qda_open(file.path(tempfile(), "example.jellyqda"))
@@ -267,14 +291,15 @@
 #' qda_history()$undo   # what the next qda_undo() would revert
 #' qda_close()
 qda_history <- function() {
-  st <- .history_state()
-  desc <- function(df) {
-    if (nrow(df) == 0) return(NULL)
-    n <- nrow(df)
-    .describe_event(df$action[n], df$details[n])
+  state <- .history_state()
+  # describe_last(): the description of the last entry of a stack, NULL if it is empty
+  describe_last <- function(stack) {
+    if (nrow(stack) == 0) return(NULL)
+    last <- nrow(stack)
+    .describe_event(stack$action[last], stack$details[last])
   }
-  list(undo = desc(st$undo), redo = desc(st$redo),
-       n_undo = nrow(st$undo), n_redo = nrow(st$redo))
+  list(undo = describe_last(state$undo), redo = describe_last(state$redo),
+       n_undo = nrow(state$undo), n_redo = nrow(state$redo))
 }
 
 #' Redo the last undone action
@@ -293,38 +318,40 @@ qda_history <- function() {
 #' qda_redo()  # back again
 #' qda_close()
 qda_redo <- function() {
-  st <- .history_state()
-  if (nrow(st$redo) == 0) {
+  state <- .history_state()
+  if (nrow(state$redo) == 0) {
     return(invisible(tibble::tibble(redone = "nothing", detail = "nothing to redo")))
   }
-  n <- nrow(st$redo)
-  ev <- st$redo[n, , drop = FALSE]
-  if (!grepl("\"changes\"", ev$details, fixed = TRUE)) {
+  last <- nrow(state$redo)
+  event <- state$redo[last, , drop = FALSE]
+  if (!grepl("\"changes\"", event$details, fixed = TRUE)) {
     stop(.t("Diese Aktion stammt aus einer \u00e4lteren jellyqda-Version und kann nicht wiederholt werden."),
          call. = FALSE)
   }
-  .apply_changes(.changes_from_json(ev$details), "after")
-  desc <- .describe_event(ev$action, ev$details)
-  log_event("redo", list(redid_event_id = ev$id, action = ev$action, detail = desc))
-  invisible(tibble::tibble(redone = ev$action, detail = desc))
+  .apply_changes(.changes_from_json(event$details), "after")
+  description <- .describe_event(event$action, event$details)
+  log_event("redo", list(redid_event_id = event$id, action = event$action, detail = description))
+  invisible(tibble::tibble(redone = event$action, detail = description))
 }
 
 #' Parse details$changes from an event's JSON into a list of change records
 #' list(table, before = data.frame, after = data.frame). Parsed without
 #' jsonlite's automatic simplification, so the result is always predictable.
+#' In: `json` (an event's details). Out: the list of change records.
 #' @noRd
 .changes_from_json <- function(json) {
-  d <- jsonlite::fromJSON(json, simplifyVector = FALSE)
-  to_df <- function(rows, table) {
-    if (length(rows) == 0) return(.rows(NULL, table))
-    df <- do.call(rbind, lapply(rows, function(r) {
-      as.data.frame(lapply(r, function(v) if (is.null(v)) NA else v),
+  parsed <- jsonlite::fromJSON(json, simplifyVector = FALSE)
+  # rows_to_table(): JSON rows (a list of lists; null = missing) -> data frame
+  rows_to_table <- function(rows, table) {
+    if (length(rows) == 0) return(.snapshot_as_table(NULL, table))
+    table_rows <- do.call(rbind, lapply(rows, function(row) {
+      as.data.frame(lapply(row, function(value) if (is.null(value)) NA else value),
                     stringsAsFactors = FALSE)
     }))
-    .rows(df, table)
+    .snapshot_as_table(table_rows, table)
   }
-  lapply(d$changes, function(ch) {
-    list(table = ch$table, before = to_df(ch$before, ch$table),
-         after = to_df(ch$after, ch$table))
+  lapply(parsed$changes, function(change) {
+    list(table = change$table, before = rows_to_table(change$before, change$table),
+         after = rows_to_table(change$after, change$table))
   })
 }

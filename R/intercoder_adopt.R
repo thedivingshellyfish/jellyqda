@@ -69,7 +69,8 @@ qda_intercoder_adopt <- function(other, source, start, end, code, level = c("cod
   })
   log_event("coding_add", list(intercoder_adopt = basename(x$path_b), source_id = src$id,
                                code = as.character(code), n = length(ids)),
-            changes = list(.chg("codings", .snap("codings", integer()), .snap("codings", ids))),
+            changes = list(.change_record("codings", .snapshot_rows("codings", integer()),
+                                          .snapshot_rows("codings", ids))),
             desc = sprintf(.t("Von %s \u00fcbernommen: %d Coding(s) '%s' in %s"),
                            x$coders[2], length(ids), as.character(code), src$name))
   invisible(tibble::tibble(id = ids, source_id = src$id, code_id = as.integer(a_id),

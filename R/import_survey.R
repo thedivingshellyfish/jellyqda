@@ -351,7 +351,8 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
       }
     })
     log_event("coding_add", list(survey = fname, by_question = TRUE, n = length(new_ids)),
-              changes = list(.chg("codings", .snap("codings", integer()), .snap("codings", new_ids))),
+              changes = list(.change_record("codings", .snapshot_rows("codings", integer()),
+                                            .snapshot_rows("codings", new_ids))),
               desc = sprintf(.t("Antworten nach Frage codiert: %d Stellen"), length(new_ids)))
   }
   attr(out, "skipped") <- skipped

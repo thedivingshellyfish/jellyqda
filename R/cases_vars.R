@@ -87,9 +87,9 @@ qda_case_del_var <- function(case, key) {
     return(invisible(qda_case_vars(cs$id)))                 # same value again: no undo step (ST-16)
   }
   m$variables[[key]] <- value
-  before <- .snap("cases", cs$id)
+  before <- .snapshot_rows("cases", cs$id)
   DBI::dbExecute(con, "UPDATE cases SET meta_json = ? WHERE id = ?", params = list(.to_json(m), cs$id))
-  changes <- list(.chg("cases", before, .snap("cases", cs$id)))
+  changes <- list(.change_record("cases", before, .snapshot_rows("cases", cs$id)))
   if (is.null(value)) {
     log_event("case_var_del", list(case_id = cs$id, key = key), changes = changes,
               desc = sprintf(.t("Fallvariable gel\u00f6scht: %s (%s)"), key, cs$name))

@@ -513,7 +513,7 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   else if (!nzchar(x)) y else paste(x, y, sep = "\n")
 }
 
-#' TRUE if `changes` (a list of .chg() entries) has at least one entry and
+#' TRUE if `changes` (a list of .change_record() entries) has at least one entry and
 #' no entry differs between before and after. Timestamps (created_at,
 #' updated_at) are ignored; ids are compared, so rows that were re-created
 #' with new ids count as a change (older undo steps refer to the old ids).

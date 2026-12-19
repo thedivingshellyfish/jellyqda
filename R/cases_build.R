@@ -28,7 +28,7 @@
   old <- DBI::dbGetQuery(con, "SELECT id, name FROM cases")
   old$name <- .utf8(old$name)
   touched_old <- old$id[old$name %in% names_]
-  before_cases <- .snap("cases", touched_old)
+  before_cases <- .snapshot_rows("cases", touched_old)
   before_ids <- DBI::dbGetQuery(con, "SELECT id FROM case_members")$id
   key <- function(a, b) paste(ifelse(is.na(a), "-", a), ifelse(is.na(b), "-", b))
   DBI::dbWithTransaction(con, {
@@ -61,8 +61,8 @@
   ids <- now$id[.utf8(now$name) %in% names_]
   new_members <- setdiff(DBI::dbGetQuery(con, "SELECT id FROM case_members")$id, before_ids)
   log_event("cases_build", list(cases = length(ids), members = length(new_members)),
-            changes = list(.chg("cases", before_cases, .snap("cases", ids)),
-                           .chg("case_members", .snap("case_members", integer()), .snap("case_members", new_members))),
+            changes = list(.change_record("cases", before_cases, .snapshot_rows("cases", ids)),
+                           .change_record("case_members", .snapshot_rows("case_members", integer()), .snapshot_rows("case_members", new_members))),
             desc = desc)
   out <- qda_cases()
   invisible(out[out$id %in% ids, ])
