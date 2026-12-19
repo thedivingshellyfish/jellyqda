@@ -1,5 +1,5 @@
 # jellyqda :: coding.R -- codings: qda_code(), qda_codings(), qda_coding_delete(),
-# qda_coding_set_memo(), qda_segments()
+# qda_coding_set_memo(), qda_coding_recode(), qda_segments()
 # Offsets are 1-based character positions into sources.frozen_text and are
 # validated against the frozen text length. Memos on passages are separate
 # (memos.R); every coding can carry a short comment (column memo).
@@ -42,62 +42,66 @@
 qda_code <- function(source, code, segment = NULL, start = NULL, end = NULL, memo = "") {
   con <- qda_con()
   .check_string(memo, "memo")   # stress test ST-14
-  src <- .resolve_source(source)
-  cod <- .resolve_code(code)
+  source_row <- .resolve_source(source)
+  code_row <- .resolve_code(code)
   if (!is.null(segment)) {
     .check_number(segment, "segment")
     if (!is.null(start) || !is.null(end)) {
       stop("Use either `segment` or `start`/`end`, not both.", call. = FALSE)
     }
-    segs <- .segments_for(src)   # stored segments or automatic (segments.R)
-    hit <- segs[segs$segment == as.integer(segment), , drop = FALSE]
-    if (nrow(hit) == 0) {
+    segments <- .segments_for(source_row)   # stored segments or automatic (segments.R)
+    segment_row <- segments[segments$segment == as.integer(segment), , drop = FALSE]
+    if (nrow(segment_row) == 0) {
       stop(sprintf("Source '%s' has no segment %s (it has %d).",
-                   src$name, segment, nrow(segs)), call. = FALSE)
+                   source_row$name, segment, nrow(segments)), call. = FALSE)
     }
-    start <- hit$start; end <- hit$end
+    start <- segment_row$start; end <- segment_row$end
   }
   if (is.null(start) || is.null(end)) {
     stop("Provide either `segment` or both `start` and `end`.", call. = FALSE)
   }
   .check_number(start, "start"); .check_number(end, "end")
   start <- as.integer(start); end <- as.integer(end)
-  n <- nchar(src$frozen_text, type = "chars")
-  if (is.na(start) || is.na(end) || start < 1L || end > n || start > end) {
+  text_length <- nchar(source_row$frozen_text, type = "chars")
+  if (is.na(start) || is.na(end) || start < 1L || end > text_length || start > end) {
     stop(sprintf("Invalid offsets start=%s, end=%s for source '%s' (%d chars).",
-                 start, end, src$name, n), call. = FALSE)
+                 start, end, source_row$name, text_length), call. = FALSE)
   }
   # the same code on exactly the same passage once only (as query, auto-code,
   # intercoder adopt and merge do): it would only count the passage twice
-  have <- DBI::dbGetQuery(con, "
+  existing <- DBI::dbGetQuery(con, "
     SELECT id, memo FROM codings
     WHERE source_id = ? AND code_id = ? AND start = ? AND end = ?
-    ORDER BY id LIMIT 1", params = list(src$id, cod$id, start, end))
-  if (nrow(have) > 0) {
+    ORDER BY id LIMIT 1", params = list(source_row$id, code_row$id, start, end))
+  if (nrow(existing) > 0) {
     # the existing coding stays as it is; a memo given here is not saved,
     # and the message says so instead of dropping it silently (audit A-9)
-    old_memo <- if (is.na(have$memo)) "" else have$memo
-    lost <- nzchar(trimws(as.character(memo))) && !identical(.join_txt(old_memo, as.character(memo)), old_memo)
+    old_memo <- if (is.na(existing$memo)) "" else existing$memo
+    memo_lost <- nzchar(trimws(as.character(memo))) &&
+      !identical(.join_texts(old_memo, as.character(memo)), old_memo)
     message(sprintf("'%s' already has code '%s' at %d-%d (coding %d); nothing added.%s",
-                    src$name, cod$label, start, end, have$id,
-                    if (lost) sprintf(" The memo was not saved; to add it: qda_coding_set_memo(%d, ...).", have$id) else ""))
-    out <- tibble::tibble(id = have$id, source_id = src$id, code_id = cod$id,
-                          start = start, end = end, memo = have$memo)
+                    source_row$name, code_row$label, start, end, existing$id,
+                    if (memo_lost) {
+                      sprintf(" The memo was not saved; to add it: qda_coding_set_memo(%d, ...).", existing$id)
+                    } else ""))
+    out <- tibble::tibble(id = existing$id, source_id = source_row$id, code_id = code_row$id,
+                          start = start, end = end, memo = existing$memo)
     attr(out, "existing") <- TRUE
     return(invisible(out))
   }
   DBI::dbExecute(
     con,
     "INSERT INTO codings (source_id, code_id, start, end, memo) VALUES (?, ?, ?, ?, ?)",
-    params = list(src$id, cod$id, start, end, as.character(memo))
+    params = list(source_row$id, code_row$id, start, end, as.character(memo))
   )
-  id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
-  log_event("coding_add", list(coding_id = id, source_id = src$id, code_id = cod$id,
+  coding_id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
+  log_event("coding_add", list(coding_id = coding_id, source_id = source_row$id, code_id = code_row$id,
                                start = start, end = end, memo = as.character(memo)),
-            changes = list(.chg("codings", .snap("codings", integer()), .snap("codings", id))),
+            changes = list(.change_record("codings", .snapshot_rows("codings", integer()),
+                                          .snapshot_rows("codings", coding_id))),
             desc = sprintf(.t("Coding hinzugef\u00fcgt: '%s' in %s (Zeichen %d-%d)"),
-                           cod$label, src$name, start, end))
-  invisible(tibble::tibble(id = id, source_id = src$id, code_id = cod$id,
+                           code_row$label, source_row$name, start, end))
+  invisible(tibble::tibble(id = coding_id, source_id = source_row$id, code_id = code_row$id,
                            start = start, end = end, memo = as.character(memo)))
 }
 
@@ -121,22 +125,22 @@ qda_code <- function(source, code, segment = NULL, start = NULL, end = NULL, mem
 #' qda_close()
 qda_codings <- function(source = NULL, code = NULL) {
   con <- qda_con()
-  df <- DBI::dbGetQuery(con, "
+  rows <- DBI::dbGetQuery(con, "
     SELECT c.id, c.source_id, s.name AS source, c.code_id, k.label AS code,
            c.start, c.end, c.memo, c.paraphrase, c.generalization
     FROM codings c
     JOIN sources s ON s.id = c.source_id
     JOIN codes k ON k.id = c.code_id
     ORDER BY c.source_id, c.start, c.id")
-  if (!is.null(source)) df <- df[df$source_id == .resolve_source(source)$id, , drop = FALSE]
-  if (!is.null(code)) df <- df[df$code_id == .resolve_code(code)$id, , drop = FALSE]
+  if (!is.null(source)) rows <- rows[rows$source_id == .resolve_source(source)$id, , drop = FALSE]
+  if (!is.null(code)) rows <- rows[rows$code_id == .resolve_code(code)$id, , drop = FALSE]
   tibble::tibble(
-    id = df$id, source_id = df$source_id, source = df$source,
-    code_id = df$code_id, code = df$code,
-    start = df$start, end = df$end, memo = df$memo,
-    text = .passages(df$source_id, df$start, df$end),   # each text loaded once (utils.R)
-    paraphrase = ifelse(is.na(df$paraphrase), "", df$paraphrase),
-    generalization = ifelse(is.na(df$generalization), "", df$generalization)
+    id = rows$id, source_id = rows$source_id, source = rows$source,
+    code_id = rows$code_id, code = rows$code,
+    start = rows$start, end = rows$end, memo = rows$memo,
+    text = .passages(rows$source_id, rows$start, rows$end),   # each text loaded once (utils.R)
+    paraphrase = ifelse(is.na(rows$paraphrase), "", rows$paraphrase),
+    generalization = ifelse(is.na(rows$generalization), "", rows$generalization)
   )
 }
 
@@ -157,17 +161,17 @@ qda_codings <- function(source = NULL, code = NULL) {
 #' qda_close()
 qda_coding_set_memo <- function(coding, memo) {
   con <- qda_con()
-  row <- .resolve_coding(coding)
+  coding_row <- .resolve_coding(coding)
   .check_string(memo, "memo")
-  before <- .snap("codings", row$id)
+  before <- .snapshot_rows("codings", coding_row$id)
   DBI::dbExecute(con, "UPDATE codings SET memo = ? WHERE id = ?",
-                 params = list(as.character(memo), row$id))
-  log_event("coding_memo", list(coding_id = row$id, memo = as.character(memo),
-                                old_memo = as.character(row$memo)),
-            changes = list(.chg("codings", before, .snap("codings", row$id))),
-            desc = sprintf(.t("Memo von Coding #%d ge\u00e4ndert"), row$id))
-  invisible(tibble::tibble(id = row$id, source_id = row$source_id, code_id = row$code_id,
-                           start = row$start, end = row$end, memo = as.character(memo)))
+                 params = list(as.character(memo), coding_row$id))
+  log_event("coding_memo", list(coding_id = coding_row$id, memo = as.character(memo),
+                                old_memo = as.character(coding_row$memo)),
+            changes = list(.change_record("codings", before, .snapshot_rows("codings", coding_row$id))),
+            desc = sprintf(.t("Memo von Coding #%d ge\u00e4ndert"), coding_row$id))
+  invisible(tibble::tibble(id = coding_row$id, source_id = coding_row$source_id, code_id = coding_row$code_id,
+                           start = coding_row$start, end = coding_row$end, memo = as.character(memo)))
 }
 
 #' Delete a coding
@@ -186,14 +190,15 @@ qda_coding_set_memo <- function(coding, memo) {
 #' qda_close()
 qda_coding_delete <- function(coding) {
   con <- qda_con()
-  row <- .resolve_coding(coding)
-  before <- .snap("codings", row$id)
-  DBI::dbExecute(con, "DELETE FROM codings WHERE id = ?", params = list(row$id))
-  log_event("coding_delete", list(coding_id = row$id, source_id = row$source_id,
-                                  code_id = row$code_id, start = row$start, end = row$end,
-                                  memo = as.character(row$memo)),
-            changes = list(.chg("codings", before, .snap("codings", integer()))),
-            desc = sprintf(.t("Coding #%d gel\u00f6scht (Zeichen %d-%d)"), row$id, row$start, row$end))
+  coding_row <- .resolve_coding(coding)
+  before <- .snapshot_rows("codings", coding_row$id)
+  DBI::dbExecute(con, "DELETE FROM codings WHERE id = ?", params = list(coding_row$id))
+  log_event("coding_delete", list(coding_id = coding_row$id, source_id = coding_row$source_id,
+                                  code_id = coding_row$code_id, start = coding_row$start, end = coding_row$end,
+                                  memo = as.character(coding_row$memo)),
+            changes = list(.change_record("codings", before, .snapshot_rows("codings", integer()))),
+            desc = sprintf(.t("Coding #%d gel\u00f6scht (Zeichen %d-%d)"), coding_row$id, coding_row$start,
+                           coding_row$end))
   invisible(NULL)
 }
 
@@ -218,28 +223,29 @@ qda_coding_delete <- function(coding) {
 #' qda_close()
 qda_coding_recode <- function(coding, code) {
   con <- qda_con()
-  row <- .resolve_coding(coding)
-  new <- .resolve_code(code)
-  if (identical(as.integer(new$id), as.integer(row$code_id))) {
-    return(invisible(tibble::tibble(id = row$id, code_id = row$code_id)))
+  coding_row <- .resolve_coding(coding)
+  new_code <- .resolve_code(code)
+  if (identical(as.integer(new_code$id), as.integer(coding_row$code_id))) {
+    return(invisible(tibble::tibble(id = coding_row$id, code_id = coding_row$code_id)))
   }
   # the new code already has exactly this passage: recoding would count it
   # twice (stress test ST-2)
-  twin <- DBI::dbGetQuery(con, "SELECT id FROM codings WHERE source_id = ? AND code_id = ? AND start = ? AND end = ?",
-                          params = list(row$source_id, new$id, row$start, row$end))
-  if (nrow(twin)) {
+  twin_coding <- DBI::dbGetQuery(con,
+    "SELECT id FROM codings WHERE source_id = ? AND code_id = ? AND start = ? AND end = ?",
+    params = list(coding_row$source_id, new_code$id, coding_row$start, coding_row$end))
+  if (nrow(twin_coding)) {
     stop(sprintf(.t("Diese Stelle hat den Code '%s' schon (Coding #%d); Coding #%d l\u00f6schen statt umkodieren."),
-                 new$label, twin$id[1], row$id), call. = FALSE)
+                 new_code$label, twin_coding$id[1], coding_row$id), call. = FALSE)
   }
-  before <- .snap("codings", row$id)
+  before <- .snapshot_rows("codings", coding_row$id)
   DBI::dbExecute(con, "UPDATE codings SET code_id = ? WHERE id = ?",
-                 params = list(new$id, row$id))
-  log_event("coding_update", list(coding_id = row$id, old_code_id = row$code_id,
-                                  new_code_id = new$id),
-            changes = list(.chg("codings", before, .snap("codings", row$id))),
-            desc = sprintf(.t("Coding #%d umkodiert -> '%s'"), row$id, new$label))
-  invisible(tibble::tibble(id = row$id, source_id = row$source_id, code_id = new$id,
-                           start = row$start, end = row$end))
+                 params = list(new_code$id, coding_row$id))
+  log_event("coding_update", list(coding_id = coding_row$id, old_code_id = coding_row$code_id,
+                                  new_code_id = new_code$id),
+            changes = list(.change_record("codings", before, .snapshot_rows("codings", coding_row$id))),
+            desc = sprintf(.t("Coding #%d umkodiert -> '%s'"), coding_row$id, new_code$label))
+  invisible(tibble::tibble(id = coding_row$id, source_id = coding_row$source_id, code_id = new_code$id,
+                           start = coding_row$start, end = coding_row$end))
 }
 
 #' Retrieve all coded passages of a code
@@ -268,19 +274,19 @@ qda_coding_recode <- function(coding, code) {
 #' qda_close()
 qda_segments <- function(code) {
   con <- qda_con()
-  cod <- .resolve_code(code)
-  df <- DBI::dbGetQuery(con, "
+  code_row <- .resolve_code(code)
+  rows <- DBI::dbGetQuery(con, "
     SELECT c.id, c.source_id, s.name AS source, c.code_id, k.label AS code,
            c.start, c.end, c.memo
     FROM codings c
     JOIN sources s ON s.id = c.source_id
     JOIN codes k ON k.id = c.code_id
     WHERE c.code_id = ?
-    ORDER BY c.source_id, c.start", params = list(cod$id))
+    ORDER BY c.source_id, c.start", params = list(code_row$id))
   tibble::tibble(
-    id = df$id, source_id = df$source_id, source = df$source,
-    code_id = df$code_id, code = df$code,
-    start = df$start, end = df$end, memo = df$memo,
-    text = .passages(df$source_id, df$start, df$end)
+    id = rows$id, source_id = rows$source_id, source = rows$source,
+    code_id = rows$code_id, code = rows$code,
+    start = rows$start, end = rows$end, memo = rows$memo,
+    text = .passages(rows$source_id, rows$start, rows$end)
   )
 }

@@ -7,11 +7,13 @@
 # dragging the header moves it into another column, the handles between two
 # open panels of a column change their heights (js/08-display.js,
 # js/11-page-load.js).
+#' @param req the HTTP request Shiny passes to a UI function (for ?lang=xx)
+#' @return the page (a bslib page)
 #' @noRd
 .jellyqda_ui <- function(req = NULL) {
   # language for this page: ?lang=xx in the address, else the current one
-  l <- .lang_from_query(if (is.null(req)) NULL else req$QUERY_STRING)
-  if (!is.null(l)) .jq_i18n$lang <- l
+  requested_lang <- .lang_from_query(if (is.null(req)) NULL else req$QUERY_STRING)
+  if (!is.null(requested_lang)) .jq_i18n$lang <- requested_lang
   lang <- .lang()
   fa <- fontawesome::fa
   bslib::page_fluid(
@@ -130,7 +132,7 @@ shiny::div(class = "panelhead", draggable = "true", fa("folder-tree"), shiny::sp
             shiny::hr(),
             # segmentation for newly imported documents (can be changed later)
             shiny::selectInput("import_segrule", .t("Segmente beim Import"),
-                               choices = .segrule_choices(), selected = "blankline"),
+                               choices = .segment_rule_choices(), selected = "blankline"),
             shiny::fileInput("import_files", NULL, multiple = TRUE,
                              accept = c(".txt", ".md", ".docx", ".pdf"), buttonLabel = .t("Dateien...")),
             shiny::p(class = "jq-hint", style = "padding:.2rem;margin:.2rem 0",
@@ -158,7 +160,7 @@ shiny::div(class = "panelhead", draggable = "true", fa("folder-tree"), shiny::sp
             # Split/merge single segments: click into the text (segment bar)
             # or mark text -> "As segment".
             shiny::selectInput("seg_rule", .t("Segmente des offenen Dokuments"),
-                               choices = .segrule_choices(), selected = "speaker"),
+                               choices = .segment_rule_choices(), selected = "speaker"),
             shiny::actionButton("seg_apply", .t("Neu einteilen"), icon = .jq_ico("scissors"),
                                 class = "btn-sm btn-secondary",
                                 title = .t("Segmente nach der gew\u00e4hlten Regel neu einteilen (Codings bleiben erhalten, Strg+Z macht es r\u00fcckg\u00e4ngig)"))

@@ -30,29 +30,30 @@
 qda_intercoder_diff <- function(other, unit = c("segment", "document"), level = c("code", "top"),
                                 source = NULL, min_overlap = 1L, coders = NULL, code = NULL) {
   unit <- match.arg(unit); level <- match.arg(level)
-  x <- .ic_build(other, unit, level, source, min_overlap, coders)
-  idx <- which(x$MA != x$MB, arr.ind = TRUE)
+  comparison <- .ic_build(other, unit, level, source, min_overlap, coders)
+  differing <- which(comparison$MA != comparison$MB, arr.ind = TRUE)
   empty <- tibble::tibble(source_id = integer(), source = character(), segment = integer(),
                           start = integer(), end = integer(), code = character(),
                           coded_by = character(), coder = character(), text = character(),
                           b_codings = integer())
-  if (nrow(idx) == 0) return(empty)
-  idx <- idx[order(idx[, 1], idx[, 2]), , drop = FALSE]
-  u <- x$units[idx[, 1], , drop = FALSE]
-  cat <- x$cats[idx[, 2]]
-  by_a <- x$MA[idx]
-  txt <- x$matched$frozen_text[match(u$source_id, x$matched$id)]
-  nb <- vapply(seq_len(nrow(u)), function(i) {
-    cb <- x$cb
-    sum(cb$sid == u$source_id[i] & cb$cat == cat[i] &
-          (pmin(u$end[i], cb$end) - pmax(u$start[i], cb$start) + 1L) >= x$min_overlap)
+  if (nrow(differing) == 0) return(empty)
+  differing <- differing[order(differing[, 1], differing[, 2]), , drop = FALSE]
+  diff_units <- comparison$units[differing[, 1], , drop = FALSE]
+  categories <- comparison$cats[differing[, 2]]
+  coded_by_a <- comparison$MA[differing]
+  texts <- comparison$matched$frozen_text[match(diff_units$source_id, comparison$matched$id)]
+  n_codings_b <- vapply(seq_len(nrow(diff_units)), function(row) {
+    codings_b <- comparison$cb
+    sum(codings_b$sid == diff_units$source_id[row] & codings_b$cat == categories[row] &
+          (pmin(diff_units$end[row], codings_b$end) - pmax(diff_units$start[row],
+                                                           codings_b$start) + 1L) >= comparison$min_overlap)
   }, integer(1))
-  out <- tibble::tibble(source_id = as.integer(u$source_id), source = u$source,
-                        segment = as.integer(u$segment), start = as.integer(u$start),
-                        end = as.integer(u$end), code = cat,
-                        coded_by = ifelse(by_a, "A", "B"),
-                        coder = ifelse(by_a, x$coders[1], x$coders[2]),
-                        text = .substring0(txt, u$start, u$end), b_codings = nb)
-  if (!is.null(code)) out <- out[out$code %in% as.character(code), , drop = FALSE]
-  out
+  result <- tibble::tibble(source_id = as.integer(diff_units$source_id), source = diff_units$source,
+                           segment = as.integer(diff_units$segment), start = as.integer(diff_units$start),
+                           end = as.integer(diff_units$end), code = categories,
+                           coded_by = ifelse(coded_by_a, "A", "B"),
+                           coder = ifelse(coded_by_a, comparison$coders[1], comparison$coders[2]),
+                           text = .substring_or_empty(texts, diff_units$start, diff_units$end), b_codings = n_codings_b)
+  if (!is.null(code)) result <- result[result$code %in% as.character(code), , drop = FALSE]
+  result
 }

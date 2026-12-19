@@ -131,28 +131,31 @@ qda_app <- function(host = "127.0.0.1", port = NULL, open = TRUE, new_window = T
 # devtools::load_all() and restart R.
 #' @noRd
 .jellyqda_assets <- function() {
-  www <- system.file("app", "www", package = "jellyqda")
-  if (!nzchar(www)) {
+  www_dir <- system.file("app", "www", package = "jellyqda")
+  if (!nzchar(www_dir)) {
     stop("jellyqda: folder app/www not found - please reinstall the package.",
          call. = FALSE)
   }
   shiny::tagList(
-    htmltools::tags$style(type = "text/css", htmltools::HTML(.jq_read_assets(www, "css"))),
-    htmltools::tags$script(htmltools::HTML(.jq_read_assets(www, "js")))
+    htmltools::tags$style(type = "text/css", htmltools::HTML(.jq_read_assets(www_dir, "css"))),
+    htmltools::tags$script(htmltools::HTML(.jq_read_assets(www_dir, "js")))
   )
 }
 
 # All files www/<type>/*.<type> in name order, joined into one string.
+#' @param www_dir the installed app/www folder
+#' @param type "css" or "js"
+#' @return one string with the contents of all files
 #' @noRd
-.jq_read_assets <- function(www, type) {
-  files <- list.files(file.path(www, type), pattern = paste0("\\.", type, "$"),
+.jq_read_assets <- function(www_dir, type) {
+  files <- list.files(file.path(www_dir, type), pattern = paste0("\\.", type, "$"),
                       full.names = TRUE)
   files <- files[order(basename(files), method = "radix")]
   if (!length(files)) {
     stop(sprintf("jellyqda: no .%s files in app/www/%s - please reinstall the package.",
                  type, type), call. = FALSE)
   }
-  txt <- vapply(files, function(f)
-    paste(readLines(f, encoding = "UTF-8", warn = FALSE), collapse = "\n"), character(1))
-  paste(txt, collapse = "\n\n")
+  contents <- vapply(files, function(file)
+    paste(readLines(file, encoding = "UTF-8", warn = FALSE), collapse = "\n"), character(1))
+  paste(contents, collapse = "\n\n")
 }

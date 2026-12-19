@@ -3,33 +3,41 @@
 # comparison recorded in the audit trail (.ic_last(), R/intercoder_data.R).
 
 #' Report section for the last recorded intercoder comparison ("" if none).
+#' @param esc HTML escaping function
+#' @param path_label function: code path -> label shown in the report
+#' @return HTML string
 #' @noRd
-.ic_report_html <- function(esc, path_lab) {
-  d <- tryCatch(.ic_last(), error = function(e) NULL)
-  if (is.null(d) || is.null(d$overall)) return("")
-  d <- .ic_from_counts(d)   # exact values from the counts, also for old comparisons
-  o <- d$overall
-  v <- function(x) if (is.null(x) || length(x) == 0 || is.na(x)) NA_real_ else as.numeric(x)
-  when <- tryCatch(format(as.POSIXct(d$created_at, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
-                          if (.lang() == "de") "%d.%m.%Y" else "%Y-%m-%d"), error = function(e) "")
-  unit_lab <- if (identical(d$unit, "document")) .t("Dokumente") else .t("Segmente")
-  if (.lang() == "en") unit_lab <- tolower(unit_lab)
-  lvl_lab <- if (identical(d$level, "top")) .t("Code-Familien (Code mit Subcodes)") else .t("jeder Code und Subcode")
-  cd <- d$codes
-  rows <- if (is.null(cd) || length(cd) == 0 || nrow(as.data.frame(cd)) == 0) "" else {
-    cd <- as.data.frame(cd)
-    paste(vapply(seq_len(nrow(cd)), function(i) sprintf(
+.ic_report_html <- function(esc, path_label) {
+  comparison <- tryCatch(.ic_last(), error = function(e) NULL)
+  if (is.null(comparison) || is.null(comparison$overall)) return("")
+  comparison <- .ic_from_counts(comparison)   # exact values from the counts, also for old comparisons
+  overall <- comparison$overall
+  as_number <- function(x) as.numeric(.or(x, NA_real_))   # NULL, empty or NA -> NA
+  date_shown <- tryCatch(format(as.POSIXct(comparison$created_at, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
+                                if (.lang() == "de") "%d.%m.%Y" else "%Y-%m-%d"), error = function(e) "")
+  unit_label <- if (identical(comparison$unit, "document")) .t("Dokumente") else .t("Segmente")
+  if (.lang() == "en") unit_label <- tolower(unit_label)
+  level_label <- if (identical(comparison$level, "top")) .t("Code-Familien (Code mit Subcodes)")
+                 else .t("jeder Code und Subcode")
+  codes <- comparison$codes
+  rows <- if (is.null(codes) || length(codes) == 0 || nrow(as.data.frame(codes)) == 0) "" else {
+    codes <- as.data.frame(codes)
+    paste(vapply(seq_len(nrow(codes)), function(row) sprintf(
       "<tr><td>%s</td><td>%d</td><td>%d</td><td>%d</td><td>%s %%</td><td><b>%s</b></td><td>%s</td></tr>",
-      esc(path_lab(cd$code[i])), as.integer(cd$both[i]), as.integer(cd$only_a[i]), as.integer(cd$only_b[i]),
-      .ic_num(100 * v(cd$agreement[i]), 1), .ic_num(v(cd$kappa[i])), .ic_num(v(cd$alpha[i]))), character(1)),
+      esc(path_label(codes$code[row])), as.integer(codes$both[row]), as.integer(codes$only_a[row]),
+      as.integer(codes$only_b[row]),
+      .ic_num(100 * as_number(codes$agreement[row]), 1), .ic_num(as_number(codes$kappa[row])),
+      .ic_num(as_number(codes$alpha[row]))), character(1)),
       collapse = "")
   }
   paste0(
     sprintf(.t('<p class="meta">Zwei Personen haben unabh\u00e4ngig kodiert: %s (A) und %s (B), %s. Analyseeinheit: %d %s; Kategorien: %s.</p>'),
-            esc(d$coder_a %||% "A"), esc(d$coder_b %||% "B"), when, as.integer(v(o$units)), unit_lab, lvl_lab),
+            esc(comparison$coder_a %||% "A"), esc(comparison$coder_b %||% "B"), date_shown,
+            as.integer(as_number(overall$units)), unit_label, level_label),
     sprintf(.t('<div class="kpis"><span><b>%s</b>Cohens Kappa (%s)</span><span><b>%s %%</b>\u00dcbereinstimmung</span><span><b>%s</b>Krippendorffs Alpha</span><span><b>%s</b>Brennan &amp; Prediger</span></div>'),
-            .ic_num(v(o$kappa)), esc(.ic_na(.ic_rating(v(o$kappa)))), .ic_num(100 * v(o$agreement), 1),
-            .ic_num(v(o$alpha)), .ic_num(v(o$kappa_bp))),
+            .ic_num(as_number(overall$kappa)), esc(.ic_na(.ic_rating(as_number(overall$kappa)))),
+            .ic_num(100 * as_number(overall$agreement), 1),
+            .ic_num(as_number(overall$alpha)), .ic_num(as_number(overall$kappa_bp))),
     if (nzchar(rows)) paste0(.t("<table><thead><tr><th>Code</th><th>beide</th><th>nur A</th><th>nur B</th><th>\u00dcbereinst.</th><th>Kappa</th><th>Alpha</th></tr></thead><tbody>"),
                              rows, "</tbody></table>") else "",
     .t('<p class="meta">Kappa nach Cohen (1960), Bewertung nach Landis &amp; Koch (1977); Alpha nominal nach Hayes &amp; Krippendorff (2007), Grenzen nach Krippendorff (2004, S. 241). Werte vor einer Konsens-Kodierung.</p>'))
@@ -44,23 +52,26 @@
 #' from the app (8 / 1 / 0 / 1: app 0.62, old report 0.61). So the report
 #' recomputes every value from the counts with .ic_exact(), as the app does.
 #' Events without counts keep their stored values.
+#' @param comparison details of an "intercoder" event (list, see .ic_last())
+#' @return the same list with recomputed values in `codes` and `overall`
 #' @noRd
-.ic_from_counts <- function(d) {
-  cd <- d$codes
-  if (is.null(cd) || length(cd) == 0) return(d)
-  cd <- as.data.frame(cd)
-  need <- c("units", "both", "only_a", "only_b")
-  if (nrow(cd) == 0 || !all(need %in% names(cd))) return(d)
-  a <- as.numeric(cd$both); b <- as.numeric(cd$only_a); c <- as.numeric(cd$only_b)
-  n <- as.numeric(cd$units); dd <- n - a - b - c
-  if (anyNA(c(a, b, c, dd)) || any(dd < 0)) return(d)
-  sx <- .ic_exact(a, b, c, dd)
-  cd$agreement <- sx$agreement; cd$kappa <- sx$kappa; cd$alpha <- sx$alpha
-  d$codes <- cd
-  so <- .ic_exact(sum(a), sum(b), sum(c), sum(dd))
-  o <- d$overall
-  if (is.null(o)) o <- list()
-  o$agreement <- so$agreement; o$kappa <- so$kappa; o$kappa_bp <- so$kappa_bp; o$alpha <- so$alpha
-  d$overall <- o
-  d
+.ic_from_counts <- function(comparison) {
+  codes <- comparison$codes
+  if (is.null(codes) || length(codes) == 0) return(comparison)
+  codes <- as.data.frame(codes)
+  needed <- c("units", "both", "only_a", "only_b")
+  if (nrow(codes) == 0 || !all(needed %in% names(codes))) return(comparison)
+  both <- as.numeric(codes$both); only_a <- as.numeric(codes$only_a); only_b <- as.numeric(codes$only_b)
+  units <- as.numeric(codes$units); neither <- units - both - only_a - only_b
+  if (anyNA(c(both, only_a, only_b, neither)) || any(neither < 0)) return(comparison)
+  code_shown <- .ic_exact(both, only_a, only_b, neither)
+  codes$agreement <- code_shown$agreement; codes$kappa <- code_shown$kappa; codes$alpha <- code_shown$alpha
+  comparison$codes <- codes
+  overall_shown <- .ic_exact(sum(both), sum(only_a), sum(only_b), sum(neither))
+  overall <- comparison$overall
+  if (is.null(overall)) overall <- list()
+  overall$agreement <- overall_shown$agreement
+  overall$kappa <- overall_shown$kappa; overall$kappa_bp <- overall_shown$kappa_bp; overall$alpha <- overall_shown$alpha
+  comparison$overall <- overall
+  comparison
 }

@@ -17,7 +17,11 @@
 #   app_server_intercoder.R / report_intercoder.R   app tab / report section
 
 #' Agreement measures from a 2x2 table (two coders, code present/absent).
-#' a = both coded, b = only A, c = only B, d = neither.
+#' a = both coded, b = only A, c = only B, d = neither. The short names follow
+#' the notation of the methods literature, so the formulas can be checked
+#' against it (see READABILITY.md).
+#' @param a,b,c,d counts per code (vectors of equal length)
+#' @return list(agreement, expected, kappa, kappa_bp, alpha), unrounded
 #' @noRd
 .ic_stats <- function(a, b, c, d) {
   n <- a + b + c + d
@@ -56,7 +60,7 @@
 # different computers. Now every system rounds the same way: half away from
 # zero, as one rounds by hand (0.205 -> 0.21, 0.125 -> 0.13, -0.125 -> -0.13).
 
-#' Value as shown, as a number: rounded to d decimals, half away from zero,
+#' Value as shown, as a number: rounded to `digits` decimals, half away from zero,
 #' the same on every operating system. -0.00 becomes 0.
 #' The tiny tolerance (1e-9 on the scaled value) absorbs binary noise: 0.805
 #' is stored as 0.80500000000000004885, 0.205 as 0.20499999999999998446, and
@@ -71,35 +75,39 @@
 #' of the fractions from the counts); .ic_shown() remains for values without
 #' counts (mean kappa: no guarantee, a wrong digit needs a value within 1e-9
 #' of a "...5") and to format values that are already rounded.
+#' @param value numeric vector
+#' @param digits number of decimals
+#' @return numeric vector of the rounded values (NA stays NA)
 #' @noRd
-.ic_shown <- function(x, d = 2) {
-  x <- as.numeric(x)
-  out <- rep(NA_real_, length(x))
-  ok <- !is.na(x)
-  m <- abs(x[ok]) * 10^d
-  out[ok] <- sign(x[ok]) * floor(m + 0.5 + 1e-9) / 10^d
-  out[ok & out == 0] <- 0
-  out
+.ic_shown <- function(value, digits = 2) {
+  value <- as.numeric(value)
+  result <- rep(NA_real_, length(value))
+  known <- !is.na(value)
+  scaled <- abs(value[known]) * 10^digits
+  result[known] <- sign(value[known]) * floor(scaled + 0.5 + 1e-9) / 10^digits
+  result[known & result == 0] <- 0
+  result
 }
 
-#' Round the fraction num / den to d decimals, half away from zero, exactly:
-#' floor(10^d * |num| / |den| + 1/2) in whole numbers. num and den must be
-#' whole numbers; doubles hold them exactly up to 2^53, so 2 * 10^d * |num|
+#' Round the fraction num / den to `digits` decimals, half away from zero, exactly:
+#' floor(10^digits * |num| / |den| + 1/2) in whole numbers. num and den must be
+#' whole numbers; doubles hold them exactly up to 2^53, so 2 * 10^digits * |num|
 #' + |den| must stay below 2^53 -- for kappa and alpha (|num|, |den| <= n^2;
-#' for alpha n1 + n0 = 2n, so n1 * n0 <= n^2; d = 2) up to about 6.7 million
+#' for alpha n1 + n0 = 2n, so n1 * n0 <= n^2; digits = 2) up to about 6.7 million
 #' pooled units. Beyond that: .ic_shown() as fallback.
+#' @return numeric vector; NA where a part is NA or den is 0
 #' @noRd
-.ic_round_frac <- function(num, den, d = 2) {
-  out <- rep(NA_real_, length(num))
-  ok <- !is.na(num) & !is.na(den) & den != 0
-  f <- 2 * 10^d
-  big <- ok & (f * abs(num) + abs(den) >= 2^53)
-  ex <- ok & !big
-  q <- (f * abs(num[ex]) + abs(den[ex])) %/% (2 * abs(den[ex]))
-  out[ex] <- sign(num[ex]) * sign(den[ex]) * q / 10^d
-  out[big] <- .ic_shown(num[big] / den[big], d)
-  out[ok & out == 0] <- 0
-  out
+.ic_round_frac <- function(num, den, digits = 2) {
+  result <- rep(NA_real_, length(num))
+  defined <- !is.na(num) & !is.na(den) & den != 0
+  scale <- 2 * 10^digits
+  too_big <- defined & (scale * abs(num) + abs(den) >= 2^53)
+  exact <- defined & !too_big
+  rounded <- (scale * abs(num[exact]) + abs(den[exact])) %/% (2 * abs(den[exact]))
+  result[exact] <- sign(num[exact]) * sign(den[exact]) * rounded / 10^digits
+  result[too_big] <- .ic_shown(num[too_big] / den[too_big], digits)
+  result[defined & result == 0] <- 0
+  result
 }
 
 #' The shown values of the measures, rounded exactly from the 2x2 counts:
@@ -107,56 +115,63 @@
 #' proportion with three decimals (= one decimal in percent). The same
 #' formulas as .ic_stats(), written as fractions of whole numbers; NA where
 #' .ic_stats() gives NA.
+#' @param a,b,c,d counts per code, as in .ic_stats()
+#' @return list(agreement, kappa, kappa_bp, alpha), already rounded
 #' @noRd
 .ic_exact <- function(a, b, c, d) {
   a <- as.numeric(a); b <- as.numeric(b); c <- as.numeric(c); d <- as.numeric(d)
   n <- a + b + c + d
   S <- (a + b) * (a + c) + (c + d) * (b + d)            # n^2 * expected agreement
-  k_den <- ifelse(n > 0 & n^2 - S > 0, n^2 - S, NA_real_)
+  kappa_den <- ifelse(n > 0 & n^2 - S > 0, n^2 - S, NA_real_)
   m <- 2 * n; n1 <- 2 * a + b + c; n0 <- 2 * d + b + c
-  a_den <- ifelse(n > 0 & n1 > 0 & n0 > 0, n1 * n0, NA_real_)
-  nn <- ifelse(n > 0, n, NA_real_)
-  list(agreement = .ic_round_frac(a + d, nn, 3),
-       kappa = .ic_round_frac(n * (a + d) - S, k_den, 2),
-       kappa_bp = .ic_round_frac(2 * (a + d) - n, nn, 2),
-       alpha = .ic_round_frac(n1 * n0 - (m - 1) * (b + c), a_den, 2))
+  alpha_den <- ifelse(n > 0 & n1 > 0 & n0 > 0, n1 * n0, NA_real_)
+  n_or_na <- ifelse(n > 0, n, NA_real_)
+  list(agreement = .ic_round_frac(a + d, n_or_na, 3),
+       kappa = .ic_round_frac(n * (a + d) - S, kappa_den, 2),
+       kappa_bp = .ic_round_frac(2 * (a + d) - n, n_or_na, 2),
+       alpha = .ic_round_frac(n1 * n0 - (m - 1) * (b + c), alpha_den, 2))
 }
 
 #' Verbal rating of a kappa value after Landis & Koch (1977), applied to the
 #' shown two-decimal value. The breaks lie halfway between two shown values
 #' (0.20 | 0.21 -> 0.205), so binary representation cannot tip a value over.
+#' @param kappa numeric vector
+#' @return character vector of ratings in the UI language (NA for NA)
 #' @noRd
-.ic_rating <- function(k) {
-  lab <- .t(c("schlecht", "etwas", "ausreichend", "mittelm\u00e4\u00dfig",
+.ic_rating <- function(kappa) {
+  labels <- .t(c("schlecht", "etwas", "ausreichend", "mittelm\u00e4\u00dfig",
               "substanziell", "fast vollkommen"))
-  r <- .ic_shown(k)
-  out <- rep(NA_character_, length(r))
-  ok <- !is.na(r)
-  out[ok] <- lab[findInterval(r[ok], c(-Inf, 0, 0.205, 0.405, 0.605, 0.805))]
-  out
+  shown <- .ic_shown(kappa)
+  result <- rep(NA_character_, length(shown))
+  known <- !is.na(shown)
+  result[known] <- labels[findInterval(shown[known], c(-Inf, 0, 0.205, 0.405, 0.605, 0.805))]
+  result
 }
 
 #' Number in the UI language (decimal comma in German); never "-0.00".
 #' Formats the already rounded value from .ic_shown(), so formatC() never
 #' meets a "...5" and the C library has nothing left to decide.
+#' @param value numeric vector
+#' @param digits number of decimals
+#' @return character vector; a dash for NA
 #' @noRd
-.ic_num <- function(x, d = 2) {
-  v <- .ic_shown(x, d)
-  out <- if (.lang() == "de") formatC(v, format = "f", digits = d, decimal.mark = ",")
-         else formatC(v, format = "f", digits = d)
-  ifelse(is.na(v), "\u2013", out)
+.ic_num <- function(value, digits = 2) {
+  shown <- .ic_shown(value, digits)
+  formatted <- if (.lang() == "de") formatC(shown, format = "f", digits = digits, decimal.mark = ",")
+         else formatC(shown, format = "f", digits = digits)
+  ifelse(is.na(shown), "\u2013", formatted)
 }
 
 #' NA -> dash (for texts such as the rating).
 #' @noRd
-.ic_na <- function(x) ifelse(is.na(x), "\u2013", x)
+.ic_na <- function(value) ifelse(is.na(value), "\u2013", value)
 
 #' CSS class for a kappa value (Landis & Koch, shown value): from 0.61
 #' (substantial) high, from 0.41 (moderate) medium, else low.
 #' @noRd
-.ic_class <- function(k) {
-  r <- .ic_shown(k)
-  ifelse(is.na(r), "ic-na", ifelse(r >= 0.605, "ic-hi", ifelse(r >= 0.405, "ic-mid", "ic-lo")))
+.ic_class <- function(kappa) {
+  shown <- .ic_shown(kappa)
+  ifelse(is.na(shown), "ic-na", ifelse(shown >= 0.605, "ic-hi", ifelse(shown >= 0.405, "ic-mid", "ic-lo")))
 }
 
 #' CSS class for Krippendorff's alpha. Krippendorff (2004, p. 241): rely on
@@ -168,7 +183,7 @@
 #' .665 to .667 as tentative -- a difference smaller than the two decimals
 #' shown, and the shown value is what goes into a thesis.
 #' @noRd
-.ic_class_alpha <- function(a) {
-  r <- .ic_shown(a)
-  ifelse(is.na(r), "ic-na", ifelse(r >= 0.795, "ic-hi", ifelse(r >= 0.665, "ic-mid", "ic-lo")))
+.ic_class_alpha <- function(alpha) {
+  shown <- .ic_shown(alpha)
+  ifelse(is.na(shown), "ic-na", ifelse(shown >= 0.795, "ic-hi", ifelse(shown >= 0.665, "ic-mid", "ic-lo")))
 }

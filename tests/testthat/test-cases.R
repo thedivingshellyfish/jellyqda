@@ -13,7 +13,7 @@ test_that("a case collects whole documents and passages; every change is undoabl
   qda_case_assign("Person A", 2, segment = 1)                     # twice: ignored
   m <- qda_case_members("Person A")
   expect_equal(nrow(m), 3L)
-  expect_true(is.na(m$start[1])); expect_equal(m$chars[1], nchar(jellyqda:::.texts(1)))
+  expect_true(is.na(m$start[1])); expect_equal(m$chars[1], nchar(jellyqda:::.frozen_texts(1)))
   seg <- qda_source_segments(2)
   expect_equal(m$text[2], seg$text[1])
   expect_error(qda_case_assign("Person A", 2, start = 5, end = 2), "Invalid passage")

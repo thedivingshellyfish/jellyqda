@@ -17,9 +17,9 @@
   # header: stats + backup + export ---------------------------------------------
   output$stats_line <- shiny::renderText({
     rv$tick
-    st <- qda_stats()$overall
+    overall <- qda_stats()$overall
     sprintf(.t("%d Quellen - %d Codes - %d Codings - %.1f %% codiert"),
-            st$n_sources, st$n_codes, st$n_codings, st$pct_coded)
+            overall$n_sources, overall$n_codes, overall$n_codings, overall$pct_coded)
   })
   output$saved_line <- shiny::renderText({
     rv$tick
@@ -28,10 +28,10 @@
   # Save (button or Ctrl+S): checkpoint the database + restore point
   shiny::observeEvent(input$save_btn, {
     tryCatch(DBI::dbGetQuery(qda_con(), "PRAGMA wal_checkpoint(TRUNCATE)"), error = function(e) NULL)
-    z <- tryCatch(qda_backup(quiet = TRUE), error = function(e) NULL)
+    backup_file <- tryCatch(qda_backup(quiet = TRUE), error = function(e) NULL)
     bump()
     shiny::showNotification(
-      if (is.null(z)) .t("Gespeichert.") else paste(.t("Gespeichert \u00b7 Sicherungspunkt:"), basename(z)),
+      if (is.null(backup_file)) .t("Gespeichert.") else paste(.t("Gespeichert \u00b7 Sicherungspunkt:"), basename(backup_file)),
       type = "message")
   })
 }
@@ -44,54 +44,55 @@
   # Undo / redo ------------------------------------------------------------------
   # Buttons in the top bar or Ctrl+Z / Ctrl+Y (js/06-shortcuts.js).
   shiny::observeEvent(input$undo_btn, {
-    res <- tryCatch(qda_undo(), error = function(e) {
+    result <- tryCatch(qda_undo(), error = function(e) {
       shiny::showNotification(paste(.t("R\u00fcckg\u00e4ngig nicht m\u00f6glich:"), conditionMessage(e)),
                               type = "warning")
       NULL
     })
-    if (!is.null(res)) {
-      if (res$undone == "nothing") {
+    if (!is.null(result)) {
+      if (result$undone == "nothing") {
         shiny::showNotification(.t("Nichts mehr r\u00fcckg\u00e4ngig zu machen."), type = "message")
       } else {
         rv$sel <- NULL; rv$clicked <- NULL; rv$caret <- NULL
         bump()
-        shiny::showNotification(paste(.t("R\u00fcckg\u00e4ngig:"), res$detail), type = "message")
+        shiny::showNotification(paste(.t("R\u00fcckg\u00e4ngig:"), result$detail), type = "message")
       }
     }
   })
   shiny::observeEvent(input$redo_btn, {
-    res <- tryCatch(qda_redo(), error = function(e) {
+    result <- tryCatch(qda_redo(), error = function(e) {
       shiny::showNotification(paste(.t("Wiederholen nicht m\u00f6glich:"), conditionMessage(e)),
                               type = "warning")
       NULL
     })
-    if (!is.null(res)) {
-      if (res$redone == "nothing") {
+    if (!is.null(result)) {
+      if (result$redone == "nothing") {
         shiny::showNotification(.t("Nichts zu wiederholen."), type = "message")
       } else {
         rv$sel <- NULL; rv$clicked <- NULL; rv$caret <- NULL
         bump()
-        shiny::showNotification(paste(.t("Wiederholt:"), res$detail), type = "message")
+        shiny::showNotification(paste(.t("Wiederholt:"), result$detail), type = "message")
       }
     }
   })
   # after every change: set tooltips + enabled/disabled state of both buttons
   shiny::observe({
     rv$tick
-    h <- qda_history()
-    session$sendCustomMessage("jellyqdaHistory", list(undo = h$undo, redo = h$redo))
+    history <- qda_history()
+    session$sendCustomMessage("jellyqdaHistory", list(undo = history$undo, redo = history$redo))
   })
   # click on a segment badge -> select the whole segment (action bar appears).
   # js/03-document-clicks.js sends input$seg_click only for a real click on the "Seg N"
   # badge, not after a mouse selection in the text.
   shiny::observeEvent(input$seg_click, {
     shiny::req(rv$src)
-    segs <- .segments_for(rv$src)
-    i <- as.integer(input$seg_click)
-    if (i < 1 || i > nrow(segs)) return()
+    segments <- .segments_for(rv$src)
+    segment_number <- as.integer(input$seg_click)
+    if (segment_number < 1 || segment_number > nrow(segments)) return()
     rv$caret <- NULL   # the click on the badge also sets a cursor -> discard it
-    rv$sel <- list(start = segs$start[i], end = segs$end[i],
-                   text = substring(.resolve_source(rv$src)$frozen_text, segs$start[i], segs$end[i]))
+    rv$sel <- list(start = segments$start[segment_number], end = segments$end[segment_number],
+                   text = substring(.resolve_source(rv$src)$frozen_text,
+                                    segments$start[segment_number], segments$end[segment_number]))
     bump()
   })
 }
@@ -111,8 +112,8 @@
   # close app: save work (export + backup), then stop ---------------------------
   shiny::observeEvent(input$close_app, {
     qda_export("all")
-    z <- qda_backup(quiet = TRUE)
-    shiny::showNotification(paste(.t("Gespeichert. Export + Backup:"), z), type = "message", duration = 10)
+    backup_file <- qda_backup(quiet = TRUE)
+    shiny::showNotification(paste(.t("Gespeichert. Export + Backup:"), backup_file), type = "message", duration = 10)
     shiny::stopApp()
   })
 }

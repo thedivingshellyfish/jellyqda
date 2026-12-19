@@ -8,6 +8,10 @@
 # Mirrors the data model of the concept (section 4), plus created_at on
 # events so every action carries a timestamp (concept section 8).
 
+#' Create all tables and indexes that are missing, and add newer columns to
+#' older project files (safe to run on every open).
+#' @param con open DBI connection to the project file
+#' @return invisible NULL
 #' @noRd
 create_schema <- function(con) {
   DBI::dbExecute(con, "
@@ -51,29 +55,29 @@ create_schema <- function(con) {
   #          'document' -> source_id
   #          'code'     -> code_id
   #          'project'  -> no reference
-  have <- DBI::dbGetQuery(con, "PRAGMA table_info(memos)")$name
-  add_col <- function(name, def) {
-    if (!name %in% have) DBI::dbExecute(con, sprintf("ALTER TABLE memos ADD COLUMN %s %s", name, def))
+  memo_columns <- DBI::dbGetQuery(con, "PRAGMA table_info(memos)")$name
+  add_memo_column <- function(name, definition) {
+    if (!name %in% memo_columns) DBI::dbExecute(con, sprintf("ALTER TABLE memos ADD COLUMN %s %s", name, definition))
   }
-  add_col("kind", "TEXT NOT NULL DEFAULT 'project'")
-  add_col("title", "TEXT NOT NULL DEFAULT ''")
-  add_col("source_id", "INTEGER REFERENCES sources(id) ON DELETE CASCADE")
-  add_col("code_id", "INTEGER REFERENCES codes(id) ON DELETE CASCADE")
-  add_col("start", "INTEGER")
-  add_col("end", "INTEGER")
-  add_col("updated_at", "TEXT")
+  add_memo_column("kind", "TEXT NOT NULL DEFAULT 'project'")
+  add_memo_column("title", "TEXT NOT NULL DEFAULT ''")
+  add_memo_column("source_id", "INTEGER REFERENCES sources(id) ON DELETE CASCADE")
+  add_memo_column("code_id", "INTEGER REFERENCES codes(id) ON DELETE CASCADE")
+  add_memo_column("start", "INTEGER")
+  add_memo_column("end", "INTEGER")
+  add_memo_column("updated_at", "TEXT")
   # V5 (0.6.0): coding guideline per code (anchor example, coding rule; the
   # definition is in description) and Mayring summary per coding
   # (paraphrase, generalisation). Without NOT NULL: older undo snapshots do
   # not know these columns and write NULL when restoring.
-  add_col2 <- function(table, name, def) {
-    cols <- DBI::dbGetQuery(con, sprintf("PRAGMA table_info(%s)", table))$name
-    if (!name %in% cols) DBI::dbExecute(con, sprintf("ALTER TABLE %s ADD COLUMN %s %s", table, name, def))
+  add_column <- function(table, name, definition) {
+    columns <- DBI::dbGetQuery(con, sprintf("PRAGMA table_info(%s)", table))$name
+    if (!name %in% columns) DBI::dbExecute(con, sprintf("ALTER TABLE %s ADD COLUMN %s %s", table, name, definition))
   }
-  add_col2("codes", "anchor", "TEXT DEFAULT ''")
-  add_col2("codes", "coding_rule", "TEXT DEFAULT ''")
-  add_col2("codings", "paraphrase", "TEXT DEFAULT ''")
-  add_col2("codings", "generalization", "TEXT DEFAULT ''")
+  add_column("codes", "anchor", "TEXT DEFAULT ''")
+  add_column("codes", "coding_rule", "TEXT DEFAULT ''")
+  add_column("codings", "paraphrase", "TEXT DEFAULT ''")
+  add_column("codings", "generalization", "TEXT DEFAULT ''")
   DBI::dbExecute(con, "
     CREATE TABLE IF NOT EXISTS events (
       id INTEGER PRIMARY KEY AUTOINCREMENT,

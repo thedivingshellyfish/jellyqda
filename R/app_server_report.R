@@ -14,26 +14,31 @@
 #' Rough time estimate for the report, in seconds (from the stress test,
 #' dev/stress-test-results.md: about 3.4 s per million characters of
 #' documents for the complete report; the overview hardly depends on it).
+#' @return list(docs, chars, full, overview): number of documents, characters,
+#'   estimated seconds of the complete report and of the overview
 #' @noRd
 .report_estimate <- function() {
-  x <- DBI::dbGetQuery(qda_con(), "SELECT COUNT(*) AS n, COALESCE(SUM(length(frozen_text)), 0) AS chars FROM sources")
-  list(docs = as.integer(x$n), chars = as.numeric(x$chars),
-       full = 1 + 3.4e-6 * as.numeric(x$chars),
-       overview = 1 + 0.4e-6 * as.numeric(x$chars))
+  counts <- DBI::dbGetQuery(qda_con(), "SELECT COUNT(*) AS n, COALESCE(SUM(length(frozen_text)), 0) AS chars FROM sources")
+  list(docs = as.integer(counts$n), chars = as.numeric(counts$chars),
+       full = 1 + 3.4e-6 * as.numeric(counts$chars),
+       overview = 1 + 0.4e-6 * as.numeric(counts$chars))
 }
 
 #' "ca. 20 s" / "unter 2 s" / "ca. 2 min".
+#' @param seconds estimated duration
+#' @return text for the dialog
 #' @noRd
-.fmt_seconds <- function(s) {
-  if (s < 2) return(.t("unter 2 s"))
-  if (s < 90) return(sprintf(.t("ca. %d s"), as.integer(ceiling(s / 5) * 5)))
-  sprintf(.t("ca. %d min"), as.integer(ceiling(s / 60)))
+.fmt_seconds <- function(seconds) {
+  if (seconds < 2) return(.t("unter 2 s"))
+  if (seconds < 90) return(sprintf(.t("ca. %d s"), as.integer(ceiling(seconds / 5) * 5)))
+  sprintf(.t("ca. %d min"), as.integer(ceiling(seconds / 60)))
 }
 
 # report dialog
 #' @noRd
 .srv_report <- function(input, output, session, rv, shared) {
   store <- new.env(parent = emptyenv())      # the report built last (HTML)
+  # in: HTML text; out: an HTTP response that serves it (not cached)
   serve <- function(html) shiny::httpResponse(200L, "text/html; charset=UTF-8", enc2utf8(html),
                                               headers = list(`Cache-Control` = "no-store"))
   report_url <- tryCatch(
@@ -49,19 +54,20 @@
   })
 
   shiny::observeEvent(input$report_btn, {
-    est <- .report_estimate()
-    big <- est$docs >= 50
-    choice <- function(title, sub) shiny::HTML(sprintf('<b>%s</b><br><span class="jq-sub">%s</span>', title, sub))
+    estimate <- .report_estimate()
+    is_large <- estimate$docs >= 50
+    # in: title, subtitle; out: the label of one radio choice
+    choice <- function(title, subtitle) shiny::HTML(sprintf('<b>%s</b><br><span class="jq-sub">%s</span>', title, subtitle))
     shiny::showModal(shiny::modalDialog(
       title = .t("Bericht erstellen"), easyClose = FALSE,
-      shiny::radioButtons("report_kind", NULL, selected = if (big) "overview" else "full",
+      shiny::radioButtons("report_kind", NULL, selected = if (is_large) "overview" else "full",
         choiceNames = list(
           choice(.t("\u00dcbersicht"), sprintf(.t("Code-System, Grafiken, Codebuch, Memos, codierte Textstellen, Intercoder \u2013 ohne die Dokumente. Dauer: %s"),
-                                       .fmt_seconds(est$overview))),
+                                       .fmt_seconds(estimate$overview))),
           choice(.t("Vollst\u00e4ndig (A4)"), sprintf(.t("Dazu alle %d Dokumente mit Markierungen und Randspalte. Dauer: %s"),
-                                          est$docs, .fmt_seconds(est$full)))),
+                                          estimate$docs, .fmt_seconds(estimate$full)))),
         choiceValues = list("overview", "full")),
-      if (big) shiny::p(class = "jq-sub", sprintf(.t("Gro\u00dfes Projekt (%d Dokumente): Die \u00dcbersicht ist vorausgew\u00e4hlt."), est$docs)),
+      if (is_large) shiny::p(class = "jq-sub", sprintf(.t("Gro\u00dfes Projekt (%d Dokumente): Die \u00dcbersicht ist vorausgew\u00e4hlt."), estimate$docs)),
       # filled by inst/app/www/js/19-report.js while the report is built
       shiny::div(id = "jq-report-progress", class = "jqprog", hidden = NA,
         shiny::div(class = "jqprog-bar", shiny::span()),
@@ -83,14 +89,15 @@
   # no popup blocker interferes) and tell the browser where to find it
   shiny::observeEvent(input$report_make, {
     kind <- input$report_make$kind %||% "full"
-    html <- NULL; err <- NULL
+    html <- NULL; error_message <- NULL
     shiny::withProgress(message = .t("Bericht wird erstellt"), value = 0, {
       html <- tryCatch(.report_html(documents = identical(kind, "full"),
-                                    progress = function(v, d) shiny::setProgress(value = v, detail = d)),
-                       error = function(e) { err <<- conditionMessage(e); NULL })
+                                    progress = function(value, detail)
+                                      shiny::setProgress(value = value, detail = detail)),
+                       error = function(e) { error_message <<- conditionMessage(e); NULL })
     })
     if (is.null(html)) {
-      session$sendCustomMessage("jellyqdaReportReady", list(error = err %||% "?"))
+      session$sendCustomMessage("jellyqdaReportReady", list(error = error_message %||% "?"))
       return()
     }
     store$html <- html

@@ -23,17 +23,17 @@
 #' qda_close()
 qda_view <- function(source, open = TRUE) {
   con <- qda_con()
-  src <- .resolve_source(source)
-  segs <- .segments_for(src)            # stored or automatic segments
-  cods <- .codings_of(src$id)
-  dup_ids <- .dup_ids(cods)
-  memos <- .passage_memos_of(src$id)
-  esc <- htmltools::htmlEscape
+  source_row <- .resolve_source(source)
+  segments <- .segments_for(source_row)            # stored or automatic segments
+  codings <- .codings_of(source_row$id)
+  dup_ids <- .dup_ids(codings)
+  memos <- .passage_memos_of(source_row$id)
+  escape <- htmltools::htmlEscape
   # same marking as the app (render.R): overlaps grey with a number, the
   # code names appear as tooltip
-  body <- vapply(seq_len(nrow(segs)), function(i) {
+  body <- vapply(seq_len(nrow(segments)), function(i) {
     sprintf('<div class="seg"><span class="segnum">Segment %d</span><span class="segtext">%s</span></div>',
-            i, .marked_html(src$frozen_text, segs$start[i], segs$end[i], cods, dup_ids,
+            i, .marked_html(source_row$frozen_text, segments$start[i], segments$end[i], codings, dup_ids,
                             memos = memos))
   }, character(1))
   html <- paste0(
@@ -52,17 +52,18 @@ qda_view <- function(source, open = TRUE) {
     "mark.ovl.ovl-start::before{content:attr(data-n);font:700 .62rem/1.25 sans-serif;color:#fff;background:#5a6672;border-radius:.7rem;padding:0 .32rem;margin-right:.18rem;vertical-align:.18em}",
     "</style></head><body>",
     sprintf('<div class="src">%s <small>(%s, %d chars, %d segments)</small></div>',
-            esc(src$name), esc(src$format), nchar(src$frozen_text, type = "chars"), nrow(segs)),
+            escape(source_row$name), escape(source_row$format), nchar(source_row$frozen_text, type = "chars"),
+            nrow(segments)),
     paste(body, collapse = "\n"),
     "</body></html>"
   )
   if (isTRUE(open)) {
-    tmp <- tempfile(fileext = ".html")
-    writeLines(html, tmp, useBytes = TRUE)
+    html_file <- tempfile(fileext = ".html")
+    writeLines(html, html_file, useBytes = TRUE)
     if (requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()) {
-      rstudioapi::viewer(tmp)
+      rstudioapi::viewer(html_file)
     } else if (interactive()) {
-      utils::browseURL(tmp)
+      utils::browseURL(html_file)
     }
   }
   invisible(html)

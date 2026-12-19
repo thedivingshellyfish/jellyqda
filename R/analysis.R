@@ -44,30 +44,32 @@
 qda_code_guide <- function(code, definition = NULL, anchor = NULL, rule = NULL,
                            append_anchor = FALSE) {
   con <- qda_con()
-  row <- .resolve_code(code)
+  code_row <- .resolve_code(code)
   # NA or several values: clear message instead of a SQLite error (ST-15)
   .check_string(definition, "definition", null_ok = TRUE); .check_string(anchor, "anchor", null_ok = TRUE)
   .check_string(rule, "rule", null_ok = TRUE)
-  old_anchor <- if (is.na(row$anchor %||% NA)) "" else row$anchor
-  new_def <- if (is.null(definition)) row$description else as.character(definition)
+  old_anchor <- if (is.na(code_row$anchor %||% NA)) "" else code_row$anchor
+  new_definition <- if (is.null(definition)) code_row$description else as.character(definition)
   new_anchor <- if (is.null(anchor)) old_anchor else if (isTRUE(append_anchor) && nzchar(old_anchor)) {
     paste(old_anchor, as.character(anchor), sep = "\n")
   } else as.character(anchor)
-  new_rule <- if (is.null(rule)) (if (is.na(row$coding_rule %||% NA)) "" else row$coding_rule) else as.character(rule)
+  new_rule <- if (is.null(rule)) (if (is.na(code_row$coding_rule %||% NA)) "" else code_row$coding_rule) else
+    as.character(rule)
   # nothing changes: no undo step (ST-16)
-  na0 <- function(x) if (length(x) == 0 || is.na(x)) "" else as.character(x)
-  if (identical(na0(new_def), na0(row$description)) && identical(na0(new_anchor), old_anchor) &&
-      identical(na0(new_rule), na0(row$coding_rule))) {
-    return(invisible(tibble::tibble(id = row$id, label = row$label, definition = na0(row$description),
-                                    anchor = old_anchor, rule = na0(row$coding_rule))))
+  if (identical(.text_or_empty(new_definition), .text_or_empty(code_row$description)) &&
+      identical(.text_or_empty(new_anchor), old_anchor) &&
+      identical(.text_or_empty(new_rule), .text_or_empty(code_row$coding_rule))) {
+    return(invisible(tibble::tibble(id = code_row$id, label = code_row$label,
+                                    definition = .text_or_empty(code_row$description),
+                                    anchor = old_anchor, rule = .text_or_empty(code_row$coding_rule))))
   }
-  before <- .snap("codes", row$id)
+  before <- .snapshot_rows("codes", code_row$id)
   DBI::dbExecute(con, "UPDATE codes SET description = ?, anchor = ?, coding_rule = ? WHERE id = ?",
-                 params = list(new_def, new_anchor, new_rule, row$id))
-  log_event("code_update", list(code_id = row$id, guide = TRUE),
-            changes = list(.chg("codes", before, .snap("codes", row$id))),
-            desc = sprintf(.t("Kodierleitfaden von '%s' ge\u00e4ndert"), row$label))
-  invisible(tibble::tibble(id = row$id, label = row$label, definition = new_def,
+                 params = list(new_definition, new_anchor, new_rule, code_row$id))
+  log_event("code_update", list(code_id = code_row$id, guide = TRUE),
+            changes = list(.change_record("codes", before, .snapshot_rows("codes", code_row$id))),
+            desc = sprintf(.t("Kodierleitfaden von '%s' ge\u00e4ndert"), code_row$label))
+  invisible(tibble::tibble(id = code_row$id, label = code_row$label, definition = new_definition,
                            anchor = new_anchor, coding_rule = new_rule))
 }
 
@@ -101,103 +103,126 @@ qda_code_guide <- function(code, definition = NULL, anchor = NULL, rule = NULL,
 #' qda_close()
 qda_code_merge <- function(from, into) {
   con <- qda_con()
-  a <- .resolve_code(from)
-  b <- .resolve_code(into)
-  if (a$id == b$id) stop("A code cannot be merged into itself.", call. = FALSE)
-  all <- DBI::dbGetQuery(con, "SELECT id, label, parent_id FROM codes")
-  if (b$id %in% .code_descendants(all, a$id)) {
+  from_code <- .resolve_code(from)
+  into_code <- .resolve_code(into)
+  if (from_code$id == into_code$id) stop("A code cannot be merged into itself.", call. = FALSE)
+  all_codes <- DBI::dbGetQuery(con, "SELECT id, label, parent_id FROM codes")
+  if (into_code$id %in% .code_descendants(all_codes, from_code$id)) {
     stop("Cannot merge a code into one of its own subcodes.", call. = FALSE)
   }
-  code_ids <- unique(c(.code_descendants(all, a$id), .code_descendants(all, b$id)))
-  fam_a <- .code_descendants(all, a$id)
-  in_a <- paste(fam_a, collapse = ",")
-  in_all <- paste(code_ids, collapse = ",")
-  cod_ids <- DBI::dbGetQuery(con, sprintf("SELECT id FROM codings WHERE code_id IN (%s)", in_a))$id
+  # "family": a code together with all its subcodes, at any depth
+  family_code_ids <- unique(c(.code_descendants(all_codes, from_code$id),
+                              .code_descendants(all_codes, into_code$id)))
+  from_family_ids <- .code_descendants(all_codes, from_code$id)
+  # the ids as a comma-separated list for SQL's "IN (...)"
+  from_family_list <- paste(from_family_ids, collapse = ",")
+  family_list <- paste(family_code_ids, collapse = ",")
+  moved_coding_ids <- DBI::dbGetQuery(con, sprintf("SELECT id FROM codings WHERE code_id IN (%s)",
+                                                   from_family_list))$id
   # snapshot also the codings of `into` (a coding of `into` on the same
-  # passage takes over the memo of its twin, see merge_rec)
-  snap_cod <- DBI::dbGetQuery(con, sprintf("SELECT id FROM codings WHERE code_id IN (%s)", in_all))$id
-  memo_ids <- DBI::dbGetQuery(con, sprintf("SELECT id FROM memos WHERE code_id IN (%s)", in_a))$id
-  sum_ids <- DBI::dbGetQuery(con, sprintf("SELECT id FROM summaries WHERE code_id IN (%s)", in_all))$id
-  before <- list(codes = .snap("codes", code_ids), codings = .snap("codings", snap_cod),
-                 memos = .snap("memos", memo_ids), summaries = .snap("summaries", sum_ids))
-  merge_rec <- function(fid, tid) {
-    f <- DBI::dbGetQuery(con, "SELECT * FROM codes WHERE id = ?", params = list(fid))
-    t <- DBI::dbGetQuery(con, "SELECT * FROM codes WHERE id = ?", params = list(tid))
-    # same passage coded with both codes: keep the coding of `tid`, append
+  # passage takes over the memo of its twin, see merge_code_into())
+  snapshot_coding_ids <- DBI::dbGetQuery(con, sprintf("SELECT id FROM codings WHERE code_id IN (%s)",
+                                                      family_list))$id
+  memo_ids <- DBI::dbGetQuery(con, sprintf("SELECT id FROM memos WHERE code_id IN (%s)", from_family_list))$id
+  summary_ids <- DBI::dbGetQuery(con, sprintf("SELECT id FROM summaries WHERE code_id IN (%s)", family_list))$id
+  before <- list(codes = .snapshot_rows("codes", family_code_ids),
+                 codings = .snapshot_rows("codings", snapshot_coding_ids),
+                 memos = .snapshot_rows("memos", memo_ids), summaries = .snapshot_rows("summaries", summary_ids))
+  # merge_code_into(): moves everything of code `from_id` to code `into_id`,
+  # then deletes `from_id`. Subcodes with the same label as a subcode of
+  # `into_id` are merged by calling itself (recursion). Returns nothing.
+  merge_code_into <- function(from_id, into_id) {
+    from_row <- DBI::dbGetQuery(con, "SELECT * FROM codes WHERE id = ?", params = list(from_id))
+    into_row <- DBI::dbGetQuery(con, "SELECT * FROM codes WHERE id = ?", params = list(into_id))
+    # same passage coded with both codes: keep the coding of `into_id`, append
     # the texts of the twin and delete it -- otherwise the passage would be
-    # counted twice (stress test ST-2)
-    tw <- DBI::dbGetQuery(con, "
+    # counted twice (stress test ST-2). Columns of `twins`: fid / tid = id of
+    # the coding of `from_id` / `into_id`; fm, fp, fg = its memo, paraphrase
+    # and generalisation
+    twins <- DBI::dbGetQuery(con, "
       SELECT f.id AS fid, t.id AS tid, f.memo AS fm, f.paraphrase AS fp, f.generalization AS fg
       FROM codings f JOIN codings t
         ON t.source_id = f.source_id AND t.start = f.start AND t.end = f.end AND t.code_id = ?
-      WHERE f.code_id = ?", params = list(tid, fid))
-    tw <- tw[!duplicated(tw$fid), , drop = FALSE]
-    for (i in seq_len(nrow(tw))) {
+      WHERE f.code_id = ?", params = list(into_id, from_id))
+    twins <- twins[!duplicated(twins$fid), , drop = FALSE]
+    for (i in seq_len(nrow(twins))) {
       # read the twin's texts fresh: in projects from before 0.11.0.9003 two
-      # codings of `fid` can share one twin, and the second must append to
+      # codings of `from_id` can share one twin, and the second must append to
       # what the first wrote (audit A-7)
-      cur <- DBI::dbGetQuery(con, "SELECT memo, paraphrase, generalization FROM codings WHERE id = ?",
-                             params = list(tw$tid[i]))
+      twin_texts <- DBI::dbGetQuery(con, "SELECT memo, paraphrase, generalization FROM codings WHERE id = ?",
+                                    params = list(twins$tid[i]))
       DBI::dbExecute(con, "UPDATE codings SET memo = ?, paraphrase = ?, generalization = ? WHERE id = ?",
-                     params = list(.join_txt(cur$memo, tw$fm[i]), .join_txt(cur$paraphrase, tw$fp[i]),
-                                   .join_txt(cur$generalization, tw$fg[i]), tw$tid[i]))
-      DBI::dbExecute(con, "DELETE FROM codings WHERE id = ?", params = list(tw$fid[i]))
+                     params = list(.join_texts(twin_texts$memo, twins$fm[i]),
+                                   .join_texts(twin_texts$paraphrase, twins$fp[i]),
+                                   .join_texts(twin_texts$generalization, twins$fg[i]), twins$tid[i]))
+      DBI::dbExecute(con, "DELETE FROM codings WHERE id = ?", params = list(twins$fid[i]))
     }
-    DBI::dbExecute(con, "UPDATE codings SET code_id = ? WHERE code_id = ?", params = list(tid, fid))
-    DBI::dbExecute(con, "UPDATE memos SET code_id = ? WHERE code_id = ?", params = list(tid, fid))
-    sf <- DBI::dbGetQuery(con, "SELECT id, source_id, text_ FROM summaries WHERE code_id = ?", params = list(fid))
-    for (i in seq_len(nrow(sf))) {
-      st <- DBI::dbGetQuery(con, "SELECT id, text_ FROM summaries WHERE code_id = ? AND source_id = ?",
-                            params = list(tid, sf$source_id[i]))
-      if (nrow(st)) {
+    DBI::dbExecute(con, "UPDATE codings SET code_id = ? WHERE code_id = ?", params = list(into_id, from_id))
+    DBI::dbExecute(con, "UPDATE memos SET code_id = ? WHERE code_id = ?", params = list(into_id, from_id))
+    # summaries: one per code and document; where both codes have one, the texts are joined
+    from_summaries <- DBI::dbGetQuery(con, "SELECT id, source_id, text_ FROM summaries WHERE code_id = ?",
+                                      params = list(from_id))
+    for (i in seq_len(nrow(from_summaries))) {
+      into_summary <- DBI::dbGetQuery(con, "SELECT id, text_ FROM summaries WHERE code_id = ? AND source_id = ?",
+                                      params = list(into_id, from_summaries$source_id[i]))
+      if (nrow(into_summary)) {
         DBI::dbExecute(con, "UPDATE summaries SET text_ = ? WHERE id = ?",
-                       params = list(.join_txt(st$text_[1], sf$text_[i]), st$id[1]))
-        DBI::dbExecute(con, "DELETE FROM summaries WHERE id = ?", params = list(sf$id[i]))
+                       params = list(.join_texts(into_summary$text_[1], from_summaries$text_[i]), into_summary$id[1]))
+        DBI::dbExecute(con, "DELETE FROM summaries WHERE id = ?", params = list(from_summaries$id[i]))
       } else {
-        DBI::dbExecute(con, "UPDATE summaries SET code_id = ? WHERE id = ?", params = list(tid, sf$id[i]))
+        DBI::dbExecute(con, "UPDATE summaries SET code_id = ? WHERE id = ?",
+                       params = list(into_id, from_summaries$id[i]))
       }
     }
     DBI::dbExecute(con, "UPDATE codes SET description = ?, anchor = ?, coding_rule = ? WHERE id = ?",
-                   params = list(.join_txt(t$description, f$description), .join_txt(t$anchor, f$anchor),
-                                 .join_txt(t$coding_rule, f$coding_rule), tid))
-    kids <- DBI::dbGetQuery(con, "SELECT id, label FROM codes WHERE parent_id = ?", params = list(fid))
-    for (k in seq_len(nrow(kids))) {
-      clash <- DBI::dbGetQuery(con, "SELECT id FROM codes WHERE parent_id = ? AND label = ?",
-                               params = list(tid, kids$label[k]))
-      if (nrow(clash)) merge_rec(kids$id[k], clash$id[1])
-      else DBI::dbExecute(con, "UPDATE codes SET parent_id = ? WHERE id = ?", params = list(tid, kids$id[k]))
+                   params = list(.join_texts(into_row$description, from_row$description),
+                                 .join_texts(into_row$anchor, from_row$anchor),
+                                 .join_texts(into_row$coding_rule, from_row$coding_rule), into_id))
+    subcodes <- DBI::dbGetQuery(con, "SELECT id, label FROM codes WHERE parent_id = ?", params = list(from_id))
+    for (k in seq_len(nrow(subcodes))) {
+      same_label <- DBI::dbGetQuery(con, "SELECT id FROM codes WHERE parent_id = ? AND label = ?",
+                                    params = list(into_id, subcodes$label[k]))
+      if (nrow(same_label)) merge_code_into(subcodes$id[k], same_label$id[1])
+      else DBI::dbExecute(con, "UPDATE codes SET parent_id = ? WHERE id = ?", params = list(into_id, subcodes$id[k]))
     }
-    DBI::dbExecute(con, "DELETE FROM codes WHERE id = ?", params = list(fid))
+    DBI::dbExecute(con, "DELETE FROM codes WHERE id = ?", params = list(from_id))
   }
-  DBI::dbWithTransaction(con, merge_rec(a$id, b$id))
-  log_event("code_merge", list(from = a$id, into = b$id, from_label = a$label, into_label = b$label,
-                               codings = length(cod_ids)),
-            changes = list(.chg("codes", before$codes, .snap("codes", code_ids)),
-                           .chg("codings", before$codings, .snap("codings", snap_cod)),
-                           .chg("memos", before$memos, .snap("memos", memo_ids)),
-                           .chg("summaries", before$summaries, .snap("summaries", sum_ids))),
+  DBI::dbWithTransaction(con, merge_code_into(from_code$id, into_code$id))
+  log_event("code_merge", list(from = from_code$id, into = into_code$id,
+                               from_label = from_code$label, into_label = into_code$label,
+                               codings = length(moved_coding_ids)),
+            changes = list(.change_record("codes", before$codes, .snapshot_rows("codes", family_code_ids)),
+                           .change_record("codings", before$codings, .snapshot_rows("codings", snapshot_coding_ids)),
+                           .change_record("memos", before$memos, .snapshot_rows("memos", memo_ids)),
+                           .change_record("summaries", before$summaries, .snapshot_rows("summaries", summary_ids))),
             desc = sprintf(.t("Codes zusammengef\u00fchrt: '%s' -> '%s' (%d Codings)"),
-                           a$label, b$label, length(cod_ids)))
-  invisible(tibble::tibble(into = b$id, codings_moved = length(cod_ids)))
+                           from_code$label, into_code$label, length(moved_coding_ids)))
+  invisible(tibble::tibble(into = into_code$id, codings_moved = length(moved_coding_ids)))
 }
 
 # Coding automatically ---------------------------------------------------------
 
-# Positions (1-based, inclusive) of `pattern` in `text`, as a 2-col matrix.
+#' All places of a search term in a text.
+#' In: `text` and `pattern` (one string each, plain text, not a regular
+#' expression); `ignore_case`, `whole_word` (TRUE / FALSE).
+#' Out: a matrix with two columns, start and end of each place (character
+#' positions, counted from 1, end included); no rows if nothing is found.
 #' @noRd
 .find_all <- function(text, pattern, ignore_case = TRUE, whole_word = FALSE) {
   if (!nzchar(pattern) || !nzchar(text)) return(matrix(integer(), ncol = 2))
   if (isTRUE(whole_word)) {
-    rx <- paste0("(?<![\\p{L}\\p{N}_])",
-                 gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", pattern),
-                 "(?![\\p{L}\\p{N}_])")
-    m <- stringi::stri_locate_all_regex(text, rx,
-           opts_regex = stringi::stri_opts_regex(case_insensitive = isTRUE(ignore_case)))[[1]]
+    # a whole word: no letter, digit or _ directly before or after the term.
+    # The term's special characters are escaped so that it is matched as plain text.
+    whole_word_regex <- paste0("(?<![\\p{L}\\p{N}_])",
+                               gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", pattern),
+                               "(?![\\p{L}\\p{N}_])")
+    positions <- stringi::stri_locate_all_regex(text, whole_word_regex,
+      opts_regex = stringi::stri_opts_regex(case_insensitive = isTRUE(ignore_case)))[[1]]
   } else {
-    m <- stringi::stri_locate_all_fixed(text, pattern,
-           opts_fixed = stringi::stri_opts_fixed(case_insensitive = isTRUE(ignore_case)))[[1]]
+    positions <- stringi::stri_locate_all_fixed(text, pattern,
+      opts_fixed = stringi::stri_opts_fixed(case_insensitive = isTRUE(ignore_case)))[[1]]
   }
-  m[!is.na(m[, 1]), , drop = FALSE]
+  positions[!is.na(positions[, 1]), , drop = FALSE]
 }
 
 #' Code every occurrence of a search term
@@ -236,30 +261,40 @@ qda_autocode <- function(pattern, code, scope = c("match", "segment"), source = 
   .check_one(ignore_case, "ignore_case"); .check_one(whole_word, "whole_word")
   pattern <- as.character(pattern)
   if (!nzchar(trimws(pattern))) stop("pattern must not be empty.", call. = FALSE)
-  cod <- .resolve_code(code)
-  src_ids <- if (is.null(source)) qda_sources()$id else vapply(source, function(s) .resolve_source(s)$id, numeric(1))
+  code_row <- .resolve_code(code)
+  source_ids <- if (is.null(source)) {
+    qda_sources()$id
+  } else {
+    vapply(source, function(one_source) .resolve_source(one_source)$id, numeric(1))
+  }
+  # ranges: one data frame of places to code per document
   ranges <- list()
-  for (sid in src_ids) {
-    src <- .resolve_source(sid)
-    m <- .find_all(src$frozen_text, pattern, ignore_case, whole_word)
-    if (nrow(m) == 0) next
+  for (source_id in source_ids) {
+    source_row <- .resolve_source(source_id)
+    positions <- .find_all(source_row$frozen_text, pattern, ignore_case, whole_word)
+    if (nrow(positions) == 0) next
     if (scope == "segment") {
-      sg <- .segments_for(src)
-      k <- vapply(m[, 1], function(p) { i <- which(sg$start <= p & sg$end >= p); if (length(i)) i[1] else NA_integer_ },
-                  integer(1))
-      m <- unique(cbind(sg$start[k[!is.na(k)]], sg$end[k[!is.na(k)]]))
+      # replace each match by the segment around it (each segment once)
+      segments <- .segments_for(source_row)
+      segment_of_match <- .segment_at(segments, positions[, 1])
+      positions <- unique(cbind(segments$start[segment_of_match[!is.na(segment_of_match)]],
+                                segments$end[segment_of_match[!is.na(segment_of_match)]]))
     }
-    if (nrow(m)) ranges[[length(ranges) + 1]] <- data.frame(source_id = sid, start = m[, 1], end = m[, 2])
+    if (nrow(positions)) {
+      ranges[[length(ranges) + 1]] <- data.frame(source_id = source_id, start = positions[, 1], end = positions[, 2])
+    }
   }
   ranges <- if (length(ranges)) {
     do.call(rbind, ranges)
   } else {
     data.frame(source_id = integer(), start = integer(), end = integer())
   }
-  have <- DBI::dbGetQuery(con, "SELECT source_id, start, end FROM codings WHERE code_id = ?", params = list(cod$id))
-  if (nrow(ranges) && nrow(have)) {
+  # skip places already coded with this code (same document, start and end)
+  existing <- DBI::dbGetQuery(con, "SELECT source_id, start, end FROM codings WHERE code_id = ?",
+                              params = list(code_row$id))
+  if (nrow(ranges) && nrow(existing)) {
     ranges <- ranges[!paste(ranges$source_id, ranges$start, ranges$end) %in%
-                       paste(have$source_id, have$start, have$end), , drop = FALSE]
+                       paste(existing$source_id, existing$start, existing$end), , drop = FALSE]
   }
   if (nrow(ranges) == 0) {
     return(invisible(tibble::tibble(id = integer(), source_id = integer(), code_id = integer(),
@@ -267,18 +302,20 @@ qda_autocode <- function(pattern, code, scope = c("match", "segment"), source = 
   }
   ids <- integer(nrow(ranges))
   DBI::dbWithTransaction(con, {
-    for (i in seq_len(nrow(ranges))) {
+    for (row in seq_len(nrow(ranges))) {
       DBI::dbExecute(con, "INSERT INTO codings (source_id, code_id, start, end, memo) VALUES (?, ?, ?, ?, ?)",
-                     params = list(as.integer(ranges$source_id[i]), cod$id, as.integer(ranges$start[i]),
-                                   as.integer(ranges$end[i]), as.character(memo)))
-      ids[i] <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
+                     params = list(as.integer(ranges$source_id[row]), code_row$id, as.integer(ranges$start[row]),
+                                   as.integer(ranges$end[row]), as.character(memo)))
+      ids[row] <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
     }
   })
-  log_event("coding_add", list(code_id = cod$id, autocode = pattern, scope = scope, n = length(ids)),
-            changes = list(.chg("codings", .snap("codings", integer()), .snap("codings", ids))),
+  log_event("coding_add", list(code_id = code_row$id, autocode = pattern, scope = scope, n = length(ids)),
+            changes = list(.change_record("codings", .snapshot_rows("codings", integer()),
+                                          .snapshot_rows("codings", ids))),
             desc = sprintf(.t("Automatisch codiert: %d Stellen mit '%s' (Suche '%s', %s)"),
-                           length(ids), cod$label, pattern, if (scope == "match") .t("Treffer") else .t("Segmente")))
-  invisible(tibble::tibble(id = ids, source_id = as.integer(ranges$source_id), code_id = cod$id,
+                           length(ids), code_row$label, pattern,
+                           if (scope == "match") .t("Treffer") else .t("Segmente")))
+  invisible(tibble::tibble(id = ids, source_id = as.integer(ranges$source_id), code_id = code_row$id,
                            start = as.integer(ranges$start), end = as.integer(ranges$end)))
 }
 
@@ -307,21 +344,24 @@ qda_autocode <- function(pattern, code, scope = c("match", "segment"), source = 
 #' qda_close()
 qda_coding_set_summary <- function(coding, paraphrase = NULL, generalization = NULL) {
   con <- qda_con()
-  row <- .resolve_coding(coding)
+  coding_row <- .resolve_coding(coding)
   .check_string(paraphrase, "paraphrase", null_ok = TRUE)
   .check_string(generalization, "generalization", null_ok = TRUE)
-  cur <- DBI::dbGetQuery(con, "SELECT paraphrase, generalization FROM codings WHERE id = ?",
-                         params = list(row$id))
-  nz <- function(x) if (is.null(x) || length(x) == 0 || is.na(x)) "" else as.character(x)
-  p <- if (is.null(paraphrase)) nz(cur$paraphrase) else as.character(paraphrase)
-  g <- if (is.null(generalization)) nz(cur$generalization) else as.character(generalization)
-  before <- .snap("codings", row$id)
+  current <- DBI::dbGetQuery(con, "SELECT paraphrase, generalization FROM codings WHERE id = ?",
+                             params = list(coding_row$id))
+  new_paraphrase <- if (is.null(paraphrase)) .text_or_empty(current$paraphrase) else as.character(paraphrase)
+  new_generalization <- if (is.null(generalization)) {
+    .text_or_empty(current$generalization)
+  } else {
+    as.character(generalization)
+  }
+  before <- .snapshot_rows("codings", coding_row$id)
   DBI::dbExecute(con, "UPDATE codings SET paraphrase = ?, generalization = ? WHERE id = ?",
-                 params = list(p, g, row$id))
-  log_event("coding_update", list(coding_id = row$id, summary = TRUE),
-            changes = list(.chg("codings", before, .snap("codings", row$id))),
-            desc = sprintf(.t("Paraphrase/Generalisierung von Coding #%d ge\u00e4ndert"), row$id))
-  invisible(tibble::tibble(id = row$id, paraphrase = p, generalization = g))
+                 params = list(new_paraphrase, new_generalization, coding_row$id))
+  log_event("coding_update", list(coding_id = coding_row$id, summary = TRUE),
+            changes = list(.change_record("codings", before, .snapshot_rows("codings", coding_row$id))),
+            desc = sprintf(.t("Paraphrase/Generalisierung von Coding #%d ge\u00e4ndert"), coding_row$id))
+  invisible(tibble::tibble(id = coding_row$id, paraphrase = new_paraphrase, generalization = new_generalization))
 }
 
 # Word frequencies and keyword in context ----------------------------------------
@@ -358,28 +398,34 @@ qda_words <- function(source = NULL, code = NULL, n = 50, min_chars = 3, stopwor
   .check_number(n, "n"); .check_number(min_chars, "min_chars")
   if (!is.null(code)) {
     codes <- qda_codes()
-    ids <- .code_descendants(codes, .resolve_code(code)$id)
-    cd <- qda_codings(source = source)
-    cd <- cd[cd$code_id %in% ids, , drop = FALSE]
+    code_ids <- .code_descendants(codes, .resolve_code(code)$id)
+    codings <- qda_codings(source = source)
+    codings <- codings[codings$code_id %in% code_ids, , drop = FALSE]
     # audit A-11: overlapping codings (a code and its subcodes, or the same
     # code twice) must not count the same words twice -- like qda_stats(),
     # count the union of the coded passages per document
-    rng <- do.call(rbind, lapply(split(seq_len(nrow(cd)), cd$source_id), function(i) {
-      b <- .union_ranges(cd$start[i], cd$end[i])
-      data.frame(source_id = rep(cd$source_id[i[1]], nrow(b)), start = b$start, end = b$end)
+    coded_ranges <- do.call(rbind, lapply(split(seq_len(nrow(codings)), codings$source_id), function(rows) {
+      blocks <- .union_ranges(codings$start[rows], codings$end[rows])
+      data.frame(source_id = rep(codings$source_id[rows[1]], nrow(blocks)), start = blocks$start, end = blocks$end)
     }))
-    if (is.null(rng)) rng <- data.frame(source_id = integer(), start = integer(), end = integer())
-    texts <- .passages(rng$source_id, rng$start, rng$end); doc <- rng$source_id
+    if (is.null(coded_ranges)) coded_ranges <- data.frame(source_id = integer(), start = integer(), end = integer())
+    texts <- .passages(coded_ranges$source_id, coded_ranges$start, coded_ranges$end)
+    source_of_text <- coded_ranges$source_id
   } else {
-    s <- qda_sources()
-    if (!is.null(source)) s <- s[s$id == .resolve_source(source)$id, , drop = FALSE]
-    texts <- vapply(s$id, function(i) .resolve_source(i)$frozen_text, character(1)); doc <- s$id
+    sources <- qda_sources()
+    if (!is.null(source)) sources <- sources[sources$id == .resolve_source(source)$id, , drop = FALSE]
+    texts <- vapply(sources$id, function(source_id) .resolve_source(source_id)$frozen_text, character(1))
+    source_of_text <- sources$id
   }
   empty <- tibble::tibble(word = character(), n = integer(), sources = integer())
   if (length(texts) == 0) return(empty)
-  w <- stringi::stri_extract_all_regex(stringi::stri_trans_tolower(texts), "\\p{L}[\\p{L}\\-']*\\p{L}|\\p{L}")
-  df <- data.frame(word = unlist(w), doc = rep(doc, lengths(w)), stringsAsFactors = FALSE)
-  df <- df[!is.na(df$word) & nchar(df$word) >= min_chars, , drop = FALSE]
+  # a word: letters, inside also - and ' (e.g. "e-mail", "don't"); digits are no words
+  words_per_text <- stringi::stri_extract_all_regex(stringi::stri_trans_tolower(texts),
+                                                    "\\p{L}[\\p{L}\\-']*\\p{L}|\\p{L}")
+  # one row per word found: the word and the document it is in
+  words <- data.frame(word = unlist(words_per_text), doc = rep(source_of_text, lengths(words_per_text)),
+                      stringsAsFactors = FALSE)
+  words <- words[!is.na(words$word) & nchar(words$word) >= min_chars, , drop = FALSE]
   # built-in lists: R/stopwords.R; a character vector adds own words
   stop_list <- if (isFALSE(stopwords)) {
     character()
@@ -387,13 +433,14 @@ qda_words <- function(source = NULL, code = NULL, n = 50, min_chars = 3, stopwor
     c(.STOPWORDS_DE, .STOPWORDS_EN, if (is.character(stopwords)) tolower(stopwords))
   }
   # compare via ASCII escapes: works without a UTF-8 locale as well
-  is_stop <- stringi::stri_escape_unicode(df$word) %in%
+  is_stop <- stringi::stri_escape_unicode(words$word) %in%
     stringi::stri_escape_unicode(enc2utf8(stop_list))
-  df <- df[!is_stop, , drop = FALSE]
-  if (nrow(df) == 0) return(empty)
-  cnt <- table(df$word)
-  docs <- tapply(df$doc, df$word, function(x) length(unique(x)))
-  out <- tibble::tibble(word = names(cnt), n = as.integer(cnt), sources = as.integer(docs[names(cnt)]))
+  words <- words[!is_stop, , drop = FALSE]
+  if (nrow(words) == 0) return(empty)
+  word_counts <- table(words$word)
+  sources_per_word <- tapply(words$doc, words$word, function(source_ids) length(unique(source_ids)))
+  out <- tibble::tibble(word = names(word_counts), n = as.integer(word_counts),
+                        sources = as.integer(sources_per_word[names(word_counts)]))
   # audit A-12: ties in byte order (method = "radix"), not in the locale's
   # collation: the same words at the cut-off on every computer
   out <- out[order(-out$n, out$word, method = "radix"), , drop = FALSE]
@@ -422,26 +469,25 @@ qda_words <- function(source = NULL, code = NULL, n = 50, min_chars = 3, stopwor
 #' qda_close()
 qda_kwic <- function(pattern, source = NULL, width = 50, ignore_case = TRUE, whole_word = TRUE) {
   .check_string(pattern, "pattern"); .check_number(width, "width")
-  s <- qda_sources()
-  if (!is.null(source)) s <- s[s$id == .resolve_source(source)$id, , drop = FALSE]
+  sources <- qda_sources()
+  if (!is.null(source)) sources <- sources[sources$id == .resolve_source(source)$id, , drop = FALSE]
   out <- list()
-  for (sid in s$id) {
-    src <- .resolve_source(sid)
-    txt <- src$frozen_text
-    m <- .find_all(txt, as.character(pattern), ignore_case, whole_word)
-    if (nrow(m) == 0) next
-    sg <- .segments_for(src)
-    flat <- function(x) gsub("\\s+", " ", x)
+  for (source_id in sources$id) {
+    source_row <- .resolve_source(source_id)
+    text <- source_row$frozen_text
+    positions <- .find_all(text, as.character(pattern), ignore_case, whole_word)
+    if (nrow(positions) == 0) next
+    segments <- .segments_for(source_row)
+    # collapse_spaces(): line breaks and runs of spaces become one space, for a one-line context
+    collapse_spaces <- function(string) gsub("\\s+", " ", string)
     out[[length(out) + 1]] <- tibble::tibble(
-      source_id = sid, source = src$name,
-      segment = vapply(m[, 1], function(p) {
-        i <- which(sg$start <= p & sg$end >= p)
-        if (length(i)) as.integer(i[1]) else NA_integer_
-      }, integer(1)),
-      start = as.integer(m[, 1]), end = as.integer(m[, 2]),
-      left = flat(.substring0(txt, pmax(1L, m[, 1] - width), m[, 1] - 1L)),
-      match = .substring0(txt, m[, 1], m[, 2]),
-      right = flat(.substring0(txt, m[, 2] + 1L, m[, 2] + width)))
+      source_id = source_id, source = source_row$name,
+      # the number of the segment that contains the match (NA if none)
+      segment = .segment_at(segments, positions[, 1]),
+      start = as.integer(positions[, 1]), end = as.integer(positions[, 2]),
+      left = collapse_spaces(.substring_or_empty(text, pmax(1L, positions[, 1] - width), positions[, 1] - 1L)),
+      match = .substring_or_empty(text, positions[, 1], positions[, 2]),
+      right = collapse_spaces(.substring_or_empty(text, positions[, 2] + 1L, positions[, 2] + width)))
   }
   if (length(out) == 0) {
     return(tibble::tibble(source_id = integer(), source = character(), segment = integer(),
@@ -456,8 +502,8 @@ qda_kwic <- function(pattern, source = NULL, width = 50, ignore_case = TRUE, who
 #' Case comparison: codes x values of a document variable
 #'
 #' Counts codings per code (rows, in code-tree order) and per value of a
-#' document variable (columns), e.g. `by = "Rolle"`. Codes count their
-#' subcodes as well (column `with_subcodes`). Documents without the variable,
+#' document variable (columns), e.g. `by = "Rolle"`. Codes count the codings
+#' of their subcodes as well. Documents without the variable,
 #' or with an empty value (`""` or only spaces), are collected in the column
 #' `(ohne)`.
 #'
@@ -479,8 +525,9 @@ qda_kwic <- function(pattern, source = NULL, width = 50, ignore_case = TRUE, who
 #'   or `(ohne) 1` if a document or case really has the value `(ohne)`.
 #'   Attributes: `"groups"` (the names of the value columns), `"values"`
 #'   (the value behind each column, `NA` for no value), `"n_units"` (number
-#'   of documents or cases per column) and `"no_value"` (the name of the
-#'   column without a value, or `NULL`).
+#'   of documents or cases per column), `"no_value"` (the name of the
+#'   column without a value, or `NULL`), `"unit"` (`"document"` or `"case"`)
+#'   and, for documents only, `"n_documents"` (the same as `"n_units"`).
 #' @export
 #' @examples
 #' qda_open(file.path(tempfile(), "example.jellyqda"))
@@ -497,62 +544,71 @@ qda_kwic <- function(pattern, source = NULL, width = 50, ignore_case = TRUE, who
 #' qda_close()
 qda_case_matrix <- function(by = NULL, percent = FALSE, unit = c("document", "case")) {
   unit <- match.arg(unit)
-  tr <- .code_tree(qda_codes())
-  cd <- qda_codings()
+  code_tree <- .code_tree(qda_codes())
+  codings <- qda_codings()
   if (unit == "document") {
     if (is.null(by)) stop("Give `by` (a document variable) or use unit = \"case\".", call. = FALSE)
-    s <- qda_sources()
+    sources <- qda_sources()
     # stress test ST-18: "no value" is NA here, never the text "(ohne)", so a
     # real value "(ohne)" (or "(none)") stays a group of its own
-    val <- vapply(s$id, function(i) {
-      v <- qda_source_vars(i)[by]
-      if (.no_value(v)) NA_character_ else unname(v)
+    # unit_values: the value of `by` for each document (NA = no value)
+    unit_values <- vapply(sources$id, function(source_id) {
+      value <- qda_source_vars(source_id)[by]
+      if (.no_value(value)) NA_character_ else unname(value)
     }, character(1))
-    pairs <- data.frame(i = seq_len(nrow(cd)), group = val[match(cd$source_id, s$id)], stringsAsFactors = FALSE)
+    # coding_groups: one row per coding (i = row in `codings`) and the group it counts for
+    coding_groups <- data.frame(i = seq_len(nrow(codings)), group = unit_values[match(codings$source_id, sources$id)],
+                                stringsAsFactors = FALSE)
   } else {
-    cs <- qda_cases()
-    if (nrow(cs) == 0) {
+    cases <- qda_cases()
+    if (nrow(cases) == 0) {
       stop("No cases yet (qda_case_add(), qda_cases_from_speakers(), qda_cases_from_variable()).",
            call. = FALSE)
     }
-    val <- if (is.null(by)) cs$name else {
-      v <- if (by %in% names(cs)) cs[[by]] else rep(NA_character_, nrow(cs))
-      ifelse(.no_value(v), NA_character_, as.character(v))
+    # unit_values: the name of each case, or its value of `by` (NA = no value)
+    unit_values <- if (is.null(by)) cases$name else {
+      value <- if (by %in% names(cases)) cases[[by]] else rep(NA_character_, nrow(cases))
+      ifelse(.no_value(value), NA_character_, as.character(value))
     }
-    cc <- .coding_cases(cd)
-    pairs <- unique(data.frame(i = cc$i, group = val[match(cc$case_id, cs$id)], stringsAsFactors = FALSE))
+    # a coding can lie in several cases; unique(): it counts once per group
+    coding_cases <- .coding_cases(codings)
+    coding_groups <- unique(data.frame(i = coding_cases$i, group = unit_values[match(coding_cases$case_id, cases$id)],
+                                       stringsAsFactors = FALSE))
   }
   # the values in order, then "no value" (NA) last
-  values <- unique(val[!is.na(val)])
+  values <- unique(unit_values[!is.na(unit_values)])
   if (!(unit == "case" && is.null(by))) values <- sort(values)
-  has_none <- anyNA(val)
-  out <- tibble::tibble(code = tr$label, path = tr$path, depth = tr$depth)
+  has_none <- anyNA(unit_values)
+  out <- tibble::tibble(code = code_tree$label, path = code_tree$path, depth = code_tree$depth)
   # audit A-10: a value called "code", "path" or "depth" must not overwrite
   # the label columns -- its column gets a unique name ("code 1"); the
   # column of "no value" is "(ohne)", or "(ohne) 1" if a value is "(ohne)"
-  cols <- .group_cols(names(out), c(values, if (has_none) "(ohne)"))
+  column_names <- .group_column_names(names(out), c(values, if (has_none) "(ohne)"))
   values <- c(values, if (has_none) NA_character_)
-  pair_g <- match(pairs$group, values)   # match() also finds the NA group
-  code_of <- cd$code_id[pairs$i]
+  group_of_pair <- match(coding_groups$group, values)   # match() also finds the NA group
+  code_of_pair <- codings$code_id[coding_groups$i]
   for (k in seq_along(values)) {
-    in_g <- !is.na(pair_g) & pair_g == k
-    cnt <- vapply(tr$id, function(i) sum(code_of[in_g] %in% .code_descendants(tr, i)), integer(1))
+    in_group <- !is.na(group_of_pair) & group_of_pair == k
+    # per code: codings in this group with the code or one of its subcodes
+    counts <- vapply(code_tree$id, function(code_id) {
+      sum(code_of_pair[in_group] %in% .code_descendants(code_tree, code_id))
+    }, integer(1))
     if (isTRUE(percent)) {
-      tot <- sum(in_g)
-      cnt <- if (tot > 0) round(100 * cnt / tot, 1) else rep(0, length(cnt))
+      total <- sum(in_group)
+      counts <- if (total > 0) round(100 * counts / total, 1) else rep(0, length(counts))
     }
-    out[[cols[k]]] <- cnt
+    out[[column_names[k]]] <- counts
   }
-  n <- stats::setNames(tabulate(match(val, values), nbins = length(values)), cols)
-  attr(out, "groups") <- cols
+  units_per_group <- stats::setNames(tabulate(match(unit_values, values), nbins = length(values)), column_names)
+  attr(out, "groups") <- column_names
   # the value behind each column (NA = no value): the column name can differ
   # from the value (A-10), so labels are taken from here (stress test ST-18)
-  attr(out, "values") <- stats::setNames(values, cols)
+  attr(out, "values") <- stats::setNames(values, column_names)
   # the column of documents/cases without a value, for display in the
   # user's language (audit F-5); NULL if there is none
-  attr(out, "no_value") <- if (has_none) cols[length(cols)] else NULL
-  attr(out, "n_units") <- n
-  attr(out, "n_documents") <- if (unit == "document") n else NULL   # kept for older code
+  attr(out, "no_value") <- if (has_none) column_names[length(column_names)] else NULL
+  attr(out, "n_units") <- units_per_group
+  attr(out, "n_documents") <- if (unit == "document") units_per_group else NULL   # kept for older code
   attr(out, "unit") <- unit
   out
 }

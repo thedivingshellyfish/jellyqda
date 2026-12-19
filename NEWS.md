@@ -1,5 +1,29 @@
 # jellyqda (development version)
 
+## Readable code (0.11.0.9011)
+
+No change in behaviour: the R scenario (118 steps), the app in the browser
+(79 steps) and all exports give the same results as 0.11.0.9010, apart
+from time stamps.
+
+  * **Readable names** (ClearFOSS RC-2): short or cryptic names of local
+    variables and internal helpers in `R/` are now speaking names (for
+    example `.chg()` -> `.change_record()`, `.svg_text_w()` ->
+    `.svg_text_width()`). Exported functions and their arguments are
+    unchanged.
+  * **Comments** (RC-6): missing comments added, wrong ones corrected,
+    the remaining German comments translated; internal helpers document
+    what goes in and what comes out.
+  * **Shared helpers instead of copies**: `.or()` and `.text_or_empty()`
+    (utils.R), `.shorten()` and `.select_box()` (app_helpers.R) and
+    `.segment_at()` (segments.R) replace several local copies;
+    `.source_meta()` is merged into `.resolve_source()`; the unused
+    `.with_changes()` is removed.
+  * **Long lines** broken to at most 120 characters.
+  * **READABILITY.md** lists the abbreviations that remain, the
+    conventions, the exceptions and how the equivalence was checked.
+  * `dev/ui-map/ui_actions.py` follows the rename of `.chg()`.
+
 ## Audit 17 December 2026, afternoon (0.11.0.9010)
 
   * **Word frequencies within a code count each passage once** (audit

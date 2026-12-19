@@ -1,29 +1,57 @@
 # jellyqda :: utils.R -- internal state & helpers shared by all files
 # .jellyqda_env (active project), project_path()/project_dir(), qda_con(),
-# .resolve_source/code/coding(), .to_json/fromJSON, .now(), esc helpers,
-# .writable_dir(), .union_len(), log_event() (writes events + auto-snapshot).
+# .resolve_source/code/coding(), argument checks (.check_*), .to_json(),
+# .or() / .text_or_empty() (missing value -> default), .now(),
+# .frozen_texts() / .passages() (text cache), interval helpers
+# (.union_length(), .union_ranges(), .coded_chars_*()), code tree helpers
+# (.code_tree(), .code_paths(), .code_descendants()), .writable_dir(),
+# log_event() (writes events + auto-snapshot).
+# Longer than ~120 lines: these small helpers are used everywhere; splitting
+# them is planned (see READABILITY.md).
 
 # Internal state and helpers -------------------------------------------------
 
+# The state of the open project (connection, path, caches); one per R session
 .jellyqda_env <- new.env(parent = emptyenv())
 
+# Default code colours (Okabe-Ito palette, readable with colour blindness)
 .PALETTE <- c("#E69F00", "#56B4E9", "#009E73", "#F0E442",
               "#0072B2", "#D55E00", "#CC79A7", "#999999")
 
+# a %||% b: `a`, or `b` if `a` is NULL (a common R idiom)
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
+#' A value, or `default` when it is NULL, empty or NA.
+#' @param value a single value or NULL
+#' @param default what to return instead
+#' @return `value` or `default`
+#' @noRd
+.or <- function(value, default) if (is.null(value) || length(value) == 0 || is.na(value)) default else value
+
+#' A value as text, or "" when it is NULL, empty or NA.
+#' @param value a single value or NULL
+#' @return a single string
+#' @noRd
+.text_or_empty <- function(value) as.character(.or(value, ""))
+
+# The current time as text in UTC, e.g. "2026-12-19T14:03:00Z"
 .now <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 
+# A list as JSON text ("{}" for an empty list); single values without brackets
 .to_json <- function(x) {
   if (length(x) == 0) return("{}")
   jsonlite::toJSON(x, auto_unbox = TRUE)
 }
 
+#' TRUE if a project is open and its database connection still works.
 #' @noRd
 qda_is_open <- function() {
   !is.null(.jellyqda_env$con) && DBI::dbIsValid(.jellyqda_env$con)
 }
 
+#' The database connection of the open project.
+#' Out: the DBI connection. Stops with a clear message if no project is open
+#' or if its file is gone.
 #' @noRd
 qda_con <- function() {
   if (!qda_is_open()) {
@@ -47,9 +75,9 @@ qda_con <- function() {
 #' is another file now (audit F-6).
 #' @noRd
 .project_gone <- function() {
-  p <- .jellyqda_env$path
-  if (is.null(.jellyqda_env$con) || is.null(p)) return(FALSE)
-  !file.exists(p) || .project_replaced()
+  path <- .jellyqda_env$path
+  if (is.null(.jellyqda_env$con) || is.null(path)) return(FALSE)
+  !file.exists(path) || .project_replaced()
 }
 
 #' Identity of a file: device and inode, or NULL where the file system
@@ -57,11 +85,12 @@ qda_con <- function() {
 #' over the old path: same name, other inode. SQLite then refuses to write
 #' ("attempt to write a readonly database"), and file.exists() alone does
 #' not notice (audit F-6).
+#' In: `path`. Out: c(device, inode) as numbers, or NULL.
 #' @noRd
-.file_id <- function(p) {
-  fi <- tryCatch(fs::file_info(p, fail = FALSE, follow = TRUE), error = function(e) NULL)
-  if (is.null(fi) || nrow(fi) != 1L || is.na(fi$inode) || fi$inode == 0) return(NULL)
-  c(as.numeric(fi$device_id), as.numeric(fi$inode))
+.file_id <- function(path) {
+  info <- tryCatch(fs::file_info(path, fail = FALSE, follow = TRUE), error = function(error) NULL)
+  if (is.null(info) || nrow(info) != 1L || is.na(info$inode) || info$inode == 0) return(NULL)
+  c(as.numeric(info$device_id), as.numeric(info$inode))
 }
 
 #' TRUE if the open project's path now holds another file. Checks at most
@@ -69,51 +98,61 @@ qda_con <- function() {
 #' replaced, stays replaced until the next qda_open().
 #' @noRd
 .project_replaced <- function() {
-  e <- .jellyqda_env
-  if (isTRUE(e$replaced)) return(TRUE)
-  if (is.null(e$file_id)) return(FALSE)
+  state <- .jellyqda_env
+  if (isTRUE(state$replaced)) return(TRUE)
+  if (is.null(state$file_id)) return(FALSE)
   now <- as.numeric(Sys.time())
-  if (!is.null(e$file_id_checked) && now - e$file_id_checked < 0.5) return(FALSE)
-  e$file_id_checked <- now
-  id <- .file_id(e$path)
-  e$replaced <- !is.null(id) && !identical(id, e$file_id)
-  e$replaced
+  if (!is.null(state$file_id_checked) && now - state$file_id_checked < 0.5) return(FALSE)
+  state$file_id_checked <- now
+  current_id <- .file_id(state$path)
+  state$replaced <- !is.null(current_id) && !identical(current_id, state$file_id)
+  state$replaced
 }
 
+#' The path of the open project file (NULL if none is open).
 #' @noRd
 project_path <- function() .jellyqda_env$path
 
+#' The folder of the open project file.
 #' @noRd
 project_dir <- function() dirname(.jellyqda_env$path)
 
+#' TRUE if `dir` exists (it is created if needed) and a file can be written
+#' there; the test file is removed again.
 #' @noRd
-.writable_dir <- function(d) {
-  dir.create(d, recursive = TRUE, showWarnings = FALSE)
-  if (!dir.exists(d)) return(FALSE)
-  f <- tempfile("wtest", d)
-  ok <- tryCatch({ writeLines("x", f); unlink(f); TRUE }, error = function(e) FALSE)
+.writable_dir <- function(dir) {
+  dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+  if (!dir.exists(dir)) return(FALSE)
+  test_file <- tempfile("wtest", dir)
+  ok <- tryCatch({ writeLines("x", test_file); unlink(test_file); TRUE }, error = function(error) FALSE)
   ok
 }
 
+#' The folder for backups of the open project.
 #' @noRd
 default_backup_dir <- function() {
   # backups live OUTSIDE the project folder when possible (concept section 7);
   # if the parent is not writable (e.g. project directly in $HOME), fall back
   # to a backups folder next to the project file
-  pdir <- dirname(project_path())
+  project_folder <- dirname(project_path())
   # a project in R's session temp folder (examples, tests), or one folder
   # below it: keep the backups inside the project folder -- "outside" would
   # be the system temp folder, where nothing may be left behind (CRAN)
-  td <- normalizePath(tempdir(), mustWork = FALSE)
-  if (normalizePath(pdir, mustWork = FALSE) == td || normalizePath(dirname(pdir), mustWork = FALSE) == td) {
-    return(file.path(pdir, "jellyqda-backups"))
+  temp_folder <- normalizePath(tempdir(), mustWork = FALSE)
+  if (normalizePath(project_folder, mustWork = FALSE) == temp_folder ||
+      normalizePath(dirname(project_folder), mustWork = FALSE) == temp_folder) {
+    return(file.path(project_folder, "jellyqda-backups"))
   }
-  outside <- normalizePath(file.path(pdir, "..", "jellyqda-backups"), mustWork = FALSE)
+  outside <- normalizePath(file.path(project_folder, "..", "jellyqda-backups"), mustWork = FALSE)
   if (.writable_dir(outside)) return(outside)
-  file.path(pdir, "jellyqda-backups")
+  file.path(project_folder, "jellyqda-backups")
 }
 
 #' Write one row to the events audit trail; triggers auto-snapshot if due.
+#' In: `action` (name, e.g. "coding_add"), `details` (list, stored as JSON),
+#' `changes` (list of .change_record() entries for undo, or NULL), `desc`
+#' (one-line description for the app, or NULL).
+#' Out: invisible NULL. Nothing is written if `changes` shows no change.
 #' @noRd
 log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   con <- qda_con()
@@ -133,29 +172,31 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
     created_at = .now(),
     stringsAsFactors = FALSE
   ))
-  n <- .jellyqda_env$auto_snapshot
-  if (is.finite(n) && n > 0 && !isTRUE(.jellyqda_env$auto_busy)) {
-    last <- DBI::dbGetQuery(
+  # automatic backup after every `snapshot_every` events (Inf or 0 = never)
+  snapshot_every <- .jellyqda_env$auto_snapshot
+  if (is.finite(snapshot_every) && snapshot_every > 0 && !isTRUE(.jellyqda_env$auto_busy)) {
+    last_backup_id <- DBI::dbGetQuery(
       con,
       "SELECT COALESCE(MAX(id), 0) AS id FROM events
        WHERE action IN ('backup', 'auto_snapshot')"
     )$id
-    since <- DBI::dbGetQuery(
+    events_since <- DBI::dbGetQuery(
       con,
-      sprintf("SELECT COUNT(*) AS n FROM events WHERE id > %d", as.integer(last))
+      sprintf("SELECT COUNT(*) AS n FROM events WHERE id > %d", as.integer(last_backup_id))
     )$n
-    if (since >= n) {
+    if (events_since >= snapshot_every) {
       .jellyqda_env$auto_busy <- TRUE
       on.exit(.jellyqda_env$auto_busy <- FALSE, add = TRUE)
-      tryCatch(qda_backup(quiet = TRUE, auto = TRUE), error = function(e) NULL)
+      tryCatch(qda_backup(quiet = TRUE, auto = TRUE), error = function(error) NULL)
     }
   }
   invisible(NULL)
 }
 
 #' Mark character columns coming from SQLite as UTF-8 (SQLite stores UTF-8).
+#' In: any vector. Out: the same vector; text is marked as UTF-8.
 #' @noRd
-.utf8 <- function(x) {
+.mark_utf8 <- function(x) {
   if (is.character(x)) Encoding(x) <- "UTF-8"
   x
 }
@@ -165,83 +206,94 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
 #' reused (AUTOINCREMENT), so each text is read from the database only once
 #' per open project; qda_open()/qda_close() clear the cache. In large
 #' projects the app asked for all texts several times per action before.
+#' In: `ids` (source ids). Out: their texts, NA for an unknown id.
 #' @noRd
-.texts <- function(ids) {
+.frozen_texts <- function(ids) {
   ids <- as.character(as.integer(ids))
   cache <- .jellyqda_env$texts
   if (is.null(cache)) cache <- list()
-  need <- setdiff(unique(ids), names(cache))
-  if (length(need)) {
-    q <- DBI::dbGetQuery(qda_con(), sprintf("SELECT id, frozen_text FROM sources WHERE id IN (%s)",
-                                            paste(need, collapse = ",")))
-    cache[as.character(q$id)] <- as.list(.utf8(q$frozen_text))
+  missing_ids <- setdiff(unique(ids), names(cache))
+  if (length(missing_ids)) {
+    rows <- DBI::dbGetQuery(qda_con(), sprintf("SELECT id, frozen_text FROM sources WHERE id IN (%s)",
+                                            paste(missing_ids, collapse = ",")))
+    cache[as.character(rows$id)] <- as.list(.mark_utf8(rows$frozen_text))
     .jellyqda_env$texts <- cache
   }
-  out <- cache[ids]
-  vapply(out, function(t) if (is.null(t)) NA_character_ else t, character(1), USE.NAMES = FALSE)
+  texts <- cache[ids]
+  vapply(texts, function(text) if (is.null(text)) NA_character_ else text, character(1), USE.NAMES = FALSE)
 }
 
 #' Text passages [start, end] of several sources (each text from the cache,
 #' instead of joining the full text to every row: with thousands of codings
 #' that copied hundreds of MB). NA where start is NA.
+#' In: `source_id`, `start`, `end` (vectors of the same length, positions
+#' counted from 1, end included). Out: one text per row.
 #' @noRd
 .passages <- function(source_id, start, end) {
   out <- rep(NA_character_, length(source_id))
-  ok <- !is.na(source_id) & !is.na(start) & !is.na(end)
-  if (!any(ok)) return(out)
-  ids <- unique(source_id[ok])
-  txt <- .texts(ids)
-  for (k in seq_along(ids)) {
-    r <- which(ok & source_id == ids[k])
-    out[r] <- substring(txt[k], start[r], end[r])
+  complete <- !is.na(source_id) & !is.na(start) & !is.na(end)
+  if (!any(complete)) return(out)
+  source_ids <- unique(source_id[complete])
+  texts <- .frozen_texts(source_ids)
+  for (k in seq_along(source_ids)) {
+    rows <- which(complete & source_id == source_ids[k])
+    out[rows] <- substring(texts[k], start[rows], end[rows])
   }
   out
 }
 
-#' Variables of all sources from one query: list(id -> named character).
+#' Variables of all sources from one query.
+#' Out: a list, one entry per source id: a named character vector
+#' (variable name -> value), empty if the source has none.
 #' @noRd
 .all_source_vars <- function() {
-  m <- DBI::dbGetQuery(qda_con(), "SELECT id, meta_json FROM sources ORDER BY id")
-  out <- lapply(m$meta_json, function(j) {
-    v <- tryCatch(jsonlite::fromJSON(j)$variables, error = function(e) NULL)
-    if (is.null(v)) character() else { v <- unlist(v); stats::setNames(as.character(v), names(v)) }
+  rows <- DBI::dbGetQuery(qda_con(), "SELECT id, meta_json FROM sources ORDER BY id")
+  variables <- lapply(rows$meta_json, function(meta_json) {
+    values <- tryCatch(jsonlite::fromJSON(meta_json)$variables, error = function(error) NULL)
+    if (is.null(values)) character() else {
+      values <- unlist(values)
+      stats::setNames(as.character(values), names(values))
+    }
   })
-  stats::setNames(out, as.character(m$id))
+  stats::setNames(variables, as.character(rows$id))
 }
 
 #' Argument checks for the API: one value, not NA (found by the stress test,
 #' ST-7: without them, NA or vectors reached SQLite or `if ()` and failed
 #' with internal messages such as "NOT NULL constraint failed").
+#' In: `value` (the argument), `argument` (its name, for the message).
+#' Out: `value`, invisibly; stops with a message otherwise.
 #' @noRd
-.check_one <- function(x, what) {
-  if (length(x) != 1 || is.na(x)) {
-    stop(sprintf("`%s` must be a single value (not NA, not empty, not several).", what), call. = FALSE)
+.check_one <- function(value, argument) {
+  if (length(value) != 1 || is.na(value)) {
+    stop(sprintf("`%s` must be a single value (not NA, not empty, not several).", argument), call. = FALSE)
   }
-  invisible(x)
+  invisible(value)
 }
 
 #' A single string (not NA). With null_ok, NULL is accepted.
 #' @noRd
-.check_string <- function(x, what, null_ok = FALSE) {
-  if (null_ok && is.null(x)) return(invisible(x))
-  if (!is.character(x) && !is.numeric(x) && !is.logical(x)) {
-    stop(sprintf("`%s` must be text.", what), call. = FALSE)
+.check_string <- function(value, argument, null_ok = FALSE) {
+  if (null_ok && is.null(value)) return(invisible(value))
+  if (!is.character(value) && !is.numeric(value) && !is.logical(value)) {
+    stop(sprintf("`%s` must be text.", argument), call. = FALSE)
   }
-  .check_one(x, what)
+  .check_one(value, argument)
 }
 
 #' A single whole number (not NA). With null_ok, NULL is accepted.
 #' @noRd
-.check_number <- function(x, what, null_ok = FALSE) {
-  if (null_ok && is.null(x)) return(invisible(x))
-  if (!is.numeric(x) && !(is.character(x) && length(x) == 1 && grepl("^\\s*-?[0-9]+\\s*$", x))) {
-    stop(sprintf("`%s` must be a number.", what), call. = FALSE)
+.check_number <- function(value, argument, null_ok = FALSE) {
+  if (null_ok && is.null(value)) return(invisible(value))
+  if (!is.numeric(value) && !(is.character(value) && length(value) == 1 && grepl("^\\s*-?[0-9]+\\s*$", value))) {
+    stop(sprintf("`%s` must be a number.", argument), call. = FALSE)
   }
-  .check_one(x, what)
+  .check_one(value, argument)
 }
 
 #' A colour as "#RRGGBB" (as the colour picker of the app writes it). The
 #' graphics, the report and the app rely on this form (ST-4).
+#' Out: the colour as text; stops with a message otherwise.
 #' @noRd
 .check_color <- function(color) {
   if (length(color) != 1 || is.na(color) || !grepl("^#[0-9A-Fa-f]{6}$", as.character(color))) {
@@ -254,152 +306,173 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
 #' integer(0), integer(0)) is an error ("invalid substring arguments"), e.g.
 #' for an empty document (ST-3).
 #' @noRd
-.substring0 <- function(text, first, last) {
+.substring_or_empty <- function(text, first, last) {
   if (length(first) == 0) return(character())
   substring(text, first, last)
 }
 
 #' Resolve a source argument (id or unique name) to its row.
+#' In: `source` (id or name), `with_text` (FALSE: leave out the possibly long
+#' text, e.g. to read or change only the variables).
+#' Out: a one-row data frame id, name, format, meta_json (, frozen_text);
+#' stops if there is no such source or the name is not unique.
 #' @noRd
-.resolve_source <- function(x) {
-  .check_one(x, "source")
+.resolve_source <- function(source, with_text = TRUE) {
+  .check_one(source, "source")
   con <- qda_con()
-  # the text comes from the cache (.texts), not with every query
-  if (is.numeric(x)) {
+  # the text comes from the cache (.frozen_texts()), not with every query
+  if (is.numeric(source)) {
     row <- DBI::dbGetQuery(con, "SELECT id, name, format, meta_json FROM sources WHERE id = ?",
-                          params = list(as.integer(x)))
+                          params = list(as.integer(source)))
   } else {
     row <- DBI::dbGetQuery(con, "SELECT id, name, format, meta_json FROM sources WHERE name = ?",
-                          params = list(as.character(x)))
+                          params = list(as.character(source)))
   }
-  if (nrow(row) == 0) stop(sprintf("No source found for '%s'.", x), call. = FALSE)
-  if (nrow(row) > 1) stop(sprintf("'%s' matches several sources; use the id.", x), call. = FALSE)
-  row$frozen_text <- .texts(row$id)
+  if (nrow(row) == 0) stop(sprintf("No source found for '%s'.", source), call. = FALSE)
+  if (nrow(row) > 1) stop(sprintf("'%s' matches several sources; use the id.", source), call. = FALSE)
+  if (with_text) row$frozen_text <- .frozen_texts(row$id)
   row
 }
 
 #' Resolve a code argument (id or unique label) to its row.
+#' Out: a one-row data frame with all columns of the code; stops if there is
+#' no such code or the label is not unique.
 #' @noRd
-.resolve_code <- function(x) {
-  .check_one(x, "code")
+.resolve_code <- function(code) {
+  .check_one(code, "code")
   con <- qda_con()
-  if (is.numeric(x)) {
+  if (is.numeric(code)) {
     row <- DBI::dbGetQuery(con, "SELECT * FROM codes WHERE id = ?",
-                          params = list(as.integer(x)))
+                          params = list(as.integer(code)))
   } else {
     row <- DBI::dbGetQuery(con, "SELECT * FROM codes WHERE label = ?",
-                          params = list(as.character(x)))
+                          params = list(as.character(code)))
   }
-  if (nrow(row) == 0) stop(sprintf("No code found for '%s'.", x), call. = FALSE)
-  if (nrow(row) > 1) stop(sprintf("'%s' matches several codes; use the id.", x), call. = FALSE)
+  if (nrow(row) == 0) stop(sprintf("No code found for '%s'.", code), call. = FALSE)
+  if (nrow(row) > 1) stop(sprintf("'%s' matches several codes; use the id.", code), call. = FALSE)
   row
 }
 
+#' Resolve a coding argument (its numeric id) to its row.
+#' Out: a one-row data frame with all columns of the coding; stops otherwise.
 #' @noRd
-.resolve_coding <- function(x) {
-  .check_one(x, "coding")
+.resolve_coding <- function(coding) {
+  .check_one(coding, "coding")
   con <- qda_con()
-  if (is.numeric(x)) {
+  if (is.numeric(coding)) {
     row <- DBI::dbGetQuery(con, "SELECT * FROM codings WHERE id = ?",
-                          params = list(as.integer(x)))
+                          params = list(as.integer(coding)))
   } else {
     stop("coding must be given as its numeric id", call. = FALSE)
   }
-  if (nrow(row) == 0) stop(sprintf("No coding found with id '%s'.", x), call. = FALSE)
+  if (nrow(row) == 0) stop(sprintf("No coding found with id '%s'.", coding), call. = FALSE)
   row
 }
 
 #' Split frozen text into numbered segments (paragraphs separated by blank
 #' lines). Offsets are 1-based, inclusive character positions into `text`.
 #' Deterministic: same frozen text always yields the same segments.
+#' Out: a tibble segment, start, end; no rows for an empty text.
 #' @noRd
 .segments_of <- function(text) {
-  n <- nchar(text, type = "chars")
-  if (is.na(n) || n == 0) {
+  text_length <- nchar(text, type = "chars")
+  if (is.na(text_length) || text_length == 0) {
     return(tibble::tibble(segment = integer(), start = integer(), end = integer()))
   }
-  m <- gregexpr("\n[ \t]*\n+", text, perl = TRUE)[[1]]
-  if (m[1] == -1) {
-    starts <- 1L; ends <- n
+  # breaks: the places of blank lines (a line break, maybe spaces, line breaks)
+  breaks <- gregexpr("\n[ \t]*\n+", text, perl = TRUE)[[1]]
+  if (breaks[1] == -1) {
+    starts <- 1L; ends <- text_length
   } else {
-    starts <- c(1L, as.integer(m + attr(m, "match.length")))
-    ends <- c(as.integer(m - 1L), n)
+    starts <- c(1L, as.integer(breaks + attr(breaks, "match.length")))
+    ends <- c(as.integer(breaks - 1L), text_length)
     keep <- starts <= ends
     starts <- starts[keep]; ends <- ends[keep]
   }
-  keep <- trimws(.substring0(text, starts, ends)) != ""
+  keep <- trimws(.substring_or_empty(text, starts, ends)) != ""
   starts <- starts[keep]; ends <- ends[keep]
   tibble::tibble(segment = seq_along(starts), start = starts, end = ends)
 }
 
 #' Length of the union of [start, end] intervals (chars covered by codings).
+#' In: `starts`, `ends` (positions, end included). Out: one whole number.
 #' @noRd
-.union_len <- function(starts, ends) {
+.union_length <- function(starts, ends) {
   if (length(starts) == 0) return(0L)
-  o <- order(starts)
-  s <- as.numeric(starts[o]); e <- as.numeric(ends[o])
+  by_start <- order(starts)
+  sorted_starts <- as.numeric(starts[by_start]); sorted_ends <- as.numeric(ends[by_start])
   # vectorised: a new block starts where the start lies beyond the furthest
   # end so far (+1: touching intervals merge, as before)
-  reach <- cummax(e)
-  new_block <- c(TRUE, s[-1] > reach[-length(reach)] + 1)
+  reach <- cummax(sorted_ends)
+  new_block <- c(TRUE, sorted_starts[-1] > reach[-length(reach)] + 1)
   first <- which(new_block)                       # first interval of each block
-  last <- c(first[-1] - 1L, length(s))             # last interval of each block
-  as.integer(sum(reach[last] - s[first] + 1))      # cummax: block end = reach at its last interval
+  last <- c(first[-1] - 1L, length(sorted_starts))             # last interval of each block
+  as.integer(sum(reach[last] - sorted_starts[first] + 1))      # cummax: block end = reach at its last interval
 }
 
 #' The blocks of the union of intervals [start, end]: a data frame with
-#' start and end, sorted. Touching intervals merge, as in .union_len().
+#' start and end, sorted. Touching intervals merge, as in .union_length().
 #' @noRd
 .union_ranges <- function(starts, ends) {
   if (length(starts) == 0) return(data.frame(start = integer(), end = integer()))
-  o <- order(starts)
-  s <- as.numeric(starts[o]); e <- as.numeric(ends[o])
-  reach <- cummax(e)
-  new_block <- c(TRUE, s[-1] > reach[-length(reach)] + 1)
+  by_start <- order(starts)
+  sorted_starts <- as.numeric(starts[by_start]); sorted_ends <- as.numeric(ends[by_start])
+  reach <- cummax(sorted_ends)
+  new_block <- c(TRUE, sorted_starts[-1] > reach[-length(reach)] + 1)
   first <- which(new_block)
-  last <- c(first[-1] - 1L, length(s))
-  data.frame(start = as.integer(s[first]), end = as.integer(reach[last]))
+  last <- c(first[-1] - 1L, length(sorted_starts))
+  data.frame(start = as.integer(sorted_starts[first]), end = as.integer(reach[last]))
 }
 
 #' Coded characters per source (union of the coding intervals): codings are
 #' split by source once instead of searching all codings for every source.
+#' In: `source_ids`, `codings` (data frame with source_id, start, end).
+#' Out: one whole number per source id.
 #' @noRd
-.coded_chars <- function(source_ids, cod) {
-  if (nrow(cod) == 0) return(integer(length(source_ids)))
-  by <- split(seq_len(nrow(cod)), cod$source_id)
-  vapply(as.character(source_ids), function(k) {
-    r <- by[[k]]
-    if (is.null(r)) 0L else .union_len(cod$start[r], cod$end[r])
+.coded_chars_per_source <- function(source_ids, codings) {
+  if (nrow(codings) == 0) return(integer(length(source_ids)))
+  rows_per_source <- split(seq_len(nrow(codings)), codings$source_id)
+  vapply(as.character(source_ids), function(source_id) {
+    rows <- rows_per_source[[source_id]]
+    if (is.null(rows)) 0L else .union_length(codings$start[rows], codings$end[rows])
   }, integer(1), USE.NAMES = FALSE)
 }
 
 #' Coded characters per code: for each code the union of its coding
 #' intervals per source, summed over the sources. Overlapping codings of the
-#' same code in one document count once (like .coded_chars() per source).
+#' same code in one document count once (like .coded_chars_per_source()).
+#' In: `code_ids`, `codings` (data frame with code_id, source_id, start, end).
+#' Out: one whole number per code id. Subcodes are not included.
 #' @noRd
-.coded_chars_per_code <- function(code_ids, cod) {
-  if (nrow(cod) == 0) return(integer(length(code_ids)))
-  by <- split(seq_len(nrow(cod)), cod$code_id)
-  vapply(as.character(code_ids), function(k) {
-    r <- by[[k]]
-    if (is.null(r)) return(0L)
-    per_src <- split(r, cod$source_id[r])
-    sum(vapply(per_src, function(i) .union_len(cod$start[i], cod$end[i]), integer(1)))
+.coded_chars_per_code <- function(code_ids, codings) {
+  if (nrow(codings) == 0) return(integer(length(code_ids)))
+  rows_per_code <- split(seq_len(nrow(codings)), codings$code_id)
+  vapply(as.character(code_ids), function(code_id) {
+    rows <- rows_per_code[[code_id]]
+    if (is.null(rows)) return(0L)
+    rows_per_source <- split(rows, codings$source_id[rows])
+    sum(vapply(rows_per_source, function(source_rows) {
+      .union_length(codings$start[source_rows], codings$end[source_rows])
+    }, integer(1)))
   }, integer(1), USE.NAMES = FALSE)
 }
 
 #' Hierarchical "parent / child" paths for a codes data frame.
+#' In: `codes` (data frame with id, label, parent_id).
+#' Out: one path per code, e.g. "Career path / SME".
 #' @noRd
-.code_paths <- function(df) {
-  if (nrow(df) == 0) return(character())
-  label_of <- stats::setNames(df$label, as.character(df$id))
-  parent_of <- stats::setNames(df$parent_id, as.character(df$id))
-  vapply(df$id, function(i) {
-    parts <- character(); cur <- as.character(i); guard <- 0L
-    while (!is.na(cur) && nzchar(cur) && guard < 1000L) {
-      parts <- c(label_of[[cur]], parts)
-      cur <- parent_of[[cur]]
-      if (!is.na(cur)) cur <- as.character(cur)
+.code_paths <- function(codes) {
+  if (nrow(codes) == 0) return(character())
+  label_of <- stats::setNames(codes$label, as.character(codes$id))
+  parent_of <- stats::setNames(codes$parent_id, as.character(codes$id))
+  vapply(codes$id, function(code_id) {
+    # climb from the code to its top-level code; guard stops after 1000
+    # steps in case of a loop in the parent ids (should not happen)
+    parts <- character(); current <- as.character(code_id); guard <- 0L
+    while (!is.na(current) && nzchar(current) && guard < 1000L) {
+      parts <- c(label_of[[current]], parts)
+      current <- parent_of[[current]]
+      if (!is.na(current)) current <- as.character(current)
       guard <- guard + 1L
     }
     paste(parts, collapse = " / ")
@@ -416,42 +489,47 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
 #' n_children, has_children. Codes whose parent is missing (should not
 #' happen) are treated as top level.
 #' @noRd
-.code_tree <- function(df) {
-  if (nrow(df) == 0) {
-    df$depth <- integer(); df$root_id <- integer(); df$root_color <- character()
-    df$n_children <- integer(); df$has_children <- logical()
-    return(df)
+.code_tree <- function(codes) {
+  if (nrow(codes) == 0) {
+    codes$depth <- integer(); codes$root_id <- integer(); codes$root_color <- character()
+    codes$n_children <- integer(); codes$has_children <- logical()
+    return(codes)
   }
-  ids <- df$id
-  par <- df$parent_id
-  par[!is.na(par) & !(par %in% ids)] <- NA
-  ord <- integer(); depth <- integer(); root <- integer()
-  walk <- function(p, d, r) {
-    kids <- if (is.na(p)) which(is.na(par)) else which(!is.na(par) & par == p)
-    kids <- kids[order(ids[kids])]
-    for (k in kids) {
-      ord <<- c(ord, k); depth <<- c(depth, d)
-      rr <- if (is.na(r)) ids[k] else r
-      root <<- c(root, rr)
-      if (d < 50L) walk(ids[k], d + 1L, rr)
+  ids <- codes$id
+  parent <- codes$parent_id
+  parent[!is.na(parent) & !(parent %in% ids)] <- NA
+  order_rows <- integer(); depth <- integer(); root_ids <- integer()
+  # walk(): adds the children of `parent_id` (NA = top level) at depth
+  # `level`, each followed by its own subcodes; root_id = their top-level code.
+  # It writes to order_rows, depth and root_ids of .code_tree() with <<-.
+  walk <- function(parent_id, level, root_id) {
+    children <- if (is.na(parent_id)) which(is.na(parent)) else which(!is.na(parent) & parent == parent_id)
+    children <- children[order(ids[children])]
+    for (child in children) {
+      order_rows <<- c(order_rows, child); depth <<- c(depth, level)
+      child_root <- if (is.na(root_id)) ids[child] else root_id
+      root_ids <<- c(root_ids, child_root)
+      if (level < 50L) walk(ids[child], level + 1L, child_root)
     }
   }
   walk(NA, 1L, NA)
-  out <- df[ord, , drop = FALSE]
+  out <- codes[order_rows, , drop = FALSE]
   out$depth <- depth
-  out$root_id <- root
-  out$root_color <- df$color[match(root, ids)]
-  out$n_children <- vapply(out$id, function(i) sum(!is.na(par) & par == i), integer(1))
+  out$root_id <- root_ids
+  out$root_color <- codes$color[match(root_ids, ids)]
+  out$n_children <- vapply(out$id, function(code_id) sum(!is.na(parent) & parent == code_id), integer(1))
   out$has_children <- out$n_children > 0
   out
 }
 
-#' All descendant ids of code `id` (including `id` itself) in `df`.
+#' All descendant ids of a code (including the code itself).
+#' In: `codes` (data frame with id, parent_id), `code_id`.
+#' Out: the ids, the code first, then its subcodes level by level.
 #' @noRd
-.code_descendants <- function(df, id) {
-  out <- id; frontier <- id
+.code_descendants <- function(codes, code_id) {
+  out <- code_id; frontier <- code_id
   while (length(frontier)) {
-    frontier <- df$id[!is.na(df$parent_id) & df$parent_id %in% frontier]
+    frontier <- codes$id[!is.na(codes$parent_id) & codes$parent_id %in% frontier]
     frontier <- setdiff(frontier, out)
     out <- c(out, frontier)
   }
@@ -459,27 +537,30 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
 }
 
 #' "#RRGGBB" -> "rgba(r,g,b,a)" (light tint for subcode marks).
+#' In: `hex` (colour), `alpha` (opacity 0-1). Out: CSS colour text; `hex`
+#' itself if it is not of the form "#RRGGBB".
 #' @noRd
-.hex_rgba <- function(hex, alpha) {
-  h <- sub("^#", "", hex)
-  if (!grepl("^[0-9A-Fa-f]{6}$", h)) return(hex)
-  v <- strtoi(substring(h, c(1, 3, 5), c(2, 4, 6)), 16L)
-  sprintf("rgba(%d,%d,%d,%s)", v[1], v[2], v[3], format(alpha))
+.hex_to_rgba <- function(hex, alpha) {
+  digits <- sub("^#", "", hex)
+  if (!grepl("^[0-9A-Fa-f]{6}$", digits)) return(hex)
+  channels <- strtoi(substring(digits, c(1, 3, 5), c(2, 4, 6)), 16L)
+  sprintf("rgba(%d,%d,%d,%s)", channels[1], channels[2], channels[3], format(alpha))
 }
 
 #' TRUE for a variable value that counts as "no value": NA, "" or only
 #' white space (a column named "" breaks tibbles; stress test ST-12).
 #' @noRd
-.no_value <- function(v) is.na(v) | !nzchar(trimws(as.character(v)))
+.no_value <- function(value) is.na(value) | !nzchar(trimws(as.character(value)))
 
 #' Column names for the value columns of a table whose first columns are
 #' `fixed` (e.g. code, path, depth): unique among themselves and never equal
 #' to a fixed column ("code" -> "code 1"). Audit A-10.
+#' In: `fixed_columns`, `groups` (the values). Out: one name per value.
 #' @noRd
-.group_cols <- function(fixed, groups) {
+.group_column_names <- function(fixed_columns, groups) {
   groups <- as.character(groups)
   if (length(groups) == 0) return(character())
-  make.unique(c(fixed, groups), sep = " ")[-seq_along(fixed)]
+  make.unique(c(fixed_columns, groups), sep = " ")[-seq_along(fixed_columns)]
 }
 
 #' Value columns of a qda_case_matrix() result and their labels for display:
@@ -487,33 +568,39 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
 #' A-10), and for the column without a value "(ohne)" in the user's language
 #' (audit F-5) -- or "(kein Wert)" if a real value already reads like that
 #' (stress test ST-18).
+#' In: `case_matrix` (a result of qda_case_matrix()).
+#' Out: list(cols = column names, labels = their labels for display).
 #' @noRd
-.cm_groups <- function(cm) {
-  g <- attr(cm, "groups") %||% setdiff(names(cm), c("code", "path", "depth"))
-  v <- attr(cm, "values")
-  lab <- if (length(v) == length(g)) unname(v) else g
-  none <- is.na(lab)
-  if (!any(none) && length(attr(cm, "no_value"))) none <- g == attr(cm, "no_value")   # older objects
-  if (any(none)) {
-    real <- lab[!none]
-    nl <- .t("(ohne)")
-    if (nl %in% real) nl <- .t("(kein Wert)")
-    lab[none] <- utils::tail(make.unique(c(real, nl), sep = " "), 1)
+.case_matrix_value_columns <- function(case_matrix) {
+  columns <- attr(case_matrix, "groups") %||% setdiff(names(case_matrix), c("code", "path", "depth"))
+  values <- attr(case_matrix, "values")
+  labels <- if (length(values) == length(columns)) unname(values) else columns
+  no_value <- is.na(labels)
+  if (!any(no_value) && length(attr(case_matrix, "no_value"))) {
+    no_value <- columns == attr(case_matrix, "no_value")   # older objects
   }
-  list(cols = g, labels = lab)
+  if (any(no_value)) {
+    real_values <- labels[!no_value]
+    no_value_label <- .t("(ohne)")
+    if (no_value_label %in% real_values) no_value_label <- .t("(kein Wert)")
+    labels[no_value] <- utils::tail(make.unique(c(real_values, no_value_label), sep = " "), 1)
+  }
+  list(cols = columns, labels = labels)
 }
 
 #' Join two texts (memo, paraphrase, ...) with a line break; NA counts as
 #' empty, and a text that is already one of the lines of `x` is not added
 #' again (two duplicate codings often carry the same memo).
+#' In: `first`, `second` (one text each, or NA / empty). Out: one text.
 #' @noRd
-.join_txt <- function(x, y) {
-  x <- if (length(x) == 0 || is.na(x)) "" else x; y <- if (length(y) == 0 || is.na(y)) "" else y
-  if (!nzchar(y) || identical(x, y) || y %in% strsplit(x, "\n", fixed = TRUE)[[1]]) x
-  else if (!nzchar(x)) y else paste(x, y, sep = "\n")
+.join_texts <- function(first, second) {
+  first <- if (length(first) == 0 || is.na(first)) "" else first
+  second <- if (length(second) == 0 || is.na(second)) "" else second
+  if (!nzchar(second) || identical(first, second) || second %in% strsplit(first, "\n", fixed = TRUE)[[1]]) first
+  else if (!nzchar(first)) second else paste(first, second, sep = "\n")
 }
 
-#' TRUE if `changes` (a list of .chg() entries) has at least one entry and
+#' TRUE if `changes` (a list of .change_record() entries) has at least one entry and
 #' no entry differs between before and after. Timestamps (created_at,
 #' updated_at) are ignored; ids are compared, so rows that were re-created
 #' with new ids count as a change (older undo steps refer to the old ids).
@@ -522,13 +609,16 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
 #' @noRd
 .no_change <- function(changes) {
   if (!is.list(changes) || length(changes) == 0) return(FALSE)
-  same <- function(ch) {
-    b <- ch$before; a <- ch$after
-    if (!is.data.frame(b) || !is.data.frame(a)) return(FALSE)
-    drop <- c("created_at", "updated_at")
-    b <- b[, setdiff(names(b), drop), drop = FALSE]; a <- a[, setdiff(names(a), drop), drop = FALSE]
-    rownames(b) <- NULL; rownames(a) <- NULL
-    isTRUE(all.equal(b, a, check.attributes = FALSE)) && nrow(b) == nrow(a) && identical(names(b), names(a))
+  # is_unchanged(): TRUE if before and after of one change record are equal
+  is_unchanged <- function(change) {
+    before <- change$before; after <- change$after
+    if (!is.data.frame(before) || !is.data.frame(after)) return(FALSE)
+    ignored_columns <- c("created_at", "updated_at")
+    before <- before[, setdiff(names(before), ignored_columns), drop = FALSE]
+    after <- after[, setdiff(names(after), ignored_columns), drop = FALSE]
+    rownames(before) <- NULL; rownames(after) <- NULL
+    isTRUE(all.equal(before, after, check.attributes = FALSE)) && nrow(before) == nrow(after) &&
+      identical(names(before), names(after))
   }
-  all(vapply(changes, function(ch) is.list(ch) && same(ch), logical(1)))
+  all(vapply(changes, function(change) is.list(change) && is_unchanged(change), logical(1)))
 }

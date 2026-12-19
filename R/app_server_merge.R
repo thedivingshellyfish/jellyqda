@@ -28,40 +28,45 @@
                               shiny::actionButton("merge_go", .t("Zusammenf\u00fchren"), class = "btn-primary"))))
   })
   shiny::observeEvent(input$merge_file, {
-    f <- input$merge_file
-    rv$merge <- list(path = f$datapath[1], name = f$name[1])
+    upload <- input$merge_file
+    rv$merge <- list(path = upload$datapath[1], name = upload$name[1])
   })
-  table_html <- function(res) {
-    lab <- c(documents = .t("Dokumente"), codes = .t("Codes"), codings = .t("Codings"), memos = .t("Memos"),
-             variables = .t("Variablen"), summaries = .t("Summary-Grid"), cases = .t("F\u00e4lle"))
+  # in: the dry-run result of qda_merge(); out: HTML table new / already there /
+  # conflicts per kind of data
+  table_html <- function(preview) {
+    row_labels <- c(documents = .t("Dokumente"), codes = .t("Codes"), codings = .t("Codings"), memos = .t("Memos"),
+                    variables = .t("Variablen"), summaries = .t("Summary-Grid"), cases = .t("F\u00e4lle"))
     paste0('<table class="antable"><thead><tr><th></th><th>', .t("neu"), "</th><th>", .t("schon da"), "</th><th>", .t("Konflikte"),
            "</th></tr></thead><tbody>", paste(sprintf("<tr><td>%s</td><td><b>%d</b></td><td>%d</td><td>%s</td></tr>",
-             lab[res$what], res$added, res$already, ifelse(res$conflicts > 0, sprintf("<b>%d</b>", res$conflicts), "0")), collapse = ""),
+             row_labels[preview$what], preview$added, preview$already,
+             ifelse(preview$conflicts > 0, sprintf("<b>%d</b>", preview$conflicts), "0")), collapse = ""),
            "</tbody></table>")
   }
   output$merge_preview <- shiny::renderUI({
-    m <- rv$merge
-    if (is.null(m)) return(NULL)
-    res <- tryCatch(qda_merge(m$path, add_documents = isTRUE(input$merge_add_docs), dry_run = TRUE),
-                    error = function(e) structure(list(), error = conditionMessage(e)))
-    if (!is.null(attr(res, "error"))) return(shiny::div(class = "jq-hint ic-error", attr(res, "error")))
+    chosen <- rv$merge
+    if (is.null(chosen)) return(NULL)
+    result <- tryCatch(qda_merge(chosen$path, add_documents = isTRUE(input$merge_add_docs), dry_run = TRUE),
+                       error = function(e) structure(list(), error = conditionMessage(e)))
+    if (!is.null(attr(result, "error"))) return(shiny::div(class = "jq-hint ic-error", attr(result, "error")))
     shiny::tagList(
-      shiny::p(shiny::strong(sprintf(.t("Vorschau f\u00fcr %s:"), m$name))),
-      shiny::HTML(table_html(res)),
-      if (sum(res$conflicts)) shiny::p(class = "jq-sub", .t("Konflikte: Wo beide Projekte einen anderen Wert haben (Variable, Summary-Grid), beh\u00e4lt dieses Projekt seinen Wert.")),
-      if (isTRUE(attr(res, "skipped_documents") > 0)) shiny::p(class = "jq-sub", sprintf(.t("%d Dokument(e) fehlen hier und werden mit ihren Codings ausgelassen."), attr(res, "skipped_documents"))),
+      shiny::p(shiny::strong(sprintf(.t("Vorschau f\u00fcr %s:"), chosen$name))),
+      shiny::HTML(table_html(result)),
+      if (sum(result$conflicts)) shiny::p(class = "jq-sub", .t("Konflikte: Wo beide Projekte einen anderen Wert haben (Variable, Summary-Grid), beh\u00e4lt dieses Projekt seinen Wert.")),
+      if (isTRUE(attr(result, "skipped_documents") > 0)) shiny::p(class = "jq-sub", sprintf(.t("%d Dokument(e) fehlen hier und werden mit ihren Codings ausgelassen."), attr(result, "skipped_documents"))),
       shiny::p(class = "jq-sub", .t("Vor dem Zusammenf\u00fchren legt jellyqda automatisch ein Backup an \u2013 r\u00fcckg\u00e4ngig machst du es, indem du dieses Backup wiederherstellst.")))
   })
   shiny::observeEvent(input$merge_go, {
-    m <- rv$merge
-    if (is.null(m)) { shiny::showNotification(.t("Bitte zuerst eine Datei w\u00e4hlen."), type = "warning"); return() }
-    res <- tryCatch(shiny::withProgress(message = .t("Projekte werden zusammengef\u00fchrt"), value = 0.4,
-                                        qda_merge(m$path, add_documents = isTRUE(input$merge_add_docs))),
-                    error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
-    if (is.null(res)) return()
+    chosen <- rv$merge
+    if (is.null(chosen)) { shiny::showNotification(.t("Bitte zuerst eine Datei w\u00e4hlen."), type = "warning"); return() }
+    result <- tryCatch(shiny::withProgress(message = .t("Projekte werden zusammengef\u00fchrt"), value = 0.4,
+                                           qda_merge(chosen$path, add_documents = isTRUE(input$merge_add_docs))),
+                       error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
+    if (is.null(result)) return()
     shiny::removeModal(); rv$merge <- NULL; bump()
-    get <- function(w) res$added[res$what == w]
+    # in: kind of data; out: how many were added
+    added_count <- function(what) result$added[result$what == what]
     shiny::showNotification(sprintf(.t("Zusammengef\u00fchrt: %d Codings, %d Codes, %d Memos, %d Dokumente neu (Backup angelegt)."),
-                                    get("codings"), get("codes"), get("memos"), get("documents")), type = "message", duration = 8)
+                                    added_count("codings"), added_count("codes"), added_count("memos"),
+                                    added_count("documents")), type = "message", duration = 8)
   })
 }

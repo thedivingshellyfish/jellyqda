@@ -33,38 +33,40 @@
 qda_portrait <- function(source = NULL, level = c("top", "code"), min_overlap = 1L) {
   level <- match.arg(level)
   con <- qda_con()
-  src <- DBI::dbGetQuery(con, "SELECT id, name, frozen_text FROM sources ORDER BY id")
-  src$frozen_text <- .utf8(src$frozen_text); src$name <- .utf8(src$name)
+  sources <- DBI::dbGetQuery(con, "SELECT id, name, frozen_text FROM sources ORDER BY id")
+  sources$frozen_text <- .mark_utf8(sources$frozen_text); sources$name <- .mark_utf8(sources$name)
   if (!is.null(source)) {
-    ids <- vapply(source, function(s) .resolve_source(s)$id, numeric(1))
-    src <- src[src$id %in% ids, , drop = FALSE]
+    source_ids <- vapply(source, function(source_arg) .resolve_source(source_arg)$id, numeric(1))
+    sources <- sources[sources$id %in% source_ids, , drop = FALSE]
   }
   empty <- tibble::tibble(source_id = integer(), source = character(), segment = integer(),
                           start = integer(), end = integer(), pos = numeric(), width = numeric(),
                           code = character(), color = character())
-  units <- .units_for(src, "segment")
+  units <- .units_for(sources, "segment")
   if (nrow(units) == 0) return(empty)
-  tr <- .code_categories()
-  cd <- DBI::dbGetQuery(con, "SELECT source_id, code_id, start, end FROM codings")
-  cd <- cd[cd$source_id %in% src$id, , drop = FALSE]
-  cd$sid <- cd$source_id
-  cd$cat <- .category_of(tr, cd$code_id, level)
-  keys <- unique(if (level == "top") tr$root_path else tr$path)
-  cats <- keys[keys %in% cd$cat]
-  M <- .mark_units(units, cd, cats, max(1L, as.integer(min_overlap)))
+  code_tree <- .code_categories()
+  codings <- DBI::dbGetQuery(con, "SELECT source_id, code_id, start, end FROM codings")
+  codings <- codings[codings$source_id %in% sources$id, , drop = FALSE]
+  codings$sid <- codings$source_id
+  codings$cat <- .category_of(code_tree, codings$code_id, level)
+  category_keys <- unique(if (level == "top") code_tree$root_path else code_tree$path)
+  categories <- category_keys[category_keys %in% codings$cat]
+  unit_marks <- .mark_units(units, codings, categories, max(1L, as.integer(min_overlap)))
   # position along the document: characters before the segment / all characters
-  len <- nchar(src$frozen_text, type = "chars")[match(units$source_id, src$id)]
-  pos <- (units$start - 1) / len
-  width <- (units$end - units$start + 1) / len
-  col_of <- tr$root_color[match(cats, if (level == "top") tr$root_path else tr$path)]
+  text_lengths <- nchar(sources$frozen_text, type = "chars")[match(units$source_id, sources$id)]
+  position <- (units$start - 1) / text_lengths
+  width <- (units$end - units$start + 1) / text_lengths
+  category_colors <- code_tree$root_color[match(categories,
+                                                if (level == "top") code_tree$root_path else code_tree$path)]
   # one row per (segment, code) plus one row per uncoded segment -- vectorised
-  hit <- if (length(cats)) which(M, arr.ind = TRUE) else matrix(integer(), ncol = 2)
-  none <- which(if (length(cats)) rowSums(M) == 0 else rep(TRUE, nrow(units)))
-  r <- data.frame(i = c(hit[, 1], none), j = c(hit[, 2], rep(NA_integer_, length(none))))
-  r <- r[order(r$i, r$j), , drop = FALSE]
-  r$code <- cats[r$j]; r$color <- col_of[r$j]
-  u <- units[r$i, , drop = FALSE]
-  tibble::tibble(source_id = as.integer(u$source_id), source = u$source, segment = as.integer(u$segment),
-                 start = as.integer(u$start), end = as.integer(u$end), pos = pos[r$i],
-                 width = width[r$i], code = r$code, color = r$color)
+  coded <- if (length(categories)) which(unit_marks, arr.ind = TRUE) else matrix(integer(), ncol = 2)
+  uncoded <- which(if (length(categories)) rowSums(unit_marks) == 0 else rep(TRUE, nrow(units)))
+  cells <- data.frame(i = c(coded[, 1], uncoded), j = c(coded[, 2], rep(NA_integer_, length(uncoded))))
+  cells <- cells[order(cells$i, cells$j), , drop = FALSE]
+  cells$code <- categories[cells$j]; cells$color <- category_colors[cells$j]
+  cell_units <- units[cells$i, , drop = FALSE]
+  tibble::tibble(source_id = as.integer(cell_units$source_id), source = cell_units$source,
+                 segment = as.integer(cell_units$segment),
+                 start = as.integer(cell_units$start), end = as.integer(cell_units$end), pos = position[cells$i],
+                 width = width[cells$i], code = cells$code, color = cells$color)
 }

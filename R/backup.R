@@ -19,7 +19,7 @@
 #' actions (see [qda_open()]).
 #'
 #' @param path Backup directory. Defaults to `jellyqda-backups/` next to the
-#'   parent of the project folder.
+#'   project folder (in the folder that contains it).
 #' @param keep How many snapshots to keep (rotation).
 #' @param quiet Suppress the message.
 #' @param auto Internal: called by the auto-snapshot mechanism.
@@ -35,30 +35,33 @@
 #' qda_close()
 qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
   qda_con()
-  p <- project_path()
-  dir <- path %||% default_backup_dir()
-  if (!.writable_dir(dir)) {
-    dir <- file.path(dirname(p), "jellyqda-backups")
-    .writable_dir(dir)
-    warning(sprintf(.t("Backup-Pfad nicht beschreibbar - fallback: %s"), dir), call. = FALSE)
+  project_file <- project_path()
+  backup_dir <- path %||% default_backup_dir()
+  if (!.writable_dir(backup_dir)) {
+    backup_dir <- file.path(dirname(project_file), "jellyqda-backups")
+    .writable_dir(backup_dir)
+    warning(sprintf(.t("Backup-Pfad nicht beschreibbar - fallback: %s"), backup_dir), call. = FALSE)
   }
-  ts <- format(Sys.time(), "%Y%m%d-%H%M%S", tz = "UTC")
-  base <- tools::file_path_sans_ext(basename(p))
-  z <- file.path(dir, paste0(base, "_", ts, ".zip"))
-  files <- basename(p)
-  odir <- file.path(dirname(p), "originals")
-  if (dir.exists(odir)) {
-    files <- c(files, file.path("originals", list.files(odir, recursive = TRUE, all.files = TRUE)))
+  timestamp <- format(Sys.time(), "%Y%m%d-%H%M%S", tz = "UTC")
+  project_name <- tools::file_path_sans_ext(basename(project_file))
+  zip_file <- file.path(backup_dir, paste0(project_name, "_", timestamp, ".zip"))
+  files <- basename(project_file)
+  originals_dir <- file.path(dirname(project_file), "originals")
+  if (dir.exists(originals_dir)) {
+    files <- c(files, file.path("originals", list.files(originals_dir, recursive = TRUE, all.files = TRUE)))
   }
-  zip::zip(z, files = files, root = dirname(p))
-  pat <- paste0("^", gsub("([.|()\\^{}+$*?\\[\\]])", "\\\\\\1", base),
+  zip::zip(zip_file, files = files, root = dirname(project_file))
+  # backup_pattern: "<project>_<date>-<time>.zip"; special characters of the
+  # project name are escaped so that they match literally
+  backup_pattern <- paste0("^", gsub("([.|()\\^{}+$*?\\[\\]])", "\\\\\\1", project_name),
                 "_[0-9]{8}-[0-9]{6}\\.zip$")
-  all <- list.files(dir, pattern = pat, full.names = TRUE)
-  if (length(all) > keep) {
-    unlink(sort(all)[seq_len(length(all) - keep)])
+  existing_backups <- list.files(backup_dir, pattern = backup_pattern, full.names = TRUE)
+  # rotation: delete the oldest (the names sort by date and time)
+  if (length(existing_backups) > keep) {
+    unlink(sort(existing_backups)[seq_len(length(existing_backups) - keep)])
   }
   log_event(if (isTRUE(auto)) "auto_snapshot" else "backup",
-            list(file = z, keep = keep, n_files = length(files)))
-  if (!quiet) message("jellyqda backup written: ", z)
-  invisible(z)
+            list(file = zip_file, keep = keep, n_files = length(files)))
+  if (!quiet) message("jellyqda backup written: ", zip_file)
+  invisible(zip_file)
 }

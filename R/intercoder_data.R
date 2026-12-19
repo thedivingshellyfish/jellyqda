@@ -12,67 +12,78 @@
 # Result of .ic_build(): two logical matrices units x categories (MA, MB).
 # Used by intercoder.R, intercoder_diff.R and intercoder_adopt.R.
 
-#' Hash of a frozen text: identical text = identical document.
+#' Hash of frozen texts: identical text = identical document.
+#' @param texts character vector of document texts
+#' @return character vector of md5 hashes, one per text
 #' @noRd
-.ic_hash <- function(x) {
-  vapply(enc2utf8(.utf8(as.character(x))), digest::digest, character(1),
+.ic_hash <- function(texts) {
+  vapply(enc2utf8(.mark_utf8(as.character(texts))), digest::digest, character(1),
          algo = "md5", serialize = FALSE, USE.NAMES = FALSE)
 }
 
 #' Path of the other project file (with extension), checked.
+#' @param other path given by the user (".jellyqda" may be left out)
+#' @return the normalised path; stops if missing or the active project itself
 #' @noRd
 .ic_other_path <- function(other) {
   if (missing(other) || is.null(other) || !nzchar(as.character(other)[1])) {
     stop("`other`: path to the .jellyqda file of the second coder is required.", call. = FALSE)
   }
-  p <- as.character(other)[1]
-  if (!file.exists(p) && file.exists(paste0(p, ".jellyqda"))) p <- paste0(p, ".jellyqda")
-  if (!file.exists(p)) stop(sprintf("Project file not found: %s", p), call. = FALSE)
-  p <- normalizePath(p, mustWork = TRUE)
-  if (identical(p, normalizePath(project_path(), mustWork = FALSE))) {
+  path <- as.character(other)[1]
+  if (!file.exists(path) && file.exists(paste0(path, ".jellyqda"))) path <- paste0(path, ".jellyqda")
+  if (!file.exists(path)) stop(sprintf("Project file not found: %s", path), call. = FALSE)
+  path <- normalizePath(path, mustWork = TRUE)
+  if (identical(path, normalizePath(project_path(), mustWork = FALSE))) {
     stop("`other` is the active project itself; choose the file of the second coder.", call. = FALSE)
   }
-  p
+  path
 }
 
 #' Sources, codes (with path and root) and codings of one project connection.
+#' @param con open DBI connection to a project file
+#' @return list(sources = with text hash, codes = code tree with path and root_path, codings)
 #' @noRd
 .ic_read <- function(con) {
-  tabs <- DBI::dbListTables(con)
-  if (!all(c("sources", "codes", "codings") %in% tabs)) {
+  tables <- DBI::dbListTables(con)
+  if (!all(c("sources", "codes", "codings") %in% tables)) {
     stop("This file is not a jellyqda project (tables missing).", call. = FALSE)
   }
-  src <- DBI::dbGetQuery(con, "SELECT id, name, frozen_text FROM sources ORDER BY id")
-  src$frozen_text <- .utf8(src$frozen_text); src$name <- .utf8(src$name)
-  src$hash <- if (nrow(src)) .ic_hash(src$frozen_text) else character()
+  sources <- DBI::dbGetQuery(con, "SELECT id, name, frozen_text FROM sources ORDER BY id")
+  sources$frozen_text <- .mark_utf8(sources$frozen_text); sources$name <- .mark_utf8(sources$name)
+  sources$hash <- if (nrow(sources)) .ic_hash(sources$frozen_text) else character()
   codes <- DBI::dbGetQuery(con, "SELECT id, label, parent_id, color FROM codes ORDER BY id")
-  codes$label <- .utf8(codes$label)
-  tr <- .code_tree(codes)
-  tr$path <- .code_paths(tr)
-  tr$root_path <- tr$path[match(tr$root_id, tr$id)]
-  cods <- DBI::dbGetQuery(con, "SELECT id, source_id, code_id, start, end FROM codings ORDER BY id")
-  list(sources = src, codes = tr, codings = cods)
+  codes$label <- .mark_utf8(codes$label)
+  code_tree <- .code_tree(codes)
+  code_tree$path <- .code_paths(code_tree)
+  code_tree$root_path <- code_tree$path[match(code_tree$root_id, code_tree$id)]
+  codings <- DBI::dbGetQuery(con, "SELECT id, source_id, code_id, start, end FROM codings ORDER BY id")
+  list(sources = sources, codes = code_tree, codings = codings)
 }
 
 #' Read the other project READ-ONLY.
+#' @param path checked path from .ic_other_path()
+#' @return the list of .ic_read() plus `path`
 #' @noRd
 .ic_read_other <- function(path) {
-  bad <- function(e) stop(sprintf("This file is not a jellyqda project: %s", basename(path)), call. = FALSE)
+  fail <- function(e) stop(sprintf("This file is not a jellyqda project: %s", basename(path)), call. = FALSE)
   con <- tryCatch(suppressWarnings(DBI::dbConnect(RSQLite::SQLite(), path, flags = RSQLite::SQLITE_RO,
-                                                  synchronous = NULL)), error = bad)
+                                                  synchronous = NULL)), error = fail)
   on.exit(DBI::dbDisconnect(con), add = TRUE)
-  out <- tryCatch(.ic_read(con), error = function(e) {
-    if (grepl("not a jellyqda", conditionMessage(e))) stop(e) else bad(e)
+  project <- tryCatch(.ic_read(con), error = function(e) {
+    if (grepl("not a jellyqda", conditionMessage(e))) stop(e) else fail(e)
   })
-  out$path <- path
-  out
+  project$path <- path
+  project
 }
 
-#' Default coder names: the file names without extension.
+#' Coder names: the given ones, or by default the file names without extension.
+#' @param coders NULL or two names
+#' @param path_b path of the other project
+#' @return two distinct names (" (A)"/" (B)" added when they are equal)
 #' @noRd
 .ic_coders <- function(coders, path_b) {
-  nm <- function(p) sub("\\.jellyqda$", "", basename(p), ignore.case = TRUE)
-  if (is.null(coders)) coders <- c(nm(project_path()), nm(path_b))
+  file_stem <- function(path) sub("\\.jellyqda$", "", basename(path), ignore.case = TRUE)
+  if (is.null(coders)) coders <- c(file_stem(project_path()), file_stem(path_b))
   coders <- as.character(coders)
   if (length(coders) != 2 || any(!nzchar(coders))) stop("`coders` needs two names.", call. = FALSE)
   if (coders[1] == coders[2]) coders <- paste(coders, c("(A)", "(B)"))
@@ -80,63 +91,70 @@
 }
 
 #' The comparison data: units, categories and the two logical matrices.
+#' @param other path of the other project; the other arguments as in qda_intercoder()
+#' @return list with units, cats (categories), MA / MB (logical units x categories
+#'   for coder A / B), A / B (both projects as read), ca / cb (their codings with
+#'   sid and cat), matched (documents in both), b_of (B's id per matched document),
+#'   missing_docs, coders, path_b, unit, level, min_overlap, in_a / in_b
+#'   (does the category exist in A's / B's code system)
 #' @noRd
 .ic_build <- function(other, unit = "segment", level = "code", source = NULL,
                       min_overlap = 1L, coders = NULL) {
   qda_con()
   path_b <- .ic_other_path(other)
-  A <- .ic_read(qda_con())
-  B <- .ic_read_other(path_b)
+  coder_a <- .ic_read(qda_con())
+  coder_b <- .ic_read_other(path_b)
   coders <- .ic_coders(coders, path_b)
   min_overlap <- max(1L, as.integer(min_overlap))
 
   # documents: matched by identical frozen text
-  sa <- A$sources
+  sources_a <- coder_a$sources
   if (!is.null(source)) {
-    ids <- vapply(source, function(s) .resolve_source(s)$id, numeric(1))
-    sa <- sa[sa$id %in% ids, , drop = FALSE]
+    source_ids <- vapply(source, function(source_arg) .resolve_source(source_arg)$id, numeric(1))
+    sources_a <- sources_a[sources_a$id %in% source_ids, , drop = FALSE]
   }
-  b_of <- B$sources$id[match(sa$hash, B$sources$hash)]
-  matched <- sa[!is.na(b_of), , drop = FALSE]
-  b_of <- b_of[!is.na(b_of)]
-  missing_docs <- sa$name[!sa$hash %in% B$sources$hash]
+  source_ids_b <- coder_b$sources$id[match(sources_a$hash, coder_b$sources$hash)]
+  matched <- sources_a[!is.na(source_ids_b), , drop = FALSE]
+  source_ids_b <- source_ids_b[!is.na(source_ids_b)]
+  missing_docs <- sources_a$name[!sources_a$hash %in% coder_b$sources$hash]
 
   # units of analysis (R/units.R)
   units <- .units_for(matched, unit)
 
   # categories: code path, or the path of the top-level code (whole family)
-  key_col <- if (level == "top") "root_path" else "path"
-  cat_of <- function(P, code_ids) P$codes[[key_col]][match(code_ids, P$codes$id)]
-  ca <- A$codings[A$codings$source_id %in% matched$id, , drop = FALSE]
-  ca$sid <- ca$source_id
-  ca$cat <- cat_of(A, ca$code_id)
-  cb <- B$codings[B$codings$source_id %in% b_of, , drop = FALSE]
-  cb$sid <- matched$id[match(cb$source_id, b_of)]   # B's documents -> A's ids
-  cb$cat <- cat_of(B, cb$code_id)
-  ca <- ca[!is.na(ca$cat), , drop = FALSE]; cb <- cb[!is.na(cb$cat), , drop = FALSE]
+  key_column <- if (level == "top") "root_path" else "path"
+  category_of <- function(project, code_ids) project$codes[[key_column]][match(code_ids, project$codes$id)]
+  codings_a <- coder_a$codings[coder_a$codings$source_id %in% matched$id, , drop = FALSE]
+  codings_a$sid <- codings_a$source_id
+  codings_a$cat <- category_of(coder_a, codings_a$code_id)
+  codings_b <- coder_b$codings[coder_b$codings$source_id %in% source_ids_b, , drop = FALSE]
+  codings_b$sid <- matched$id[match(codings_b$source_id, source_ids_b)]   # B's documents -> A's ids
+  codings_b$cat <- category_of(coder_b, codings_b$code_id)
+  codings_a <- codings_a[!is.na(codings_a$cat), , drop = FALSE]
+  codings_b <- codings_b[!is.na(codings_b$cat), , drop = FALSE]
 
   # order: as in A's code tree, then codes only B has
-  tree_keys <- unique(A$codes[[key_col]])
-  used <- unique(c(ca$cat, cb$cat))
-  cats <- c(tree_keys[tree_keys %in% used], sort(setdiff(used, tree_keys)))
+  tree_keys <- unique(coder_a$codes[[key_column]])
+  used_categories <- unique(c(codings_a$cat, codings_b$cat))
+  categories <- c(tree_keys[tree_keys %in% used_categories], sort(setdiff(used_categories, tree_keys)))
 
-  mark <- function(cd) .mark_units(units, cd, cats, min_overlap)   # R/units.R
-  list(units = units, cats = cats, MA = mark(ca), MB = mark(cb),
-       A = A, B = B, ca = ca, cb = cb, matched = matched, b_of = b_of,
+  mark <- function(codings) .mark_units(units, codings, categories, min_overlap)   # R/units.R
+  list(units = units, cats = categories, MA = mark(codings_a), MB = mark(codings_b),
+       A = coder_a, B = coder_b, ca = codings_a, cb = codings_b, matched = matched, b_of = source_ids_b,
        missing_docs = missing_docs, coders = coders, path_b = path_b,
        unit = unit, level = level, min_overlap = min_overlap,
-       in_a = cats %in% A$codes[[key_col]], in_b = cats %in% B$codes[[key_col]])
+       in_a = categories %in% coder_a$codes[[key_column]], in_b = categories %in% coder_b$codes[[key_column]])
 }
 
 #' The last intercoder comparison recorded in the audit trail (or NULL).
 #' Used by the report.
 #' @noRd
 .ic_last <- function() {
-  ev <- DBI::dbGetQuery(qda_con(),
-    "SELECT details, created_at FROM events WHERE action = 'intercoder' ORDER BY id DESC LIMIT 1")
-  if (nrow(ev) == 0) return(NULL)
-  d <- tryCatch(jsonlite::fromJSON(.utf8(ev$details[1])), error = function(e) NULL)
-  if (is.null(d)) return(NULL)
-  d$created_at <- ev$created_at[1]
-  d
+  event <- DBI::dbGetQuery(qda_con(),
+                           "SELECT details, created_at FROM events WHERE action = 'intercoder' ORDER BY id DESC LIMIT 1")
+  if (nrow(event) == 0) return(NULL)
+  details <- tryCatch(jsonlite::fromJSON(.mark_utf8(event$details[1])), error = function(e) NULL)
+  if (is.null(details)) return(NULL)
+  details$created_at <- event$created_at[1]
+  details
 }

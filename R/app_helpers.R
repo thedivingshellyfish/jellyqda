@@ -1,6 +1,6 @@
 # jellyqda :: app_helpers.R -- small helpers of the Shiny app qda_app():
-# button icons, in-vivo code names, the report as HTTP response and the
-# icon registry.
+# button icons, plain select boxes, shortened texts, in-vivo code names, the
+# report as HTTP response and the icon registry.
 
 # --- Button icons ----------------------------------------------------------------
 # fontawesome::fa() returns an SVG. Older shiny versions (< 1.8.1, e.g. from
@@ -8,6 +8,24 @@
 # icon"). Hence the SVG is wrapped in an <i>: works everywhere.
 #' @noRd
 .jq_ico <- function(name) shiny::tags$i(class = "jq-btnico", fontawesome::fa(name))
+
+# --- Plain select box (no selectize: smaller, works with the keyboard) --------
+#' @param id,label,choices,selected as in shiny::selectInput()
+#' @return a select input
+#' @noRd
+.select_box <- function(id, label, choices, selected = NULL)
+  shiny::selectInput(id, label, choices, selected = selected, selectize = FALSE)
+
+# --- Shortened text for lists in the app --------------------------------------
+#' @param text texts
+#' @param max_chars longest text kept whole
+#' @param squish collapse white space (line breaks too) to single spaces first
+#' @return the texts, cut to `max_chars` characters with "..." where cut
+#' @noRd
+.shorten <- function(text, max_chars, squish = FALSE) {
+  if (squish) text <- gsub("\\s+", " ", text)
+  ifelse(nchar(text) > max_chars, paste0(substr(text, 1, max_chars), "\u2026"), text)
+}
 
 # --- Chevron in a panel header: collapse / expand (since 0.11.0 a button) -------
 # Keyboard: Tab to it, Enter or Space toggles. The whole header toggles on a
@@ -22,17 +40,20 @@
 
 # --- In-vivo code: turn the marked text into a code name ---------------------
 # Collapse white space, drop punctuation/quotes at the edges, shorten to at
-# most `max` characters at a word boundary.
+# most `max_chars` characters at a word boundary.
+#' @param text the marked text
+#' @param max_chars longest label
+#' @return one label
 #' @noRd
-.invivo_label <- function(x, max = 60L) {
-  x <- gsub("\\s+", " ", trimws(as.character(x)))
-  x <- gsub("^[[:punct:]\u201e\u201c\u201d\u00bb\u00ab\u2013 ]+|[[:punct:]\u201e\u201c\u201d\u00bb\u00ab\u2013 ]+$", "", x, perl = TRUE)
-  if (nchar(x) > max) {
-    cut <- substr(x, 1, max)
-    sp <- regexpr(" [^ ]*$", cut)
-    x <- paste0(if (sp > 20) substr(cut, 1, sp - 1) else cut, "\u2026")
+.invivo_label <- function(text, max_chars = 60L) {
+  text <- gsub("\\s+", " ", trimws(as.character(text)))
+  text <- gsub("^[[:punct:]\u201e\u201c\u201d\u00bb\u00ab\u2013 ]+|[[:punct:]\u201e\u201c\u201d\u00bb\u00ab\u2013 ]+$", "", text, perl = TRUE)
+  if (nchar(text) > max_chars) {
+    shortened <- substr(text, 1, max_chars)
+    last_space <- regexpr(" [^ ]*$", shortened)
+    text <- paste0(if (last_space > 20) substr(shortened, 1, last_space - 1) else shortened, "\u2026")
   }
-  x
+  text
 }
 
 # --- Browser-tab icon (app and report) ------------------------------------------
@@ -40,9 +61,9 @@
 # embedded as a data URI: no extra request, works offline.
 #' @noRd
 .jq_favicon_uri <- function() {
-  f <- system.file("app", "www", "jellyqda-logo.svg", package = "jellyqda")
-  if (!nzchar(f) || !file.exists(f)) return("")
-  paste0("data:image/svg+xml;base64,", jsonlite::base64_enc(readBin(f, "raw", file.info(f)$size)))
+  logo_file <- system.file("app", "www", "jellyqda-logo.svg", package = "jellyqda")
+  if (!nzchar(logo_file) || !file.exists(logo_file)) return("")
+  paste0("data:image/svg+xml;base64,", jsonlite::base64_enc(readBin(logo_file, "raw", file.info(logo_file)$size)))
 }
 #' @noRd
 .jq_favicon <- function() {
@@ -123,5 +144,5 @@
 #' @noRd
 .jq_icon_registry <- function() {
   shiny::div(id = "jq-icons", style = "display:none",
-    lapply(.jq_icon_names(), function(n) shiny::span(`data-faicon` = n, fontawesome::fa(n))))
+    lapply(.jq_icon_names(), function(icon) shiny::span(`data-faicon` = icon, fontawesome::fa(icon))))
 }

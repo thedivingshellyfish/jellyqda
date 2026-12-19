@@ -33,32 +33,35 @@
 #' qda_close()
 qda_summary_set <- function(code, source, text_) {
   con <- qda_con()
-  cod <- .resolve_code(code)
-  src <- .resolve_source(source)
+  code_row <- .resolve_code(code)
+  source_row <- .resolve_source(source)
   .check_string(text_, "text_")
-  sum_id <- function() DBI::dbGetQuery(con,
+  # summary_id(): the id of this cell's summary now (none if there is none yet)
+  summary_id <- function() DBI::dbGetQuery(con,
     "SELECT id FROM summaries WHERE code_id = ? AND source_id = ?",
-    params = list(cod$id, src$id))$id
+    params = list(code_row$id, source_row$id))$id
   # unchanged text (or an empty text for a cell without summary): no undo
   # step (ST-16; in the app: "Save summary" without a change)
-  cur <- DBI::dbGetQuery(con, "SELECT text_, updated_at FROM summaries WHERE code_id = ? AND source_id = ?",
-                         params = list(cod$id, src$id))
-  if ((nrow(cur) && identical(cur$text_[1], as.character(text_))) || (!nrow(cur) && !nzchar(as.character(text_)))) {
-    return(invisible(tibble::tibble(code_id = cod$id, source_id = src$id, text_ = as.character(text_),
-                                    updated_at = if (nrow(cur)) cur$updated_at[1] else NA_character_)))
+  current <- DBI::dbGetQuery(con, "SELECT text_, updated_at FROM summaries WHERE code_id = ? AND source_id = ?",
+                         params = list(code_row$id, source_row$id))
+  if ((nrow(current) && identical(current$text_[1], as.character(text_))) ||
+      (!nrow(current) && !nzchar(as.character(text_)))) {
+    return(invisible(tibble::tibble(code_id = code_row$id, source_id = source_row$id, text_ = as.character(text_),
+                                    updated_at = if (nrow(current)) current$updated_at[1] else NA_character_)))
   }
-  before <- .snap("summaries", sum_id())
+  before <- .snapshot_rows("summaries", summary_id())
   DBI::dbExecute(con, "
     INSERT INTO summaries (code_id, source_id, text_, updated_at)
     VALUES (?, ?, ?, ?)
     ON CONFLICT(code_id, source_id) DO UPDATE SET
       text_ = excluded.text_, updated_at = excluded.updated_at",
-    params = list(cod$id, src$id, as.character(text_), .now()))
-  log_event("summary_set", list(code_id = cod$id, source_id = src$id,
+    params = list(code_row$id, source_row$id, as.character(text_), .now()))
+  log_event("summary_set", list(code_id = code_row$id, source_id = source_row$id,
                                 text = as.character(text_)),
-            changes = list(.chg("summaries", before, .snap("summaries", sum_id()))),
-            desc = sprintf(.t("Zusammenfassung ge\u00e4ndert (Summary-Grid): '%s' \u00d7 %s"), cod$label, src$name))
-  invisible(tibble::tibble(code_id = cod$id, source_id = src$id,
+            changes = list(.change_record("summaries", before, .snapshot_rows("summaries", summary_id()))),
+            desc = sprintf(.t("Zusammenfassung ge\u00e4ndert (Summary-Grid): '%s' \u00d7 %s"), code_row$label,
+                           source_row$name))
+  invisible(tibble::tibble(code_id = code_row$id, source_id = source_row$id,
                            text_ = as.character(text_), updated_at = .now()))
 }
 
@@ -79,15 +82,15 @@ qda_summary_set <- function(code, source, text_) {
 #' qda_close()
 qda_summaries <- function(code = NULL, source = NULL) {
   con <- qda_con()
-  df <- DBI::dbGetQuery(con, "
+  rows <- DBI::dbGetQuery(con, "
     SELECT s.code_id, k.label AS code, s.source_id, src.name AS source,
            s.text_, s.updated_at
     FROM summaries s
     JOIN codes k ON k.id = s.code_id
     JOIN sources src ON src.id = s.source_id
     ORDER BY k.id, src.id")
-  if (!is.null(code)) df <- df[df$code_id == .resolve_code(code)$id, , drop = FALSE]
-  if (!is.null(source)) df <- df[df$source_id == .resolve_source(source)$id, , drop = FALSE]
-  tibble::tibble(code_id = df$code_id, code = df$code, source_id = df$source_id,
-                 source = df$source, text_ = df$text_, updated_at = df$updated_at)
+  if (!is.null(code)) rows <- rows[rows$code_id == .resolve_code(code)$id, , drop = FALSE]
+  if (!is.null(source)) rows <- rows[rows$source_id == .resolve_source(source)$id, , drop = FALSE]
+  tibble::tibble(code_id = rows$code_id, code = rows$code, source_id = rows$source_id,
+                 source = rows$source, text_ = rows$text_, updated_at = rows$updated_at)
 }

@@ -46,24 +46,28 @@ qda_pseudonyms <- function(x, whole_word = TRUE, ignore_case = FALSE) {
   key <- if (!is.null(names(x)) && all(nzchar(names(x)))) {
     stats::setNames(as.character(x), names(x))
   } else if (length(x) == 1 && !grepl("=", x, fixed = TRUE) && file.exists(x)) {
-    ext <- tolower(tools::file_ext(x))
-    df <- if (ext %in% c("xlsx", "xls")) {
-      if (!requireNamespace("readxl", quietly = TRUE)) stop("Reading Excel files needs the package 'readxl'.", call. = FALSE)
+    extension <- tolower(tools::file_ext(x))
+    key_table <- if (extension %in% c("xlsx", "xls")) {
+      if (!requireNamespace("readxl", quietly = TRUE))
+        stop("Reading Excel files needs the package 'readxl'.", call. = FALSE)
       as.data.frame(readxl::read_excel(x, col_names = FALSE, col_types = "text"))
     } else {
-      utils::read.delim(x, sep = if (ext == "tsv") "\t" else if (grepl(";", readLines(x, n = 1, warn = FALSE))) ";" else ",",
+      utils::read.delim(x, sep = if (extension == "tsv") "\t"
+                                 else if (grepl(";", readLines(x, n = 1, warn = FALSE))) ";" else ",",
                         header = FALSE, colClasses = "character", encoding = "UTF-8", quote = "\"", strip.white = TRUE)
     }
-    if (ncol(df) < 2) stop("The key list needs two columns: original, replacement.", call. = FALSE)
-    df[] <- lapply(df, function(col) .utf8(as.character(col)))   # key lists are UTF-8 files
-    df <- df[!is.na(df[[1]]) & nzchar(df[[1]]), , drop = FALSE]
-    if (nrow(df) && tolower(df[[1]][1]) %in% c("original", "name", "real", "klarname", "von", "from")) df <- df[-1, , drop = FALSE]
-    stats::setNames(ifelse(is.na(df[[2]]), "", df[[2]]), df[[1]])
+    if (ncol(key_table) < 2) stop("The key list needs two columns: original, replacement.", call. = FALSE)
+    key_table[] <- lapply(key_table, function(column) .mark_utf8(as.character(column)))   # key lists are UTF-8 files
+    key_table <- key_table[!is.na(key_table[[1]]) & nzchar(key_table[[1]]), , drop = FALSE]
+    if (nrow(key_table) && tolower(key_table[[1]][1]) %in% c("original", "name", "real", "klarname", "von", "from"))
+      key_table <- key_table[-1, , drop = FALSE]
+    stats::setNames(ifelse(is.na(key_table[[2]]), "", key_table[[2]]), key_table[[1]])
   } else {
     lines <- unlist(strsplit(as.character(x), "\n", fixed = TRUE))
     lines <- trimws(lines[grepl("=", lines, fixed = TRUE)])
-    kv <- regmatches(lines, regexpr("=", lines, fixed = TRUE), invert = TRUE)
-    stats::setNames(trimws(vapply(kv, `[`, character(1), 2)), trimws(vapply(kv, `[`, character(1), 1)))
+    key_value_pairs <- regmatches(lines, regexpr("=", lines, fixed = TRUE), invert = TRUE)
+    stats::setNames(trimws(vapply(key_value_pairs, `[`, character(1), 2)),
+                    trimws(vapply(key_value_pairs, `[`, character(1), 1)))
   }
   key <- key[nzchar(names(key))]
   names(key) <- stringi::stri_trans_nfc(names(key)); key[] <- stringi::stri_trans_nfc(key)
@@ -79,17 +83,17 @@ qda_pseudonyms <- function(x, whole_word = TRUE, ignore_case = FALSE) {
 .pseudo_apply <- function(text, key) {
   counts <- stats::setNames(integer(length(key)), names(key))
   if (length(key) == 0) return(list(text = text, counts = counts))
-  esc <- function(s) gsub("([.\\\\|()\\[\\]{}^$*+?])", "\\\\\\1", s, perl = TRUE)
-  pre <- if (isTRUE(attr(key, "whole_word"))) "(?<![\\p{L}\\p{N}])" else ""
-  post <- if (isTRUE(attr(key, "whole_word"))) "(?![\\p{L}\\p{N}])" else ""
+  escape_regex <- function(literal) gsub("([.\\\\|()\\[\\]{}^$*+?])", "\\\\\\1", literal, perl = TRUE)
+  before <- if (isTRUE(attr(key, "whole_word"))) "(?<![\\p{L}\\p{N}])" else ""
+  after <- if (isTRUE(attr(key, "whole_word"))) "(?![\\p{L}\\p{N}])" else ""
   flags <- if (isTRUE(attr(key, "ignore_case"))) "(?i)" else ""
-  for (k in seq_along(key)) {
-    re <- paste0(flags, pre, esc(names(key)[k]), post)
-    hits <- gregexpr(re, text, perl = TRUE)
-    counts[k] <- sum(vapply(hits, function(h) sum(h > 0), integer(1)))
-    if (counts[k] > 0) text <- gsub(re, sprintf("\001%d\002", k), text, perl = TRUE)
+  for (entry in seq_along(key)) {
+    pattern <- paste0(flags, before, escape_regex(names(key)[entry]), after)
+    matches <- gregexpr(pattern, text, perl = TRUE)
+    counts[entry] <- sum(vapply(matches, function(match_positions) sum(match_positions > 0), integer(1)))
+    if (counts[entry] > 0) text <- gsub(pattern, sprintf("\001%d\002", entry), text, perl = TRUE)
   }
-  for (k in seq_along(key)) text <- gsub(sprintf("\001%d\002", k), key[[k]], text, fixed = TRUE)
+  for (entry in seq_along(key)) text <- gsub(sprintf("\001%d\002", entry), key[[entry]], text, fixed = TRUE)
   list(text = text, counts = counts)
 }
 
@@ -110,12 +114,13 @@ qda_pseudonyms <- function(x, whole_word = TRUE, ignore_case = FALSE) {
 #' qda_pseudonymise_preview(f, c("Anna" = "[Person A]", "Hamburg" = "[City 1]", "Ben" = "[Person B]"))
 qda_pseudonymise_preview <- function(files, pseudonyms) {
   key <- qda_pseudonyms(pseudonyms)
-  rows <- lapply(normalizePath(as.character(files), mustWork = TRUE), function(f) {
-    fmt <- tolower(tools::file_ext(f))
-    ex <- switch(fmt, txt = , md = .read_text_file(f), docx = .read_docx_file(f), pdf = .read_pdf_file(f),
-                 stop(sprintf("Unsupported format '.%s' (%s).", fmt, basename(f)), call. = FALSE))
-    r <- .pseudo_apply(c(.normalize_text(ex$text), basename(f)), key)
-    tibble::tibble(file = basename(f), original = names(key), replacement = unname(key), n = unname(r$counts))
+  rows <- lapply(normalizePath(as.character(files), mustWork = TRUE), function(file) {
+    file_format <- tolower(tools::file_ext(file))
+    extracted <- switch(file_format, txt = , md = .read_text_file(file), docx = .read_docx_file(file),
+                        pdf = .read_pdf_file(file),
+                        stop(sprintf("Unsupported format '.%s' (%s).", file_format, basename(file)), call. = FALSE))
+    applied <- .pseudo_apply(c(.normalize_text(extracted$text), basename(file)), key)
+    tibble::tibble(file = basename(file), original = names(key), replacement = unname(key), n = unname(applied$counts))
   })
   do.call(rbind, rows)
 }

@@ -9,7 +9,8 @@ qda_history()
 \value{
 A list with \code{undo} and \code{redo}: each either \code{NULL} (nothing to
 undo/redo) or a description string such as
-\code{"Coding hinzugefuegt: 'Thema A' in interview_01.txt (Zeichen 120-340)"}.
+\code{"Coding hinzugefuegt: 'Thema A' in interview_01.txt (Zeichen 120-340)"};
+and \code{n_undo}, \code{n_redo}: how many actions can be undone / redone.
 }
 \description{
 What would undo / redo do next?

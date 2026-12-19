@@ -11,23 +11,27 @@
 # Therefore everything that is only decoration (segment numbers, overlap
 # numbers, popovers) is CSS ::before content or lives outside #doc.
 
-# Codings of a source, ordered by position.
+#' Codings of a source, ordered by position.
+#' `color` is the colour of the code family (top-level code); `sub` is TRUE
+#' for codings with a subcode (shown as a light tint + underline + label tag).
+#' @param source_id id of the document
+#' @return data.frame id, start, end, memo, code_id, label, color, sub
 #' @noRd
-# `color` is the colour of the code family (top-level code); `sub` is TRUE
-# for codings with a subcode (shown as a light tint + underline + label tag).
 .codings_of <- function(source_id) {
-  cods <- DBI::dbGetQuery(qda_con(), "
+  codings <- DBI::dbGetQuery(qda_con(), "
     SELECT c.id, c.start, c.end, c.memo, c.code_id, k.label, k.color
     FROM codings c JOIN codes k ON k.id = c.code_id
     WHERE c.source_id = ? ORDER BY c.start, c.id", params = list(source_id))
-  tr <- .code_tree(DBI::dbGetQuery(qda_con(), "SELECT id, label, parent_id, color FROM codes"))
-  m <- match(cods$code_id, tr$id)
-  cods$color <- ifelse(is.na(m), cods$color, tr$root_color[m])
-  cods$sub <- !is.na(m) & tr$depth[m] > 1L
-  cods
+  code_tree <- .code_tree(DBI::dbGetQuery(qda_con(), "SELECT id, label, parent_id, color FROM codes"))
+  tree_rows <- match(codings$code_id, code_tree$id)
+  codings$color <- ifelse(is.na(tree_rows), codings$color, code_tree$root_color[tree_rows])
+  codings$sub <- !is.na(tree_rows) & code_tree$depth[tree_rows] > 1L
+  codings
 }
 
-# Passage memos of a source (underlined in the text, see memos.R).
+#' Passage memos of a source (underlined in the text, see memos.R).
+#' @param source_id id of the document
+#' @return data.frame id, start, end, ordered by start
 #' @noRd
 .passage_memos_of <- function(source_id) {
   DBI::dbGetQuery(qda_con(), "
@@ -36,16 +40,18 @@
     ORDER BY start, id", params = list(source_id))
 }
 
-# Ids of codings whose range is coded more than once (identical start/end):
-# shown with a dashed outline.
+#' Ids of codings whose range is coded more than once (identical start/end):
+#' shown with a dashed outline.
+#' @param codings data.frame with id, start, end
+#' @return integer vector of coding ids
 #' @noRd
-.dup_ids <- function(cods) {
-  if (nrow(cods) == 0) return(integer())
-  key <- paste(cods$start, cods$end)
-  cods$id[duplicated(key) | duplicated(key, fromLast = TRUE)]
+.dup_ids <- function(codings) {
+  if (nrow(codings) == 0) return(integer())
+  range_keys <- paste(codings$start, codings$end)
+  codings$id[duplicated(range_keys) | duplicated(range_keys, fromLast = TRUE)]
 }
 
-#' HTML for text[st..en] with all codings in `cods` marked.
+#' HTML for text[from..to] with all `codings` marked.
 #'
 #' The range is cut at every coding start/end into pieces. Each piece is
 #' written exactly ONCE and wrapped according to the codings covering it:
@@ -62,99 +68,103 @@
 #' memo = c("<memo id>" = number)). At the start of each coding / passage
 #' memo a small number badge is written as real text -- fine for the
 #' report, never used in the app (offsets!).
+#' @param dup_ids ids from .dup_ids()
+#' @param sel_mid id of the selected memo (highlighted)
+#' @return one HTML string whose visible text is exactly text[from..to]
 #' @noRd
-.marked_html <- function(text, st, en, cods, dup_ids = integer(), sel_mid = NULL,
+.marked_html <- function(text, from, to, codings, dup_ids = integer(), sel_mid = NULL,
                          memos = NULL, anchors = NULL) {
-  esc <- htmltools::htmlEscape
+  escape <- htmltools::htmlEscape
   # codings and passage memos in one table; `kind` tells them apart
-  sub <- if (is.null(cods$sub)) rep(FALSE, nrow(cods)) else as.logical(cods$sub)
-  all <- data.frame(id = cods$id, start = cods$start, end = cods$end,
-                    color = cods$color, label = cods$label, sub = sub,
-                    kind = rep("coding", nrow(cods)), stringsAsFactors = FALSE)
+  is_sub <- if (is.null(codings$sub)) rep(FALSE, nrow(codings)) else as.logical(codings$sub)
+  marks <- data.frame(id = codings$id, start = codings$start, end = codings$end,
+                      color = codings$color, label = codings$label, sub = is_sub,
+                      kind = rep("coding", nrow(codings)), stringsAsFactors = FALSE)
   if (!is.null(memos) && nrow(memos) > 0) {
-    all <- rbind(all, data.frame(id = memos$id, start = memos$start, end = memos$end,
-                                 color = NA_character_, label = "Memo", sub = FALSE,
-                                 kind = "memo", stringsAsFactors = FALSE))
+    marks <- rbind(marks, data.frame(id = memos$id, start = memos$start, end = memos$end,
+                                     color = NA_character_, label = "Memo", sub = FALSE,
+                                     kind = "memo", stringsAsFactors = FALSE))
   }
-  cods <- all
-  hit <- which(cods$start <= en & cods$end >= st)
-  if (length(hit) == 0) return(esc(substring(text, st, en)))
-  cs <- pmax(cods$start[hit], st); ce <- pmin(cods$end[hit], en)
-  is_memo <- cods$kind == "memo"
+  codings <- marks
+  visible <- which(codings$start <= to & codings$end >= from)
+  if (length(visible) == 0) return(escape(substring(text, from, to)))
+  visible_start <- pmax(codings$start[visible], from); visible_end <- pmin(codings$end[visible], to)
+  is_memo <- codings$kind == "memo"
 
-  memo_open <- function(j) {
-    cls <- if (!is.null(sel_mid) && cods$id[j] == sel_mid) "memomark sel" else "memomark"
+  memo_open <- function(row) {
+    classes <- if (!is.null(sel_mid) && codings$id[row] == sel_mid) "memomark sel" else "memomark"
     sprintf('<mark class="%s" data-mid="%d" title="%s">',
-            cls, cods$id[j], .t("Memo (Klick = im Memo-Panel zeigen)"))
+            classes, codings$id[row], .t("Memo (Klick = im Memo-Panel zeigen)"))
   }
   # top-level code: full colour. Subcode: light tint of the family colour,
   # underline in that colour and (at the start of the coding) a small label
   # tag -- drawn by CSS ::before from data-tag, so it adds no DOM text.
   # --c carries the colour for the print view of the report.
-  single_open <- function(j, a) {
-    cls <- c(if (cods$id[j] %in% dup_ids) "dup", if (cods$sub[j]) "sub",
-             if (cods$sub[j] && a == cods$start[j]) "tagstart")
-    style <- if (cods$sub[j]) {
+  single_open <- function(row, piece_start) {
+    classes <- c(if (codings$id[row] %in% dup_ids) "dup", if (codings$sub[row]) "sub",
+                 if (codings$sub[row] && piece_start == codings$start[row]) "tagstart")
+    style <- if (codings$sub[row]) {
       sprintf("background-color:%s;border-bottom-color:%s;--c:%s",
-              .hex_rgba(cods$color[j], 0.30), cods$color[j], cods$color[j])
-    } else sprintf("background-color:%s;--c:%s", cods$color[j], cods$color[j])
+              .hex_to_rgba(codings$color[row], 0.30), codings$color[row], codings$color[row])
+    } else sprintf("background-color:%s;--c:%s", codings$color[row], codings$color[row])
     sprintf('<mark class="%s" data-cid="%d"%s style="%s" title="%s">',
-            paste(cls, collapse = " "), cods$id[j],
-            if (cods$sub[j]) sprintf(' data-tag="%s"', esc(cods$label[j], attribute = TRUE)) else "",
-            esc(style), esc(cods$label[j]))
+            paste(classes, collapse = " "), codings$id[row],
+            if (codings$sub[row]) sprintf(' data-tag="%s"', escape(codings$label[row], attribute = TRUE)) else "",
+            escape(style), escape(codings$label[row]))
   }
   # data-cids: the codings of this place (space separated) -> popover in
   # js/12-overlap-popover.js; title: plain fallback where no JS runs (report, qda_view)
-  ovl_open <- function(js, first) {
-    k <- length(js)
-    stops <- paste(sprintf("%s %.2f%% %.2f%%", cods$color[js], (seq_len(k) - 1) * 100 / k,
-                           seq_len(k) * 100 / k), collapse = ", ")
+  overlap_open <- function(rows, first) {
+    n_rows <- length(rows)
+    stops <- paste(sprintf("%s %.2f%% %.2f%%", codings$color[rows], (seq_len(n_rows) - 1) * 100 / n_rows,
+                           seq_len(n_rows) * 100 / n_rows), collapse = ", ")
     sprintf(paste0('<mark class="ovl%s%s" data-cids="%s" data-n="%d" ',
                    'style="background-image:linear-gradient(to right, %s)" title="%s">'),
-            if (first) " ovl-start" else "", if (any(cods$id[js] %in% dup_ids)) " dup" else "",
-            paste(cods$id[js], collapse = " "), k, esc(stops),
-            esc(paste0(k, .t(" Codings: "), paste(cods$label[js], collapse = ", "))))
+            if (first) " ovl-start" else "", if (any(codings$id[rows] %in% dup_ids)) " dup" else "",
+            paste(codings$id[rows], collapse = " "), n_rows, escape(stops),
+            escape(paste0(n_rows, .t(" Codings: "), paste(codings$label[rows], collapse = ", "))))
   }
 
-  cuts <- sort(unique(c(st, cs, ce + 1L, en + 1L)))
-  cuts <- cuts[cuts >= st & cuts <= en + 1L]
-  out <- character(length(cuts) - 1L)
-  prev_real <- integer()
-  for (k in seq_len(length(cuts) - 1L)) {
-    a <- cuts[k]; z <- cuts[k + 1L] - 1L
-    piece <- esc(substring(text, a, z))
-    cover <- hit[cs <= a & ce >= z]
-    memo <- cover[is_memo[cover]]
-    real <- cover[!is_memo[cover]]
-    if (length(memo) > 0) {
-      piece <- paste0(paste(vapply(memo, memo_open, character(1)), collapse = ""), piece,
-                      strrep("</mark>", length(memo)))
+  cut_points <- sort(unique(c(from, visible_start, visible_end + 1L, to + 1L)))
+  cut_points <- cut_points[cut_points >= from & cut_points <= to + 1L]
+  pieces <- character(length(cut_points) - 1L)
+  previous_codings <- integer()
+  for (piece_no in seq_len(length(cut_points) - 1L)) {
+    piece_start <- cut_points[piece_no]; piece_end <- cut_points[piece_no + 1L] - 1L
+    piece <- escape(substring(text, piece_start, piece_end))
+    covering <- visible[visible_start <= piece_start & visible_end >= piece_end]
+    memo_rows <- covering[is_memo[covering]]
+    coding_rows <- covering[!is_memo[covering]]
+    if (length(memo_rows) > 0) {
+      piece <- paste0(paste(vapply(memo_rows, memo_open, character(1)), collapse = ""), piece,
+                      strrep("</mark>", length(memo_rows)))
     }
-    if (length(real) == 1) {
-      piece <- paste0(single_open(real, a), piece, "</mark>")
-    } else if (length(real) >= 2) {
+    if (length(coding_rows) == 1) {
+      piece <- paste0(single_open(coding_rows, piece_start), piece, "</mark>")
+    } else if (length(coding_rows) >= 2) {
       # number badge only where a new overlap run (other set of codings) starts
-      piece <- paste0(ovl_open(real, !identical(real, prev_real)), piece, "</mark>")
+      piece <- paste0(overlap_open(coding_rows, !identical(coding_rows, previous_codings)), piece, "</mark>")
     }
-    prev_real <- real
+    previous_codings <- coding_rows
     if (!is.null(anchors)) {
-      starts <- hit[cods$start[hit] == a]
-      if (length(starts)) {
-        badge <- vapply(starts, function(j) {
-          if (is_memo[j]) {
-            n <- anchors$memo[as.character(cods$id[j])]
-            if (is.na(n)) "" else sprintf('<span class="anc memo">M%d</span>', n)
+      starting <- visible[codings$start[visible] == piece_start]
+      if (length(starting)) {
+        badges <- vapply(starting, function(row) {
+          if (is_memo[row]) {
+            anchor_no <- anchors$memo[as.character(codings$id[row])]
+            if (is.na(anchor_no)) "" else sprintf('<span class="anc memo">M%d</span>', anchor_no)
           } else {
-            n <- anchors$cod[as.character(cods$id[j])]
-            if (is.na(n)) "" else sprintf('<span class="anc" style="--c:%s">%d</span>', esc(cods$color[j]), n)
+            anchor_no <- anchors$cod[as.character(codings$id[row])]
+            if (is.na(anchor_no)) "" else sprintf('<span class="anc" style="--c:%s">%d</span>',
+                                                  escape(codings$color[row]), anchor_no)
           }
         }, character(1))
-        piece <- paste0(paste(badge, collapse = ""), piece)
+        piece <- paste0(paste(badges, collapse = ""), piece)
       }
     }
-    out[k] <- piece
+    pieces[piece_no] <- piece
   }
-  paste(out, collapse = "")
+  paste(pieces, collapse = "")
 }
 
 #' Document HTML for the app's document browser (and the HTML report).
@@ -163,44 +173,49 @@
 #' data-seg="N"> per segment (stored or automatic, see segments.R) and the
 #' text between segments as plain text nodes. data-codings holds the details
 #' of every coding for the overlap popover -- an attribute, not text.
+#' @param source_id document id or name
+#' @param sel_mid id of the selected memo
+#' @return one HTML string
 #' @noRd
 .render_doc_html <- function(source_id, sel_mid = NULL) {
-  src <- .resolve_source(source_id)
-  text <- src$frozen_text
-  esc <- htmltools::htmlEscape
-  lay <- .seg_layout(text, .segments_for(src))
-  cods <- .codings_of(src$id)
-  memos <- .passage_memos_of(src$id)
-  dup_ids <- .dup_ids(cods)
-  segs <- lay$segs
-  divs <- vapply(seq_len(nrow(segs)), function(i) {
-    sprintf('<div class="segtext" data-seg="%d">%s</div>', i,
-            .marked_html(text, segs$start[i], segs$end[i], cods, dup_ids, sel_mid, memos))
+  source_row <- .resolve_source(source_id)
+  text <- source_row$frozen_text
+  escape <- htmltools::htmlEscape
+  layout <- .segment_layout(text, .segments_for(source_row))
+  codings <- .codings_of(source_row$id)
+  memos <- .passage_memos_of(source_row$id)
+  dup_ids <- .dup_ids(codings)
+  segments <- layout$segs
+  segment_divs <- vapply(seq_len(nrow(segments)), function(segment) {
+    sprintf('<div class="segtext" data-seg="%d">%s</div>', segment,
+            .marked_html(text, segments$start[segment], segments$end[segment], codings, dup_ids, sel_mid, memos))
   }, character(1))
-  body <- paste0(esc(lay$prefix),
-                 paste0(divs, vapply(c(lay$seps, ""), esc, character(1)), collapse = ""),
-                 esc(lay$suffix))
+  body <- paste0(escape(layout$prefix),
+                 paste0(segment_divs, vapply(c(layout$seps, ""), escape, character(1)), collapse = ""),
+                 escape(layout$suffix))
 
-  info <- list()
-  if (nrow(cods) > 0) {
+  coding_info <- list()
+  if (nrow(codings) > 0) {
     codes <- qda_codes()
-    path_of <- stats::setNames(codes$path, codes$id)
-    for (j in seq_len(nrow(cods))) {
-      info[[as.character(cods$id[j])]] <- list(
-        label = unname(path_of[as.character(cods$code_id[j])] %||% cods$label[j]),
-        color = cods$color[j], start = cods$start[j], end = cods$end[j],
-        memo = cods$memo[j],
-        text = substring(text, cods$start[j], min(cods$end[j], cods$start[j] + 90L)))
+    path_by_id <- stats::setNames(codes$path, codes$id)
+    for (row in seq_len(nrow(codings))) {
+      coding_info[[as.character(codings$id[row])]] <- list(
+        label = unname(path_by_id[as.character(codings$code_id[row])] %||% codings$label[row]),
+        color = codings$color[row], start = codings$start[row], end = codings$end[row],
+        memo = codings$memo[row],
+        text = substring(text, codings$start[row], min(codings$end[row], codings$start[row] + 90L)))
     }
   }
-  json <- if (length(info) == 0) "{}" else as.character(jsonlite::toJSON(info, auto_unbox = TRUE))
-  sprintf('<div id="doc" data-codings="%s">%s</div>', esc(json, attribute = TRUE), body)
+  json <- if (length(coding_info) == 0) "{}" else as.character(jsonlite::toJSON(coding_info, auto_unbox = TRUE))
+  sprintf('<div id="doc" data-codings="%s">%s</div>', escape(json, attribute = TRUE), body)
 }
 
 #' Automatic (blank-line) segments plus the exact separators between them.
-#' Kept for compatibility; new code uses .segments_for() + .seg_layout().
+#' Kept for compatibility; new code uses .segments_for() + .segment_layout().
+#' @param text the frozen text
+#' @return list(segs = data.frame start/end, seps = texts between the segments)
 #' @noRd
 .split_segments_full <- function(text) {
-  lay <- .seg_layout(text, .segments_of(text))
-  list(segs = lay$segs, seps = lay$seps)
+  layout <- .segment_layout(text, .segments_of(text))
+  list(segs = layout$segs, seps = layout$seps)
 }

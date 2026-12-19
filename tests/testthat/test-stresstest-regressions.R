@@ -218,10 +218,10 @@ test_that("A-7: merging keeps the memos of all duplicate codings of an old proje
 })
 
 test_that("A-7: identical memos of duplicates are not repeated", {
-  expect_identical(jellyqda:::.join_txt("x\ny", "y"), "x\ny")
-  expect_identical(jellyqda:::.join_txt(NA, "y"), "y")
-  expect_identical(jellyqda:::.join_txt("x", ""), "x")
-  expect_identical(jellyqda:::.join_txt("x", "z"), "x\nz")
+  expect_identical(jellyqda:::.join_texts("x\ny", "y"), "x\ny")
+  expect_identical(jellyqda:::.join_texts(NA, "y"), "y")
+  expect_identical(jellyqda:::.join_texts("x", ""), "x")
+  expect_identical(jellyqda:::.join_texts("x", "z"), "x\nz")
 })
 
 test_that("A-8: the audit trail of the intercoder check uses the decimal comma in German", {
@@ -459,13 +459,13 @@ test_that("F-5: the column for missing values is shown in the user's language", 
   cm <- qda_case_matrix("v")
   expect_identical(attr(cm, "no_value"), "(ohne)")     # the API keeps the constant
   options(jellyqda.lang = "en")
-  expect_identical(jellyqda:::.cm_groups(cm)$labels, c("x", "(none)"))
+  expect_identical(jellyqda:::.case_matrix_value_columns(cm)$labels, c("x", "(none)"))
   rep <- qda_export("report", file.path(tempdir(), "f5"))
   txt <- paste(readLines(rep$file[1], warn = FALSE), collapse = "\n")
   expect_true(grepl("(none)<br>(1 docs)", txt, fixed = TRUE))
   expect_false(grepl("(ohne)", txt, fixed = TRUE))
   options(jellyqda.lang = "de")
-  expect_identical(jellyqda:::.cm_groups(cm)$labels, c("x", "(ohne)"))
+  expect_identical(jellyqda:::.case_matrix_value_columns(cm)$labels, c("x", "(ohne)"))
 })
 
 test_that("ST-18: a real value '(ohne)' or '(none)' is not mixed with 'no value'", {
@@ -479,10 +479,10 @@ test_that("ST-18: a real value '(ohne)' or '(none)' is not mixed with 'no value'
   expect_identical(attr(cm, "no_value"), "(ohne) 1")
   expect_equal(c(cm[["(ohne)"]], cm[["(ohne) 1"]]), c(1L, 1L))
   expect_equal(unname(attr(cm, "n_units")), c(1L, 1L))
-  expect_identical(jellyqda:::.cm_groups(cm)$labels, c("(ohne)", "(kein Wert)"))
+  expect_identical(jellyqda:::.case_matrix_value_columns(cm)$labels, c("(ohne)", "(kein Wert)"))
   options(jellyqda.lang = "en")
   qda_source_set_var(1, "k", "(none)")
-  expect_identical(jellyqda:::.cm_groups(qda_case_matrix("k"))$labels, c("(none)", "(no value)"))
+  expect_identical(jellyqda:::.case_matrix_value_columns(qda_case_matrix("k"))$labels, c("(none)", "(no value)"))
   # cases: a case variable with the value "(ohne)" next to a case without one
   qda_case_add("P1", sources = 1); qda_case_add("P2", sources = 2)
   qda_case_set_var("P1", "w", "(ohne)")
@@ -492,7 +492,7 @@ test_that("ST-18: a real value '(ohne)' or '(none)' is not mixed with 'no value'
   # labels follow the value, not the column name (A-10)
   qda_source_set_var(1, "c", "code"); qda_source_set_var(2, "c", "code 1")
   cm <- qda_case_matrix("c")
-  expect_identical(jellyqda:::.cm_groups(cm)$labels, c("code", "code 1"))
+  expect_identical(jellyqda:::.case_matrix_value_columns(cm)$labels, c("code", "code 1"))
   expect_equal(cm[[attr(cm, "groups")[1]]], 1L)
   expect_identical(cm$code, "A")
 })

@@ -19,9 +19,9 @@
   rv$pseudo_lines <- ""      # its text, to show it again in the dialog
 
   output$pseudo_state <- shiny::renderUI({
-    k <- rv$pseudo
-    if (is.null(k)) return(NULL)
-    shiny::div(class = "jq-hint pseudo-on", sprintf(.t("Pseudonymisierung aktiv: %d Name(n) werden beim Import ersetzt."), length(k)))
+    key_list <- rv$pseudo
+    if (is.null(key_list)) return(NULL)
+    shiny::div(class = "jq-hint pseudo-on", sprintf(.t("Pseudonymisierung aktiv: %d Name(n) werden beim Import ersetzt."), length(key_list)))
   })
 
   shiny::observeEvent(input$pseudo_btn, {
@@ -41,38 +41,42 @@
                               shiny::actionButton("pseudo_ok", .t("\u00dcbernehmen"), class = "btn-primary"))))
   })
   shiny::observeEvent(input$pseudo_file, {
-    f <- input$pseudo_file
-    k <- tryCatch(qda_pseudonyms(stats::setNames(f$datapath[1], NULL)), error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
-    if (is.null(k)) return()
-    shiny::updateTextAreaInput(session, "pseudo_text", value = paste(names(k), "=", k, collapse = "\n"))
+    upload <- input$pseudo_file
+    key_list <- tryCatch(qda_pseudonyms(stats::setNames(upload$datapath[1], NULL)),
+                         error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
+    if (is.null(key_list)) return()
+    shiny::updateTextAreaInput(session, "pseudo_text", value = paste(names(key_list), "=", key_list, collapse = "\n"))
   })
-  key <- shiny::reactive({
-    txt <- input$pseudo_text %||% ""
-    if (!nzchar(trimws(txt))) return(NULL)
-    tryCatch(qda_pseudonyms(txt, whole_word = isTRUE(input$pseudo_word %||% TRUE), ignore_case = isTRUE(input$pseudo_case)),
+  # the key list typed in the dialog: named character (original -> replacement),
+  # NULL when empty or unreadable
+  typed_key_list <- shiny::reactive({
+    key_text <- input$pseudo_text %||% ""
+    if (!nzchar(trimws(key_text))) return(NULL)
+    tryCatch(qda_pseudonyms(key_text, whole_word = isTRUE(input$pseudo_word %||% TRUE),
+                            ignore_case = isTRUE(input$pseudo_case)),
              error = function(e) NULL)
   })
   output$pseudo_preview <- shiny::renderUI({
-    k <- key()
-    if (is.null(k) || !length(k)) return(shiny::div(class = "jq-sub", .t("Noch keine Namen eingetragen.")))
+    key_list <- typed_key_list()
+    if (is.null(key_list) || !length(key_list)) return(shiny::div(class = "jq-sub", .t("Noch keine Namen eingetragen.")))
     files <- input$import_files
-    if (is.null(files)) return(shiny::div(class = "jq-sub", sprintf(.t("%d Name(n) in der Liste. W\u00e4hle unter \u201eDateien\u2026\u201c Transkripte, dann siehst du hier, wie oft jeder Name ersetzt wird."), length(k))))
-    pv <- tryCatch(qda_pseudonymise_preview(files$datapath, k), error = function(e) NULL)
-    if (is.null(pv)) return(NULL)
-    pv$file <- files$name[match(pv$file, basename(files$datapath))]
-    tot <- stats::aggregate(n ~ original + replacement, pv, sum)
-    tot <- tot[match(names(k), tot$original), ]
+    if (is.null(files)) return(shiny::div(class = "jq-sub", sprintf(.t("%d Name(n) in der Liste. W\u00e4hle unter \u201eDateien\u2026\u201c Transkripte, dann siehst du hier, wie oft jeder Name ersetzt wird."), length(key_list))))
+    preview <- tryCatch(qda_pseudonymise_preview(files$datapath, key_list), error = function(e) NULL)
+    if (is.null(preview)) return(NULL)
+    preview$file <- files$name[match(preview$file, basename(files$datapath))]
+    totals <- stats::aggregate(n ~ original + replacement, preview, sum)
+    totals <- totals[match(names(key_list), totals$original), ]
     shiny::HTML(paste0('<table class="antable"><thead><tr><th>', .t("Original"), "</th><th>", .t("Ersatz"), "</th><th>",
-      sprintf(.t("Treffer in %d Datei(en)"), length(unique(pv$file))), "</th></tr></thead><tbody>",
-      paste(sprintf('<tr%s><td>%s</td><td>%s</td><td>%s</td></tr>', ifelse(tot$n == 0, ' class="zero"', ""), esc(tot$original), esc(tot$replacement),
-                    ifelse(tot$n == 0, .t("0 \u2013 anders geschrieben oder schon Teil eines l\u00e4ngeren Namens?"), as.character(tot$n))), collapse = ""), "</tbody></table>"))
+      sprintf(.t("Treffer in %d Datei(en)"), length(unique(preview$file))), "</th></tr></thead><tbody>",
+      paste(sprintf('<tr%s><td>%s</td><td>%s</td><td>%s</td></tr>', ifelse(totals$n == 0, ' class="zero"', ""), esc(totals$original), esc(totals$replacement),
+                    ifelse(totals$n == 0, .t("0 \u2013 anders geschrieben oder schon Teil eines l\u00e4ngeren Namens?"), as.character(totals$n))), collapse = ""), "</tbody></table>"))
   })
   shiny::observeEvent(input$pseudo_ok, {
-    k <- key()
-    rv$pseudo <- if (length(k)) k else NULL
+    key_list <- typed_key_list()
+    rv$pseudo <- if (length(key_list)) key_list else NULL
     rv$pseudo_lines <- input$pseudo_text %||% ""
     shiny::removeModal()
-    if (length(k)) shiny::showNotification(sprintf(.t("Pseudonymisierung aktiv: %d Name(n)."), length(k)), type = "message")
+    if (length(key_list)) shiny::showNotification(sprintf(.t("Pseudonymisierung aktiv: %d Name(n)."), length(key_list)), type = "message")
   })
   shiny::observeEvent(input$pseudo_off, {
     rv$pseudo <- NULL; rv$pseudo_lines <- ""

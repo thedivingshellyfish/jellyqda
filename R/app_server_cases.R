@@ -18,13 +18,16 @@
 .srv_cases <- function(input, output, session, rv, shared) {
   bump <- shared$bump; esc <- shared$esc; notify_undo <- shared$notify_undo
   rv$case_sel <- NULL          # id of the case shown in the dialog
-  run <- function(expr, ok = NULL) {
+  # in: an action (lazy expression) and the message shown with "Undo";
+  # out: invisible TRUE if the action ran without error, else FALSE (shown)
+  run_action <- function(expr, done_message = NULL) {
     n_before <- qda_history()$n_undo
-    res <- tryCatch({ force(expr); TRUE }, error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); FALSE })
+    succeeded <- tryCatch({ force(expr); TRUE },
+                          error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); FALSE })
     # "Undo" only if the action made a step: after a no-op (same value again,
     # ST-16) the link would undo an older action
-    if (res) { bump(); if (!is.null(ok) && qda_history()$n_undo > n_before) notify_undo(ok) }
-    invisible(res)
+    if (succeeded) { bump(); if (!is.null(done_message) && qda_history()$n_undo > n_before) notify_undo(done_message) }
+    invisible(succeeded)
   }
 
   shiny::observeEvent(input$cases_btn, {
@@ -37,10 +40,10 @@
 
   output$cases_body <- shiny::renderUI({
     rv$tick
-    cs <- qda_cases()
+    cases <- qda_cases()
     vars <- sort(unique(unlist(lapply(.all_source_vars(), names))))
-    if (!is.null(rv$case_sel) && !rv$case_sel %in% cs$id) rv$case_sel <- NULL
-    sel <- rv$case_sel %||% (if (nrow(cs)) cs$id[1] else NULL)
+    if (!is.null(rv$case_sel) && !rv$case_sel %in% cases$id) rv$case_sel <- NULL
+    selected_case <- rv$case_sel %||% (if (nrow(cases)) cases$id[1] else NULL)
     has_doc <- !is.null(rv$src)
     new_row <- shiny::div(class = "csrow",
       shiny::textInput("case_new", NULL, placeholder = .t("Name des neuen Falls (z. B. Person A)")),
@@ -55,43 +58,43 @@
         shiny::actionButton("case_fromvar_btn", .t("Ein Fall je Wert"), icon = .jq_ico("layer-group"), class = "btn-sm btn-outline-secondary",
                             title = .t("F\u00fcr mehrere Dokumente je Fall: Dokumente mit demselben Wert werden ein Fall")))
       else shiny::span(class = "jq-sub", .t("Tipp: Mit einer Dokument-Variable (z. B. Person = P07) wird aus mehreren Interviews ein Fall.")))
-    if (nrow(cs) == 0) {
+    if (nrow(cases) == 0) {
       return(shiny::tagList(new_row, build_row, shiny::div(class = "jq-hint", .t("Noch keine F\u00e4lle."))))
     }
-    c1 <- cs[cs$id == sel, ]
-    m <- qda_case_members(sel)
-    short <- function(x, n = 90) { x <- gsub("\\s+", " ", x); ifelse(nchar(x) > n, paste0(substr(x, 1, n), "\u2026"), x) }
-    mem <- if (nrow(m) == 0) shiny::div(class = "jq-sub", .t("Noch nichts zugeordnet.")) else shiny::HTML(paste0(
+    case_row <- cases[cases$id == selected_case, ]
+    members <- qda_case_members(selected_case)
+    members_ui <- if (nrow(members) == 0) shiny::div(class = "jq-sub", .t("Noch nichts zugeordnet.")) else shiny::HTML(paste0(
       '<ul class="cslist">', paste(sprintf('<li><b>%s</b> %s <button class="mini" title="%s" onclick="Shiny.setInputValue(\'case_unassign\', %d, {priority: \'event\'})">\u00d7</button></li>',
-        esc(m$source), ifelse(is.na(m$start), .t("(ganzes Dokument)"), paste0("\u00b7 \u201e", esc(short(m$text)), "\u201c")),
-        .t("Aus dem Fall nehmen"), m$id), collapse = ""), "</ul>"))
-    v <- qda_case_vars(sel)
-    vl <- if (length(v)) shiny::HTML(paste0('<ul class="cslist">', paste(sprintf('<li>%s = <b>%s</b> <button class="mini" onclick="Shiny.setInputValue(\'case_var_del\', \'%s\', {priority: \'event\'})">\u00d7</button></li>',
-        esc(names(v)), esc(v), gsub("'", "\\\\'", esc(names(v)))), collapse = ""), "</ul>")) else NULL
-    selt <- rv$sel
+        esc(members$source), ifelse(is.na(members$start), .t("(ganzes Dokument)"), paste0("\u00b7 \u201e", esc(.shorten(members$text, 90, squish = TRUE)), "\u201c")),
+        .t("Aus dem Fall nehmen"), members$id), collapse = ""), "</ul>"))
+    case_vars <- qda_case_vars(selected_case)
+    case_vars_ui <- if (length(case_vars)) shiny::HTML(paste0('<ul class="cslist">', paste(sprintf('<li>%s = <b>%s</b> <button class="mini" onclick="Shiny.setInputValue(\'case_var_del\', \'%s\', {priority: \'event\'})">\u00d7</button></li>',
+        esc(names(case_vars)), esc(case_vars), gsub("'", "\\\\'", esc(names(case_vars)))), collapse = ""), "</ul>")) else NULL
+    selection <- rv$sel
     overview <- paste0('<table class="antable"><thead><tr><th>', .t("Fall"), "</th><th>", .t("Dokumente"), "</th><th>", .t("Stellen"), "</th><th>",
-      .t("Variablen"), "</th></tr></thead><tbody>", paste(vapply(seq_len(nrow(cs)), function(i) {
-        vv <- qda_case_vars(cs$id[i])
-        sprintf("<tr><td>%s</td><td>%d</td><td>%d</td><td>%s</td></tr>", esc(cs$name[i]), cs$documents[i], cs$passages[i],
-                esc(paste(names(vv), vv, sep = " = ", collapse = " \u00b7 ")))
+      .t("Variablen"), "</th></tr></thead><tbody>", paste(vapply(seq_len(nrow(cases)), function(i) {
+        vars_of_case <- qda_case_vars(cases$id[i])
+        sprintf("<tr><td>%s</td><td>%d</td><td>%d</td><td>%s</td></tr>", esc(cases$name[i]), cases$documents[i], cases$passages[i],
+                esc(paste(names(vars_of_case), vars_of_case, sep = " = ", collapse = " \u00b7 ")))
       }, character(1)), collapse = ""), "</tbody></table>")
     shiny::tagList(new_row, build_row, shiny::hr(),
       shiny::div(class = "csgrid",
         shiny::div(
-          shiny::selectInput("case_sel", .t("Fall bearbeiten"), stats::setNames(cs$id, cs$name), selected = sel, selectize = FALSE),
+          shiny::selectInput("case_sel", .t("Fall bearbeiten"), stats::setNames(cases$id, cases$name), selected = selected_case, selectize = FALSE),
           shiny::div(class = "csrow",
-            shiny::textInput("case_rename", NULL, value = c1$name),
+            shiny::textInput("case_rename", NULL, value = case_row$name),
             shiny::actionButton("case_rename_btn", .t("Umbenennen"), class = "btn-sm btn-outline-secondary"),
             shiny::actionButton("case_delete_btn", .t("Fall l\u00f6schen"), icon = .jq_ico("trash"), class = "btn-sm btn-outline-danger")),
-          shiny::h6(.t("Geh\u00f6rt zum Fall")), mem,
+          shiny::h6(.t("Geh\u00f6rt zum Fall")), members_ui,
           shiny::div(class = "csrow",
             shiny::actionButton("case_assign_doc", .t("Offenes Dokument zuordnen"), icon = .jq_ico("file-lines"),
                                 class = "btn-sm btn-outline-primary", disabled = if (!has_doc) "disabled"),
             shiny::actionButton("case_assign_sel", .t("Markierte Stelle zuordnen"), icon = .jq_ico("highlighter"),
-                                class = "btn-sm btn-outline-primary", disabled = if (is.null(selt) || !has_doc) "disabled")),
-          if (!is.null(selt) && has_doc) shiny::p(class = "jq-sub", sprintf(.t("Markiert: \u201e%s\u201c"), short(selt$text %||% "", 70)))),
+                                class = "btn-sm btn-outline-primary",
+                                disabled = if (is.null(selection) || !has_doc) "disabled")),
+          if (!is.null(selection) && has_doc) shiny::p(class = "jq-sub", sprintf(.t("Markiert: \u201e%s\u201c"), .shorten(selection$text %||% "", 70, squish = TRUE)))),
         shiny::div(
-          shiny::h6(.t("Fallvariablen")), vl,
+          shiny::h6(.t("Fallvariablen")), case_vars_ui,
           shiny::div(class = "csrow",
             shiny::textInput("case_var_k", NULL, placeholder = .t("Variable (z.B. Alter)")),
             shiny::textInput("case_var_v", NULL, placeholder = .t("Wert")),
@@ -100,36 +103,37 @@
   })
 
   shiny::observeEvent(input$case_sel, { rv$case_sel <- as.integer(input$case_sel) }, ignoreInit = TRUE)
-  cur <- function() rv$case_sel %||% qda_cases()$id[1]
+  # out: id of the case being edited (the first case if none is chosen)
+  current_case <- function() rv$case_sel %||% qda_cases()$id[1]
 
   shiny::observeEvent(input$case_add_btn, {
-    nm <- trimws(input$case_new %||% "")
-    if (!nzchar(nm)) { shiny::showNotification(.t("Bitte einen Namen f\u00fcr den Fall eingeben."), type = "warning"); return() }
-    src <- if (isTRUE(input$case_new_doc) && !is.null(rv$src)) rv$src else NULL
-    if (run(qda_case_add(nm, sources = src), sprintf(.t("Fall angelegt: %s"), nm))) {
-      rv$case_sel <- qda_cases()$id[qda_cases()$name == nm]
+    case_name <- trimws(input$case_new %||% "")
+    if (!nzchar(case_name)) { shiny::showNotification(.t("Bitte einen Namen f\u00fcr den Fall eingeben."), type = "warning"); return() }
+    source_ids <- if (isTRUE(input$case_new_doc) && !is.null(rv$src)) rv$src else NULL
+    if (run_action(qda_case_add(case_name, sources = source_ids), sprintf(.t("Fall angelegt: %s"), case_name))) {
+      rv$case_sel <- qda_cases()$id[qda_cases()$name == case_name]
     }
   })
   shiny::observeEvent(input$case_speakers_btn, {
     if (is.null(rv$src)) { shiny::showNotification(.t("Erst ein Dokument \u00f6ffnen."), type = "warning"); return() }
-    run(qda_cases_from_speakers(rv$src), .t("F\u00e4lle aus den Sprecher*innen angelegt"))
+    run_action(qda_cases_from_speakers(rv$src), .t("F\u00e4lle aus den Sprecher*innen angelegt"))
   })
   shiny::observeEvent(input$case_fromvar_btn, {
     shiny::req(input$case_var_key)
-    run(qda_cases_from_variable(input$case_var_key), sprintf(.t("Ein Fall je Wert von %s"), input$case_var_key))
+    run_action(qda_cases_from_variable(input$case_var_key), sprintf(.t("Ein Fall je Wert von %s"), input$case_var_key))
   })
-  shiny::observeEvent(input$case_rename_btn, run(qda_case_update(cur(), name = input$case_rename), .t("Fall umbenannt")))
-  shiny::observeEvent(input$case_delete_btn, run(qda_case_delete(cur()), .t("Fall gel\u00f6scht")))
-  shiny::observeEvent(input$case_assign_doc, { shiny::req(rv$src); run(qda_case_assign(cur(), rv$src), .t("Dokument zugeordnet")) })
+  shiny::observeEvent(input$case_rename_btn, run_action(qda_case_update(current_case(), name = input$case_rename), .t("Fall umbenannt")))
+  shiny::observeEvent(input$case_delete_btn, run_action(qda_case_delete(current_case()), .t("Fall gel\u00f6scht")))
+  shiny::observeEvent(input$case_assign_doc, { shiny::req(rv$src); run_action(qda_case_assign(current_case(), rv$src), .t("Dokument zugeordnet")) })
   shiny::observeEvent(input$case_assign_sel, {
     shiny::req(rv$src, rv$sel)
-    run(qda_case_assign(cur(), rv$src, start = rv$sel$start, end = rv$sel$end), .t("Stelle zugeordnet"))
+    run_action(qda_case_assign(current_case(), rv$src, start = rv$sel$start, end = rv$sel$end), .t("Stelle zugeordnet"))
   })
-  shiny::observeEvent(input$case_unassign, run(qda_case_unassign(cur(), member = as.integer(input$case_unassign)), .t("Aus dem Fall genommen")))
+  shiny::observeEvent(input$case_unassign, run_action(qda_case_unassign(current_case(), member = as.integer(input$case_unassign)), .t("Aus dem Fall genommen")))
   shiny::observeEvent(input$case_var_set, {
-    k <- trimws(input$case_var_k %||% "")
-    if (!nzchar(k)) { shiny::showNotification(.t("Bitte einen Variablennamen eingeben."), type = "warning"); return() }
-    run(qda_case_set_var(cur(), k, input$case_var_v %||% ""), sprintf(.t("Fallvariable gesetzt: %s"), k))
+    var_name <- trimws(input$case_var_k %||% "")
+    if (!nzchar(var_name)) { shiny::showNotification(.t("Bitte einen Variablennamen eingeben."), type = "warning"); return() }
+    run_action(qda_case_set_var(current_case(), var_name, input$case_var_v %||% ""), sprintf(.t("Fallvariable gesetzt: %s"), var_name))
   })
-  shiny::observeEvent(input$case_var_del, run(qda_case_del_var(cur(), input$case_var_del), .t("Fallvariable gel\u00f6scht")))
+  shiny::observeEvent(input$case_var_del, run_action(qda_case_del_var(current_case(), input$case_var_del), .t("Fallvariable gel\u00f6scht")))
 }
