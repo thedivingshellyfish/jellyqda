@@ -43,13 +43,6 @@
   rows[, columns, drop = FALSE]
 }
 
-#' A value, or `default` when it is NULL, empty or NA.
-#' @param value a single value or NULL
-#' @param default what to return instead
-#' @return `value` or `default`
-#' @noRd
-.or <- function(value, default) if (is.null(value) || length(value) == 0 || is.na(value)) default else value
-
 #' Variables from a meta_json string.
 #' @param json meta_json text (NULL or invalid JSON give no variables)
 #' @return named character vector

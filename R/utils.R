@@ -1,7 +1,8 @@
 # jellyqda :: utils.R -- internal state & helpers shared by all files
 # .jellyqda_env (active project), project_path()/project_dir(), qda_con(),
 # .resolve_source/code/coding(), argument checks (.check_*), .to_json(),
-# .now(), .frozen_texts() / .passages() (text cache), interval helpers
+# .or() / .text_or_empty() (missing value -> default), .now(),
+# .frozen_texts() / .passages() (text cache), interval helpers
 # (.union_length(), .union_ranges(), .coded_chars_*()), code tree helpers
 # (.code_tree(), .code_paths(), .code_descendants()), .writable_dir(),
 # log_event() (writes events + auto-snapshot).
@@ -19,6 +20,19 @@
 
 # a %||% b: `a`, or `b` if `a` is NULL (a common R idiom)
 `%||%` <- function(a, b) if (is.null(a)) b else a
+
+#' A value, or `default` when it is NULL, empty or NA.
+#' @param value a single value or NULL
+#' @param default what to return instead
+#' @return `value` or `default`
+#' @noRd
+.or <- function(value, default) if (is.null(value) || length(value) == 0 || is.na(value)) default else value
+
+#' A value as text, or "" when it is NULL, empty or NA.
+#' @param value a single value or NULL
+#' @return a single string
+#' @noRd
+.text_or_empty <- function(value) as.character(.or(value, ""))
 
 # The current time as text in UTC, e.g. "2026-12-19T14:03:00Z"
 .now <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")

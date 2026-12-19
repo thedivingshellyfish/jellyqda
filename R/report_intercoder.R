@@ -12,7 +12,7 @@
   if (is.null(comparison) || is.null(comparison$overall)) return("")
   comparison <- .ic_from_counts(comparison)   # exact values from the counts, also for old comparisons
   overall <- comparison$overall
-  as_number <- function(x) if (is.null(x) || length(x) == 0 || is.na(x)) NA_real_ else as.numeric(x)
+  as_number <- function(x) as.numeric(.or(x, NA_real_))   # NULL, empty or NA -> NA
   date_shown <- tryCatch(format(as.POSIXct(comparison$created_at, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
                                 if (.lang() == "de") "%d.%m.%Y" else "%Y-%m-%d"), error = function(e) "")
   unit_label <- if (identical(comparison$unit, "document")) .t("Dokumente") else .t("Segmente")

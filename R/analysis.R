@@ -56,14 +56,12 @@ qda_code_guide <- function(code, definition = NULL, anchor = NULL, rule = NULL,
   new_rule <- if (is.null(rule)) (if (is.na(code_row$coding_rule %||% NA)) "" else code_row$coding_rule) else
     as.character(rule)
   # nothing changes: no undo step (ST-16)
-  # text_or_empty(): a missing value (NULL, empty or NA) becomes "", anything else text
-  text_or_empty <- function(x) if (length(x) == 0 || is.na(x)) "" else as.character(x)
-  if (identical(text_or_empty(new_definition), text_or_empty(code_row$description)) &&
-      identical(text_or_empty(new_anchor), old_anchor) &&
-      identical(text_or_empty(new_rule), text_or_empty(code_row$coding_rule))) {
+  if (identical(.text_or_empty(new_definition), .text_or_empty(code_row$description)) &&
+      identical(.text_or_empty(new_anchor), old_anchor) &&
+      identical(.text_or_empty(new_rule), .text_or_empty(code_row$coding_rule))) {
     return(invisible(tibble::tibble(id = code_row$id, label = code_row$label,
-                                    definition = text_or_empty(code_row$description),
-                                    anchor = old_anchor, rule = text_or_empty(code_row$coding_rule))))
+                                    definition = .text_or_empty(code_row$description),
+                                    anchor = old_anchor, rule = .text_or_empty(code_row$coding_rule))))
   }
   before <- .snapshot_rows("codes", code_row$id)
   DBI::dbExecute(con, "UPDATE codes SET description = ?, anchor = ?, coding_rule = ? WHERE id = ?",
@@ -354,11 +352,9 @@ qda_coding_set_summary <- function(coding, paraphrase = NULL, generalization = N
   .check_string(generalization, "generalization", null_ok = TRUE)
   current <- DBI::dbGetQuery(con, "SELECT paraphrase, generalization FROM codings WHERE id = ?",
                              params = list(coding_row$id))
-  # text_or_empty(): a missing value (NULL, empty or NA) becomes "", anything else text
-  text_or_empty <- function(x) if (is.null(x) || length(x) == 0 || is.na(x)) "" else as.character(x)
-  new_paraphrase <- if (is.null(paraphrase)) text_or_empty(current$paraphrase) else as.character(paraphrase)
+  new_paraphrase <- if (is.null(paraphrase)) .text_or_empty(current$paraphrase) else as.character(paraphrase)
   new_generalization <- if (is.null(generalization)) {
-    text_or_empty(current$generalization)
+    .text_or_empty(current$generalization)
   } else {
     as.character(generalization)
   }
