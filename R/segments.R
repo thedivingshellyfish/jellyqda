@@ -129,6 +129,18 @@
 
 # Reading ------------------------------------------------------------------------
 
+#' Which segment contains each position?
+#' In: `segments` (from .segments_for()), `positions` (character positions).
+#' Out: integer, per position the row number of the first segment with
+#' start <= position <= end, NA if none.
+#' @noRd
+.segment_at <- function(segments, positions) {
+  vapply(positions, function(position) {
+    hits <- which(segments$start <= position & segments$end >= position)
+    if (length(hits)) hits[1] else NA_integer_
+  }, integer(1))
+}
+
 #' The segments that are in effect for a source: stored ones if any,
 #' otherwise automatic (blank lines). tibble(segment, start, end).
 #' In: `source` (a row from .resolve_source(), or an id or name).

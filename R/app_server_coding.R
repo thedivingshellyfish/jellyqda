@@ -280,9 +280,10 @@
     row <- qda_codings(); row <- row[row$id == id, , drop = FALSE]
     if (nrow(row) == 0) return()
     segments <- .segments_for(row$source_id)
-    segment_index <- which(segments$start <= row$start & segments$end >= row$start)
+    segment_number <- .segment_at(segments, row$start)
     passage_text <- gsub("\\s+", " ", trimws(row$text))
-    anchor_text <- sprintf(.t("\u201e%s\u201c (%s%s)"), passage_text, row$source, if (length(segment_index)) paste0(", Seg ", segment_index[1]) else "")
+    anchor_text <- sprintf(.t("\u201e%s\u201c (%s%s)"), passage_text, row$source,
+                           if (!is.na(segment_number)) paste0(", Seg ", segment_number) else "")
     qda_code_guide(row$code_id, anchor = anchor_text, append_anchor = TRUE)
     bump()
     notify_undo(sprintf(.t("Ankerbeispiel f\u00fcr \u201e%s\u201c \u00fcbernommen."), row$code))

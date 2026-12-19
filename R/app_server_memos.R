@@ -39,9 +39,7 @@
     segment_number <- function(source_id, position) {
       cache_key <- as.character(source_id)
       if (is.null(segments_cache[[cache_key]])) segments_cache[[cache_key]] <<- .segments_for(source_id)
-      segments <- segments_cache[[cache_key]]
-      segment_index <- which(segments$start <= position & segments$end >= position)
-      if (length(segment_index)) segment_index[1] else NA_integer_
+      .segment_at(segments_cache[[cache_key]], position)
     }
     ref <- vapply(seq_len(nrow(memos)), function(i) {
       switch(memos$kind[i],

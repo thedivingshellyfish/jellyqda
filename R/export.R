@@ -481,8 +481,8 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
   anchors <- list(cod = coding_numbers[as.character(all_codings$id)], memo = memo_numbers)
   names(anchors$cod) <- all_codings$id
   segment_of <- function(position) {
-    hits <- which(segments$start <= position & segments$end >= position)
-    if (length(hits)) return(hits[1])
+    hit <- .segment_at(segments, position)
+    if (!is.na(hit)) return(hit)
     hits <- which(segments$start >= position)                 # between two segments: the next one
     if (length(hits)) hits[1] else nrow(segments)
   }

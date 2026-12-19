@@ -276,10 +276,7 @@ qda_autocode <- function(pattern, code, scope = c("match", "segment"), source = 
     if (scope == "segment") {
       # replace each match by the segment around it (each segment once)
       segments <- .segments_for(source_row)
-      segment_of_match <- vapply(positions[, 1], function(position) {
-        hits <- which(segments$start <= position & segments$end >= position)
-        if (length(hits)) hits[1] else NA_integer_
-      }, integer(1))
+      segment_of_match <- .segment_at(segments, positions[, 1])
       positions <- unique(cbind(segments$start[segment_of_match[!is.na(segment_of_match)]],
                                 segments$end[segment_of_match[!is.na(segment_of_match)]]))
     }
@@ -486,10 +483,7 @@ qda_kwic <- function(pattern, source = NULL, width = 50, ignore_case = TRUE, who
     out[[length(out) + 1]] <- tibble::tibble(
       source_id = source_id, source = source_row$name,
       # the number of the segment that contains the match (NA if none)
-      segment = vapply(positions[, 1], function(position) {
-        hits <- which(segments$start <= position & segments$end >= position)
-        if (length(hits)) as.integer(hits[1]) else NA_integer_
-      }, integer(1)),
+      segment = .segment_at(segments, positions[, 1]),
       start = as.integer(positions[, 1]), end = as.integer(positions[, 2]),
       left = collapse_spaces(.substring_or_empty(text, pmax(1L, positions[, 1] - width), positions[, 1] - 1L)),
       match = .substring_or_empty(text, positions[, 1], positions[, 2]),
