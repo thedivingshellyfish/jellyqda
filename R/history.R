@@ -247,7 +247,8 @@
 .describe_event <- function(action, details_json) {
   details <- tryCatch(jsonlite::fromJSON(details_json), error = function(error) list())
   if (!is.null(details$desc) && nzchar(details$desc)) return(details$desc)
-  label <- if (is.null(.ACTION_DE[[action]])) action else .t(.ACTION_DE[[action]])
+  # [action], not [[action]]: an action without label gives NA instead of an error (ST-24)
+  label <- if (is.na(.ACTION_DE[action])) action else .t(.ACTION_DE[[action]])
   extra <- details$label %||% details$new_label %||% details$key %||% NULL
   if (!is.null(extra)) paste0(label, ": '", extra, "'") else label
 }

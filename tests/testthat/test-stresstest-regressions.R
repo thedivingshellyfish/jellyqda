@@ -701,3 +701,29 @@ test_that("F-8: qda_intercoder_copy() refuses the open project under another nam
   expect_true(file.exists(other))
   expect_identical(qda_codes()$label, "A")
 })
+
+test_that("ST-23: qda_code_guide() returns the same columns whether the guideline changed or not", {
+  new_project(); on.exit(qda_close())
+  qda_code_add("A")
+  changed <- qda_code_guide("A", rule = "R")
+  unchanged <- qda_code_guide("A", rule = "R")                     # no-op path (ST-16)
+  expect_identical(names(unchanged), names(changed))
+  expect_identical(names(changed), c("id", "label", "definition", "anchor", "coding_rule"))
+  expect_identical(unchanged$coding_rule, "R")
+})
+
+test_that("ST-24: an undoable event without description and without label does not break history or undo", {
+  new_project(); on.exit(qda_close())
+  qda_code_add("A")
+  before <- jellyqda:::.snapshot_rows("codes", 1L)
+  DBI::dbExecute(qda_con(), "UPDATE codes SET label = 'B' WHERE id = 1")
+  # an action name that has no entry in .ACTION_DE, logged without desc
+  after <- jellyqda:::.snapshot_rows("codes", 1L)
+  jellyqda:::log_event("case_add", list(code_id = 1L),
+                       changes = list(jellyqda:::.change_record("codes", before, after)))
+  expect_identical(qda_history()$undo, "case_add")                 # before: "subscript out of bounds"
+  res <- qda_undo()
+  expect_identical(res$detail, "case_add")
+  expect_identical(qda_codes()$label, "A")
+  expect_identical(qda_history()$redo, "case_add")                 # undo was logged: history not blocked
+})
