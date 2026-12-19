@@ -7,11 +7,13 @@
 # dragging the header moves it into another column, the handles between two
 # open panels of a column change their heights (js/08-display.js,
 # js/11-page-load.js).
+#' @param req the HTTP request Shiny passes to a UI function (for ?lang=xx)
+#' @return the page (a bslib page)
 #' @noRd
 .jellyqda_ui <- function(req = NULL) {
   # language for this page: ?lang=xx in the address, else the current one
-  l <- .lang_from_query(if (is.null(req)) NULL else req$QUERY_STRING)
-  if (!is.null(l)) .jq_i18n$lang <- l
+  requested_lang <- .lang_from_query(if (is.null(req)) NULL else req$QUERY_STRING)
+  if (!is.null(requested_lang)) .jq_i18n$lang <- requested_lang
   lang <- .lang()
   fa <- fontawesome::fa
   bslib::page_fluid(
