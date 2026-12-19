@@ -6,34 +6,40 @@
 # SVG helpers in R/plot_svg.R.
 
 #' Positions of the nodes, in a unit square [0, 1] x [0, 1].
+#' @param n_nodes number of nodes
+#' @param edges data.frame a, b (node numbers), w (weight)
+#' @param layout "circle" or "force"
+#' @param iterations steps of the force layout
+#' @return numeric matrix n_nodes x 2 (x, y)
 #' @noRd
-.net_layout <- function(k, edges, layout = "circle", iterations = 300) {
-  ang <- -pi / 2 + 2 * pi * (seq_len(k) - 1) / max(1, k)
-  pos <- cbind(0.5 + 0.5 * cos(ang), 0.5 + 0.5 * sin(ang))
-  if (layout == "circle" || k < 3 || nrow(edges) == 0) return(pos)
+.net_layout <- function(n_nodes, edges, layout = "circle", iterations = 300) {
+  angles <- -pi / 2 + 2 * pi * (seq_len(n_nodes) - 1) / max(1, n_nodes)
+  positions <- cbind(0.5 + 0.5 * cos(angles), 0.5 + 0.5 * sin(angles))
+  if (layout == "circle" || n_nodes < 3 || nrow(edges) == 0) return(positions)
   # Fruchterman-Reingold, started on the circle (deterministic)
-  kk <- sqrt(1 / k); temp <- 0.1
-  w <- edges$w / max(edges$w)
-  for (it in seq_len(iterations)) {
-    d <- array(0, c(k, 2))
-    dx <- outer(pos[, 1], pos[, 1], "-"); dy <- outer(pos[, 2], pos[, 2], "-")
+  ideal_length <- sqrt(1 / n_nodes); temperature <- 0.1
+  weights <- edges$w / max(edges$w)
+  for (step in seq_len(iterations)) {
+    displacement <- array(0, c(n_nodes, 2))
+    dx <- outer(positions[, 1], positions[, 1], "-"); dy <- outer(positions[, 2], positions[, 2], "-")
     dist <- sqrt(dx^2 + dy^2) + 1e-6
-    rep_f <- kk^2 / dist; diag(rep_f) <- 0
-    d[, 1] <- rowSums(dx / dist * rep_f); d[, 2] <- rowSums(dy / dist * rep_f)
-    for (e in seq_len(nrow(edges))) {
-      a <- edges$a[e]; b <- edges$b[e]
-      vx <- pos[a, 1] - pos[b, 1]; vy <- pos[a, 2] - pos[b, 2]
-      ds <- sqrt(vx^2 + vy^2) + 1e-6
-      att <- ds^2 / kk * (0.3 + 0.7 * w[e])
-      d[a, ] <- d[a, ] - c(vx, vy) / ds * att
-      d[b, ] <- d[b, ] + c(vx, vy) / ds * att
+    repulsion <- ideal_length^2 / dist; diag(repulsion) <- 0
+    displacement[, 1] <- rowSums(dx / dist * repulsion); displacement[, 2] <- rowSums(dy / dist * repulsion)
+    for (edge in seq_len(nrow(edges))) {
+      from <- edges$a[edge]; to <- edges$b[edge]
+      vx <- positions[from, 1] - positions[to, 1]; vy <- positions[from, 2] - positions[to, 2]
+      distance <- sqrt(vx^2 + vy^2) + 1e-6
+      attraction <- distance^2 / ideal_length * (0.3 + 0.7 * weights[edge])
+      displacement[from, ] <- displacement[from, ] - c(vx, vy) / distance * attraction
+      displacement[to, ] <- displacement[to, ] + c(vx, vy) / distance * attraction
     }
-    len <- sqrt(rowSums(d^2)) + 1e-9
-    pos <- pos + d / len * pmin(len, temp)
-    temp <- temp * 0.985
+    shift_length <- sqrt(rowSums(displacement^2)) + 1e-9
+    positions <- positions + displacement / shift_length * pmin(shift_length, temperature)
+    temperature <- temperature * 0.985
   }
-  rng <- function(v) if (diff(range(v)) < 1e-9) rep(0.5, length(v)) else (v - min(v)) / diff(range(v))
-  cbind(rng(pos[, 1]), rng(pos[, 2]))
+  rescale <- function(coords)
+    if (diff(range(coords)) < 1e-9) rep(0.5, length(coords)) else (coords - min(coords)) / diff(range(coords))
+  cbind(rescale(positions[, 1]), rescale(positions[, 2]))
 }
 
 #' Code network: codes as circles, lines for co-occurrence
@@ -72,43 +78,45 @@ qda_plot_network <- function(x = NULL, min_n = 1L, layout = c("circle", "force")
   if (is.null(x)) x <- qda_cooccurrence(...)
   codes <- attr(x, "codes"); info <- attr(x, "info")
   title <- .t("Code-Netzwerk")
-  k <- if (is.null(codes)) 0L else nrow(codes)
-  if (k < 2) {
+  n_codes <- if (is.null(codes)) 0L else nrow(codes)
+  if (n_codes < 2) {
     return(.svg_out(.svg_doc(420, 40, sprintf('<text x="0" y="24" class="muted">%s</text>',
                                               .svg_esc(.t("Zu wenige Codes f\u00fcr ein Netzwerk."))), title), file, x))
   }
-  e <- x[x$n >= max(1L, as.integer(min_n)), , drop = FALSE]
-  edges <- data.frame(a = match(e$code_a, codes$code), b = match(e$code_b, codes$code), w = e$n)
+  shown_pairs <- x[x$n >= max(1L, as.integer(min_n)), , drop = FALSE]
+  edges <- data.frame(a = match(shown_pairs$code_a, codes$code), b = match(shown_pairs$code_b, codes$code),
+                      w = shown_pairs$n)
   edges <- edges[!is.na(edges$a) & !is.na(edges$b), , drop = FALSE]
-  pos <- .net_layout(k, edges, layout)
-  labs <- .svg_short(codes$label, 24)
-  pad_x <- .svg_text_width(labs) + 24; pad_y <- 34
-  W <- size + 2 * pad_x; H <- size + 2 * pad_y
-  px <- pad_x + pos[, 1] * size; py <- pad_y + pos[, 2] * size
-  nmax <- max(1, codes$n); wmax <- if (nrow(edges)) max(edges$w) else 1
-  r <- 6 + 12 * sqrt(codes$n / nmax)
-  unit_lab <- switch(info$unit, segment = .t("Segmente"), document = .t("Dokumente"),
-                     overlap = .t("\u00fcberlappende Codings"))
-  out <- character()
-  ord <- order(edges$w)                       # thick lines on top
-  for (i in ord) {
-    a <- edges$a[i]; b <- edges$b[i]
-    tip <- sprintf(.t("%s \u2013 %s: %d %s gemeinsam"), codes$code[a], codes$code[b], edges$w[i], unit_lab)
-    out <- c(out, sprintf('<line class="edge" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke-width="%.1f" data-a="%s" data-b="%s"><title>%s</title></line>',
-                          px[a], py[a], px[b], py[b], 1 + 7 * edges$w[i] / wmax,
-                          .svg_esc(codes$code[a]), .svg_esc(codes$code[b]), .svg_esc(tip)))
+  positions <- .net_layout(n_codes, edges, layout)
+  labels <- .svg_short(codes$label, 24)
+  pad_x <- .svg_text_width(labels) + 24; pad_y <- 34
+  total_width <- size + 2 * pad_x; total_height <- size + 2 * pad_y
+  node_x <- pad_x + positions[, 1] * size; node_y <- pad_y + positions[, 2] * size
+  max_n <- max(1, codes$n); max_weight <- if (nrow(edges)) max(edges$w) else 1
+  radius <- 6 + 12 * sqrt(codes$n / max_n)
+  unit_label <- switch(info$unit, segment = .t("Segmente"), document = .t("Dokumente"),
+                       overlap = .t("\u00fcberlappende Codings"))
+  marks <- character()
+  edge_order <- order(edges$w)                       # thick lines on top
+  for (edge in edge_order) {
+    from <- edges$a[edge]; to <- edges$b[edge]
+    tooltip <- sprintf(.t("%s \u2013 %s: %d %s gemeinsam"), codes$code[from], codes$code[to], edges$w[edge], unit_label)
+    marks <- c(marks, sprintf('<line class="edge" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke-width="%.1f" data-a="%s" data-b="%s"><title>%s</title></line>',
+                              node_x[from], node_y[from], node_x[to], node_y[to], 1 + 7 * edges$w[edge] / max_weight,
+                              .svg_esc(codes$code[from]), .svg_esc(codes$code[to]), .svg_esc(tooltip)))
   }
-  for (j in seq_len(k)) {
-    tip <- sprintf(.t("%s: %d %s"), codes$code[j], codes$n[j], unit_lab)
-    out <- c(out, sprintf('<circle class="node" cx="%.1f" cy="%.1f" r="%.1f" fill="%s"%s><title>%s</title></circle>',
-                          px[j], py[j], r[j], .svg_esc(codes$color[j]), "", .svg_esc(tip)))
+  for (node in seq_len(n_codes)) {
+    tooltip <- sprintf(.t("%s: %d %s"), codes$code[node], codes$n[node], unit_label)
+    marks <- c(marks, sprintf('<circle class="node" cx="%.1f" cy="%.1f" r="%.1f" fill="%s"%s><title>%s</title></circle>',
+                              node_x[node], node_y[node], radius[node], .svg_esc(codes$color[node]), "",
+                              .svg_esc(tooltip)))
     # label outside the node: to the right on the right half, to the left otherwise
-    right <- pos[j, 1] >= 0.5
-    out <- c(out, sprintf('<text x="%.1f" y="%.1f" text-anchor="%s">%s</text>',
-                          px[j] + (if (right) 1 else -1) * (r[j] + 5), py[j] + 4,
-                          if (right) "start" else "end", .svg_esc(labs[j])))
+    on_right <- positions[node, 1] >= 0.5
+    marks <- c(marks, sprintf('<text x="%.1f" y="%.1f" text-anchor="%s">%s</text>',
+                              node_x[node] + (if (on_right) 1 else -1) * (radius[node] + 5), node_y[node] + 4,
+                              if (on_right) "start" else "end", .svg_esc(labels[node])))
   }
   desc <- sprintf(.t("%d Codes, %d Verbindungen; Kreisgr\u00f6\u00dfe = H\u00e4ufigkeit, Linienst\u00e4rke = gemeinsam in %s."),
-                  k, nrow(edges), unit_lab)
-  .svg_out(.svg_doc(W, H, out, title, desc), file, x)
+                  n_codes, nrow(edges), unit_label)
+  .svg_out(.svg_doc(total_width, total_height, marks, title, desc), file, x)
 }
