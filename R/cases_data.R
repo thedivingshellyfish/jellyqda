@@ -9,59 +9,68 @@
 # A coding can belong to several cases (e.g. a passage both speakers share).
 
 #' All cases as ranges: case_id, case, source_id, start, end.
+#' @param case_ids optional case ids to keep (NULL = all cases)
+#' @return data.frame, one row per member; whole documents get 1 .. text length
 #' @noRd
 .case_ranges <- function(case_ids = NULL) {
-  m <- DBI::dbGetQuery(qda_con(), "SELECT m.case_id, c.name AS case_name, m.source_id, m.start, m.end
+  members <- DBI::dbGetQuery(qda_con(), "SELECT m.case_id, c.name AS case_name, m.source_id, m.start, m.end
                                    FROM case_members m JOIN cases c ON c.id = m.case_id ORDER BY m.case_id, m.source_id, m.start")
-  if (!is.null(case_ids)) m <- m[m$case_id %in% case_ids, , drop = FALSE]
-  whole <- is.na(m$start)
-  if (any(whole)) {
-    len <- nchar(.frozen_texts(m$source_id[whole]), type = "chars")
-    m$start[whole] <- 1L; m$end[whole] <- len
+  if (!is.null(case_ids)) members <- members[members$case_id %in% case_ids, , drop = FALSE]
+  is_whole <- is.na(members$start)
+  if (any(is_whole)) {
+    text_lengths <- nchar(.frozen_texts(members$source_id[is_whole]), type = "chars")
+    members$start[is_whole] <- 1L; members$end[is_whole] <- text_lengths
   }
-  data.frame(case_id = as.integer(m$case_id), case = .mark_utf8(m$case_name), source_id = as.integer(m$source_id),
-             start = as.integer(m$start), end = as.integer(m$end), stringsAsFactors = FALSE)
+  data.frame(case_id = as.integer(members$case_id), case = .mark_utf8(members$case_name),
+             source_id = as.integer(members$source_id),
+             start = as.integer(members$start), end = as.integer(members$end), stringsAsFactors = FALSE)
 }
 
-#' Pairs (row of `cd`, case_id) for codings `cd` (source_id, start, end).
+#' Which coding lies in which case.
+#' @param codings data.frame with source_id, start, end
+#' @param min_overlap characters a coding must share with a case range
+#' @param ranges case ranges from .case_ranges()
+#' @return data.frame of unique pairs: `i` (row number in `codings`), `case_id`
 #' @noRd
-.coding_cases <- function(cd, min_overlap = 1L, ranges = .case_ranges()) {
+.coding_cases <- function(codings, min_overlap = 1L, ranges = .case_ranges()) {
   empty <- data.frame(i = integer(), case_id = integer())
-  if (nrow(cd) == 0 || nrow(ranges) == 0) return(empty)
-  out <- lapply(seq_len(nrow(ranges)), function(k) {
-    r <- ranges[k, ]
-    ov <- pmin(cd$end, r$end) - pmax(cd$start, r$start) + 1L
-    i <- which(cd$source_id == r$source_id & ov >= min_overlap)
-    if (length(i)) data.frame(i = i, case_id = r$case_id) else NULL
+  if (nrow(codings) == 0 || nrow(ranges) == 0) return(empty)
+  pairs <- lapply(seq_len(nrow(ranges)), function(range_row) {
+    case_range <- ranges[range_row, ]
+    overlap <- pmin(codings$end, case_range$end) - pmax(codings$start, case_range$start) + 1L
+    coding_rows <- which(codings$source_id == case_range$source_id & overlap >= min_overlap)
+    if (length(coding_rows)) data.frame(i = coding_rows, case_id = case_range$case_id) else NULL
   })
-  out <- do.call(rbind, out)
-  if (is.null(out)) empty else unique(out)
+  pairs <- do.call(rbind, pairs)
+  if (is.null(pairs)) empty else unique(pairs)
 }
 
 #' Does a passage (source_id, start, end) lie in one of the cases? (vectorised)
+#' @return logical vector, one value per passage
 #' @noRd
 .in_cases <- function(source_id, start, end, case_ids, min_overlap = 1L) {
-  r <- .case_ranges(case_ids)
-  hit <- logical(length(source_id))
-  for (k in seq_len(nrow(r))) {
-    ov <- pmin(end, r$end[k]) - pmax(start, r$start[k]) + 1L
-    hit <- hit | (source_id == r$source_id[k] & ov >= min_overlap)
+  ranges <- .case_ranges(case_ids)
+  inside <- logical(length(source_id))
+  for (range_row in seq_len(nrow(ranges))) {
+    overlap <- pmin(end, ranges$end[range_row]) - pmax(start, ranges$start[range_row]) + 1L
+    inside <- inside | (source_id == ranges$source_id[range_row] & overlap >= min_overlap)
   }
-  hit
+  inside
 }
 
 #' Cases as one flat table (export, report): one row per member with the
 #' case variables as columns.
 #' @noRd
 .cases_table <- function() {
-  cs <- qda_cases()
-  vars <- setdiff(names(cs), c("id", "name", "description", "documents", "passages", "sources"))
-  rows <- lapply(seq_len(nrow(cs)), function(i) {
-    m <- qda_case_members(cs$id[i])
-    if (nrow(m) == 0) m <- tibble::tibble(source = NA_character_, start = NA_integer_, end = NA_integer_)
-    out <- tibble::tibble(case = cs$name[i], description = cs$description[i], source = m$source, start = m$start, end = m$end)
-    for (v in vars) out[[v]] <- cs[[v]][i]
-    out
+  cases <- qda_cases()
+  var_names <- setdiff(names(cases), c("id", "name", "description", "documents", "passages", "sources"))
+  rows <- lapply(seq_len(nrow(cases)), function(row) {
+    members <- qda_case_members(cases$id[row])
+    if (nrow(members) == 0) members <- tibble::tibble(source = NA_character_, start = NA_integer_, end = NA_integer_)
+    case_rows <- tibble::tibble(case = cases$name[row], description = cases$description[row], source = members$source,
+                                start = members$start, end = members$end)
+    for (var_name in var_names) case_rows[[var_name]] <- cases[[var_name]][row]
+    case_rows
   })
   if (length(rows)) do.call(rbind, rows) else tibble::tibble(case = character(), description = character(),
                                                                source = character(), start = integer(), end = integer())

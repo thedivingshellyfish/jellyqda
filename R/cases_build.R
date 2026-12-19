@@ -9,63 +9,71 @@
 # it is ONE undo step ("cases_build"). Existing cases with the same name are
 # extended, not duplicated. Single cases: cases.R.
 
-#' Speaker label at the start of a segment, or NA ("[00:01:12] B2: ..." -> "B2").
+#' Speaker label at the start of each segment text ("[00:01:12] B2: ..." -> "B2").
+#' @param texts character vector of segment texts
+#' @return character vector of the same length: the label, or NA if none
 #' @noRd
-.speaker_of <- function(txt) {
-  m <- regmatches(txt, regexec(paste0("^[ \t\r\n]*(\\[?[0-9]{1,2}:[0-9]{2}(:[0-9]{2})?([.,][0-9]+)?\\]?[ \t]*)?",
-                                      "(\\p{L}[\\p{L}\\p{N}_-]{0,24}):([ \t]|$)"), txt, perl = TRUE))
-  vapply(m, function(x) if (length(x)) x[5] else NA_character_, character(1))
+.speaker_of <- function(texts) {
+  matches <- regmatches(texts, regexec(
+    paste0("^[ \t\r\n]*(\\[?[0-9]{1,2}:[0-9]{2}(:[0-9]{2})?([.,][0-9]+)?\\]?[ \t]*)?",
+           "(\\p{L}[\\p{L}\\p{N}_-]{0,24}):([ \t]|$)"), texts, perl = TRUE))
+  vapply(matches, function(match) if (length(match)) match[5] else NA_character_, character(1))
 }
 
 #' Write a set of new members (and missing cases) as one undo step.
 #' @param plan data.frame: case (name), source_id, start, end (NA = whole document)
 #' @param vars named list: case name -> named character of case variables to set
+#' @param desc description of the undo step
+#' @return invisibly, the rows of [qda_cases()] for all cases in the plan
 #' @noRd
 .cases_build <- function(plan, vars = list(), desc = "") {
   con <- qda_con()
   if (nrow(plan) == 0) return(invisible(qda_cases()[0, ]))
-  names_ <- unique(plan$case)
-  old <- DBI::dbGetQuery(con, "SELECT id, name FROM cases")
-  old$name <- .mark_utf8(old$name)
-  touched_old <- old$id[old$name %in% names_]
-  before_cases <- .snapshot_rows("cases", touched_old)
+  case_names <- unique(plan$case)
+  existing <- DBI::dbGetQuery(con, "SELECT id, name FROM cases")
+  existing$name <- .mark_utf8(existing$name)
+  touched_ids <- existing$id[existing$name %in% case_names]
+  before_cases <- .snapshot_rows("cases", touched_ids)
   before_ids <- DBI::dbGetQuery(con, "SELECT id FROM case_members")$id
-  key <- function(a, b) paste(ifelse(is.na(a), "-", a), ifelse(is.na(b), "-", b))
+  range_key <- function(from, to) paste(ifelse(is.na(from), "-", from), ifelse(is.na(to), "-", to))
   DBI::dbWithTransaction(con, {
-    for (nm in names_) {
-      id <- old$id[old$name == nm]
-      if (length(id) == 0) {
-        DBI::dbExecute(con, "INSERT INTO cases (name, description, meta_json) VALUES (?, '', '{}')", params = list(nm))
-        id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
+    for (case_name in case_names) {
+      case_id <- existing$id[existing$name == case_name]
+      if (length(case_id) == 0) {
+        DBI::dbExecute(con, "INSERT INTO cases (name, description, meta_json) VALUES (?, '', '{}')",
+                       params = list(case_name))
+        case_id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
       }
-      p <- plan[plan$case == nm, , drop = FALSE]
-      have <- DBI::dbGetQuery(con, "SELECT source_id, start, end FROM case_members WHERE case_id = ?",
-                              params = list(id))
-      is_new <- !paste(p$source_id, key(p$start, p$end)) %in% paste(have$source_id, key(have$start, have$end))
-      p <- p[is_new, , drop = FALSE]
-      for (i in seq_len(nrow(p))) {
+      case_plan <- plan[plan$case == case_name, , drop = FALSE]
+      members <- DBI::dbGetQuery(con, "SELECT source_id, start, end FROM case_members WHERE case_id = ?",
+                                 params = list(case_id))
+      is_new <- !paste(case_plan$source_id, range_key(case_plan$start, case_plan$end)) %in%
+        paste(members$source_id, range_key(members$start, members$end))
+      case_plan <- case_plan[is_new, , drop = FALSE]
+      for (row in seq_len(nrow(case_plan))) {
         DBI::dbExecute(con, "INSERT INTO case_members (case_id, source_id, start, end) VALUES (?, ?, ?, ?)",
-                       params = list(id, p$source_id[i], p$start[i], p$end[i]))
+                       params = list(case_id, case_plan$source_id[row], case_plan$start[row], case_plan$end[row]))
       }
-      var <- vars[[nm]]
-      if (length(var)) {
-        mj <- DBI::dbGetQuery(con, "SELECT meta_json FROM cases WHERE id = ?", params = list(id))$meta_json
-        m <- tryCatch(jsonlite::fromJSON(mj %||% "{}"), error = function(e) list())
-        if (is.null(m$variables)) m$variables <- list()
-        for (k in names(var)) m$variables[[k]] <- unname(var[[k]])
-        DBI::dbExecute(con, "UPDATE cases SET meta_json = ? WHERE id = ?", params = list(.to_json(m), id))
+      case_vars <- vars[[case_name]]
+      if (length(case_vars)) {
+        meta_json <- DBI::dbGetQuery(con, "SELECT meta_json FROM cases WHERE id = ?", params = list(case_id))$meta_json
+        meta <- tryCatch(jsonlite::fromJSON(meta_json %||% "{}"), error = function(e) list())
+        if (is.null(meta$variables)) meta$variables <- list()
+        for (var_name in names(case_vars)) meta$variables[[var_name]] <- unname(case_vars[[var_name]])
+        DBI::dbExecute(con, "UPDATE cases SET meta_json = ? WHERE id = ?", params = list(.to_json(meta), case_id))
       }
     }
   })
-  now <- DBI::dbGetQuery(con, "SELECT id, name FROM cases")
-  ids <- now$id[.mark_utf8(now$name) %in% names_]
+  cases_after <- DBI::dbGetQuery(con, "SELECT id, name FROM cases")
+  case_ids <- cases_after$id[.mark_utf8(cases_after$name) %in% case_names]
   new_members <- setdiff(DBI::dbGetQuery(con, "SELECT id FROM case_members")$id, before_ids)
-  log_event("cases_build", list(cases = length(ids), members = length(new_members)),
-            changes = list(.change_record("cases", before_cases, .snapshot_rows("cases", ids)),
-                           .change_record("case_members", .snapshot_rows("case_members", integer()), .snapshot_rows("case_members", new_members))),
+  log_event("cases_build", list(cases = length(case_ids), members = length(new_members)),
+            changes = list(.change_record("cases", before_cases, .snapshot_rows("cases", case_ids)),
+                           .change_record("case_members", .snapshot_rows("case_members", integer()),
+                                          .snapshot_rows("case_members", new_members))),
             desc = desc)
-  out <- qda_cases()
-  invisible(out[out$id %in% ids, ])
+  result <- qda_cases()
+  invisible(result[result$id %in% case_ids, ])
 }
 
 #' One case per speaker of a group interview
@@ -94,19 +102,22 @@
 #' qda_cases_from_speakers(1)
 #' qda_cases()
 #' qda_close()
-qda_cases_from_speakers <- function(source, exclude = c("I", "Int", "Interviewer", "Interviewerin", "Moderation", "Mod", "M"),
+qda_cases_from_speakers <- function(source,
+                                    exclude = c("I", "Int", "Interviewer", "Interviewerin", "Moderation", "Mod", "M"),
                                     prefix = TRUE) {
   plan <- list()
-  for (s in source) {
-    src <- .resolve_source(s)
-    sg <- .segments_for(src)
-    if (nrow(sg) == 0) next
-    lab <- .speaker_of(.substring_or_empty(src$frozen_text, sg$start, sg$end))
-    ok <- !is.na(lab) & !tolower(lab) %in% tolower(exclude)
-    if (!any(ok)) next
-    nm <- sub("\\.[A-Za-z0-9]+$", "", .mark_utf8(src$name))
-    plan[[length(plan) + 1]] <- data.frame(case = if (isTRUE(prefix)) paste(nm, "-", lab[ok]) else lab[ok],
-                                           source_id = src$id, start = sg$start[ok], end = sg$end[ok], doc = .mark_utf8(src$name),
+  for (source_arg in source) {
+    source_row <- .resolve_source(source_arg)
+    segments <- .segments_for(source_row)
+    if (nrow(segments) == 0) next
+    speakers <- .speaker_of(.substring_or_empty(source_row$frozen_text, segments$start, segments$end))
+    keep <- !is.na(speakers) & !tolower(speakers) %in% tolower(exclude)
+    if (!any(keep)) next
+    doc_name <- sub("\\.[A-Za-z0-9]+$", "", .mark_utf8(source_row$name))
+    plan[[length(plan) + 1]] <- data.frame(case = if (isTRUE(prefix)) paste(doc_name, "-", speakers[keep])
+                                                  else speakers[keep],
+                                           source_id = source_row$id, start = segments$start[keep],
+                                           end = segments$end[keep], doc = .mark_utf8(source_row$name),
                                            stringsAsFactors = FALSE)
   }
   plan <- do.call(rbind, plan)
@@ -116,7 +127,7 @@ qda_cases_from_speakers <- function(source, exclude = c("I", "Int", "Interviewer
   }
   # where each speaker comes from (a variable, so it can be compared)
   vars <- lapply(stats::setNames(unique(plan$case), unique(plan$case)),
-                 function(nm) c(document = paste(unique(plan$doc[plan$case == nm]), collapse = ", ")))
+                 function(case_name) c(document = paste(unique(plan$doc[plan$case == case_name]), collapse = ", ")))
   .cases_build(plan[, c("case", "source_id", "start", "end")], vars = vars,
                desc = sprintf(.t("F\u00e4lle aus Sprecher*innen: %d"), length(unique(plan$case))))
 }
@@ -143,12 +154,13 @@ qda_cases_from_speakers <- function(source, exclude = c("I", "Int", "Interviewer
 #' qda_close()
 qda_cases_from_variable <- function(key) {
   key <- as.character(key)
-  av <- .all_source_vars()
-  val <- vapply(av, function(v) unname(v[key] %||% NA_character_), character(1))
-  val <- val[!.no_value(val)]
-  if (length(val) == 0) stop(sprintf("No document has the variable '%s'.", key), call. = FALSE)
-  plan <- data.frame(case = unname(val), source_id = as.integer(names(val)), start = NA_integer_, end = NA_integer_,
+  source_vars <- .all_source_vars()
+  values <- vapply(source_vars, function(value) unname(value[key] %||% NA_character_), character(1))
+  values <- values[!.no_value(values)]
+  if (length(values) == 0) stop(sprintf("No document has the variable '%s'.", key), call. = FALSE)
+  plan <- data.frame(case = unname(values), source_id = as.integer(names(values)),
+                     start = NA_integer_, end = NA_integer_,
                      stringsAsFactors = FALSE)
-  vars <- lapply(stats::setNames(unique(plan$case), unique(plan$case)), function(v) stats::setNames(v, key))
+  vars <- lapply(stats::setNames(unique(plan$case), unique(plan$case)), function(value) stats::setNames(value, key))
   .cases_build(plan, vars = vars, desc = sprintf(.t("F\u00e4lle aus Variable %s: %d"), key, length(vars)))
 }
