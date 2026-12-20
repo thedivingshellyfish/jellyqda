@@ -182,7 +182,7 @@
     codes <- qda_codes()
     if (!id %in% codes$id) return()
     code_label <- codes$label[codes$id == id]
-    is_subcode <- is.na(codes$parent_id[codes$id == id]) == FALSE
+    is_subcode <- !is.na(codes$parent_id[codes$id == id])
     result <- qda_code_delete(id)
     if (identical(rv$sel_code, id)) rv$sel_code <- NULL
     rv$clicked <- NULL

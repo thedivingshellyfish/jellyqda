@@ -12,7 +12,7 @@
 # merge dialog
 #' @noRd
 .srv_merge <- function(input, output, session, rv, shared) {
-  bump <- shared$bump; esc <- shared$esc
+  bump <- shared$bump
   rv$merge <- NULL      # list(path, name) of the chosen file
 
   shiny::observeEvent(input$merge_btn, {

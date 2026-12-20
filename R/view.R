@@ -22,7 +22,7 @@
 #' substr(html, 1, 80)
 #' qda_close()
 qda_view <- function(source, open = TRUE) {
-  con <- qda_con()
+  qda_con()   # stops if no project is open
   source_row <- .resolve_source(source)
   segments <- .segments_for(source_row)            # stored or automatic segments
   codings <- .codings_of(source_row$id)

@@ -1,4 +1,10 @@
+# CodeQL: security analysis of the JavaScript of the app and the website,
+# the Python tools in dev/ and the GitHub Actions workflows themselves.
+# R is not supported by CodeQL (that is what lintr is for).
+# Does not work together with the "Default setup" under Settings ->
+# Code security -> CodeQL: only one of the two may be switched on.
 name: CodeQL
+
 on:
   push:
     branches: [main]
@@ -6,14 +12,31 @@ on:
     branches: [main]
   schedule:
     - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   analyze:
+    name: analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
     permissions:
-      security-events: write
+      security-events: write   # upload the results to code scanning
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, python, actions]
     steps:
       - uses: actions/checkout@v4
-      - uses: github/codeql-action/init@v3
         with:
-          languages: javascript-typescript
-      - uses: github/codeql-action/analyze@v3
+          persist-credentials: false
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"
