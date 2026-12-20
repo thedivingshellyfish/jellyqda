@@ -97,7 +97,7 @@ jobs:
         run: python3 dev/depmap/build_depmap.py . site --deps "$RUNNER_TEMP/pkgdeps.json" --repos "$RUNNER_TEMP/family"
 
       - name: Upload pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
