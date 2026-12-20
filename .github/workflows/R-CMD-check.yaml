@@ -48,6 +48,9 @@ on:
   # by hand (Actions -> R-CMD-check -> Run workflow), e.g. before a CRAN submission
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   R-CMD-check:
     runs-on: ${{ matrix.config.os }}
