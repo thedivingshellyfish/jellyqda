@@ -85,7 +85,7 @@
   [].forEach.call(document.querySelectorAll(".tag"), function (b) {
     b.addEventListener("click", function () {
       var tag = b.textContent, v = area.value;
-      var re = new RegExp("[ \\t]?" + tag.replace(/[#]/g, "\\#") + "(?![\\w])", "i");
+      var re = new RegExp("[ \\t]?" + tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\w])", "i");
       if (re.test(v)) { area.value = v.replace(re, "").replace(/[ \t]+$/gm, "").replace(/^[ \t]+/gm, ""); b.setAttribute("aria-pressed", "false"); }
       else { area.value = v.replace(/\s*$/, "") + " " + tag; b.setAttribute("aria-pressed", "true"); }
       refresh();
