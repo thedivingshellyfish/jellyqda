@@ -66,13 +66,13 @@ function showOverlapPopover(mark, pinned) {
     return '<div class="jqp-row">' +
       '<span class="swatch" style="background-color:' + jqEsc(c.color) + '"></span>' +
       '<div class="jqp-main"><div><b>' + jqEsc(c.label) + '</b> ' +
-      '<span class="jqp-pos">' + jqF('Zeichen {0}–{1}', [c.start, c.end]) + '</span></div>' +
+      '<span class="jqp-pos">' + jqF('Zeichen {0}–{1}', [jqEsc(c.start), jqEsc(c.end)]) + '</span></div>' +
       '<div class="jqp-text">' + jqF('„{0}“', [jqEsc(c.text) + (c.end - c.start > 90 ? ' …' : '')]) + '</div>' +
       (c.memo ? '<div class="jqp-memo">Memo: ' + jqEsc(c.memo) + '</div>' : '') +
       '</div>' +
       '<div class="jqp-btns">' +
-      '<button class="mini jqp-show" data-jqp-show="' + id + '" title="' + jqT('Details in der Leiste über dem Text') + '">' + jqT('Anzeigen') + '</button>' +
-      '<button class="mini" data-delcoding="' + id + '" title="' + jqT('Dieses Coding löschen (Strg+Z macht es rückgängig)') + '">' + jqT('Löschen') + '</button>' +
+      '<button class="mini jqp-show" data-jqp-show="' + jqEsc(id) + '" title="' + jqT('Details in der Leiste über dem Text') + '">' + jqT('Anzeigen') + '</button>' +
+      '<button class="mini" data-delcoding="' + jqEsc(id) + '" title="' + jqT('Dieses Coding löschen (Strg+Z macht es rückgängig)') + '">' + jqT('Löschen') + '</button>' +
       '</div></div>';
   }).join('');
   jqPop.innerHTML = '<div class="jqp-head">' + jqF('{0} Codings an dieser Stelle', [ids.length]) +

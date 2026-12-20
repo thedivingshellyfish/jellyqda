@@ -426,7 +426,7 @@ def template():
 def write_map(spec, site, maps_index, built, extra_js=""):
     for lang in ("en", "de"):
         page = render(spec, lang, site, maps_index, built, extra_js)
-        if re.search(r"%%[A-Z_]+%%", re.sub(r"<script>.*?</script>", "", page, flags=re.S)):
+        if re.search(r"%%[A-Z_]+%%", re.sub(r"<script\b[^>]*>.*?</script\b[^>]*>", "", page, flags=re.S | re.I)):
             raise SystemExit(f"unfilled placeholder in the {spec['key']} map ({lang})")
         out = os.path.join(site, spec["path"][lang], "index.html")
         os.makedirs(os.path.dirname(out), exist_ok=True)
