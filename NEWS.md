@@ -1,5 +1,10 @@
 # jellyqda (development version)
 
+## CI and supply chain (0.11.0.9017)
+
+  * Workflows: lintr, testthat and CodeQL fixed; all actions pinned to
+    commit SHAs; least-privilege tokens; OpenSSF Scorecard badge.
+
 ## Undo labels for cases, version plan (0.11.0.9016)
 
   * **Undo and redo of case actions** show a readable label in the app
