@@ -1,0 +1,18 @@
+linters: list(
+    duplicate_argument_linter(),
+    equals_na_linter(),
+    length_test_linter(),
+    missing_argument_linter(),
+    missing_package_linter(),
+    namespace_linter(),
+    object_usage_linter(),
+    package_hooks_linter(),
+    redundant_equals_linter(),
+    unused_import_linter()
+  )
+exclusions: list(
+    "data-raw",
+    "tests/testthat.R",
+    "tests/testthat" = list(object_usage_linter = Inf)
+  )
+encoding: "UTF-8"

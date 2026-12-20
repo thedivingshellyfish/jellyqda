@@ -1,18 +1,40 @@
+# lintr: static check of the R code for real errors (unused or undefined
+# objects, wrong namespace calls, == NA, ...). Style is not checked; the
+# linters used are listed in .lintr. Fails as soon as there is one lint.
 name: lintr
 
 on:
   push:
     branches: [main]
+    paths: ["R/**", "tests/**", "inst/**", "vignettes/**", "DESCRIPTION", "NAMESPACE", ".lintr", ".github/workflows/lintr.yaml"]
   pull_request:
     branches: [main]
+    paths: ["R/**", "tests/**", "inst/**", "vignettes/**", "DESCRIPTION", "NAMESPACE", ".lintr", ".github/workflows/lintr.yaml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   lintr:
     runs-on: ubuntu-latest
+    env:
+      LINTR_ERROR_ON_LINT: true
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: r-lib/actions/setup-r@v2
-      - name: Install lintr
-        run: Rscript -e 'install.packages("lintr", repos="https://cloud.r-project.org")'
+        with:
+          use-public-rspm: true
+      # the package itself and all its dependencies must be installed, or
+      # object_usage_linter reports every function of jellyqda as undefined
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: |
+            any::lintr
+            local::.
+          needs: lint
       - name: Run lintr
-        run: Rscript -e 'lintr::lint_package()'
+        run: lintr::lint_package()
+        shell: Rscript {0}

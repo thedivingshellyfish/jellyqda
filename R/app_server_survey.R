@@ -13,7 +13,7 @@
 # survey import dialog
 #' @noRd
 .srv_survey <- function(input, output, session, rv, shared) {
-  bump <- shared$bump; esc <- shared$esc
+  bump <- shared$bump
   rv$survey <- NULL      # list(path, name, df, roles) of the chosen file
 
   shiny::observeEvent(input$survey_btn, {
