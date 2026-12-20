@@ -66,7 +66,7 @@ $(document).on('click', '[data-mergecode]', function(e) {
   var opts = Array.from(document.querySelectorAll('.ctree .coderow')).filter(function(r) {
     return own.indexOf(r.getAttribute('data-codeid')) < 0;
   }).map(function(r) {
-    return '<option value="' + r.getAttribute('data-codeid') + '">' + jqEsc(r.getAttribute('data-path') || r.getAttribute('data-label')) + '</option>';
+    return '<option value="' + jqEsc(r.getAttribute('data-codeid')) + '">' + jqEsc(r.getAttribute('data-path') || r.getAttribute('data-label')) + '</option>';
   }).join('');
   var box = document.createElement('div');
   box.className = 'cconfirm cmerge';
