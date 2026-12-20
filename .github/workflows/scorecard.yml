@@ -13,6 +13,8 @@ on:
     - cron: '42 9 * * 5'
   push:
     branches: [ "main" ]
+  # by hand: Actions -> Scorecard supply-chain security -> Run workflow
+  workflow_dispatch:
 
 # Declare default permissions as read only.
 permissions: read-all
