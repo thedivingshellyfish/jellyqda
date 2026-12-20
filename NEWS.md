@@ -4,6 +4,8 @@
 
   * Workflows: lintr, testthat and CodeQL fixed; all actions pinned to
     commit SHAs; least-privilege tokens; OpenSSF Scorecard badge.
+  * README (installed version example), CITATION.cff (status of main) and
+    the update box on the website name 0.11.0.9017.
 
 ## Undo labels for cases, version plan (0.11.0.9016)
 
