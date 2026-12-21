@@ -22,6 +22,11 @@
   * **Long survey questions** (over 60 characters) with the same beginning no
     longer share one code; the second one is called "... (2)". Later imports
     find the right code again.
+  * **Lists of the app act on what they show:** "Delete" next to a variable
+    whose name contains `|` deletes that variable; the variable filter works
+    with `=` in names and values; "Code all hits" names the total (also over
+    200) and codes exactly these places (overlapping hits count once); after
+    a jump to another document "Split here" waits for a click in its text.
 
 ## CI and supply chain (0.11.0.9017)
 

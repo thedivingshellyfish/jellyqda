@@ -170,6 +170,8 @@
     "<option value=\"match\">hits only</option><option value=\"segment\">whole segment</option></select>",
   "<button class=\"btn btn-sm btn-primary\" data-autocode=\"1\">Codieren</button></div>",
     "<button class=\"btn btn-sm btn-primary\" data-autocode=\"1\">Code</button></div>",
+  "<div class=\"jq-hint\">%d von %d Treffern angezeigt.</div>",
+    "<div class=\"jq-hint\">%d of %d hits shown.</div>",
   "<div class=\"memogroup\">Treffer (Klick = springen)</div>",
     "<div class=\"memogroup\">Hits (click = jump)</div>",
   "Nichts Neues zu codieren (alle Stellen haben diesen Code schon).",

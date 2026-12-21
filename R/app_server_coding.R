@@ -314,7 +314,7 @@
     row <- codings[codings$id == input$goto_coding, , drop = FALSE]
     if (nrow(row) == 0) return()
     rv$src <- row$source_id
-    rv$sel <- NULL
+    rv$sel <- NULL; rv$caret <- NULL
     rv$clicked <- row$id
     bump()
     session$sendCustomMessage("jellyqdaScroll", list(cid = row$id))
