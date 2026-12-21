@@ -6,6 +6,8 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/thedivingshellyfish/jellyqda/blob/main/LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24657122.svg)](https://doi.org/10.5281/zenodo.24657122) 
 
+Natürlich finde ich dieses Projekt so toll, dass ich mir selbst auf die Schulter klopfe und denke, ich sei einfach großartig ;) … aber ihr könnt die Badges hier gerne als Beispiel dafür nutzen, wie eure Projekte aussehen könnten :)
+
 [![Glass Box: Excellent](https://thedivingshellyfish.github.io/glassbox/badges/glassbox-excellent.svg)](GLASSBOX.md) [![ClearFOSS: exemplary](https://thedivingshellyfish.github.io/clearfoss/img/badge-exemplary.svg)](READABILITY.md)
 
 > 🤖 **Mit KI-Unterstützung entwickelt** (Claude, Mistral Vibe) – wie und warum: [Wie jellyqda entstanden ist](#wie-jellyqda-entstanden-ist)
