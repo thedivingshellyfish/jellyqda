@@ -22,6 +22,10 @@
   * **Long survey questions** (over 60 characters) with the same beginning no
     longer share one code; the second one is called "... (2)". Later imports
     find the right code again.
+  * **Damaged CSV files** no longer crash R: a survey file with bytes that do
+    not exist in its encoding is read, unreadable characters become "?"; one
+    whose first line is cut off inside a quotation is refused with a message.
+    Found by the importer fuzzer (`dev/fuzz/`).
   * **Lists of the app act on what they show:** "Delete" next to a variable
     whose name contains `|` deletes that variable; the variable filter works
     with `=` in names and values; "Code all hits" names the total (also over

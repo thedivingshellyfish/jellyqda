@@ -91,6 +91,16 @@
   column_names
 }
 
+#' Does the header line open a quotation mark that is never closed? Reading such
+#' a file crashes R (readr / vroom 1.7.1). Pairs of quotation marks are taken
+#' out first; one that is left over in the first line is the open one.
+#' @param text the whole file as one text
+#' @return TRUE or FALSE
+#' @noRd
+.survey_header_open <- function(text) {
+  grepl("^\\s*[^\n]*\"", gsub("\"[^\"]*\"", "", text))
+}
+
 #' Read a survey file into a data frame of character columns.
 #' @param file path
 #' @param sheet Excel sheet
@@ -107,15 +117,20 @@
     survey <- as.data.frame(readxl::read_excel(file, sheet = sheet, col_types = "text", .name_repair = "minimal"),
                             stringsAsFactors = FALSE)
   } else if (extension %in% c("csv", "tsv", "txt")) {
-    bytes <- readBin(file, "raw", min(file.info(file)$size, 200000))
-    encoding <- tryCatch(readr::guess_encoding(bytes)$encoding[1], error = function(e) NA)
+    # converted to UTF-8 here, not by readr: a byte that does not exist in the
+    # guessed encoding (damaged file) crashes R in readr / vroom 1.7.1
+    bytes <- readBin(file, "raw", file.info(file)$size)
+    encoding <- tryCatch(readr::guess_encoding(utils::head(bytes, 200000))$encoding[1], error = function(e) NA)
     encoding <- if (is.na(encoding) || !nzchar(encoding) || grepl("ASCII", encoding)) "UTF-8" else encoding
-    sample_text <- rawToChar(bytes[seq_len(min(length(bytes), 50000))])
-    sample_text <- iconv(sample_text, encoding, "UTF-8", sub = "?")
-    sample_text <- sub("^\ufeff", "", if (is.na(sample_text)) "" else sample_text)
-    delim <- if (extension == "tsv") "\t" else .survey_delim(sample_text)
-    survey <- as.data.frame(readr::read_delim(file, delim = delim, col_types = readr::cols(.default = "c"),
-                                              locale = readr::locale(encoding = encoding), na = c("", "NA"),
+    text <- iconv(list(bytes), encoding, "UTF-8", sub = "?")
+    text <- sub("^\ufeff", "", if (is.na(text)) "" else text)
+    if (.survey_header_open(text)) {
+      stop("The first line of the survey file is damaged: a quotation mark (\") is opened, but never closed. ",
+           "Is the file complete? Export it again, or save it as Excel (.xlsx).", call. = FALSE)
+    }
+    delim <- if (extension == "tsv") "\t" else .survey_delim(substr(text, 1, 50000))
+    survey <- as.data.frame(readr::read_delim(I(text), delim = delim, col_types = readr::cols(.default = "c"),
+                                              na = c("", "NA"),
                                               trim_ws = TRUE, show_col_types = FALSE, name_repair = "minimal",
                                               progress = FALSE), stringsAsFactors = FALSE)
   } else if (extension %in% c("ods", "sav", "por", "dta", "json", "xml")) {
@@ -176,7 +191,8 @@
 #' `used_ids` (codes of the other questions of this import). Out: the code id.
 #' @noRd
 .question_code <- function(label, question, parent_id, used_ids) {
-  siblings <- DBI::dbGetQuery(qda_con(), "SELECT id, label FROM codes WHERE parent_id = ?", params = list(parent_id))
+  siblings <- DBI::dbGetQuery(qda_con(), "SELECT id, label FROM codes WHERE parent_id = ?",
+                              params = list(parent_id))
   siblings$label <- .mark_utf8(siblings$label)
   candidate <- label; counter <- 1L
   while (candidate %in% siblings$label) {
@@ -192,10 +208,12 @@
 #' least one of them (the way .survey_doc() writes the documents).
 #' @noRd
 .code_has_question <- function(code_id, question) {
-  codings <- DBI::dbGetQuery(qda_con(), "SELECT source_id, start FROM codings WHERE code_id = ?", params = list(code_id))
+  codings <- DBI::dbGetQuery(qda_con(), "SELECT source_id, start FROM codings WHERE code_id = ?",
+                             params = list(code_id))
   if (nrow(codings) == 0) return(TRUE)
   line <- paste0("\n", .question_line(question), "\n")
-  above <- paste0("\n", .passages(codings$source_id, pmax(1L, codings$start - nchar(line) + 1L), codings$start - 1L))
+  from <- pmax(1L, codings$start - nchar(line) + 1L)
+  above <- paste0("\n", .passages(codings$source_id, from, codings$start - 1L))
   any(endsWith(above, line))
 }
 
@@ -433,7 +451,8 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
     }
     question_code_ids <- integer()   # question -> code id
     for (question in unique(answer_table$question)) {
-      question_code_ids[[question]] <- .question_code(question_label(question), questions[match(question, text)],
+      full_question <- questions[match(question, text)]
+      question_code_ids[[question]] <- .question_code(question_label(question), full_question,
                                                       parent_id, used_ids = question_code_ids)
     }
     new_ids <- integer(nrow(answer_table))

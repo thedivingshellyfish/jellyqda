@@ -254,3 +254,20 @@ test_that("long questions with the same beginning keep their own code, also in l
   import_wave(paste0(strrep("x", 60), c("C", "A")), "P4")
   expect_equal(qda_codes()$label[-1], c(labels, paste0(strrep("x", 59), "\u2026 (3)")))
 })
+
+test_that("a CSV with bytes that do not exist in its encoding is read, not a crash of R", {
+  # Latin-1 / windows-1252 umlauts plus 0x81, which windows-1252 does not define
+  f <- tempfile(fileext = ".csv")
+  writeBin(c(charToRaw("id;answer\n1;Gr"), as.raw(0xfc), charToRaw("n and sch"), as.raw(0xf6),
+             charToRaw("n it was, there is no more to say"), as.raw(0x81), charToRaw("\n")), f)
+  survey <- jellyqda:::.read_survey(f)
+  expect_equal(names(survey), c("id", "answer"))
+  expect_match(survey$answer, "^Gr\u00fcn and sch\u00f6n it was, there is no more to say")
+  # cut off inside the header, with and without lines after it
+  for (damaged in c("id,\"ans", "id,\"ans\n1,2\n", "id,\"ans\n1,\"x\"\n", "\n\nid,\"ans")) {
+    cat(damaged, file = f)
+    expect_error(jellyqda:::.read_survey(f), "never closed")
+  }
+  cat("id,\"an\"\"s\"\n1,5\" screen\n", file = f)             # quotation marks that are fine
+  expect_equal(jellyqda:::.read_survey(f), data.frame(id = "1", "an\"s" = "5\" screen", check.names = FALSE))
+})
