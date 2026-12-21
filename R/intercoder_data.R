@@ -2,8 +2,8 @@
 #
 # Reads the active project (coder A) and the other project file (coder B,
 # opened READ-ONLY, never changed) and builds the comparison:
-#   * documents are matched by their frozen text (identical text = same
-#     document, names may differ),
+#   * documents are matched by their frozen text; where several have the same
+#     text, by their name (R/match_sources.R),
 #   * codes by their path ("Parent / Child"), or by the path of their
 #     top-level code (level = "top", code families),
 #   * units of analysis are the segments of the ACTIVE project (or whole
@@ -12,7 +12,7 @@
 # Result of .ic_build(): two logical matrices units x categories (MA, MB).
 # Used by intercoder.R, intercoder_diff.R and intercoder_adopt.R.
 
-#' Hash of frozen texts: identical text = identical document.
+#' Hash of frozen texts, to compare them quickly.
 #' @param texts character vector of document texts
 #' @return character vector of md5 hashes, one per text
 #' @noRd
@@ -48,7 +48,7 @@
   if (!all(c("sources", "codes", "codings") %in% tables)) {
     stop("This file is not a jellyqda project (tables missing).", call. = FALSE)
   }
-  sources <- DBI::dbGetQuery(con, "SELECT id, name, frozen_text FROM sources ORDER BY id")
+  sources <- DBI::dbGetQuery(con, "SELECT id, name, frozen_text, meta_json FROM sources ORDER BY id")
   sources$frozen_text <- .mark_utf8(sources$frozen_text); sources$name <- .mark_utf8(sources$name)
   sources$hash <- if (nrow(sources)) .ic_hash(sources$frozen_text) else character()
   codes <- DBI::dbGetQuery(con, "SELECT id, label, parent_id, color FROM codes ORDER BY id")
@@ -107,16 +107,21 @@
   coders <- .ic_coders(coders, path_b)
   min_overlap <- max(1L, as.integer(min_overlap))
 
-  # documents: matched by identical frozen text
+  # documents: the rows of B are matched to those of A, before `source` limits them
+  matches <- .match_sources(coder_a$sources, coder_b$sources)   # R/match_sources.R
+  if (any(matches$unclear)) {
+    warning(sprintf(.t("Nicht eindeutig zuzuordnen (gleicher Text, anderer Name), daher ausgelassen: %s"),
+                    paste(coder_b$sources$name[matches$unclear], collapse = ", ")), call. = FALSE)
+  }
   sources_a <- coder_a$sources
+  sources_a$id_b <- coder_b$sources$id[match(seq_len(nrow(sources_a)), matches$row)]
   if (!is.null(source)) {
     source_ids <- vapply(source, function(source_arg) .resolve_source(source_arg)$id, numeric(1))
     sources_a <- sources_a[sources_a$id %in% source_ids, , drop = FALSE]
   }
-  source_ids_b <- coder_b$sources$id[match(sources_a$hash, coder_b$sources$hash)]
-  matched <- sources_a[!is.na(source_ids_b), , drop = FALSE]
-  source_ids_b <- source_ids_b[!is.na(source_ids_b)]
-  missing_docs <- sources_a$name[!sources_a$hash %in% coder_b$sources$hash]
+  matched <- sources_a[!is.na(sources_a$id_b), , drop = FALSE]
+  source_ids_b <- matched$id_b
+  missing_docs <- sources_a$name[is.na(sources_a$id_b)]
 
   # units of analysis (R/units.R)
   units <- .units_for(matched, unit)

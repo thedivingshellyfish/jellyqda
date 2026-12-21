@@ -11,6 +11,14 @@
     audit trail.
   * **Backups** hold only the originals of their own project. Before, projects
     in the same folder got each other's files.
+  * **Same answers, different people:** the intercoder comparison and
+    `qda_merge()` tell documents with the same text apart by their name.
+    Before, codings of the second person counted for the first one. Where
+    this is not certain, the document is left out and reported.
+  * **Undo after a merge** no longer removes merged codings: steps from before
+    the merge cannot be undone any more (restore the backup instead).
+  * **Merging notes:** the memo, paraphrase and generalisation of a coding
+    both projects have are filled in; different texts count as a conflict.
 
 ## CI and supply chain (0.11.0.9017)
 

@@ -51,9 +51,13 @@
     shiny::tagList(
       shiny::p(shiny::strong(sprintf(.t("Vorschau f\u00fcr %s:"), chosen$name))),
       shiny::HTML(table_html(result)),
-      if (sum(result$conflicts)) shiny::p(class = "jq-sub", .t("Konflikte: Wo beide Projekte einen anderen Wert haben (Variable, Summary-Grid), beh\u00e4lt dieses Projekt seinen Wert.")),
+      if (sum(result$conflicts)) shiny::p(class = "jq-sub", .t("Konflikte: Wo beide Projekte einen anderen Wert haben (Variable, Summary-Grid, Notiz an einem Coding), beh\u00e4lt dieses Projekt seinen Wert.")),
       if (isTRUE(attr(result, "skipped_documents") > 0)) shiny::p(class = "jq-sub", sprintf(.t("%d Dokument(e) fehlen hier und werden mit ihren Codings ausgelassen."), attr(result, "skipped_documents"))),
-      shiny::p(class = "jq-sub", .t("Vor dem Zusammenf\u00fchren legt jellyqda automatisch ein Backup an \u2013 r\u00fcckg\u00e4ngig machst du es, indem du dieses Backup wiederherstellst.")))
+      if (length(attr(result, "unclear_documents"))) shiny::p(
+        class = "jq-sub ic-error",
+        sprintf(.t("Nicht eindeutig zuzuordnen (gleicher Text, anderer Name), daher ausgelassen: %s"),
+                paste(attr(result, "unclear_documents"), collapse = ", "))),
+      shiny::p(class = "jq-sub", .t("Vor dem Zusammenf\u00fchren legt jellyqda automatisch ein Backup an \u2013 r\u00fcckg\u00e4ngig machst du es, indem du dieses Backup wiederherstellst. Schritte von vor dem Zusammenf\u00fchren lassen sich danach nicht mehr mit Strg+Z zur\u00fccknehmen.")))
   })
   shiny::observeEvent(input$merge_go, {
     chosen <- rv$merge

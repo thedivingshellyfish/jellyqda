@@ -18,22 +18,26 @@ other project (default \code{TRUE}). With \code{FALSE} their codings are skipped
 }
 \value{
 A tibble with one row per kind of data: \code{what}, \code{added},
-\code{already} (already there, skipped) and \code{conflicts}. Attributes \code{"file"}
-and \code{"dry_run"}.
+\code{already} (already there, skipped) and \code{conflicts}. Attributes \code{"file"},
+\code{"dry_run"} and \code{"unclear_documents"} (names of the documents left out
+because they could not be told apart).
 }
 \description{
 Takes documents, codes, codings, memos, variables, summary grid cells and
 cases from another jellyqda project -- typically the copy a team member
-coded -- into the open project. Documents are recognised by their text,
+coded -- into the open project. Documents are recognised by their text
+(several with the same text: by their name),
 codes by their path; nothing that is already there is added twice, and
-where both projects have a different value (a variable, a summary) the
-open project keeps its own and the difference is counted as a conflict.
+where both projects have a different value (a variable, a summary, a note
+at a coding) the open project keeps its own and the difference is counted
+as a conflict. A document that could be several of the open project is left
+out with its codings and counted as a conflict, too.
 }
 \details{
 Run it with \code{dry_run = TRUE} first to see what would be added. A real
 merge writes a backup of the open project first (\code{\link[=qda_backup]{qda_backup()}}); it is
-not undone with \code{\link[=qda_undo]{qda_undo()}} but by restoring that backup. The other file
-is only read.
+not undone with \code{\link[=qda_undo]{qda_undo()}} but by restoring that backup, and steps from
+before the merge can no longer be undone. The other file is only read.
 }
 \examples{
 dir <- tempfile()
