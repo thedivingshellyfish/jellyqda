@@ -14,7 +14,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0   # full history, so AI co-author lines are counted
-      - uses: thedivingshellyfish/glassbox@main
+      - uses: thedivingshellyfish/glassbox@7ca8d7196dc7c30c4a54cc9b047b9eddc9c12442 # main, 2026-12

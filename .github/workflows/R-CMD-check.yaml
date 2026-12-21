@@ -64,15 +64,15 @@ jobs:
           - {os: macos-latest,   r: 'release', manual: false}
           - {os: windows-latest, r: 'release', manual: false}
     steps:
-      - uses: actions/checkout@v7
-      - uses: r-lib/actions/setup-pandoc@v2
-      - uses: r-lib/actions/setup-r@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: r-lib/actions/setup-pandoc@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
+      - uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         with:
           r-version: ${{ matrix.config.r }}
           use-public-rspm: true
-      - uses: r-lib/actions/setup-tinytex@v2
+      - uses: r-lib/actions/setup-tinytex@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         if: matrix.config.manual
-      - uses: r-lib/actions/setup-r-dependencies@v2
+      - uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         with:
           extra-packages: |
             any::rcmdcheck
@@ -81,7 +81,7 @@ jobs:
       # The NOTE "License stub is invalid DCF" is expected: LICENSE holds the
       # full MIT text for GitHub; the CRAN tarball gets the two-line stub from
       # dev/cran/LICENSE via dev/cran-build.sh (see dev/cran/README.md).
-      - uses: r-lib/actions/check-r-package@v2
+      - uses: r-lib/actions/check-r-package@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         with:
           args: ${{ matrix.config.manual && 'c("--as-cran")' || 'c("--no-manual", "--as-cran")' }}
           upload-snapshots: true
