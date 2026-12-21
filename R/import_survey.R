@@ -160,13 +160,48 @@
 #' @return list(body = document text, a_start, a_end = positions of the answers)
 #' @noRd
 .survey_doc <- function(questions, answers) {
-  question_lines <- stringi::stri_trans_nfc(gsub("\\s+", " ", questions))
+  question_lines <- .question_line(questions)
   blocks <- paste0(question_lines, "\n", answers)
   body <- paste(blocks, collapse = "\n\n"); Encoding(body) <- "UTF-8"
   starts <- cumsum(c(1L, nchar(blocks[-length(blocks)]) + 2L))
   answer_start <- starts + nchar(question_lines) + 1L
   list(body = body, a_start = answer_start, a_end = answer_start + nchar(answers) - 1L)
 }
+
+#' The code of one survey question: an existing one or a new one. Long
+#' questions have a shortened label, so different questions can share it
+#' (the second one then gets the label "... (2)"). Whether an existing code
+#' belongs to the question is seen from the text: the line above its codings.
+#' In: `label` (shortened question), `question` (full text), `parent_id`,
+#' `used_ids` (codes of the other questions of this import). Out: the code id.
+#' @noRd
+.question_code <- function(label, question, parent_id, used_ids) {
+  siblings <- DBI::dbGetQuery(qda_con(), "SELECT id, label FROM codes WHERE parent_id = ?", params = list(parent_id))
+  siblings$label <- .mark_utf8(siblings$label)
+  candidate <- label; counter <- 1L
+  while (candidate %in% siblings$label) {
+    code_id <- siblings$id[siblings$label == candidate]
+    if (!code_id %in% used_ids && .code_has_question(code_id, question)) return(code_id)
+    counter <- counter + 1L
+    candidate <- sprintf("%s (%d)", label, counter)
+  }
+  qda_code_add(candidate, parent = parent_id)$id
+}
+
+#' TRUE if a code has no codings yet, or if `question` is the line above at
+#' least one of them (the way .survey_doc() writes the documents).
+#' @noRd
+.code_has_question <- function(code_id, question) {
+  codings <- DBI::dbGetQuery(qda_con(), "SELECT source_id, start FROM codings WHERE code_id = ?", params = list(code_id))
+  if (nrow(codings) == 0) return(TRUE)
+  line <- paste0("\n", .question_line(question), "\n")
+  above <- paste0("\n", .passages(codings$source_id, pmax(1L, codings$start - nchar(line) + 1L), codings$start - 1L))
+  any(endsWith(above, line))
+}
+
+#' A question as one line, as it stands in the document.
+#' @noRd
+.question_line <- function(question) stringi::stri_trans_nfc(gsub("\\s+", " ", question))
 
 #' Guess the role of every column: "id", "text" (open answers), "variable"
 #' or "ignore". "No answer" values (`missing`) count as empty.
@@ -396,13 +431,11 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
       question <- gsub("\\s+", " ", pseudonymise(question))
       if (nchar(question) > 60) paste0(substr(question, 1, 59), "\u2026") else question
     }
-    question_code_ids <- vapply(unique(answer_table$question), function(question) {
-      label <- question_label(question)
-      existing <- DBI::dbGetQuery(con, "SELECT id FROM codes WHERE label = ? AND parent_id = ?",
-                                  params = list(label, parent_id))$id
-      if (length(existing)) existing[1] else qda_code_add(label, parent = parent_id)$id
-    }, numeric(1))
-    question_code_ids <- stats::setNames(question_code_ids, unique(answer_table$question))
+    question_code_ids <- integer()   # question -> code id
+    for (question in unique(answer_table$question)) {
+      question_code_ids[[question]] <- .question_code(question_label(question), questions[match(question, text)],
+                                                      parent_id, used_ids = question_code_ids)
+    }
     new_ids <- integer(nrow(answer_table))
     DBI::dbWithTransaction(con, {
       for (answer_row in seq_len(nrow(answer_table))) {

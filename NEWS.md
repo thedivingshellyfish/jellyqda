@@ -19,6 +19,9 @@
     the merge cannot be undone any more (restore the backup instead).
   * **Merging notes:** the memo, paraphrase and generalisation of a coding
     both projects have are filled in; different texts count as a conflict.
+  * **Long survey questions** (over 60 characters) with the same beginning no
+    longer share one code; the second one is called "... (2)". Later imports
+    find the right code again.
 
 ## CI and supply chain (0.11.0.9017)
 

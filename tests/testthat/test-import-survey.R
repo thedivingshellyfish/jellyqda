@@ -226,3 +226,31 @@ test_that("app: an Excel file with two sheets gets a sheet chooser", {
     expect_equal(qda_sources()$name[1], "xl_T01")
   })
 })
+
+test_that("long questions with the same beginning keep their own code, also in later imports (BH-01)", {
+  # two respondents, two questions of `length` characters that differ only at the end
+  import_wave <- function(questions, ids) {
+    survey <- data.frame(id = ids, a = "Good", b = "No"); names(survey)[2:3] <- questions
+    f <- tempfile(fileext = ".csv"); utils::write.csv(survey, f, row.names = FALSE)
+    qda_import_survey(f, text = questions, id = "id", vars = character(), code_questions = TRUE)
+  }
+  answers_per_code <- function() unname(lapply(split(qda_codings()$text, qda_codings()$code_id), sort))
+  on.exit(qda_close(), add = TRUE)
+  for (length in 56:66) {
+    new_project(); import_wave(paste0(strrep("x", length - 1), c("A", "B")), c("P1", "P2"))
+    expect_equal(answers_per_code(), list(c("Good", "Good"), c("No", "No")), info = length)
+    qda_close()
+  }
+  new_project(); questions <- paste0(strrep("x", 60), c("A", "B"))
+  import_wave(questions, c("P1", "P2"))
+  labels <- paste0(strrep("x", 59), "\u2026", c("", " (2)"))
+  expect_equal(qda_codes()$label[-1], labels)
+  # second wave, questions in the other order, same codes
+  survey <- data.frame(id = "P3", b = "No", a = "Good"); names(survey)[2:3] <- rev(questions)
+  f <- tempfile(fileext = ".csv"); utils::write.csv(survey, f, row.names = FALSE)
+  qda_import_survey(f, text = rev(questions), id = "id", vars = character(), code_questions = TRUE)
+  expect_equal(answers_per_code(), list(rep("Good", 3), rep("No", 3)))
+  # a third question with the same beginning gets a third code
+  import_wave(paste0(strrep("x", 60), c("C", "A")), "P4")
+  expect_equal(qda_codes()$label[-1], c(labels, paste0(strrep("x", 59), "\u2026 (3)")))
+})
