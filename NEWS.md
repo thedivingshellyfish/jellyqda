@@ -22,6 +22,8 @@
   * **Long survey questions** (over 60 characters) with the same beginning no
     longer share one code; the second one is called "... (2)". Later imports
     find the right code again.
+  * **shiny 1.16** shows spinners and a pulsing bar by default; the app
+    switches them off and looks as before.
   * **Damaged CSV files** no longer crash R: a survey file with bytes that do
     not exist in its encoding is read, unreadable characters become "?"; one
     whose first line is cut off inside a quotation is refused with a message.

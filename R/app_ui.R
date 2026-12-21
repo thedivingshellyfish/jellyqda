@@ -32,6 +32,10 @@
       # (a test checks this: test-app-icons.R, "icon registry").
       .jq_icon_registry()
     ),
+    # shiny >= 1.16.0 shows busy indicators by default (a spinner on every
+    # recalculating output, a pulsing bar at the top); jellyqda keeps its calm
+    # look. useBusyIndicators() exists since shiny 1.8.1.
+    if (utils::packageVersion("shiny") >= "1.8.1") shiny::useBusyIndicators(spinners = FALSE, pulse = FALSE),
     shiny::div(class = "topbar",
       shiny::span(class = "stats", shiny::textOutput("stats_line", inline = TRUE)),
       shiny::span(class = "savedline", shiny::span(class = "savedot"),
