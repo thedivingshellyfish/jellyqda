@@ -59,3 +59,40 @@ test_that("pseudonymised survey import", {
   expect_equal(qda_source_vars(1)[["city"]], "[City 1]")
   expect_equal(length(list.files(file.path(dirname(project_path()), "originals"))), 0L)
 })
+
+test_that("a key list that cannot be read stops the import before anything is stored (RV-1)", {
+  p <- new_project(); on.exit(qda_close(), add = TRUE)
+  f <- file.path(tempfile(), "interview.txt"); dir.create(dirname(f)); writeLines("Anna lives in Kiel.", f)
+  s <- file.path(dirname(f), "survey.csv"); writeLines(c("id,answer", "1,Anna helped me a lot in the first weeks."), s)
+  bad_lists <- list("missing.csv", character(), "", c("Kiel = [City]", "Anna [Person A]"), " = [Person A]")
+  for (key in bad_lists) {
+    expect_error(qda_import(f, pseudonyms = key), "Zuordnungsliste")
+    expect_error(qda_import_survey(s, text = "answer", id = "id", pseudonyms = key), "Zuordnungsliste")
+  }
+  expect_equal(nrow(qda_sources()), 0L)
+  expect_false(dir.exists(file.path(dirname(p), "originals")))
+})
+
+test_that("survey: file name, questions and variable names are replaced everywhere (RV-2)", {
+  p <- new_project(); on.exit(qda_close(), add = TRUE)
+  s <- file.path(tempfile(), "Anna.csv"); dir.create(dirname(s))
+  writeLines(c("id,What did Anna say?,Team Anna,Team Ben", "P1,It went well at work for all of us.,yes,no"), s)
+  qda_import_survey(s, text = "What did Anna say?", id = "id", vars = c("Team Anna", "Team Ben"), code_questions = TRUE,
+                    pseudonyms = c("Anna" = "[P]", "Ben" = "[P]"))
+  expect_equal(qda_sources()$name, "[P]_P1")
+  expect_equal(qda_source_vars(1), c("Team [P]" = "yes", "Team [P] 1" = "no"))   # both variables stay apart
+  tables <- lapply(DBI::dbListTables(qda_con()), function(table) DBI::dbReadTable(qda_con(), table))
+  expect_false(grepl("Anna|Ben", paste(unlist(tables), collapse = " ")))
+})
+
+test_that("app: an unreadable line keeps the dialog's list off and says so (RV-1)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    session$setInputs(pseudo_text = "Anna [Person A]", pseudo_word = TRUE, pseudo_case = FALSE)
+    expect_match(as.character(output$pseudo_preview$html), "Original = Ersatz")
+    session$setInputs(pseudo_ok = 1)
+    expect_null(rv$pseudo); expect_equal(rv$pseudo_lines, "")      # not taken over
+    session$setInputs(pseudo_text = "Anna = [Person A]"); session$setInputs(pseudo_ok = 2)
+    expect_equal(names(rv$pseudo), "Anna")
+  })
+})

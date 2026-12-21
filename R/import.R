@@ -59,7 +59,7 @@
 qda_import <- function(files, copy_originals = TRUE, names = NULL,
                        segments = c("blankline", "speaker", "line"), pseudonyms = NULL) {
   segments <- match.arg(segments)
-  key <- if (!is.null(pseudonyms)) qda_pseudonyms(pseudonyms) else NULL   # R/pseudonymise.R
+  key <- .import_key(pseudonyms)   # R/pseudonymise.R
   if (length(key) && isTRUE(copy_originals)) {
     copy_originals <- FALSE
     message("Pseudonymised import: the original files are not copied to originals/ (they contain the real names).")

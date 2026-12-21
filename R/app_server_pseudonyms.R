@@ -48,16 +48,19 @@
     shiny::updateTextAreaInput(session, "pseudo_text", value = paste(names(key_list), "=", key_list, collapse = "\n"))
   })
   # the key list typed in the dialog: named character (original -> replacement),
-  # NULL when empty or unreadable
+  # NULL when empty, the error when a line is unreadable
   typed_key_list <- shiny::reactive({
     key_text <- input$pseudo_text %||% ""
     if (!nzchar(trimws(key_text))) return(NULL)
     tryCatch(qda_pseudonyms(key_text, whole_word = isTRUE(input$pseudo_word %||% TRUE),
                             ignore_case = isTRUE(input$pseudo_case)),
-             error = function(e) NULL)
+             error = function(e) e)
   })
   output$pseudo_preview <- shiny::renderUI({
     key_list <- typed_key_list()
+    if (inherits(key_list, "error")) {
+      return(shiny::div(class = "jq-hint ic-error", conditionMessage(key_list)))
+    }
     if (is.null(key_list) || !length(key_list)) return(shiny::div(class = "jq-sub", .t("Noch keine Namen eingetragen.")))
     files <- input$import_files
     if (is.null(files)) return(shiny::div(class = "jq-sub", sprintf(.t("%d Name(n) in der Liste. W\u00e4hle unter \u201eDateien\u2026\u201c Transkripte, dann siehst du hier, wie oft jeder Name ersetzt wird."), length(key_list))))
@@ -73,6 +76,9 @@
   })
   shiny::observeEvent(input$pseudo_ok, {
     key_list <- typed_key_list()
+    if (inherits(key_list, "error")) {   # the dialog stays open, no real name gets in
+      shiny::showNotification(conditionMessage(key_list), type = "error"); return()
+    }
     rv$pseudo <- if (length(key_list)) key_list else NULL
     rv$pseudo_lines <- input$pseudo_text %||% ""
     shiny::removeModal()

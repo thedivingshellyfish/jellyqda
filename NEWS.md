@@ -1,5 +1,17 @@
 # jellyqda (development version)
 
+## Fixes from the review and the bug hunt (0.11.0.9018)
+
+  * **Pseudonymisation is never skipped silently:** a key file that does not
+    exist, an empty list or a line without `=` now stops the import before
+    anything is stored; the dialog of the app says which line it cannot read.
+    Before, the documents were imported with the real names.
+  * **Pseudonymised surveys:** the name of the survey file, the questions and
+    the names of the variables are replaced as well, in the project and in the
+    audit trail.
+  * **Backups** hold only the originals of their own project. Before, projects
+    in the same folder got each other's files.
+
 ## CI and supply chain (0.11.0.9017)
 
   * Workflows: lintr, testthat and CodeQL fixed; all actions pinned to

@@ -40,7 +40,7 @@ dem Link **Rückgängig**.
 
 ## Backups
 
-- Button **Speichern**, **Export ▾ → Backup anlegen** oder `qda_backup()`: ZIP mit Projektdatei und `originals/`.
+- Button **Speichern**, **Export ▾ → Backup anlegen** oder `qda_backup()`: ZIP mit der Projektdatei und den Originalen ihrer Dokumente (nicht denen anderer Projekte im selben Ordner).
 - **Automatisch** nach je 25 Aktionen (einstellbar: `qda_open(..., auto_snapshot = 50)`).
 - Beim Beenden über das rote **X** wird ebenfalls ein Backup angelegt.
 - Ablage: `jellyqda-backups/` **außerhalb** des Projektordners (falls dort

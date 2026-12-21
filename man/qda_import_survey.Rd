@@ -41,8 +41,9 @@ question.}
 the original name of an upload).}
 
 \item{pseudonyms}{Optional key list (see \code{\link[=qda_pseudonyms]{qda_pseudonyms()}}): names in the
-answers, the ids and the variable values are replaced before the text is
-frozen; the survey file is then not copied to \verb{originals/}.}
+answers, the questions, the ids, the variables and the file name are
+replaced before the text is frozen; the survey file is then not copied to
+\verb{originals/}.}
 
 \item{missing}{Values that mean "no answer" (see \code{\link[=qda_survey_columns]{qda_survey_columns()}}):
 left out like empty answers.}

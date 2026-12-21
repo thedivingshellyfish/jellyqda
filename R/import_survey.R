@@ -286,8 +286,9 @@ qda_survey_columns <- function(file, sheet = 1, name = NULL, missing = .survey_m
 #' @param name File name to use for `originals/` and the default prefix (e.g.
 #'   the original name of an upload).
 #' @param pseudonyms Optional key list (see [qda_pseudonyms()]): names in the
-#'   answers, the ids and the variable values are replaced before the text is
-#'   frozen; the survey file is then not copied to `originals/`.
+#'   answers, the questions, the ids, the variables and the file name are
+#'   replaced before the text is frozen; the survey file is then not copied to
+#'   `originals/`.
 #' @return Invisibly, a tibble of the new documents (`id`, `name`, `format`,
 #'   `chars`, `status`), like [qda_import()]. Attribute `"skipped"`: number
 #'   of respondents without answers or already imported.
@@ -305,7 +306,7 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
                               code_questions = FALSE, prefix = NULL, name = NULL, pseudonyms = NULL,
                               missing = .survey_missing_default) {
   con <- qda_con()
-  key <- if (!is.null(pseudonyms)) qda_pseudonyms(pseudonyms) else NULL   # R/pseudonymise.R
+  key <- .import_key(pseudonyms)   # R/pseudonymise.R
   pseudonymise <- function(texts) if (length(key)) .pseudo_apply(texts, key)$text else texts
   n_pseudo <- 0L
   file <- normalizePath(file, mustWork = TRUE)
@@ -324,6 +325,11 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
                     else sprintf("%03d", seq_len(nrow(survey)))
   respondent_ids[!nzchar(respondent_ids)] <- sprintf("row%03d", which(!nzchar(respondent_ids)))
   prefix <- prefix %||% sub("\\.[A-Za-z0-9]+$", "", file_name)
+  # from here on only the replaced names: file name, questions and variable
+  # names are stored in the project too
+  file_name <- pseudonymise(file_name)
+  questions <- pseudonymise(text)
+  var_names <- make.unique(pseudonymise(vars), sep = " ")
   sha256 <- digest::digest(file, algo = "sha256", file = TRUE)
   known_respondents <- vapply(DBI::dbGetQuery(con, "SELECT meta_json FROM sources")$meta_json,
                               function(meta_json) {
@@ -349,12 +355,12 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
       }
       answered <- nzchar(answers)
       if (!any(answered)) { skipped <- skipped + 1L; next }
-      document <- .survey_doc(text[answered], answers[answered])
+      document <- .survey_doc(questions[answered], answers[answered])
       body <- document$body; answer_start <- document$a_start; answer_end <- document$a_end
       doc_name <- .unique_name(pseudonymise(paste0(prefix, "_", respondent_ids[row])), taken_names)
       taken_names <- c(taken_names, doc_name)
       doc_vars <- if (length(vars))
-        stats::setNames(as.list(vapply(vars, function(column) survey[[column]][row], character(1))), vars)
+        stats::setNames(as.list(vapply(vars, function(column) survey[[column]][row], character(1))), var_names)
       else list()
       doc_vars <- lapply(doc_vars, .survey_blank, missing)
       doc_vars <- lapply(doc_vars[nzchar(unlist(doc_vars))], pseudonymise)
@@ -387,7 +393,7 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
     parent_id <- code_tree$id[code_tree$label == parent_label & code_tree$depth == 1L][1]
     if (is.na(parent_id)) parent_id <- qda_code_add(parent_label)$id
     question_label <- function(question) {
-      question <- gsub("\\s+", " ", question)
+      question <- gsub("\\s+", " ", pseudonymise(question))
       if (nchar(question) > 60) paste0(substr(question, 1, 59), "\u2026") else question
     }
     question_code_ids <- vapply(unique(answer_table$question), function(question) {

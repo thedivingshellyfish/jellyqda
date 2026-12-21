@@ -147,3 +147,18 @@ test_that("qda_stats(): per_code chars count overlapping codings of a code once"
   expect_equal(st$per_code$chars[st$per_code$label == "Y"], 10L)
   expect_equal(st$per_source$coded_chars, 40L)               # 10-39 and 50-59
 })
+
+test_that("a backup holds only the originals of its own project (RV-3)", {
+  d <- tempfile("two-"); dir.create(d); on.exit(qda_close(), add = TRUE)
+  f <- file.path(tempfile(), "Anna.txt"); dir.create(dirname(f)); writeLines("Anna lives in Kiel.", f)
+  files_in <- function(zip_file) { found <- zip::zip_list(zip_file)$filename; sort(found[!grepl("/$", found)]) }
+  qda_open(file.path(d, "A.jellyqda"), auto_snapshot = Inf); qda_import(f)
+  expect_equal(files_in(qda_backup(quiet = TRUE)), c("A.jellyqda", "originals/Anna.txt"))
+  qda_close(); qda_open(file.path(d, "B.jellyqda"), auto_snapshot = Inf)
+  expect_equal(files_in(qda_backup(quiet = TRUE)), "B.jellyqda")            # empty project
+  qda_import(f, pseudonyms = c("Anna" = "[P]"))
+  # a prepared project file must not pull in files from elsewhere
+  writeLines("secret", file.path(d, "secret.txt"))
+  DBI::dbExecute(qda_con(), "UPDATE sources SET meta_json = json_set(meta_json, '$.original', '../secret.txt')")
+  expect_equal(files_in(qda_backup(quiet = TRUE)), "B.jellyqda")
+})

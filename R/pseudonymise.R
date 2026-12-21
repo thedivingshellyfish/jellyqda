@@ -25,6 +25,7 @@
 #' * a named character vector `c("Anna Schmidt" = "[Person A]")`.
 #'
 #' Longer names are replaced first, so "Anna Schmidt" wins over "Anna".
+#' A file that does not exist or a line without `=` is an error.
 #'
 #' @param x The key list (see above).
 #' @param whole_word Logical; only replace whole words (default `TRUE`, so
@@ -63,8 +64,15 @@ qda_pseudonyms <- function(x, whole_word = TRUE, ignore_case = FALSE) {
       key_table <- key_table[-1, , drop = FALSE]
     stats::setNames(ifelse(is.na(key_table[[2]]), "", key_table[[2]]), key_table[[1]])
   } else {
-    lines <- unlist(strsplit(as.character(x), "\n", fixed = TRUE))
-    lines <- trimws(lines[grepl("=", lines, fixed = TRUE)])
+    lines <- trimws(unlist(strsplit(as.character(x), "\n", fixed = TRUE)))
+    lines <- lines[nzchar(lines)]
+    # a line that cannot be read stops here (also the path of a file that does
+    # not exist): leaving it out would import a real name in plain text
+    unreadable <- lines[!grepl("^[^=\\s][^=]*=", lines, perl = TRUE)]
+    if (length(unreadable)) {
+      stop(sprintf(.t("Zuordnungsliste: \u201e%s\u201c ist weder eine vorhandene Datei noch eine Zeile \u201eOriginal = Ersatz\u201c."),
+                   unreadable[1]), call. = FALSE)
+    }
     key_value_pairs <- regmatches(lines, regexpr("=", lines, fixed = TRUE), invert = TRUE)
     stats::setNames(trimws(vapply(key_value_pairs, `[`, character(1), 2)),
                     trimws(vapply(key_value_pairs, `[`, character(1), 1)))
@@ -74,6 +82,20 @@ qda_pseudonyms <- function(x, whole_word = TRUE, ignore_case = FALSE) {
   key <- key[!duplicated(names(key))]
   key <- key[order(-nchar(names(key)), names(key))]          # longest first
   structure(key, jq_pseudonyms = TRUE, whole_word = isTRUE(whole_word), ignore_case = isTRUE(ignore_case))
+}
+
+#' The key list for an import. A list that was given but holds no names is an
+#' error: the import would otherwise store the real names.
+#' In: `pseudonyms` (as in qda_import(); NULL = no pseudonymisation).
+#' Out: the key list of qda_pseudonyms(), or NULL.
+#' @noRd
+.import_key <- function(pseudonyms) {
+  if (is.null(pseudonyms)) return(NULL)
+  key <- qda_pseudonyms(pseudonyms)
+  if (length(key) == 0) {
+    stop(.t("Die Zuordnungsliste ist leer: Es wurde nichts importiert."), call. = FALSE)
+  }
+  key
 }
 
 #' Replace every original of `key` in `text` (vectorised over text).
