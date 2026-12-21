@@ -80,8 +80,10 @@ a GitHub release and a Zenodo DOI). Development versions on `main` end in
    release branch `release/X.Y.Z`; make one there if there is none) and set `version` and
    `date-released` in CITATION.cff there: Zenodo reads it from the tagged
    commit.
-2. Tag that commit **`vX.Y.Z`** (e.g. `v0.11.0`) and publish a GitHub
-   release from the tag; Zenodo then makes the version DOI.
+2. Tag that commit **`vX.Y.Z`** (e.g. `v0.11.0`) and push the tag: the
+   workflow `release.yml` builds, checks and signs the tarball and publishes
+   the GitHub release ([dev/release](dev/release/README.md)); Zenodo then
+   makes the version DOI.
 3. On `main` (already `X.Y.Z.9000` or later): the same `version` and
    `date-released` in CITATION.cff, and the new DOI under `identifiers`.
 4. Also on `main`, the other places that name the released version: the
