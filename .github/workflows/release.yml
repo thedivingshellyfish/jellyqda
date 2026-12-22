@@ -1,0 +1,101 @@
+# Release: builds the CRAN tarball of a version tag (vX.Y.Z), checks it,
+# signs it with Sigstore (keyless, through GitHub's OIDC token) and
+# publishes it as a GitHub release with notes from NEWS.md.
+# Only full versions: development versions (X.Y.Z.9000 and up) get no tag
+# and no release. How to release: dev/release/README.md
+name: release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  # sign an existing release afterwards (tag must exist, release too)
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "existing tag to sign afterwards, e.g. v0.11.0"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # create the release and upload its files
+      id-token: write   # keyless signing with Sigstore
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+
+      - name: Tag and DESCRIPTION name the same full version
+        run: |
+          version="$(sed -n 's/^Version: *//p' DESCRIPTION)"
+          echo "tag $TAG, DESCRIPTION $version"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::$version is a development version (or not X.Y.Z): no release"; exit 1
+          fi
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::tag $TAG does not match DESCRIPTION version $version"; exit 1
+          fi
+          if [ ! -f dev/cran-build.sh ]; then
+            echo "::error::$TAG has no dev/cran-build.sh (older than v0.11.0): it cannot be signed afterwards"; exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Release notes from NEWS.md
+        run: |
+          awk -v h="# jellyqda $VERSION" '
+            $0 == h { on = 1; next }
+            on && /^# / { exit }
+            on { print }' NEWS.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::NEWS.md has no section '# jellyqda $VERSION'"; exit 1
+          fi
+
+      - uses: r-lib/actions/setup-pandoc@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
+      - uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
+        with:
+          extra-packages: any::rcmdcheck
+          needs: check
+
+      # the tarball CRAN gets: git archive of the tag, LICENSE stub in place
+      - name: Build the CRAN tarball
+        run: bash dev/cran-build.sh
+
+      # the NOTE about the LICENSE stub is expected; warnings and errors stop the release
+      - name: Check the tarball as CRAN does
+        run: rcmdcheck::rcmdcheck(Sys.glob("jellyqda_*.tar.gz"), args = c("--no-manual", "--as-cran"), error_on = "warning", check_dir = "check")
+        shell: Rscript {0}
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Checksum and signature
+        run: |
+          f="jellyqda_${VERSION}.tar.gz"
+          sha256sum "$f" > SHA256SUMS
+          cosign sign-blob --yes --bundle "$f.sigstore.json" "$f"
+
+      # draft first, files attached, then published: with immutable releases
+      # the files can no longer be added once the release is published
+      - name: Publish the release
+        if: github.event_name == 'push'
+        run: |
+          f="jellyqda_${VERSION}.tar.gz"
+          gh release create "$TAG" --verify-tag --draft --title "jellyqda $VERSION" --notes-file notes.md \
+            "$f" "$f.sigstore.json" SHA256SUMS
+          gh release edit "$TAG" --draft=false --latest
+
+      - name: Add signature to an existing release
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          f="jellyqda_${VERSION}.tar.gz"
+          gh release upload "$TAG" "$f" "$f.sigstore.json" SHA256SUMS --clobber

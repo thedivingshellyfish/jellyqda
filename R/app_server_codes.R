@@ -222,7 +222,7 @@
     }
     # optional filter: only documents having a certain variable value
     if (!is.null(rv$var_filter) && nzchar(rv$var_filter)) {
-      filter_pair <- strsplit(rv$var_filter, "=", fixed = TRUE)[[1]]
+      filter_pair <- jsonlite::fromJSON(rv$var_filter)   # name, value (.var_filter_choices())
       source_vars <- .all_source_vars()
       keep <- vapply(source_vars,
                      function(vars_of_source) !is.na(vars_of_source[filter_pair[1]]) &&

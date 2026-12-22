@@ -58,6 +58,24 @@
 The browser remembers layout (including heights), font size, dark mode, language and the last
 opened document for the next start.
 
+## Narrow windows
+
+Below a width of 1100 pixels (RStudio viewer, half a screen, large zoom) the
+app rearranges itself:
+
+- **760 to 1099 pixels:** the text is on the left, *one* panel on the right.
+  The buttons above it switch between **Documents**, **Codes** and **Memos**.
+- **Below 760 pixels:** one panel fills the window, the bar at the bottom
+  switches it. **More** shows codings, summary grid and code matrix. The menu
+  at the top right holds save, report, analysis, export and the toolbar.
+- A click on a document, a coding or a search hit leads to the text. With
+  marked text the codes appear below the text; memo, in vivo and "As segment"
+  are behind **More actions**.
+
+In a wide window your own arrangement is back unchanged. jellyqda runs on your
+own computer only: a phone cannot open the app, and using it with a finger has
+not been tested.
+
 ## Dark mode
 
 <img src="../screenshots/02-uebersicht-dark.png" alt="Dark mode" width="1440">

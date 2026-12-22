@@ -1,0 +1,115 @@
+# Maintaining jellyqda
+
+For the person who looks after jellyqda, today or later: how to build, test and
+release it, and what happens if nobody can do that any more.
+
+Maintainer: Shelly Pröhl ([ORCID](https://orcid.org/0009-0007-8371-9465)),
+jellyqda {@} systemli.org. jellyqda is maintained by one person; a deputy is not
+named yet.
+
+## Find your way
+
+| Question | Where |
+|---|---|
+| Which file does what? | [README](README.md#for-developers), [code maps](https://thedivingshellyfish.github.io/jellyqda/maps/) |
+| Rules for changes, tests, AI | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| How do we know that it is right? | [VALIDITY.md](VALIDITY.md) |
+| Names, exceptions from the readability rules | [READABILITY.md](READABILITY.md) |
+| Security reports | [SECURITY.md](SECURITY.md) |
+
+## Build and test
+
+```bash
+Rscript -e 'testthat::test_local(".")'
+```
+
+```bash
+bash dev/cran-build.sh
+```
+
+```bash
+R CMD check --as-cran jellyqda_*.tar.gz
+```
+
+The second command builds the package file for CRAN. Do not use a plain
+`R CMD build` for that (why: [CONTRIBUTING.md](CONTRIBUTING.md#licence)).
+
+## Which versions there are
+
+This rhythm starts with **0.12.0**. That release itself comes once CRAN has decided on
+0.11.0; until then, fixes are in the development version.
+
+| Kind | Number | When | Tag and release |
+|---|---|---|---|
+| Monthly release | `0.12.0`, `0.13.0`, … | once a month at most; a month without changes has none | yes |
+| Urgent release | `0.12.1`, `0.12.2`, … | only for lost data, wrong results or a security problem | yes |
+| Development | `0.12.0.9000`, `.9001`, … | any time, on `main` and r-universe | never |
+
+After 0.12.0, a monthly release does **not** wait for CRAN. CRAN asks for no more than one
+update every one to two months, so about every second release goes there. Urgent
+releases always do.
+
+## Release, step by step
+
+Example: 0.12.0.
+
+1. **Branch** `release/0.12.0` from `main`.
+2. **Enter the version:**
+   - `DESCRIPTION`: `Version: 0.12.0`
+   - `NEWS.md`: the top heading becomes `# jellyqda 0.12.0`; below it a few
+     sentences on what is new. The workflow takes the release notes from here.
+   - `CITATION.cff`: `version`, `date-released` and the status in the comment.
+     Zenodo reads this file from the tagged commit, so it must be right before
+     the tag.
+   - `README.md` and `README.de.md`: "Which version is which?" and the citation
+   - `website/data/project.yaml` (`cite.version`), `website/data/home/en.yaml`
+     and `de.yaml` (`eyebrow`)
+3. **Pull request**, wait until all checks are green, merge.
+4. **Tag the merged commit on `main`** and push the tag:
+
+   ```bash
+   git tag -a v0.12.0 -m "jellyqda 0.12.0"
+   ```
+
+   ```bash
+   git push origin v0.12.0
+   ```
+
+   The workflow `release.yml` checks, builds, signs and publishes
+   ([dev/release](dev/release/README.md)). Zenodo then makes the version DOI.
+5. **Back to development** in a second pull request: `Version: 0.12.0.9000`, a new
+   heading `# jellyqda (development version)` in `NEWS.md`, the new DOI in
+   `CITATION.cff` (`identifiers`) and `GLASSBOX.md`.
+6. **CRAN**, if it is its turn: update `cran-comments.md`, submit exactly the
+   `.tar.gz` of the release. If CRAN wants a change, it goes into the next number
+   (`0.12.1`): a published version is never changed.
+
+Tags are `vX.Y.Z` since v0.9.1. The older tags `jellyqda-v010`, `jellyqda-v042`
+and `jellyqda-v070` stay as they are: renaming them would break links.
+
+## Regular work
+
+- **Every week:** Dependabot suggests new versions of the GitHub Actions.
+- **After a red night run** of `fuzz`: [dev/fuzz](dev/fuzz/README.md).
+- **With every release:** check [GLASSBOX.md](GLASSBOX.md),
+  [VALIDITY.md](VALIDITY.md) and the known limits.
+
+## What a new maintainer needs access to
+
+GitHub repository and its settings · the mailbox above (CRAN writes to the
+maintainer address in `DESCRIPTION`) · Zenodo · r-universe
+(`thedivingshellyfish.r-universe.dev`) · OpenSSF Best Practices entry. Passwords
+and keys never go into this repository. Releases need no secret key.
+
+## If maintenance ends
+
+1. Say so at the top of both READMEs, on the website and in the Discussions, with
+   a date.
+2. Look for new maintainers there first. Hand over the access listed above.
+3. Publish a last release, so that the final state is on Zenodo with a DOI.
+4. Tell CRAN: a new maintainer address, or the package is archived.
+5. Set the GitHub repository to *archived*. Code and history stay readable.
+
+Nobody loses data: a project is one SQLite file on your own computer, and
+`qda_export()` and `qda_export_qdpx()` write open formats. The MIT licence allows
+everybody to continue jellyqda.

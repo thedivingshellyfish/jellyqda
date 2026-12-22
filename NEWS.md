@@ -1,5 +1,68 @@
 # jellyqda (development version)
 
+## Narrow windows (0.11.0.9018)
+
+  * **The app fits narrow windows** (RStudio viewer, half a screen, large
+    zoom). From 760 to 1099 pixels the text stands next to one side panel;
+    below that one panel fills the window, and a bar at the bottom switches
+    between documents, text, codes, memos and the tables. A click on a
+    document, a coding or a search hit leads to the text. Before, the text
+    was a few pixels wide there.
+  * Windows from 1100 pixels look as before; the layout you arranged is kept.
+    The app still runs on your own computer only, a phone cannot open it.
+
+## Fixes from the review and the bug hunt (0.11.0.9018)
+
+  * **Pseudonymisation is never skipped silently:** a key file that does not
+    exist, an empty list or a line without `=` now stops the import before
+    anything is stored; the dialog of the app says which line it cannot read.
+    Before, the documents were imported with the real names. This also holds
+    for a missing key file with `=` in its path.
+  * **Key lists from Excel:** a CSV in Windows encoding is read correctly (with
+    a warning), and the first name of a CSV in UTF-8 is recognised. Before,
+    such names were not replaced.
+  * **Clearer dialogs:** messages about the key list stand in the dialog and no
+    longer cover its buttons; an unfinished line is red only after "Apply".
+    Documents left out when merging are named, not counted as conflicts.
+  * **Names from a Mac:** umlauts in file names, ids, questions and variables
+    are recognised in both ways of writing them.
+  * **Pseudonymised surveys:** the name of the survey file, the questions and
+    the names of the variables are replaced as well, in the project and in the
+    audit trail.
+  * **Backups** hold only the originals of their own project. Before, projects
+    in the same folder got each other's files. Damaged details of one document
+    lead to a warning, not to a missing backup.
+  * **Same answers, different people:** the intercoder comparison and
+    `qda_merge()` tell documents with the same text apart by their name.
+    Before, codings of the second person counted for the first one. Where
+    this is not certain, the document is left out and reported.
+  * **Undo after a merge** no longer removes merged codings: steps from before
+    the merge cannot be undone any more (restore the backup instead).
+  * **Merging notes:** the memo, paraphrase and generalisation of a coding
+    both projects have are filled in; different texts count as a conflict.
+  * **Long survey questions** (over 60 characters) with the same beginning no
+    longer share one code; the second one is called "... (2)". Later imports
+    find the right code again.
+  * **shiny 1.16** shows spinners and a pulsing bar by default; the app
+    switches them off and looks as before.
+  * **Damaged CSV files** no longer crash R: a survey file with bytes that do
+    not exist in its encoding is read, unreadable characters become "?"; one
+    whose first line is cut off inside a quotation is refused with a message.
+    Found by the importer fuzzer (`dev/fuzz/`).
+  * **Lists of the app act on what they show:** "Delete" next to a variable
+    whose name contains `|` deletes that variable; the variable filter works
+    with `=` in names and values; "Code all hits" names the total (also over
+    200) and codes exactly these places (overlapping hits count once); after
+    a jump to another document "Split here" waits for a click in its text.
+
+## Checking and handover (0.11.0.9018)
+
+  * New: `VALIDITY.md` (how jellyqda is checked, sources of the known answers,
+    known limits) and `MAINTAINING.md` (build, test, release, handover).
+  * **Releases:** from 0.12.0 on at most one a month. 0.12.0 comes once CRAN
+    has decided on 0.11.0, later ones do not wait for CRAN. Development
+    versions as before, without a tag.
+
 ## CI and supply chain (0.11.0.9017)
 
   * Workflows: lintr, testthat and CodeQL fixed; all actions pinned to

@@ -32,6 +32,7 @@
     "import.R",
     "import_survey.R",
     "memos.R",
+    "match_sources.R",
     "merge.R",
     "open.R",
     "pseudonymise.R",

@@ -1,0 +1,83 @@
+# How jellyqda is checked
+
+We follow the [ValidFOSS criteria](https://thedivingshellyfish.github.io/validfoss/)
+(v0.1). This is a self-assessment, not a certificate. The evidence below fits the
+level **tested**. For **verified**, a second person has to read the tests; that is
+still open.
+
+## Purpose (VF-1)
+
+- **For** researchers, students and teachers who analyse interviews, field notes
+  or open survey answers.
+- **Does:** import and freeze texts, code them, write memos, count and compare
+  codings, calculate intercoder agreement, export and report. Offline, in R.
+- **Does not:** transcribe recordings, interpret texts, decide which method is
+  right for a study, encrypt projects, or guarantee that a pseudonymised text is
+  anonymous.
+
+## Tests (VF-2, VF-3)
+
+- Run all tests: `Rscript -e 'testthat::test_local(".")'`
+- They run by themselves on pull requests and on `main`:
+  [R-CMD-check](.github/workflows/R-CMD-check.yaml) (Linux, macOS, Windows) and
+  [testthat](.github/workflows/testthat.yaml). Changes only to the website, the wiki
+  or the developer tools skip the package check.
+- Every night, random and damaged input: [dev/fuzz](dev/fuzz/README.md).
+
+What would hurt most if it were wrong, and where it is tested:
+
+| Promise | Test |
+|---|---|
+| Codings stay at the right place in the text | [`test-freeze-offsets.R`](tests/testthat/test-freeze-offsets.R), [`test-render-offsets.R`](tests/testthat/test-render-offsets.R) |
+| Undo restores the state before | [`test-history.R`](tests/testthat/test-history.R) |
+| Pseudonymised names do not reach the project | [`test-pseudonymise.R`](tests/testthat/test-pseudonymise.R) |
+| Merging loses and mixes up nothing | [`test-merge.R`](tests/testthat/test-merge.R) |
+| Nothing is sent over the network | [`test-offline.R`](tests/testthat/test-offline.R) |
+
+## Known answers (VF-4)
+
+| Calculation | Expected | Source | Test |
+|---|---|---|---|
+| Krippendorff's alpha, two coders, yes/no, 10 units | 0.095 | Krippendorff (2011), *Computing Krippendorff's Alpha-Reliability*, binary example | [`test-intercoder-stats.R`](tests/testthat/test-intercoder-stats.R) |
+| Cohen's kappa for the table 20, 5, 10, 15 | 0.4 | by hand: (0.7 − 0.5) / (1 − 0.5) | same file |
+| Kappa after Brennan & Prediger, same table | 0.4 | by hand: 2 × 0.7 − 1 | same file |
+| Words for kappa ("moderate", "substantial", …) | limits at .20, .40, .60, .80 | Landis & Koch (1977) | same file |
+| Colours for alpha | limits at .667 and .800 | Krippendorff (2004) | same file |
+| REFI-QDA export | valid against the schema | schema of the standard ([`refi-qda-project.xsd`](tests/testthat/refi-qda-project.xsd)) | [`test-export-qdpx.R`](tests/testthat/test-export-qdpx.R) |
+
+**Open:** a comparison of kappa and alpha with another program (for example the R
+package irr) is not among the tests yet.
+
+## Review (VF-5)
+
+The maintainer reads and tests every change made with AI before it is merged; the
+commits name the AI ([CONTRIBUTING.md](CONTRIBUTING.md#ai-assisted-changes)). Tests
+are never changed only to make them pass. **Open:** a second person has not read the
+tests yet.
+
+## Known limits (VF-6)
+
+- The tests check the app mostly without a real browser. Clicking through it in a
+  browser is done by hand or with scripts, not on every change.
+- Exports to MAXQDA, ATLAS.ti and NVivo are not yet tested with real files.
+- Pseudonymising replaces the names in your list, nothing else. Read the result.
+  It does not change projects and backups made before.
+- When projects are merged, documents with the same text and different names can be
+  impossible to match. They are left out and named, never guessed.
+- A survey file in an unusual encoding can be read with wrong characters; unreadable
+  ones become "?". Look at the preview.
+- Accessibility: the page has no title and the drag handles do not tell a screen
+  reader their position (axe-core, WCAG 2.0 A/AA, December 2026). Not yet tested with
+  screen reader users.
+- Speed was measured with up to 150 interviews, for version 0.9.0
+  ([results](dev/stress-test-results.md)).
+
+## Handover (VF-7)
+
+Build, test, release and what happens if maintenance ends:
+[MAINTAINING.md](MAINTAINING.md).
+
+## AI assistants
+
+The rules for AI changes are in [CONTRIBUTING.md](CONTRIBUTING.md#ai-assisted-changes).
+**Open:** a file that assistants read by themselves (`CLAUDE.md` or `AGENTS.md`).

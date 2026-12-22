@@ -20,8 +20,9 @@ project folder (in the folder that contains it).}
 Invisibly, the path of the written zip file.
 }
 \description{
-Zips the \code{.jellyqda} project file (and the \verb{originals/} directory, if
-present) into a timestamped \code{.zip}. The default backup directory is
+Zips the \code{.jellyqda} project file and the original files of its documents
+(from \verb{originals/}) into a timestamped \code{.zip}. Files of other projects in
+the same folder are left out. The default backup directory is
 \verb{jellyqda-backups/} \strong{outside} the project folder, so a backup survives a
 broken project directory (a project lying directly in R's temporary folder,
 as in the examples, keeps them inside its folder instead, so nothing is left

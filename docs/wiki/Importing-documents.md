@@ -97,6 +97,8 @@ original, replacement). Choose the transcripts under **Files…** first – then
 the dialog shows how often each name will be replaced. A name with 0 hits is
 perhaps spelled differently in the transcript (or already part of a longer
 name, e.g. "Schmidt" in "Anna Schmidt"; longer names are replaced first).
+Save the list in Excel as `.xlsx` or "CSV UTF-8". Other CSV files are read as
+Windows-1252; jellyqda then asks you to check the special letters.
 
 <img src="../screenshots/50-pseudonymisieren.png" alt="Pseudonymise while importing: key list and preview" width="720">
 

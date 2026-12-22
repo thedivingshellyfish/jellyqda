@@ -153,6 +153,11 @@
                "case_add", "case_update", "case_delete", "case_assign", "case_unassign",
                "case_var_set", "case_var_del", "cases_build")
 
+# Actions nothing before them can be undone: the one-time memo migration (old
+# events may reference the removed reserved 'Memo' code) and a merge (undoing
+# an older code_add would delete the merged codings of that code as well)
+.UNDO_BARRIERS <- c("memo_migrate", "merge")
+
 # Legacy events (no snapshot) that the old logic can undo.
 .LEGACY_UNDOABLE <- c("coding_add", "coding_delete", "coding_memo", "memo_add",
                       "memo_delete", "memo_update", "code_add", "code_rename", "code_move")
@@ -183,14 +188,12 @@
             CASE WHEN action IN ('undo', 'redo') THEN details ELSE NULL END AS details,
             instr(details, '\"changes\"') > 0 AS has_snap
      FROM events
-     WHERE id > %d AND (action IN ('undo', 'redo', 'memo_migrate') OR action IN (%s)) ORDER BY id",
-    as.integer(cache$max_id), paste0("'", .UNDOABLE, "'", collapse = ",")))
+     WHERE id > %d AND action IN ('undo', 'redo', %s) ORDER BY id",
+    as.integer(cache$max_id), paste0("'", c(.UNDO_BARRIERS, .UNDOABLE), "'", collapse = ",")))
   undo <- cache$undo; redo <- cache$redo
   for (i in seq_len(nrow(events))) {
     event_action <- events$action[i]
-    # the one-time memo migration is a barrier: nothing before it can be
-    # undone (old events may reference the removed reserved 'Memo' code)
-    if (event_action == "memo_migrate") { undo <- integer(); redo <- integer(); next }
+    if (event_action %in% .UNDO_BARRIERS) { undo <- integer(); redo <- integer(); next }
     if (event_action == "undo" || event_action == "redo") {
       details <- jsonlite::fromJSON(events$details[i])
       event_id <- if (event_action == "undo") details$undid_event_id else details$redid_event_id
@@ -207,7 +210,7 @@
     }
   }
   action <- cache$action
-  keep <- events$action != "undo" & events$action != "redo" & events$action != "memo_migrate"
+  keep <- !events$action %in% c("undo", "redo", .UNDO_BARRIERS)
   if (any(keep)) action[as.character(events$id[keep])] <- events$action[keep]
   .jellyqda_env$hist <- list(max_id = max(c(cache$max_id, events$id)), undo = undo, redo = redo,
                              action = action)

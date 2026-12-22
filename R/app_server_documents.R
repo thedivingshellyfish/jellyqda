@@ -65,38 +65,31 @@
     query_text <- input$search_q
     if (is.null(query_text) || !nzchar(trimws(query_text))) return()
     query_text <- trimws(query_text)
-    hits <- list()
-    for (source_id in qda_sources()$id) {
-      text <- .resolve_source(source_id)$frozen_text
-      text_lower <- tolower(text); query_lower <- tolower(query_text)
-      search_from <- 1L
-      while (length(hits) < 200) {
-        match_pos <- regexpr(query_lower, substring(text_lower, search_from), fixed = TRUE)
-        if (match_pos < 0) break
-        hit_pos <- search_from + match_pos - 1L
-        hits[[length(hits) + 1]] <- list(
-          src = source_id, pos = hit_pos,
-          snippet = substring(text, max(1L, hit_pos - 40L),
-                              min(nchar(text, "chars"), hit_pos + nchar(query_text, "chars") + 40L)))
-        search_from <- hit_pos + 1L
-      }
-    }
-    rv$search <- hits
+    # .find_all() (R/analysis.R) also finds the places for "Codieren" below:
+    # what is announced here is exactly what will be coded
+    source_ids <- qda_sources()$id
+    positions <- lapply(.frozen_texts(source_ids), .find_all, pattern = query_text)
+    n_hits <- vapply(positions, nrow, integer(1))
+    starts <- unlist(lapply(positions, function(places) places[, 1]))
+    rv$search <- data.frame(src = rep(source_ids, n_hits), pos = as.integer(starts))
+    rv$search_sources <- source_ids
     rv$search_q <- query_text
     bump()
-    shiny::showNotification(sprintf(.t("Suche '%s': %d Treffer"), query_text, length(hits)), type = "message")
+    shiny::showNotification(sprintf(.t("Suche '%s': %d Treffer"), query_text, sum(n_hits)), type = "message")
   })
   output$search_results <- shiny::renderUI({
     rv$tick
     hits <- rv$search
     if (is.null(hits)) return(NULL)
-    if (length(hits) == 0) return(shiny::tags$div(class = "jq-hint", .t("Keine Treffer.")))
-    rows <- vapply(hits, function(hit) {
-      source_name <- .resolve_source(hit$src)$name
-      sprintf(.t('<div class="segrow" data-gotopos data-src="%d" data-pos="%d" title="Im Dokument-Browser springen">
+    if (nrow(hits) == 0) return(shiny::tags$div(class = "jq-hint", .t("Keine Treffer.")))
+    # long lists make the page slow: show the first ones, but name the total
+    shown <- utils::head(hits, 200L)
+    sources <- qda_sources()
+    shown$name <- sources$name[match(shown$src, sources$id)]
+    shown$snippet <- .passages(shown$src, pmax(1L, shown$pos - 40L), shown$pos + nchar(rv$search_q) + 40L)
+    rows <- sprintf(.t('<div class="segrow" data-gotopos data-src="%d" data-pos="%d" title="Im Dokument-Browser springen">
                <span class="snippet"><b>%s</b> (Pos %d): ...%s...</span></div>'),
-              hit$src, hit$pos, esc(source_name), hit$pos, esc(hit$snippet))
-    }, character(1))
+                    shown$src, shown$pos, esc(shown$name), shown$pos, esc(shown$snippet))
     # code all hits at once (qda_autocode, one undo step)
     code_tree <- .code_tree(qda_codes())
     code_options <- paste(sprintf('<option value="%d">%s%s</option>', code_tree$id, strrep("\u00a0\u00a0", code_tree$depth - 1L),
@@ -107,14 +100,20 @@
       .t('<select id="autocode_scope" class="form-select form-select-sm" aria-label="Umfang">'),
       .t('<option value="match">nur Treffer</option><option value="segment">ganzes Segment</option></select>'),
       .t('<button class="btn btn-sm btn-primary" data-autocode="1">Codieren</button></div>')),
-      length(hits), esc(rv$search_q %||% ""), code_options)
-    shiny::HTML(paste0(autocode_bar, .t('<div class="memogroup">Treffer (Klick = springen)</div>'), paste(rows, collapse = "")))
+      nrow(hits), esc(rv$search_q %||% ""), code_options)
+    shown_of <- if (nrow(hits) > nrow(shown)) {
+      sprintf(.t('<div class="jq-hint">%d von %d Treffern angezeigt.</div>'),
+              nrow(shown), nrow(hits))
+    } else ""
+    heading <- .t('<div class="memogroup">Treffer (Klick = springen)</div>')
+    shiny::HTML(paste0(autocode_bar, shown_of, heading, paste(rows, collapse = "")))
   })
   shiny::observeEvent(input$autocode, {
     query_text <- rv$search_q
     shiny::req(query_text)
     result <- tryCatch(qda_autocode(query_text, as.integer(input$autocode$code),
                                     scope = input$autocode$scope %||% "match",
+                                    source = rv$search_sources,   # none imported since the search
                                     ignore_case = TRUE, whole_word = FALSE),
                        error = function(e) { shiny::showNotification(conditionMessage(e), type = "warning"); NULL })
     if (is.null(result)) return()
@@ -127,10 +126,27 @@
   })
   shiny::observeEvent(input$goto_pos, {
     rv$src <- input$goto_pos$src
-    rv$sel <- NULL; rv$clicked <- NULL
+    rv$sel <- NULL; rv$clicked <- NULL; rv$caret <- NULL
     bump()
     session$sendCustomMessage("jellyqdaScroll", list(pos = input$goto_pos$pos))
   })
+}
+
+#' The choices of the filter "Nur Dokumente mit Variable". The value of each
+#' choice is the pair as JSON, because "=" may also be part of a name or value.
+#' In: `source_vars` (from .all_source_vars()). Out: named character vector,
+#' label "name=value" -> JSON array of name and value.
+#' @noRd
+.var_filter_choices <- function(source_vars) {
+  names <- unlist(lapply(source_vars, names), use.names = FALSE)
+  values <- unlist(source_vars, use.names = FALSE)
+  if (length(names) == 0) return(character())
+  as_json <- function(name, value) as.character(jsonlite::toJSON(c(name, value)))
+  pairs <- unlist(Map(as_json, names, values), use.names = FALSE)
+  labels <- paste0(names, "=", values)
+  first <- !duplicated(pairs)
+  choices <- stats::setNames(pairs[first], labels[first])
+  choices[order(names(choices))]
 }
 
 # document variables (case attributes)
@@ -147,11 +163,8 @@
                              selected = if (nrow(sources) && !is.null(rv$src)) as.character(rv$src) else NULL)
     # variable filter options across all sources
     source_vars <- .all_source_vars()       # one query for all documents (utils.R)
-    filter_options <- unlist(lapply(source_vars, function(vars_of_source)
-      if (length(vars_of_source)) paste0(names(vars_of_source), "=", vars_of_source)), use.names = FALSE)
-    if (is.null(filter_options)) filter_options <- character()
     shiny::updateSelectInput(session, "var_filter",
-                             choices = c(stats::setNames("", .t("(alle)")), sort(unique(filter_options))),
+                             choices = c(stats::setNames("", .t("(alle)")), .var_filter_choices(source_vars)),
                              selected = rv$var_filter %||% "")
   })
   shiny::observeEvent(input$var_filter, { rv$var_filter <- input$var_filter %||% "" })
@@ -165,8 +178,10 @@
     shiny::showNotification(.t("Variable gesetzt."), type = "message")
   })
   shiny::observeEvent(input$del_var, {
-    parts <- strsplit(input$del_var, "|", fixed = TRUE)[[1]]
-    qda_source_del_var(as.integer(parts[1]), parts[2])
+    # "<source id>|<variable name>": only the first "|" separates, the name
+    # may contain more of them
+    source_id <- as.integer(sub("\\|.*$", "", input$del_var))
+    qda_source_del_var(source_id, sub("^[^|]*\\|", "", input$del_var))
     bump()
   })
   output$var_list <- shiny::renderUI({
@@ -206,12 +221,14 @@
   # the segment bar with split / merge appears.
   shiny::observeEvent(input$caret, {
     rv$caret <- input$caret$pos
+    rv$caret_src <- rv$src      # the position is only valid in this document
   })
   # segment containing the cursor (also directly after the last character)
-  # in: nothing (reads rv$src, rv$caret); out: list(i = number of the segment,
-  # n = number of segments, start, end), or NULL without a document or cursor
+  # in: nothing (reads rv$src, rv$caret, rv$caret_src); out: list(i = number of
+  # the segment, n = number of segments, start, end), or NULL without a document
+  # or without a cursor in this document (after a jump to another one)
   caret_segment <- function() {
-    if (is.null(rv$src) || is.null(rv$caret)) return(NULL)
+    if (is.null(rv$src) || is.null(rv$caret) || !identical(rv$caret_src, rv$src)) return(NULL)
     segments <- .segments_for(rv$src)
     caret_pos <- rv$caret + 1L
     segment_index <- which(segments$start <= caret_pos & segments$end + 1L >= caret_pos)

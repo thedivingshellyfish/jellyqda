@@ -25,7 +25,7 @@
   output$doc_view <- shiny::renderUI({
     rv$tick
     id <- rv$src
-    if (is.null(id)) return(shiny::tags$div(class = "jq-hint", .t("Links ein Dokument ausw\u00e4hlen ...")))
+    if (is.null(id)) return(shiny::tags$div(class = "jq-hint", .t("Ein Dokument ausw\u00e4hlen ...")))
     shiny::HTML(.render_doc_html(id, sel_mid = rv$sel_memo))
   })
   # Text selection from the browser (js/02-text-selection.js). NULL = selection
@@ -60,7 +60,7 @@
     open_root <- if (length(rv$recent)) code_tree$root_id[match(rv$recent[1], code_tree$id)] else NA
     roots <- code_tree[code_tree$depth == 1L, , drop = FALSE]
     chips <- if (nrow(roots) == 0) {
-      .t('<span class="jq-sub">Noch keine Codes: rechts im Suchfeld tippen und Enter = neuen Code anlegen und vergeben</span>')
+      .t('<span class="jq-sub">Noch keine Codes: im Suchfeld tippen und Enter = neuen Code anlegen und vergeben</span>')
     } else paste(vapply(seq_len(nrow(roots)), function(i) {
       root <- roots[i, ]
       key <- if (i <= 9) sprintf(.t('<span class="k">Strg+%d</span>'), i) else ""
@@ -119,10 +119,12 @@
                  shiny::span(class = "jq-sub pk-none", hidden = NA,
                              .t("Kein Code gefunden \u2013 Enter legt ihn als neuen Code an und vergibt ihn."))),
       shiny::div(class = "pk-def", id = "pk_def",
-                 .t("Maus \u00fcber einen Code: Definition aus dem Code-Memo. Oder links im Codebaum auf einen Code klicken.")),
+                 .t("Maus \u00fcber einen Code: Definition aus dem Code-Memo. Oder im Codebaum auf einen Code klicken.")),
       shiny::div(class = "pk-bottom",
         shiny::HTML(recent),
         shiny::span(class = "pk-spacer"),
+        # narrow window: shows the buttons below (js/20-narrow-view.js)
+        shiny::tags$button(class = "pk-more", type = "button", `aria-expanded` = "false", .t("Weitere Aktionen")),
         shiny::tags$button(class = "segdefbtn invivobtn", `data-invivo` = "1", .t("In vivo"),
                            title = .t("Markierten Text als neuen Code anlegen und vergeben (In-vivo-Code)")),
         shiny::tags$button(class = "segdefbtn", `data-segact` = "define", .t("Als Segment"),
@@ -314,7 +316,7 @@
     row <- codings[codings$id == input$goto_coding, , drop = FALSE]
     if (nrow(row) == 0) return()
     rv$src <- row$source_id
-    rv$sel <- NULL
+    rv$sel <- NULL; rv$caret <- NULL
     rv$clicked <- row$id
     bump()
     session$sendCustomMessage("jellyqdaScroll", list(cid = row$id))

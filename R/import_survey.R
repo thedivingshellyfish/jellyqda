@@ -91,6 +91,16 @@
   column_names
 }
 
+#' Does the header line open a quotation mark that is never closed? Reading such
+#' a file crashes R (readr / vroom 1.7.1). Pairs of quotation marks are taken
+#' out first; one that is left over in the first line is the open one.
+#' @param text the whole file as one text
+#' @return TRUE or FALSE
+#' @noRd
+.survey_header_open <- function(text) {
+  grepl("^\\s*[^\n]*\"", gsub("\"[^\"]*\"", "", text))
+}
+
 #' Read a survey file into a data frame of character columns.
 #' @param file path
 #' @param sheet Excel sheet
@@ -107,15 +117,20 @@
     survey <- as.data.frame(readxl::read_excel(file, sheet = sheet, col_types = "text", .name_repair = "minimal"),
                             stringsAsFactors = FALSE)
   } else if (extension %in% c("csv", "tsv", "txt")) {
-    bytes <- readBin(file, "raw", min(file.info(file)$size, 200000))
-    encoding <- tryCatch(readr::guess_encoding(bytes)$encoding[1], error = function(e) NA)
+    # converted to UTF-8 here, not by readr: a byte that does not exist in the
+    # guessed encoding (damaged file) crashes R in readr / vroom 1.7.1
+    bytes <- readBin(file, "raw", file.info(file)$size)
+    encoding <- tryCatch(readr::guess_encoding(utils::head(bytes, 200000))$encoding[1], error = function(e) NA)
     encoding <- if (is.na(encoding) || !nzchar(encoding) || grepl("ASCII", encoding)) "UTF-8" else encoding
-    sample_text <- rawToChar(bytes[seq_len(min(length(bytes), 50000))])
-    sample_text <- iconv(sample_text, encoding, "UTF-8", sub = "?")
-    sample_text <- sub("^\ufeff", "", if (is.na(sample_text)) "" else sample_text)
-    delim <- if (extension == "tsv") "\t" else .survey_delim(sample_text)
-    survey <- as.data.frame(readr::read_delim(file, delim = delim, col_types = readr::cols(.default = "c"),
-                                              locale = readr::locale(encoding = encoding), na = c("", "NA"),
+    text <- iconv(list(bytes), encoding, "UTF-8", sub = "?")
+    text <- sub("^\ufeff", "", if (is.na(text)) "" else text)
+    if (.survey_header_open(text)) {
+      stop("The first line of the survey file is damaged: a quotation mark (\") is opened, but never closed. ",
+           "Is the file complete? Export it again, or save it as Excel (.xlsx).", call. = FALSE)
+    }
+    delim <- if (extension == "tsv") "\t" else .survey_delim(substr(text, 1, 50000))
+    survey <- as.data.frame(readr::read_delim(I(text), delim = delim, col_types = readr::cols(.default = "c"),
+                                              na = c("", "NA"),
                                               trim_ws = TRUE, show_col_types = FALSE, name_repair = "minimal",
                                               progress = FALSE), stringsAsFactors = FALSE)
   } else if (extension %in% c("ods", "sav", "por", "dta", "json", "xml")) {
@@ -160,13 +175,51 @@
 #' @return list(body = document text, a_start, a_end = positions of the answers)
 #' @noRd
 .survey_doc <- function(questions, answers) {
-  question_lines <- stringi::stri_trans_nfc(gsub("\\s+", " ", questions))
+  question_lines <- .question_line(questions)
   blocks <- paste0(question_lines, "\n", answers)
   body <- paste(blocks, collapse = "\n\n"); Encoding(body) <- "UTF-8"
   starts <- cumsum(c(1L, nchar(blocks[-length(blocks)]) + 2L))
   answer_start <- starts + nchar(question_lines) + 1L
   list(body = body, a_start = answer_start, a_end = answer_start + nchar(answers) - 1L)
 }
+
+#' The code of one survey question: an existing one or a new one. Long
+#' questions have a shortened label, so different questions can share it
+#' (the second one then gets the label "... (2)"). Whether an existing code
+#' belongs to the question is seen from the text: the line above its codings.
+#' In: `label` (shortened question), `question` (full text), `parent_id`,
+#' `used_ids` (codes of the other questions of this import). Out: the code id.
+#' @noRd
+.question_code <- function(label, question, parent_id, used_ids) {
+  siblings <- DBI::dbGetQuery(qda_con(), "SELECT id, label FROM codes WHERE parent_id = ?",
+                              params = list(parent_id))
+  siblings$label <- .mark_utf8(siblings$label)
+  candidate <- label; counter <- 1L
+  while (candidate %in% siblings$label) {
+    code_id <- siblings$id[siblings$label == candidate]
+    if (!code_id %in% used_ids && .code_has_question(code_id, question)) return(code_id)
+    counter <- counter + 1L
+    candidate <- sprintf("%s (%d)", label, counter)
+  }
+  qda_code_add(candidate, parent = parent_id)$id
+}
+
+#' TRUE if a code has no codings yet, or if `question` is the line above at
+#' least one of them (the way .survey_doc() writes the documents).
+#' @noRd
+.code_has_question <- function(code_id, question) {
+  codings <- DBI::dbGetQuery(qda_con(), "SELECT source_id, start FROM codings WHERE code_id = ?",
+                             params = list(code_id))
+  if (nrow(codings) == 0) return(TRUE)
+  line <- paste0("\n", .question_line(question), "\n")
+  from <- pmax(1L, codings$start - nchar(line) + 1L)
+  above <- paste0("\n", .passages(codings$source_id, from, codings$start - 1L))
+  any(endsWith(above, line))
+}
+
+#' A question as one line, as it stands in the document.
+#' @noRd
+.question_line <- function(question) stringi::stri_trans_nfc(gsub("\\s+", " ", question))
 
 #' Guess the role of every column: "id", "text" (open answers), "variable"
 #' or "ignore". "No answer" values (`missing`) count as empty.
@@ -286,8 +339,9 @@ qda_survey_columns <- function(file, sheet = 1, name = NULL, missing = .survey_m
 #' @param name File name to use for `originals/` and the default prefix (e.g.
 #'   the original name of an upload).
 #' @param pseudonyms Optional key list (see [qda_pseudonyms()]): names in the
-#'   answers, the ids and the variable values are replaced before the text is
-#'   frozen; the survey file is then not copied to `originals/`.
+#'   answers, the questions, the ids, the variables and the file name are
+#'   replaced before the text is frozen; the survey file is then not copied to
+#'   `originals/`.
 #' @return Invisibly, a tibble of the new documents (`id`, `name`, `format`,
 #'   `chars`, `status`), like [qda_import()]. Attribute `"skipped"`: number
 #'   of respondents without answers or already imported.
@@ -305,7 +359,7 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
                               code_questions = FALSE, prefix = NULL, name = NULL, pseudonyms = NULL,
                               missing = .survey_missing_default) {
   con <- qda_con()
-  key <- if (!is.null(pseudonyms)) qda_pseudonyms(pseudonyms) else NULL   # R/pseudonymise.R
+  key <- .import_key(pseudonyms)   # R/pseudonymise.R
   pseudonymise <- function(texts) if (length(key)) .pseudo_apply(texts, key)$text else texts
   n_pseudo <- 0L
   file <- normalizePath(file, mustWork = TRUE)
@@ -324,6 +378,11 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
                     else sprintf("%03d", seq_len(nrow(survey)))
   respondent_ids[!nzchar(respondent_ids)] <- sprintf("row%03d", which(!nzchar(respondent_ids)))
   prefix <- prefix %||% sub("\\.[A-Za-z0-9]+$", "", file_name)
+  # from here on only the replaced names: file name, questions and variable
+  # names are stored in the project too
+  file_name <- pseudonymise(file_name)
+  questions <- pseudonymise(text)
+  var_names <- make.unique(pseudonymise(vars), sep = " ")
   sha256 <- digest::digest(file, algo = "sha256", file = TRUE)
   known_respondents <- vapply(DBI::dbGetQuery(con, "SELECT meta_json FROM sources")$meta_json,
                               function(meta_json) {
@@ -349,12 +408,12 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
       }
       answered <- nzchar(answers)
       if (!any(answered)) { skipped <- skipped + 1L; next }
-      document <- .survey_doc(text[answered], answers[answered])
+      document <- .survey_doc(questions[answered], answers[answered])
       body <- document$body; answer_start <- document$a_start; answer_end <- document$a_end
       doc_name <- .unique_name(pseudonymise(paste0(prefix, "_", respondent_ids[row])), taken_names)
       taken_names <- c(taken_names, doc_name)
       doc_vars <- if (length(vars))
-        stats::setNames(as.list(vapply(vars, function(column) survey[[column]][row], character(1))), vars)
+        stats::setNames(as.list(vapply(vars, function(column) survey[[column]][row], character(1))), var_names)
       else list()
       doc_vars <- lapply(doc_vars, .survey_blank, missing)
       doc_vars <- lapply(doc_vars[nzchar(unlist(doc_vars))], pseudonymise)
@@ -387,16 +446,15 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
     parent_id <- code_tree$id[code_tree$label == parent_label & code_tree$depth == 1L][1]
     if (is.na(parent_id)) parent_id <- qda_code_add(parent_label)$id
     question_label <- function(question) {
-      question <- gsub("\\s+", " ", question)
+      question <- gsub("\\s+", " ", pseudonymise(question))
       if (nchar(question) > 60) paste0(substr(question, 1, 59), "\u2026") else question
     }
-    question_code_ids <- vapply(unique(answer_table$question), function(question) {
-      label <- question_label(question)
-      existing <- DBI::dbGetQuery(con, "SELECT id FROM codes WHERE label = ? AND parent_id = ?",
-                                  params = list(label, parent_id))$id
-      if (length(existing)) existing[1] else qda_code_add(label, parent = parent_id)$id
-    }, numeric(1))
-    question_code_ids <- stats::setNames(question_code_ids, unique(answer_table$question))
+    question_code_ids <- integer()   # question -> code id
+    for (question in unique(answer_table$question)) {
+      full_question <- questions[match(question, text)]
+      question_code_ids[[question]] <- .question_code(question_label(question), full_question,
+                                                      parent_id, used_ids = question_code_ids)
+    }
     new_ids <- integer(nrow(answer_table))
     DBI::dbWithTransaction(con, {
       for (answer_row in seq_len(nrow(answer_table))) {

@@ -6,12 +6,15 @@
 # own interviews. qda_merge() then takes everything from such a copy into
 # the open project:
 #
-#   documents   matched by their frozen text (not by name); documents that
+#   documents   matched by their frozen text; where several have the same
+#               text, by their name (R/match_sources.R). Documents that
 #               exist only in the copy are added (add_documents = TRUE)
 #   codes       matched by their path ("Team / Support"); missing codes are
 #               created below the right parent; empty guideline fields are
 #               filled in
-#   codings     added unless the same code already covers the same passage
+#   codings     added unless the same code already covers the same passage;
+#               then its empty notes (memo, paraphrase, generalisation) are
+#               filled in, a different note is a conflict
 #   memos       added unless an identical memo is already there
 #   variables   document and case variables: missing ones are added; a
 #               different value is a conflict -- the open project keeps its own
@@ -22,6 +25,8 @@
 # written (the merge runs in a transaction that is rolled back), so the app
 # can show what would happen. A real merge first writes a backup -- merging
 # is not undone with Ctrl+Z but by restoring that backup (qda_backup()).
+# It is also a barrier for undo (R/history.R): undoing an older step, e.g. a
+# new code, would delete the merged codings with it.
 
 #' Read one table of the other project. Columns that do not exist there
 #' come back as NA, so older project files can be merged too.
@@ -69,19 +74,42 @@
   list(json = .to_json(meta), added = added, conflicts = conflicts)
 }
 
+#' Bring the notes of a coding that both projects have together: empty fields
+#' are filled in, other texts stay as they are.
+#' In: `con`, `coding_id` (our coding), `theirs` (one row of their codings).
+#' Out: TRUE if a field has a different text in both projects (a conflict).
+#' @noRd
+.merge_coding_notes <- function(con, coding_id, theirs) {
+  ours <- DBI::dbGetQuery(con, "SELECT memo, paraphrase, generalization FROM codings WHERE id = ?",
+                          params = list(coding_id))
+  conflict <- FALSE
+  for (field in names(ours)) {
+    our_text <- .mark_utf8(.text_or_empty(ours[[field]]))
+    their_text <- .text_or_empty(theirs[[field]])
+    if (!nzchar(their_text) || identical(our_text, their_text)) next
+    if (nzchar(our_text)) { conflict <- TRUE; next }
+    DBI::dbExecute(con, sprintf("UPDATE codings SET %s = ? WHERE id = ?", field),
+                   params = list(their_text, coding_id))
+  }
+  conflict
+}
+
 #' Merge another project file into the open project
 #'
 #' Takes documents, codes, codings, memos, variables, summary grid cells and
 #' cases from another jellyqda project -- typically the copy a team member
-#' coded -- into the open project. Documents are recognised by their text,
+#' coded -- into the open project. Documents are recognised by their text
+#' (several with the same text: by their name),
 #' codes by their path; nothing that is already there is added twice, and
-#' where both projects have a different value (a variable, a summary) the
-#' open project keeps its own and the difference is counted as a conflict.
+#' where both projects have a different value (a variable, a summary, a note
+#' at a coding) the open project keeps its own and the difference is counted
+#' as a conflict. A document that could be several of the open project is left
+#' out with its codings and counted as a conflict, too.
 #'
 #' Run it with `dry_run = TRUE` first to see what would be added. A real
 #' merge writes a backup of the open project first ([qda_backup()]); it is
-#' not undone with [qda_undo()] but by restoring that backup. The other file
-#' is only read.
+#' not undone with [qda_undo()] but by restoring that backup, and steps from
+#' before the merge can no longer be undone. The other file is only read.
 #'
 #' @param other Path to the other `.jellyqda` file.
 #' @param add_documents Logical; also add documents that exist only in the
@@ -89,8 +117,9 @@
 #' @param dry_run Logical; only report what would be merged.
 #' @param backup Logical; write a backup before merging (default `TRUE`).
 #' @return A tibble with one row per kind of data: `what`, `added`,
-#'   `already` (already there, skipped) and `conflicts`. Attributes `"file"`
-#'   and `"dry_run"`.
+#'   `already` (already there, skipped) and `conflicts`. Attributes `"file"`,
+#'   `"dry_run"` and `"unclear_documents"` (names of the documents left out
+#'   because they could not be told apart).
 #' @seealso [qda_intercoder_copy()] to hand out copies,
 #'   [qda_intercoder_adopt()] to take over single codings
 #' @export
@@ -144,14 +173,18 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
   on.exit(if (!finished) try(DBI::dbRollback(con), silent = TRUE), add = TRUE)
 
   # --- documents: by text ------------------------------------------------------------
-  text_hash <- function(x) vapply(x, digest::digest, character(1), algo = "md5", serialize = FALSE, USE.NAMES = FALSE)
   our_sources <- DBI::dbGetQuery(con, "SELECT id, name, meta_json FROM sources ORDER BY id")
-  our_hashes <- text_hash(.frozen_texts(our_sources$id))
+  our_sources$name <- .mark_utf8(our_sources$name)
+  our_sources$hash <- .ic_hash(.frozen_texts(our_sources$id))   # R/intercoder_data.R
+  their$sources$hash <- .ic_hash(their$sources$frozen_text)
+  matches <- .match_sources(our_sources, their$sources)         # R/match_sources.R
   source_map <- stats::setNames(rep(NA_integer_, nrow(their$sources)), their$sources$id)
   for (row in seq_len(nrow(their$sources))) {
     their_source <- their$sources[row, ]
-    match_row <- match(text_hash(their_source$frozen_text), our_hashes)
-    if (!is.na(match_row)) {
+    match_row <- matches$row[row]
+    if (matches$unclear[row]) {
+      count("documents", conflicts = 1L)
+    } else if (!is.na(match_row)) {
       source_map[[as.character(their_source$id)]] <- our_sources$id[match_row]
       filled <- .merge_fill_vars(DBI::dbGetQuery(con, "SELECT meta_json FROM sources WHERE id = ?",
                                                  params = list(our_sources$id[match_row]))$meta_json,
@@ -175,7 +208,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
       count("documents", added = 1L)
     }
   }
-  skipped_documents <- sum(is.na(source_map))
+  skipped_documents <- sum(is.na(source_map) & !matches$unclear)
 
   # --- codes: by path, parents first ----------------------------------------------------
   code_tree <- .code_tree(transform(their$codes,
@@ -209,17 +242,22 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
   }
 
   # --- codings ---------------------------------------------------------------------------
-  our_codings <- DBI::dbGetQuery(con, "SELECT source_id, code_id, start, end FROM codings")
+  our_codings <- DBI::dbGetQuery(con, "SELECT id, source_id, code_id, start, end FROM codings")
+  coding_ids <- our_codings$id   # in the order of coding_keys
   coding_keys <- paste(our_codings$source_id, our_codings$code_id, our_codings$start, our_codings$end)
   for (row in seq_len(nrow(their$codings))) {
     their_row <- their$codings[row, ]
     source_id <- source_map[[as.character(their_row$source_id)]]; code_id <- code_map[[as.character(their_row$code_id)]]
     if (is.na(source_id) || is.na(code_id)) next       # document not added (add_documents = FALSE)
     row_key <- paste(source_id, code_id, their_row$start, their_row$end)
-    if (row_key %in% coding_keys) { count("codings", already = 1L); next }
+    if (row_key %in% coding_keys) {
+      conflict <- .merge_coding_notes(con, coding_ids[match(row_key, coding_keys)], their_row)
+      count("codings", already = 1L, conflicts = as.integer(conflict)); next
+    }
     DBI::dbExecute(con, "INSERT INTO codings (source_id, code_id, start, end, memo, paraphrase, generalization) VALUES (?, ?, ?, ?, ?, ?, ?)",
                    params = list(source_id, code_id, their_row$start, their_row$end, .or(their_row$memo, ""),
                                  .or(their_row$paraphrase, ""), .or(their_row$generalization, "")))
+    coding_ids <- c(coding_ids, DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id)
     coding_keys <- c(coding_keys, row_key); count("codings", added = 1L)
   }
 
@@ -305,6 +343,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
   result$conflicts <- as.integer(result$conflicts)
   attr(result, "file") <- basename(other); attr(result, "dry_run") <- isTRUE(dry_run)
   attr(result, "skipped_documents") <- as.integer(skipped_documents)
+  attr(result, "unclear_documents") <- their$sources$name[matches$unclear]
   if (isTRUE(dry_run)) {
     DBI::dbRollback(con)
   } else {
