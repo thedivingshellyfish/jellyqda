@@ -4,3 +4,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+  # fast-check for the fuzzing (dev/fuzz/js/package-lock.json)
+  - package-ecosystem: "npm"
+    directory: "/dev/fuzz/js"
+    schedule:
+      interval: "monthly"

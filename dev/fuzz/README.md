@@ -12,12 +12,15 @@ request: a random find must not block somebody else's work.
 ## Run it
 
 ```bash
-npm install --no-save --prefix dev/fuzz/js fast-check@4
+npm ci --ignore-scripts --prefix dev/fuzz/js
 ```
 
 ```bash
 node --test "dev/fuzz/js/*.test.js"
 ```
+
+`npm ci` installs exactly the versions in `js/package-lock.json` and checks
+their checksums. Dependabot suggests new versions.
 
 The importer fuzzer needs the package installed (`R CMD INSTALL .`). The first
 number is how many cases, the second the seed; the same seed gives the same

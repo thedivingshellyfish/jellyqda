@@ -21,8 +21,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      # npm ci takes the exact versions and checksums from package-lock.json
       - name: Install fast-check
-        run: npm install --no-save --prefix dev/fuzz/js fast-check@4
+        run: npm ci --ignore-scripts --prefix dev/fuzz/js
       - name: Property tests
         run: node --test "dev/fuzz/js/*.test.js"
 

@@ -64,6 +64,8 @@
     versions as before, without a tag.
   * README (installed version example), CITATION.cff (status of main) and
     the update box on the website name 0.11.0.9018.
+  * The fuzzing installs fast-check with fixed versions and checksums
+    (`dev/fuzz/js/package-lock.json`).
 
 ## CI and supply chain (0.11.0.9017)
 
