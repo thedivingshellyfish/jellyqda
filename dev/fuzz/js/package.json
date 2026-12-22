@@ -1,0 +1,8 @@
+{
+  "name": "jellyqda-fuzz",
+  "private": true,
+  "description": "Test dependency of the property-based tests (.github/workflows/fuzz.yml)",
+  "devDependencies": {
+    "fast-check": "^4.0.0"
+  }
+}

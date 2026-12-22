@@ -89,7 +89,8 @@ and `jellyqda-v070` stay as they are: renaming them would break links.
 
 ## Regular work
 
-- **Every week:** Dependabot suggests new versions of the GitHub Actions.
+- **Every week:** Dependabot suggests new versions of the GitHub Actions
+  (once a month also of fast-check for the fuzzing).
 - **After a red night run** of `fuzz`: [dev/fuzz](dev/fuzz/README.md).
 - **With every release:** check [GLASSBOX.md](GLASSBOX.md),
   [VALIDITY.md](VALIDITY.md) and the known limits.
