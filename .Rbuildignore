@@ -22,4 +22,6 @@
 ^\.gitattributes$
 ^dev$
 ^READABILITY\.md$
+^VALIDITY\.md$
+^MAINTAINING\.md$
 ^\.lintr$

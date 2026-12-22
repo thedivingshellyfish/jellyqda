@@ -346,6 +346,10 @@ are in `demo/`, good for trying out import, segments and coding.
 `R CMD check --as-cran` runs on every push (GitHub Actions). R code must stay
 ASCII (umlauts as `ä` etc.); code comments are in English. See
 `CONTRIBUTING.md`.
+
+**How do we know that it is right, and what are the known limits?** See
+[VALIDITY.md](https://github.com/thedivingshellyfish/jellyqda/blob/main/VALIDITY.md). Releases and handover:
+[MAINTAINING.md](https://github.com/thedivingshellyfish/jellyqda/blob/main/MAINTAINING.md).
 </details>
 
 ---

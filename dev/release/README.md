@@ -6,8 +6,8 @@ tarball (`dev/cran-build.sh`), runs `R CMD check --as-cran`, signs the tarball
 with Sigstore (no secret key to look after) and publishes the GitHub release.
 Development versions (`X.Y.Z.9000` and up) are refused.
 
-**When to tag** is in [CONTRIBUTING.md](../../CONTRIBUTING.md), "Releasing". The
-only change: do not publish the release by hand, push the tag:
+When to release and what to change before: [MAINTAINING.md](../../MAINTAINING.md).
+Do not publish the release by hand, push the tag:
 
 ```bash
 git tag -a v0.12.0 -m "jellyqda 0.12.0"

@@ -344,6 +344,10 @@ in `demo/`, gut zum Ausprobieren von Import, Segmenten und Kodieren.
 
 `R CMD check --as-cran` läuft bei jedem Push (GitHub Actions). R-Code muss ASCII
 bleiben (Umlaute als `\u00e4` usw.). Kommentare im Code sind englisch. Siehe `CONTRIBUTING.md`.
+
+**Woher wissen wir, dass es stimmt, und was sind die bekannten Grenzen?** Siehe
+[VALIDITY.md](VALIDITY.md). Releases und Übergabe: [MAINTAINING.md](MAINTAINING.md)
+(beides auf Englisch).
 </details>
 
 ---

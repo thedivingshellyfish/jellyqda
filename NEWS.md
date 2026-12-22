@@ -34,6 +34,14 @@
     200) and codes exactly these places (overlapping hits count once); after
     a jump to another document "Split here" waits for a click in its text.
 
+## Checking and handover (0.11.0.9018)
+
+  * New: `VALIDITY.md` (how jellyqda is checked, sources of the known answers,
+    known limits) and `MAINTAINING.md` (build, test, release, handover).
+  * **Releases:** from 0.12.0 on at most one a month. 0.12.0 comes once CRAN
+    has decided on 0.11.0, later ones do not wait for CRAN. Development
+    versions as before, without a tag.
+
 ## CI and supply chain (0.11.0.9017)
 
   * Workflows: lintr, testthat and CodeQL fixed; all actions pinned to
