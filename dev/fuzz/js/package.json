@@ -3,6 +3,6 @@
   "private": true,
   "description": "Test dependency of the property-based tests (.github/workflows/fuzz.yml)",
   "devDependencies": {
-    "fast-check": "^4.0.0"
+    "fast-check": "^5.0.1"
   }
 }
