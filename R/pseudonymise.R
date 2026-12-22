@@ -113,7 +113,17 @@ qda_pseudonyms <- function(x, whole_word = TRUE, ignore_case = FALSE) {
   has_utf16_mark <- length(bytes) >= 2 &&
     (all(bytes[1:2] == as.raw(c(0xff, 0xfe))) || all(bytes[1:2] == as.raw(c(0xfe, 0xff))))
   is_unicode <- has_utf16_mark || stringi::stri_enc_isutf8(bytes)
-  text <- if (is_unicode) .read_text_file(path)$text else iconv(list(bytes), "windows-1252", "UTF-8")
+  # five bytes do not exist in Windows-1252 (the file has another encoding,
+  # e.g. an old DOS one). Checked here: iconv() reports them on Linux, but on
+  # Windows it turns them into invisible characters, and the name would not match.
+  undefined_bytes <- as.raw(c(0x81, 0x8d, 0x8f, 0x90, 0x9d))
+  text <- if (is_unicode) {
+    .read_text_file(path)$text
+  } else if (any(bytes %in% undefined_bytes)) {
+    NA_character_
+  } else {
+    iconv(list(bytes), "windows-1252", "UTF-8")
+  }
   if (is.na(text)) {
     stop(.t("Die Zuordnungsliste ist nicht lesbar. Speichere sie als \u201eCSV UTF-8\u201c oder als Excel-Datei (.xlsx)."),
          call. = FALSE)

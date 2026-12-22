@@ -111,8 +111,12 @@ test_that("key lists in the encodings Excel writes are read correctly", {
   for (key in list(plain, marked, utf16, windows)) {
     expect_equal(names(key), expected); expect_equal(unname(c(key)), c("[P]", "[Q]"), ignore_attr = TRUE)
   }
-  # 0x81 does not exist in Windows-1252
-  expect_error(qda_pseudonyms(key_file(c(charToRaw("M"), as.raw(0x81), charToRaw("ller;[P]\n")))), "nicht lesbar")
+  # these bytes do not exist in Windows-1252; the same answer on every system
+  # (iconv() on Windows accepts them)
+  for (byte in c(0x81, 0x8d, 0x8f, 0x90, 0x9d)) {
+    expect_error(qda_pseudonyms(key_file(c(charToRaw("M"), as.raw(byte), charToRaw("ller;[P]\n")))), "nicht lesbar",
+                 info = sprintf("byte 0x%x", as.integer(byte)))
+  }
 })
 
 test_that("a missing key file with = in its path stops the import, an existing one is read", {
