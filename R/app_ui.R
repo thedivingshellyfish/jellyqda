@@ -89,17 +89,20 @@
           )
         )
       ),
+      # opens the rest of this bar in a narrow window (js/20-narrow-view.js)
+      shiny::tags$button(class = "topmenu", type = "button", `aria-expanded` = "false",
+                         title = .t("Men\u00fc"), `aria-label` = .t("Men\u00fc"), fa("bars")),
       shiny::div(class = "symbolbar",
-        shiny::span(class = "symgroup",
+        shiny::span(class = "symgroup viewtoggles",
           shiny::tags$button(class = "symbtn", `data-toggle` = "panel-docs", title = .t("Dokumente ein-/ausklappen"), fa("folder-tree")),
           shiny::tags$button(class = "symbtn", `data-toggle` = "panel-codes", title = .t("Code-System ein-/ausklappen"), fa("tags")),
           shiny::tags$button(class = "symbtn", `data-toggle` = "panel-matrix", title = .t("Code-Matrix ein-/ausklappen"), fa("table-cells"))),
         shiny::span(class = "symsep"),
-        shiny::span(class = "symgroup",
+        shiny::span(class = "symgroup viewtoggles",
           shiny::tags$button(class = "symbtn", `data-toggle` = "panel-browser", title = .t("Dokument-Browser ein-/ausklappen"), fa("file-lines")),
           shiny::tags$button(class = "symbtn", `data-toggle` = "panel-segs", title = .t("Alle Codings ein-/ausklappen"), fa("highlighter"))),
         shiny::span(class = "symsep"),
-        shiny::span(class = "symgroup",
+        shiny::span(class = "symgroup viewtoggles",
           shiny::tags$button(class = "symbtn", `data-toggle` = "panel-memos", title = .t("Memos ein-/ausklappen"), fa("note-sticky")),
           shiny::tags$button(class = "symbtn", `data-toggle` = "panel-summary", title = .t("Summary-Grid ein-/ausklappen"), fa("table-list"))),
         shiny::span(class = "symsep"),
@@ -127,6 +130,7 @@
       )
     ),
     shiny::div(class = "appgrid",
+      .jq_viewbar(),   # narrow windows only: which panel is in view
       # left column: document tree (top) + code system (bottom)
       shiny::div(class = "pane left", `data-pane` = "left",
         shiny::div(class = "panel docs", id = "panel-docs",
@@ -263,5 +267,28 @@ shiny::div(class = "panelhead", draggable = "true", fa("note-sticky"), shiny::sp
         )
       )
     )
+  )
+}
+
+# View bar of narrow windows: one button per panel. Hidden in a wide window
+# (css/13-narrow-view.css); js/20-narrow-view.js shows the buttons that fit.
+#' @return the <nav> tag
+#' @noRd
+.jq_viewbar <- function() {
+  view_button <- function(panel, icon, label) {
+    shiny::tags$button(type = "button", `data-view` = panel, fontawesome::fa(icon), shiny::span(label))
+  }
+  shiny::tags$nav(class = "viewbar", `aria-label` = .t("Bereiche"),
+    view_button("panel-docs", "folder-tree", .t("Dokumente")),
+    view_button("panel-browser", "file-lines", .t("Text")),
+    view_button("panel-codes", "tags", .t("Codes")),
+    view_button("panel-memos", "note-sticky", .t("Memos")),
+    shiny::tags$button(type = "button", class = "viewmore", `aria-expanded` = "false",
+                       fontawesome::fa("ellipsis"), shiny::span(.t("Mehr"))),
+    # second row, opened by "More"
+    shiny::div(class = "viewextra",
+      view_button("panel-segs", "highlighter", .t("Codings")),
+      view_button("panel-summary", "table-list", .t("Summary-Grid")),
+      view_button("panel-matrix", "table-cells", .t("Code-Matrix")))
   )
 }

@@ -42,6 +42,7 @@ changing CSS or JS: reinstall the package (`devtools::install()`) or run
 | `css/10-visuals.css` | Graphics window (since 0.9.0) |
 | `css/11-report.css` | Report dialog, progress bar, busy hint (since 0.9.1) |
 | `css/12-cases.css` | Cases, merging projects, pseudonymisation dialogs (since 0.10.0) |
+| `css/13-narrow-view.css` | Narrow windows: two columns or one panel at a time (since 0.12.0) |
 
 Notes:
 
@@ -74,6 +75,7 @@ Notes:
 | `js/17-language.js` | Language (EN/DE) |
 | `js/18-visuals.js` | Graphics window (since 0.9.0): clicks on heatmap, network, portraits |
 | `js/19-report.js` | Report dialog: progress bar, stall hint; busy hint (since 0.9.1) |
+| `js/20-narrow-view.js` | Narrow windows: view bar, menu, going to the panel that shows the result (since 0.12.0) |
 
 Principle: the browser does almost nothing by itself. Every action is sent
 to the server with

@@ -1,4 +1,4 @@
-/* jellyqda app -- browser logic, part 18 of 19: Graphics window (since 0.9.0)
+/* jellyqda app -- browser logic, part 18 of 20: Graphics window (since 0.9.0)
    All js/*.js files are joined in name order into one
    <script> tag by .jellyqda_assets() (R/app.R). Overview: ../README.md */
 

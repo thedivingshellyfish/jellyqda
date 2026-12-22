@@ -1,5 +1,16 @@
 # jellyqda (development version)
 
+## Narrow windows (0.11.0.9018)
+
+  * **The app fits narrow windows** (RStudio viewer, half a screen, large
+    zoom). From 760 to 1099 pixels the text stands next to one side panel;
+    below that one panel fills the window, and a bar at the bottom switches
+    between documents, text, codes, memos and the tables. A click on a
+    document, a coding or a search hit leads to the text. Before, the text
+    was a few pixels wide there.
+  * Windows from 1100 pixels look as before; the layout you arranged is kept.
+    The app still runs on your own computer only, a phone cannot open it.
+
 ## Fixes from the review and the bug hunt (0.11.0.9018)
 
   * **Pseudonymisation is never skipped silently:** a key file that does not

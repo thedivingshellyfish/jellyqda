@@ -57,6 +57,24 @@
 Layout (samt Höhen), Schriftgröße, Dark Mode und das zuletzt geöffnete Dokument merkt sich
 der Browser für den nächsten Start.
 
+## Schmale Fenster
+
+Unter 1100 Pixeln Breite (RStudio-Viewer, halber Bildschirm, starker Zoom)
+ordnet sich die App von selbst neu:
+
+- **760 bis 1099 Pixel:** Der Text steht links, rechts daneben *ein* Bereich.
+  Die Knöpfe darüber wechseln zwischen **Dokumente**, **Codes** und **Memos**.
+- **Unter 760 Pixel:** Ein Bereich füllt das Fenster, die Leiste unten
+  wechselt ihn. **Mehr** zeigt Codings, Summary-Grid und Code-Matrix. Das Menü
+  oben rechts enthält Speichern, Bericht, Analyse, Export und die Symbolleiste.
+- Ein Klick auf ein Dokument, ein Coding oder einen Suchtreffer führt zum Text.
+  Bei markiertem Text erscheinen die Codes unter dem Text; Memo, In vivo und
+  „Als Segment“ stehen hinter **Weitere Aktionen**.
+
+Im breiten Fenster ist die eigene Anordnung unverändert wieder da. jellyqda
+läuft nur auf dem eigenen Rechner: Ein Smartphone kann die App nicht öffnen,
+und die Bedienung mit dem Finger ist nicht geprüft.
+
 ## Dark Mode
 
 <img src="../../screenshots/de/02-uebersicht-dark.png" alt="Dark Mode" width="1440">

@@ -1,4 +1,4 @@
-/* jellyqda app -- browser logic, part 10 of 19: Messages from the server (session$sendCustomMessage in R)
+/* jellyqda app -- browser logic, part 10 of 20: Messages from the server (session$sendCustomMessage in R)
    All js/*.js files are joined in name order into one
    <script> tag by .jellyqda_assets() (R/app.R). Overview: ../README.md */
 
@@ -22,6 +22,7 @@ Shiny.addCustomMessageHandler('jellyqdaHistory', function(msg) {
 // Scroll to a coding (msg.cid) or a character position (msg.pos). Wait a
 // moment, because the server is just re-rendering the document.
 Shiny.addCustomMessageHandler('jellyqdaScroll', function(msg) {
+  jqNarrowGo('panel-browser');   // narrow window: show the text (js/20-narrow-view.js)
   setTimeout(function() {
     var doc = document.getElementById('doc');
     if (doc && msg.pos != null) { scrollToChar(doc, msg.pos); return; }

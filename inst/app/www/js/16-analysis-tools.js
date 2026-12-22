@@ -1,4 +1,4 @@
-/* jellyqda app -- browser logic, part 16 of 19: Analysis tools (since 0.6.0)
+/* jellyqda app -- browser logic, part 16 of 20: Analysis tools (since 0.6.0)
    All js/*.js files are joined in name order into one
    <script> tag by .jellyqda_assets() (R/app.R). Overview: ../README.md */
 

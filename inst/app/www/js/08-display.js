@@ -1,4 +1,4 @@
-/* jellyqda app -- browser logic, part 8 of 19: Display: show/hide panels, dark mode, zoom, help, quit
+/* jellyqda app -- browser logic, part 8 of 20: Display: show/hide panels, dark mode, zoom, help, quit
    All js/*.js files are joined in name order into one
    <script> tag by .jellyqda_assets() (R/app.R). Overview: ../README.md */
 
@@ -24,6 +24,7 @@ function jqSyncTogglers() {
 function jqSetPanel(id, collapsed) {
   var p = document.getElementById(id);
   if (!p) return;
+  if (jqShowView(id)) return;   // narrow window: a view, not a fold (js/20-narrow-view.js)
   p.classList.toggle('collapsed', collapsed);
   // Shiny does not render an output while it is hidden (a panel collapsed at
   // the start: code matrix, summary grid, all codings) and only learns of a
@@ -35,6 +36,7 @@ function jqSetPanel(id, collapsed) {
 }
 // open a panel if it is collapsed (e.g. "All Codings" after a click on a code)
 function jqOpenPanel(id) {
+  if (jqShowView(id)) return;   // narrow window (js/20-narrow-view.js)
   var p = document.getElementById(id);
   if (p && p.classList.contains('collapsed')) jqSetPanel(id, false);
 }
