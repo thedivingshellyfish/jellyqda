@@ -25,7 +25,8 @@
 #' * a named character vector `c("Anna Schmidt" = "[Person A]")`.
 #'
 #' Longer names are replaced first, so "Anna Schmidt" wins over "Anna".
-#' A file that does not exist or a line without `=` is an error.
+#' A file that does not exist or a line without `=` is an error. Save a CSV
+#' as UTF-8 if you can; other files are read as Windows-1252, with a warning.
 #'
 #' @param x The key list (see above).
 #' @param whole_word Logical; only replace whole words (default `TRUE`, so
@@ -46,29 +47,18 @@ qda_pseudonyms <- function(x, whole_word = TRUE, ignore_case = FALSE) {
   if (!is.null(attr(x, "jq_pseudonyms"))) return(x)
   key <- if (!is.null(names(x)) && all(nzchar(names(x)))) {
     stats::setNames(as.character(x), names(x))
-  } else if (length(x) == 1 && !grepl("=", x, fixed = TRUE) && file.exists(x)) {
-    extension <- tolower(tools::file_ext(x))
-    key_table <- if (extension %in% c("xlsx", "xls")) {
-      if (!requireNamespace("readxl", quietly = TRUE))
-        stop("Reading Excel files needs the package 'readxl'.", call. = FALSE)
-      as.data.frame(readxl::read_excel(x, col_names = FALSE, col_types = "text"))
-    } else {
-      utils::read.delim(x, sep = if (extension == "tsv") "\t"
-                                 else if (grepl(";", readLines(x, n = 1, warn = FALSE))) ";" else ",",
-                        header = FALSE, colClasses = "character", encoding = "UTF-8", quote = "\"", strip.white = TRUE)
-    }
-    if (ncol(key_table) < 2) stop("The key list needs two columns: original, replacement.", call. = FALSE)
-    key_table[] <- lapply(key_table, function(column) .mark_utf8(as.character(column)))   # key lists are UTF-8 files
-    key_table <- key_table[!is.na(key_table[[1]]) & nzchar(key_table[[1]]), , drop = FALSE]
-    if (nrow(key_table) && tolower(key_table[[1]][1]) %in% c("original", "name", "real", "klarname", "von", "from"))
-      key_table <- key_table[-1, , drop = FALSE]
-    stats::setNames(ifelse(is.na(key_table[[2]]), "", key_table[[2]]), key_table[[1]])
+  } else if (length(x) == 1 && file.exists(x)) {
+    .read_key_file(x)
   } else {
     lines <- trimws(unlist(strsplit(as.character(x), "\n", fixed = TRUE)))
     lines <- lines[nzchar(lines)]
     # a line that cannot be read stops here (also the path of a file that does
     # not exist): leaving it out would import a real name in plain text
     unreadable <- lines[!grepl("^[^=\\s][^=]*=", lines, perl = TRUE)]
+    # a path can contain "=" itself ("C:/a=b/key.csv"): not a name either
+    if (length(x) == 1 && length(lines) == 1 && grepl("\\.(csv|tsv|txt|xlsx|xls)$", lines, ignore.case = TRUE)) {
+      unreadable <- lines
+    }
     if (length(unreadable)) {
       stop(sprintf(.t("Zuordnungsliste: \u201e%s\u201c ist weder eine vorhandene Datei noch eine Zeile \u201eOriginal = Ersatz\u201c."),
                    unreadable[1]), call. = FALSE)
@@ -82,6 +72,55 @@ qda_pseudonyms <- function(x, whole_word = TRUE, ignore_case = FALSE) {
   key <- key[!duplicated(names(key))]
   key <- key[order(-nchar(names(key)), names(key))]          # longest first
   structure(key, jq_pseudonyms = TRUE, whole_word = isTRUE(whole_word), ignore_case = isTRUE(ignore_case))
+}
+
+#' Read a key list from a CSV, TSV or Excel file.
+#' In: `path`. Out: named character vector (original -> replacement).
+#' @noRd
+.read_key_file <- function(path) {
+  extension <- tolower(tools::file_ext(path))
+  key_table <- if (extension %in% c("xlsx", "xls")) {
+    if (!requireNamespace("readxl", quietly = TRUE))
+      stop("Reading Excel files needs the package 'readxl'.", call. = FALSE)
+    as.data.frame(readxl::read_excel(path, col_names = FALSE, col_types = "text"))
+  } else {
+    text <- .read_key_text(path)
+    separator <- if (extension == "tsv") "\t" else if (grepl("^[^\n]*;", text)) ";" else ","
+    utils::read.delim(text = text, sep = separator, header = FALSE, colClasses = "character",
+                      encoding = "UTF-8", quote = "\"", strip.white = TRUE)
+  }
+  if (ncol(key_table) < 2) stop("The key list needs two columns: original, replacement.", call. = FALSE)
+  key_table[] <- lapply(key_table, function(column) .mark_utf8(as.character(column)))
+  key_table <- key_table[!is.na(key_table[[1]]) & nzchar(key_table[[1]]), , drop = FALSE]
+  headings <- c("original", "name", "real", "klarname", "von", "from")
+  if (nrow(key_table) && tolower(key_table[[1]][1]) %in% headings) key_table <- key_table[-1, , drop = FALSE]
+  stats::setNames(ifelse(is.na(key_table[[2]]), "", key_table[[2]]), key_table[[1]])
+}
+
+#' The text of a key list file in UTF-8, without byte order mark. Excel often
+#' saves CSV files as Windows-1252. The encoding is not guessed from the few
+#' letters of a short list: a wrong guess would leave real names in the
+#' project. So everything that is not Unicode is read as Windows-1252, and a
+#' warning shows a name to check.
+#' In: `path`. Out: one string.
+#' @noRd
+.read_key_text <- function(path) {
+  bytes <- readBin(path, "raw", file.info(path)$size)
+  has_utf16_mark <- length(bytes) >= 2 &&
+    (all(bytes[1:2] == as.raw(c(0xff, 0xfe))) || all(bytes[1:2] == as.raw(c(0xfe, 0xff))))
+  is_unicode <- has_utf16_mark || stringi::stri_enc_isutf8(bytes)
+  text <- if (is_unicode) .read_text_file(path)$text else iconv(list(bytes), "windows-1252", "UTF-8")
+  if (is.na(text)) {
+    stop(.t("Die Zuordnungsliste ist nicht lesbar. Speichere sie als \u201eCSV UTF-8\u201c oder als Excel-Datei (.xlsx)."),
+         call. = FALSE)
+  }
+  text <- gsub("\r\n?", "\n", .mark_utf8(text))
+  if (!is_unicode) {
+    lines <- strsplit(text, "\n", fixed = TRUE)[[1]]
+    warning(sprintf(.t("Die Zuordnungsliste ist nicht in UTF-8 gespeichert und wurde als Windows-1252 gelesen. Stimmen die Umlaute? %s"),
+                    grep("[^ -~\t]", lines, value = TRUE, perl = TRUE)[1]), call. = FALSE)
+  }
+  text
 }
 
 #' The key list for an import. A list that was given but holds no names is an
@@ -105,6 +144,9 @@ qda_pseudonyms <- function(x, whole_word = TRUE, ignore_case = FALSE) {
 .pseudo_apply <- function(text, key) {
   counts <- stats::setNames(integer(length(key)), names(key))
   if (length(key) == 0) return(list(text = text, counts = counts))
+  # the names of the key list are NFC; file names from a Mac often hold
+  # "u" + two dots instead of one letter and would not match
+  text <- stringi::stri_trans_nfc(text)
   escape_regex <- function(literal) gsub("([.\\\\|()\\[\\]{}^$*+?])", "\\\\\\1", literal, perl = TRUE)
   before <- if (isTRUE(attr(key, "whole_word"))) "(?<![\\p{L}\\p{N}])" else ""
   after <- if (isTRUE(attr(key, "whole_word"))) "(?![\\p{L}\\p{N}])" else ""

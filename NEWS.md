@@ -5,12 +5,19 @@
   * **Pseudonymisation is never skipped silently:** a key file that does not
     exist, an empty list or a line without `=` now stops the import before
     anything is stored; the dialog of the app says which line it cannot read.
-    Before, the documents were imported with the real names.
+    Before, the documents were imported with the real names. This also holds
+    for a missing key file with `=` in its path.
+  * **Key lists from Excel:** a CSV in Windows encoding is read correctly (with
+    a warning), and the first name of a CSV in UTF-8 is recognised. Before,
+    such names were not replaced.
+  * **Names from a Mac:** umlauts in file names, ids, questions and variables
+    are recognised in both ways of writing them.
   * **Pseudonymised surveys:** the name of the survey file, the questions and
     the names of the variables are replaced as well, in the project and in the
     audit trail.
   * **Backups** hold only the originals of their own project. Before, projects
-    in the same folder got each other's files.
+    in the same folder got each other's files. Damaged details of one document
+    lead to a warning, not to a missing backup.
   * **Same answers, different people:** the intercoder comparison and
     `qda_merge()` tell documents with the same text apart by their name.
     Before, codings of the second person counted for the first one. Where

@@ -69,8 +69,15 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
 #' Out: paths relative to the project folder, only files that exist.
 #' @noRd
 .project_originals <- function() {
-  meta_json <- DBI::dbGetQuery(qda_con(), "SELECT meta_json FROM sources")$meta_json
-  originals <- unlist(lapply(meta_json, function(json) jsonlite::fromJSON(json)$original))
+  sources <- DBI::dbGetQuery(qda_con(), "SELECT name, meta_json FROM sources")
+  # damaged details of one document must not stop the backup of the project
+  details <- lapply(sources$meta_json, function(json) tryCatch(jsonlite::fromJSON(json), error = function(e) NULL))
+  damaged <- vapply(details, is.null, logical(1))
+  if (any(damaged)) {
+    warning(sprintf(.t("Angaben zum Dokument nicht lesbar, sein Original fehlt im Backup: %s"),
+                    paste(.mark_utf8(sources$name[damaged]), collapse = ", ")), call. = FALSE)
+  }
+  originals <- unlist(lapply(details, function(detail) as.list(detail)$original))
   # basename(): a prepared project file must not add files from elsewhere
   originals <- file.path("originals", unique(basename(as.character(originals[!is.na(originals)]))))
   originals[file.exists(file.path(project_dir(), originals)) & basename(originals) != "originals"]

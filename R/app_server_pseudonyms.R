@@ -42,7 +42,13 @@
   })
   shiny::observeEvent(input$pseudo_file, {
     upload <- input$pseudo_file
-    key_list <- tryCatch(qda_pseudonyms(stats::setNames(upload$datapath[1], NULL)),
+    # a warning (other encoding) is shown, the list is still loaded
+    show_warning <- function(w) {
+      shiny::showNotification(conditionMessage(w), type = "warning", duration = 15)
+      invokeRestart("muffleWarning")
+    }
+    key_list <- tryCatch(withCallingHandlers(qda_pseudonyms(stats::setNames(upload$datapath[1], NULL)),
+                                             warning = show_warning),
                          error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
     if (is.null(key_list)) return()
     shiny::updateTextAreaInput(session, "pseudo_text", value = paste(names(key_list), "=", key_list, collapse = "\n"))

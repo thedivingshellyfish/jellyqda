@@ -162,3 +162,15 @@ test_that("a backup holds only the originals of its own project (RV-3)", {
   DBI::dbExecute(qda_con(), "UPDATE sources SET meta_json = json_set(meta_json, '$.original', '../secret.txt')")
   expect_equal(files_in(qda_backup(quiet = TRUE)), "B.jellyqda")
 })
+
+test_that("damaged details of one document do not stop the backup", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  folder <- tempfile(); dir.create(folder)
+  for (name in c("a", "b")) { f <- file.path(folder, paste0(name, ".txt")); writeLines(name, f); qda_import(f) }
+  for (damage in c("", "{broken")) {
+    DBI::dbExecute(qda_con(), "UPDATE sources SET meta_json = ? WHERE id = 1", params = list(damage))
+    expect_warning(zip_file <- qda_backup(path = tempfile("backup"), quiet = TRUE), "a.txt", fixed = TRUE)
+    found <- zip::zip_list(zip_file)$filename
+    expect_true("originals/b.txt" %in% found); expect_false("originals/a.txt" %in% found)
+  }
+})

@@ -96,3 +96,62 @@ test_that("app: an unreadable line keeps the dialog's list off and says so (RV-1
     expect_equal(names(rv$pseudo), "Anna")
   })
 })
+
+# In: the bytes of a key list. Out: the path of a CSV file with them.
+key_file <- function(bytes) { f <- tempfile(fileext = ".csv"); writeBin(bytes, f); f }
+
+test_that("key lists in the encodings Excel writes are read correctly", {
+  expected <- c("M\u00fcller", "Anna")
+  text <- "M\u00fcller;[P]\r\nAnna;[Q]\r\n"                  # no header: a byte order mark would stick to the name
+  as_bytes <- function(encoding) iconv(text, "UTF-8", encoding, toRaw = TRUE)[[1]]
+  expect_silent(plain <- qda_pseudonyms(key_file(as_bytes("UTF-8"))))
+  expect_silent(marked <- qda_pseudonyms(key_file(c(as.raw(c(0xef, 0xbb, 0xbf)), as_bytes("UTF-8")))))
+  expect_silent(utf16 <- qda_pseudonyms(key_file(c(as.raw(c(0xff, 0xfe)), as_bytes("UTF-16LE")))))
+  expect_warning(windows <- qda_pseudonyms(key_file(as_bytes("windows-1252"))), "M\u00fcller")
+  for (key in list(plain, marked, utf16, windows)) {
+    expect_equal(names(key), expected); expect_equal(unname(c(key)), c("[P]", "[Q]"), ignore_attr = TRUE)
+  }
+  # 0x81 does not exist in Windows-1252
+  expect_error(qda_pseudonyms(key_file(c(charToRaw("M"), as.raw(0x81), charToRaw("ller;[P]\n")))), "nicht lesbar")
+})
+
+test_that("a missing key file with = in its path stops the import, an existing one is read", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  f <- tempfile(fileext = ".txt"); writeLines("Anna lives in Kiel.", f)
+  folder <- file.path(tempfile(), "a=b"); key <- file.path(folder, "key.csv")
+  expect_error(qda_import(f, pseudonyms = key), "Zuordnungsliste")
+  expect_equal(nrow(qda_sources()), 0L)
+  dir.create(folder, recursive = TRUE); writeLines("Anna,[P]", key)
+  qda_import(f, pseudonyms = key)
+  expect_match(DBI::dbGetQuery(qda_con(), "SELECT frozen_text FROM sources")$frozen_text, "^\\[P\\] lives")
+})
+
+test_that("umlauts written as two characters (Mac) are replaced everywhere", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  name <- stringi::stri_trans_nfd("M\u00fcller"); key <- c("M\u00fcller" = "[P]")
+  folder <- tempfile(); dir.create(folder)
+  # the names are given as arguments: some file systems change them
+  f <- file.path(folder, "f.txt"); writeLines(paste(name, "lives in Kiel."), f, useBytes = TRUE)
+  qda_import(f, names = paste0(name, ".txt"), pseudonyms = key)
+  question <- paste0("What did ", name, " say?"); variable <- paste("Team", name)
+  s <- file.path(folder, "s.csv")
+  writeLines(c(paste("id", question, variable, sep = ","),
+               paste(name, paste(name, "helped me a lot in the first weeks."), name, sep = ",")), s, useBytes = TRUE)
+  qda_import_survey(s, text = question, id = "id", vars = variable, name = paste0(name, ".csv"),
+                    code_questions = TRUE, pseudonyms = key)
+  expect_equal(qda_sources()$name, c("[P].txt", "[P]_[P]"))
+  tables <- lapply(DBI::dbListTables(qda_con()), function(table) DBI::dbReadTable(qda_con(), table))
+  expect_false(grepl("ller", paste(unlist(tables), collapse = " ")))
+})
+
+test_that("app: a key list in Windows encoding is loaded into the dialog", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  f <- key_file(iconv("M\u00fcller;[P]\n", "UTF-8", "windows-1252", toRaw = TRUE)[[1]])
+  loaded <- NULL
+  testthat::local_mocked_bindings(updateTextAreaInput = function(session, inputId, value, ...) loaded <<- value,
+                                  .package = "shiny")
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    expect_silent(session$setInputs(pseudo_file = list(name = "key.csv", datapath = f)))
+  })
+  expect_equal(loaded, "M\u00fcller = [P]")
+})

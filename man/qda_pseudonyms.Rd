@@ -31,7 +31,8 @@ header line is fine),
 }
 \details{
 Longer names are replaced first, so "Anna Schmidt" wins over "Anna".
-A file that does not exist or a line without \code{=} is an error.
+A file that does not exist or a line without \code{=} is an error. Save a CSV
+as UTF-8 if you can; other files are read as Windows-1252, with a warning.
 }
 \examples{
 key <- qda_pseudonyms(c("Anna Schmidt = [Person A]", "Hamburg = [City 1]", "Anna = [Person A]"))
