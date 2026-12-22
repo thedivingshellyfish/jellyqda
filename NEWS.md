@@ -62,6 +62,8 @@
   * **Releases:** from 0.12.0 on at most one a month. 0.12.0 comes once CRAN
     has decided on 0.11.0, later ones do not wait for CRAN. Development
     versions as before, without a tag.
+  * README (installed version example), CITATION.cff (status of main) and
+    the update box on the website name 0.11.0.9018.
 
 ## CI and supply chain (0.11.0.9017)
 

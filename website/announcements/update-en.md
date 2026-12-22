@@ -20,11 +20,12 @@ Example to copy below this comment (only the text between the lines):
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**New development version 0.11.0.9017 (20 December 2026)** with the fixes from
-the stress test and the audit (among them clear messages on wrong input, no more
-empty undo steps, merging codes no longer loses memos in older projects, and a
-memo typed for an already coded passage is no longer lost);
-0.11.0 is under review at CRAN. Please update jellyqda: restart R
+**New development version 0.11.0.9018 (22 December 2026)** with important fixes:
+pseudonymisation at import is never skipped silently any more, merging and the
+intercoder comparison tell documents with the same text apart, and the app fits
+narrow windows. **If you replace names at import, please update** and check
+existing projects for real names that are still in them. 0.11.0 is under review
+at CRAN. To update, restart R
 (RStudio: *Session → Restart R*) and run
 
     install.packages("jellyqda",
