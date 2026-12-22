@@ -54,7 +54,7 @@ qda_pseudonyms <- function(x, whole_word = TRUE, ignore_case = FALSE) {
     lines <- lines[nzchar(lines)]
     # a line that cannot be read stops here (also the path of a file that does
     # not exist): leaving it out would import a real name in plain text
-    unreadable <- lines[!grepl("^[^=\\s][^=]*=", lines, perl = TRUE)]
+    unreadable <- lines[!.is_key_line(lines)]
     # a path can contain "=" itself ("C:/a=b/key.csv"): not a name either
     if (length(x) == 1 && length(lines) == 1 && grepl("\\.(csv|tsv|txt|xlsx|xls)$", lines, ignore.case = TRUE)) {
       unreadable <- lines
@@ -73,6 +73,10 @@ qda_pseudonyms <- function(x, whole_word = TRUE, ignore_case = FALSE) {
   key <- key[order(-nchar(names(key)), names(key))]          # longest first
   structure(key, jq_pseudonyms = TRUE, whole_word = isTRUE(whole_word), ignore_case = isTRUE(ignore_case))
 }
+
+#' Which lines have the form "Original = Replacement"? In: `lines`. Out: logical.
+#' @noRd
+.is_key_line <- function(lines) grepl("^\\s*[^=\\s][^=]*=", lines, perl = TRUE)
 
 #' Read a key list from a CSV, TSV or Excel file.
 #' In: `path`. Out: named character vector (original -> replacement).

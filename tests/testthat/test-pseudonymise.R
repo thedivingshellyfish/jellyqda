@@ -155,3 +155,24 @@ test_that("app: a key list in Windows encoding is loaded into the dialog", {
   })
   expect_equal(loaded, "M\u00fcller = [P]")
 })
+
+test_that("app: messages stand in the dialog, red only after Apply", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  windows <- key_file(iconv("M\u00fcller;[P]\n", "UTF-8", "windows-1252", toRaw = TRUE)[[1]])
+  one_column <- key_file(charToRaw("Anna\n"))
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    preview <- function() as.character(output$pseudo_preview$html)
+    session$setInputs(pseudo_btn = 1, pseudo_word = TRUE, pseudo_case = FALSE, pseudo_text = "Anna = [P]\n\nBe")
+    expect_match(preview(), "Zeile 3"); expect_no_match(preview(), "error")
+    session$setInputs(pseudo_ok = 1)
+    expect_match(preview(), "jq-note error"); expect_null(rv$pseudo)
+    session$setInputs(pseudo_file = list(name = "key.csv", datapath = windows))
+    expect_match(as.character(output$pseudo_note$html), "jq-note warn.*Windows-1252")
+    session$setInputs(pseudo_file = list(name = "key.csv", datapath = one_column))
+    expect_match(as.character(output$pseudo_note$html), "jq-note error")
+    session$setInputs(pseudo_btn = 2); expect_null(output$pseudo_note$html)          # opened again: gone
+    # typed text is never read as a file, "=" and a file ending in the replacement are fine
+    session$setInputs(pseudo_text = "Anna = liste.csv"); session$setInputs(pseudo_ok = 2)
+    expect_equal(c(rv$pseudo), c(Anna = "liste.csv"), ignore_attr = c("jq_pseudonyms", "whole_word", "ignore_case"))
+  })
+})

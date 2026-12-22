@@ -171,3 +171,22 @@ test_that("notes at a coding both have: empty ones are filled, different ones ar
   qda_coding_set_memo(1, "Memo A")
   expect_equal(codings_row(qda_merge(p$copy)), c(0L, 1L, 1L)); expect_equal(notes(), c("Memo A", "Para B", "Gen B"))
 })
+
+test_that("app: documents left out in a merge are named, not shown as conflicts", {
+  d <- tempfile("unclear-"); dir.create(d); on.exit(qda_close(), add = TRUE)
+  for (project in list(c("b.jellyqda", "c", "d"), c("a.jellyqda", "a", "b"))) {
+    if (jellyqda:::qda_is_open()) qda_close()
+    qda_open(file.path(d, project[1]), auto_snapshot = Inf)
+    for (i in 2:3) {                                       # same text, other bytes
+      f <- file.path(d, paste0(project[i], ".txt")); writeLines(c("Same text.", rep("", i)), f); qda_import(f)
+    }
+  }
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    session$setInputs(merge_add_docs = TRUE,
+                      merge_file = list(name = "b.jellyqda", datapath = file.path(d, "b.jellyqda")))
+    html <- as.character(output$merge_preview$html)
+    expect_match(html, "2 Dokument(e) nicht eindeutig", fixed = TRUE); expect_match(html, "c.txt, d.txt", fixed = TRUE)
+    expect_no_match(html, "Konflikte: Wo beide", fixed = TRUE)
+    expect_match(html, "<tr><td>Dokumente</td><td><b>0</b></td><td>0</td><td>0</td></tr>", fixed = TRUE)
+  })
+})

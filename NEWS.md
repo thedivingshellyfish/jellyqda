@@ -10,6 +10,9 @@
   * **Key lists from Excel:** a CSV in Windows encoding is read correctly (with
     a warning), and the first name of a CSV in UTF-8 is recognised. Before,
     such names were not replaced.
+  * **Clearer dialogs:** messages about the key list stand in the dialog and no
+    longer cover its buttons; an unfinished line is red only after "Apply".
+    Documents left out when merging are named, not counted as conflicts.
   * **Names from a Mac:** umlauts in file names, ids, questions and variables
     are recognised in both ways of writing them.
   * **Pseudonymised surveys:** the name of the survey file, the questions and

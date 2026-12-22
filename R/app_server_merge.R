@@ -19,7 +19,7 @@
     rv$merge <- NULL
     shiny::showModal(shiny::modalDialog(
       title = .t("Projekt zusammenf\u00fchren"), size = "l", easyClose = FALSE,
-      shiny::p(class = "jq-sub", .t("Holt die Arbeit aus einer anderen Projektdatei \u2013 z. B. der Kopie, die eine Kollegin kodiert hat \u2013 in dieses Projekt: Codings, neue Codes, Memos, Variablen, F\u00e4lle und auf Wunsch Dokumente, die hier fehlen. Dokumente werden am Text erkannt, Codes am Pfad; nichts wird doppelt \u00fcbernommen. Die andere Datei wird nur gelesen.")),
+      shiny::p(class = "jq-sub", .t("Holt die Arbeit aus einer anderen Projektdatei \u2013 z. B. der Kopie, die eine Kollegin kodiert hat \u2013 in dieses Projekt: Codings, neue Codes, Memos, Variablen, F\u00e4lle und auf Wunsch Dokumente, die hier fehlen. Dokumente werden am Text erkannt (bei gleichem Text am Namen), Codes am Pfad; nichts wird doppelt \u00fcbernommen. Die andere Datei wird nur gelesen.")),
       shiny::fileInput("merge_file", NULL, accept = ".jellyqda", buttonLabel = .t("Datei w\u00e4hlen\u2026"),
                        placeholder = .t("keine Datei gew\u00e4hlt")),
       shiny::checkboxInput("merge_add_docs", .t("Dokumente, die hier fehlen, hinzuf\u00fcgen"), TRUE),
@@ -34,6 +34,9 @@
   # in: the dry-run result of qda_merge(); out: HTML table new / already there /
   # conflicts per kind of data
   table_html <- function(preview) {
+    # a document that cannot be matched is no conflict of values: it is named
+    # below the table instead
+    preview$conflicts[preview$what == "documents"] <- 0L
     row_labels <- c(documents = .t("Dokumente"), codes = .t("Codes"), codings = .t("Codings"), memos = .t("Memos"),
                     variables = .t("Variablen"), summaries = .t("Summary-Grid"), cases = .t("F\u00e4lle"))
     paste0('<table class="antable"><thead><tr><th></th><th>', .t("neu"), "</th><th>", .t("schon da"), "</th><th>", .t("Konflikte"),
@@ -51,12 +54,12 @@
     shiny::tagList(
       shiny::p(shiny::strong(sprintf(.t("Vorschau f\u00fcr %s:"), chosen$name))),
       shiny::HTML(table_html(result)),
-      if (sum(result$conflicts)) shiny::p(class = "jq-sub", .t("Konflikte: Wo beide Projekte einen anderen Wert haben (Variable, Summary-Grid, Notiz an einem Coding), beh\u00e4lt dieses Projekt seinen Wert.")),
+      if (sum(result$conflicts[result$what != "documents"])) shiny::p(class = "jq-sub", .t("Konflikte: Wo beide Projekte einen anderen Wert haben (Variable, Summary-Grid, Notiz an einem Coding), beh\u00e4lt dieses Projekt seinen Wert.")),
       if (isTRUE(attr(result, "skipped_documents") > 0)) shiny::p(class = "jq-sub", sprintf(.t("%d Dokument(e) fehlen hier und werden mit ihren Codings ausgelassen."), attr(result, "skipped_documents"))),
       if (length(attr(result, "unclear_documents"))) shiny::p(
-        class = "jq-sub ic-error",
-        sprintf(.t("Nicht eindeutig zuzuordnen (gleicher Text, anderer Name), daher ausgelassen: %s"),
-                paste(attr(result, "unclear_documents"), collapse = ", "))),
+        class = "jq-note warn",
+        sprintf(.t("%d Dokument(e) nicht eindeutig zuzuordnen (gleicher Text, anderer Name). Sie werden mit ihren Codings ausgelassen: %s"),
+                length(attr(result, "unclear_documents")), paste(attr(result, "unclear_documents"), collapse = ", "))),
       shiny::p(class = "jq-sub", .t("Vor dem Zusammenf\u00fchren legt jellyqda automatisch ein Backup an \u2013 r\u00fcckg\u00e4ngig machst du es, indem du dieses Backup wiederherstellst. Schritte von vor dem Zusammenf\u00fchren lassen sich danach nicht mehr mit Strg+Z zur\u00fccknehmen.")))
   })
   shiny::observeEvent(input$merge_go, {
