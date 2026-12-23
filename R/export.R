@@ -62,7 +62,7 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
     add_file(file, "segments", nrow(table))
     if (requireNamespace("writexl", quietly = TRUE)) {
       xlsx_file <- file.path(dir, paste0("segments_", timestamp, ".xlsx"))
-      writexl::write_xlsx(as.data.frame(table), xlsx_file)
+      writexl::write_xlsx(.fit_excel_cells(as.data.frame(table)), xlsx_file)
       add_file(xlsx_file, "segments", nrow(table))
     }
   }
@@ -112,6 +112,22 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
   files <- vapply(written, function(entry) entry$file, character(1))
   log_event("export", list(what = what, files = files))
   invisible(do.call(rbind, written))
+}
+
+#' Shorten texts that do not fit into an Excel cell (32,767 characters):
+#' writexl stops there, and the rest of the export would be missing (EN-15).
+#' The CSV has the full text.
+#' In: `table` (data.frame). Out: the same table, long texts end in " [...]".
+#' @noRd
+.fit_excel_cells <- function(table) {
+  limit <- 32767L
+  table[] <- lapply(table, function(column) {
+    if (!is.character(column)) return(column)
+    too_long <- !is.na(column) & nchar(column) > limit
+    column[too_long] <- paste0(substr(column[too_long], 1L, limit - 6L), " [...]")
+    column
+  })
+  table
 }
 
 #' Word codebook: one entry per code, in code-tree order.

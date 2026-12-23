@@ -29,7 +29,8 @@ as in the examples, keeps them inside its folder instead, so nothing is left
 behind there). Old backups are rotated: only the newest \code{keep}
 snapshots of this project are kept. The file name holds the project name, a
 short key of its folder and the time, so projects with the same name in
-different folders do not delete each other's backups.
+different folders do not delete each other's backups. The backup
+\code{\link[=qda_merge]{qda_merge()}} writes (\code{..._before-merge.zip}) is kept until you delete it.
 }
 \details{
 An automatic snapshot is also taken after every \code{auto_snapshot} logged

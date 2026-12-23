@@ -102,7 +102,8 @@
 #' (several with the same text: by their name),
 #' codes by their path; nothing that is already there is added twice, and
 #' where both projects have a different value (a variable, a summary, a note
-#' at a coding) the open project keeps its own and the difference is counted
+#' at a coding, a definition, anchor example or coding rule, the description of
+#' a case) the open project keeps its own and the difference is counted
 #' as a conflict. A document that could be several of the open project is left
 #' out with its codings and counted as a conflict, too.
 #'
@@ -118,7 +119,8 @@
 #' @param backup Logical; write a backup before merging (default `TRUE`).
 #' @return A tibble with one row per kind of data: `what`, `added`,
 #'   `already` (already there, skipped) and `conflicts`. Attributes `"file"`,
-#'   `"dry_run"` and `"unclear_documents"` (names of the documents left out
+#'   `"dry_run"`, `"different_codes"` (paths of the codes with another
+#'   definition, anchor example or coding rule) and `"unclear_documents"` (names of the documents left out
 #'   because they could not be told apart).
 #' @seealso [qda_intercoder_copy()] to hand out copies,
 #'   [qda_intercoder_adopt()] to take over single codings
@@ -167,7 +169,8 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
     so_far <- counts[[what]] %||% c(0L, 0L, 0L)
     counts[[what]] <<- so_far + c(added, already, conflicts)
   }
-  if (!dry_run && isTRUE(backup)) qda_backup(quiet = TRUE)
+  # the only way back after a merge, so the rotation must not delete it (EN-3)
+  if (!dry_run && isTRUE(backup)) .write_backup(quiet = TRUE, label = "_before-merge")
   DBI::dbBegin(con)
   finished <- FALSE
   on.exit(if (!finished) try(DBI::dbRollback(con), silent = TRUE), add = TRUE)
@@ -215,6 +218,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
   code_tree <- .code_tree(their$codes)
   their_paths <- stats::setNames(.code_paths(their$codes), their$codes$id)
   code_map <- stats::setNames(rep(NA_integer_, nrow(their$codes)), their$codes$id)
+  different_codes <- character()   # paths of codes with another definition, example or rule
   for (their_code_id in code_tree$id) {
     their_row <- their$codes[their$codes$id == their_code_id, ]
     our_codes <- DBI::dbGetQuery(con, "SELECT id, label, parent_id, description, anchor, coding_rule FROM codes")
@@ -229,7 +233,10 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
       to_fill <- names(their_fields)[!is.na(their_fields) & nzchar(their_fields) & (is.na(current) | !nzchar(current))]
       for (field in to_fill) DBI::dbExecute(con, sprintf("UPDATE codes SET %s = ? WHERE id = ?", field),
                                             params = list(their_fields[[field]], our_codes$id[match_row]))
-      count("codes", already = 1L)
+      differs <- !is.na(their_fields) & nzchar(their_fields) & !is.na(current) & nzchar(current) &
+        .mark_utf8(current) != .mark_utf8(their_fields)
+      if (any(differs)) different_codes <- c(different_codes, their_paths[[as.character(their_code_id)]])
+      count("codes", already = 1L, conflicts = as.integer(any(differs)))
     } else {
       parent_id <- if (is.na(their_row$parent_id)) NA_integer_ else code_map[[as.character(their_row$parent_id)]]
       DBI::dbExecute(con, "INSERT INTO codes (label, parent_id, color, description, anchor, coding_rule) VALUES (?, ?, ?, ?, ?, ?)",
@@ -304,10 +311,17 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
   # --- cases -----------------------------------------------------------------------------
   for (row in seq_len(nrow(their$cases))) {
     their_row <- their$cases[row, ]
-    existing_case <- DBI::dbGetQuery(con, "SELECT id, meta_json FROM cases WHERE name = ?",
+    existing_case <- DBI::dbGetQuery(con, "SELECT id, description, meta_json FROM cases WHERE name = ?",
                                      params = list(their_row$name))
     if (nrow(existing_case)) {
-      case_id <- existing_case$id; count("cases", already = 1L)
+      case_id <- existing_case$id
+      our_description <- .mark_utf8(.text_or_empty(existing_case$description))
+      their_description <- .text_or_empty(their_row$description)
+      count("cases", already = 1L, conflicts = as.integer(nzchar(our_description) && nzchar(their_description) &&
+                                                            our_description != their_description))
+      if (!nzchar(our_description) && nzchar(their_description)) {
+        DBI::dbExecute(con, "UPDATE cases SET description = ? WHERE id = ?", params = list(their_description, case_id))
+      }
       filled <- .merge_fill_vars(existing_case$meta_json, .merge_vars(their_row$meta_json))
       if (filled$added > 0) DBI::dbExecute(con, "UPDATE cases SET meta_json = ? WHERE id = ?",
                                            params = list(filled$json, case_id))
@@ -343,6 +357,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
   result$conflicts <- as.integer(result$conflicts)
   attr(result, "file") <- basename(other); attr(result, "dry_run") <- isTRUE(dry_run)
   attr(result, "skipped_documents") <- as.integer(skipped_documents)
+  attr(result, "different_codes") <- different_codes
   attr(result, "unclear_documents") <- their$sources$name[matches$unclear]
   if (isTRUE(dry_run)) {
     DBI::dbRollback(con)

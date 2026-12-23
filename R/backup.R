@@ -16,7 +16,8 @@
 #' behind there). Old backups are rotated: only the newest `keep`
 #' snapshots of this project are kept. The file name holds the project name, a
 #' short key of its folder and the time, so projects with the same name in
-#' different folders do not delete each other's backups.
+#' different folders do not delete each other's backups. The backup
+#' [qda_merge()] writes (`..._before-merge.zip`) is kept until you delete it.
 #'
 #' An automatic snapshot is also taken after every `auto_snapshot` logged
 #' actions (see [qda_open()]).
@@ -37,6 +38,15 @@
 #' qda_backup(path = file.path(tempfile(), "my-backups"), keep = 20, quiet = TRUE)
 #' qda_close()
 qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
+  .write_backup(path, keep, quiet, if (isTRUE(auto)) "auto_snapshot" else "backup")
+}
+
+#' Write the zip file of qda_backup().
+#' In: `path`, `keep`, `quiet` as there; `action` (name of the event); `label`
+#' (added to the file name; such a backup is never deleted by the rotation).
+#' Out: invisibly, the path of the zip file.
+#' @noRd
+.write_backup <- function(path = NULL, keep = 10, quiet = FALSE, action = "backup", label = "") {
   qda_con()
   project_file <- project_path()
   backup_dir <- path %||% default_backup_dir()
@@ -52,7 +62,7 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
   path_key <- substr(digest::digest(enc2utf8(normalizePath(project_file, winslash = "/", mustWork = FALSE)),
                                     algo = "md5", serialize = FALSE), 1, 8)
   project_name <- paste0(tools::file_path_sans_ext(basename(project_file)), "-", path_key)
-  zip_file <- file.path(backup_dir, paste0(project_name, "_", timestamp, ".zip"))
+  zip_file <- file.path(backup_dir, paste0(project_name, "_", timestamp, label, ".zip"))
   files <- basename(project_file)
   files <- c(files, .project_originals())
   zip::zip(zip_file, files = files, root = dirname(project_file))
@@ -65,8 +75,7 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
   if (length(existing_backups) > keep) {
     unlink(sort(existing_backups)[seq_len(length(existing_backups) - keep)])
   }
-  log_event(if (isTRUE(auto)) "auto_snapshot" else "backup",
-            list(file = zip_file, keep = keep, n_files = length(files)))
+  log_event(action, list(file = zip_file, keep = keep, n_files = length(files)))
   if (!quiet) message("jellyqda backup written: ", zip_file)
   invisible(zip_file)
 }

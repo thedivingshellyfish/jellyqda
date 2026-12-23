@@ -90,13 +90,12 @@
     if (is.null(key_list) || !length(key_list)) return(shiny::div(class = "jq-sub", .t("Noch keine Namen eingetragen.")))
     files <- input$import_files
     if (is.null(files)) return(shiny::div(class = "jq-sub", sprintf(.t("%d Name(n) in der Liste. W\u00e4hle unter \u201eDateien\u2026\u201c Transkripte, dann siehst du hier, wie oft jeder Name ersetzt wird."), length(key_list))))
-    preview <- tryCatch(qda_pseudonymise_preview(files$datapath, key_list), error = function(e) NULL)
+    preview <- tryCatch(.pseudo_preview(files$datapath, files$name, key_list), error = function(e) NULL)
     if (is.null(preview)) return(NULL)
-    preview$file <- files$name[match(preview$file, basename(files$datapath))]
     totals <- stats::aggregate(n ~ original + replacement, preview, sum)
     totals <- totals[match(names(key_list), totals$original), ]
     shiny::HTML(paste0('<table class="antable"><thead><tr><th>', .t("Original"), "</th><th>", .t("Ersatz"), "</th><th>",
-      sprintf(.t("Treffer in %d Datei(en)"), length(unique(preview$file))), "</th></tr></thead><tbody>",
+      sprintf(.t("Treffer in %d Datei(en)"), nrow(files)), "</th></tr></thead><tbody>",
       paste(sprintf('<tr%s><td>%s</td><td>%s</td><td>%s</td></tr>', ifelse(totals$n == 0, ' class="zero"', ""), esc(totals$original), esc(totals$replacement),
                     ifelse(totals$n == 0, .t("0 \u2013 anders geschrieben oder schon Teil eines l\u00e4ngeren Namens?"), as.character(totals$n))), collapse = ""), "</tbody></table>"))
   })

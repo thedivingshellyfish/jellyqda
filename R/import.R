@@ -155,6 +155,7 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
                           chars = integer(), status = character()))
   }
   result <- do.call(rbind, rows)
+  if (length(key)) .warn_not_pseudonymised(sum(is.na(result$id)))   # R/pseudonymise.R
   # segmentation rule for the NEW documents only (skipped re-imports keep
   # their segments); blank lines = automatic, nothing to store
   if (segments != "blankline") {

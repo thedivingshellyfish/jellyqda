@@ -57,8 +57,16 @@ qda_open <- function(path, auto_snapshot = 25) {
   .jellyqda_env$file_id <- .file_id(path)
   .jellyqda_env$file_id_checked <- NULL
   .jellyqda_env$replaced <- FALSE
-  log_event(if (is_new) "project_create" else "project_open",
-            list(file = basename(path)))
+  # opening writes an event: a write-protected file or folder shows here, and
+  # the project must not stay half open (ST-25)
+  tryCatch(
+    log_event(if (is_new) "project_create" else "project_open", list(file = basename(path))),
+    error = function(error) {
+      qda_close()
+      if (!grepl("readonly database", conditionMessage(error), fixed = TRUE)) stop(error)
+      stop(sprintf(.t("Die Projektdatei oder ihr Ordner ist schreibgesch\u00fctzt: %s. Kopiere das Projekt in einen Ordner, in dem du schreiben darfst."),
+                   path), call. = FALSE)
+    })
   .migrate_memo_codings()   # older projects: memo passages -> memos (memos.R)
   invisible(qda_project())
 }

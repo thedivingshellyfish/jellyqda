@@ -401,10 +401,13 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
   if (!length(key) && !any(grepl(sha256, known_respondents, fixed = TRUE)))
     file.copy(file, file.path(originals_dir, original_name))
   taken_names <- DBI::dbGetQuery(con, "SELECT name FROM sources")$name
-  rows <- list(); skipped <- 0L; answer_blocks <- list()
+  rows <- list(); skipped <- 0L; known <- 0L; answer_blocks <- list()
   DBI::dbWithTransaction(con, {
     for (row in seq_len(nrow(survey))) {
-      if (paste(sha256, shown_ids[row]) %in% known_respondents) { skipped <- skipped + 1L; next }
+      if (paste(sha256, shown_ids[row]) %in% known_respondents) {
+        skipped <- skipped + 1L; known <- known + 1L
+        next
+      }
       answers <- .survey_answers(survey, text, row, missing)
       if (length(key)) {
         pseudonymised <- .pseudo_apply(answers, key)
@@ -475,6 +478,12 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
                                             .snapshot_rows("codings", new_ids))),
               desc = sprintf(.t("Antworten nach Frage codiert: %d Stellen"), length(new_ids)))
   }
+  if (skipped > 0) {
+    message(sprintf(.t("%d Zeile(n) \u00fcbersprungen: ohne Antwort oder schon importiert (deren Text bleibt, wie er ist)."),
+                    skipped))
+  }
+  if (length(key)) .warn_not_pseudonymised(known)   # R/pseudonymise.R
   attr(result, "skipped") <- skipped
+  attr(result, "known") <- known
   invisible(result)
 }

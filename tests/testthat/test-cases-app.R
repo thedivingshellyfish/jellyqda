@@ -82,7 +82,8 @@ test_that("pseudonymisation dialog: key list, preview, import with pseudonyms", 
     session$setInputs(pseudo_btn = 1, pseudo_word = TRUE, pseudo_case = FALSE,
                       pseudo_text = "Anna = [Person A]\nBen = [Person B]\nKiel = [City 2]")
     pv <- html_of(output$pseudo_preview)
-    expect_match(pv, "<td>Anna</td><td>\\[Person A\\]</td><td>1</td>")
+    # once in the text, once in the document name "Anna.txt" (EN-18)
+    expect_match(pv, "<td>Anna</td><td>\\[Person A\\]</td><td>2</td>")
     expect_match(pv, "anders geschrieben")                                 # Kiel: 0 hits
     session$setInputs(pseudo_ok = 1)
     expect_match(html_of(output$pseudo_state), "Pseudonymisierung aktiv: 3")

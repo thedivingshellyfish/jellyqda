@@ -19,8 +19,10 @@ R neu starten (RStudio: *Session → Restart R*) und dann
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**Neue Entwicklungsversion 0.11.0.9020 (23. Dezember 2026)** mit wichtigen
-Korrekturen: Eine präparierte Projektdatei kann in App und Bericht keinen Code
+**Neue Entwicklungsversion 0.11.0.9021 (23. Dezember 2026)** mit wichtigen
+Korrekturen: Sehr lange Codings brechen Export und Beenden nicht mehr ab, beim
+Zusammenführen siehst du abweichende Kodierleitfäden, und das Backup davor bleibt
+erhalten. Seit 0.11.0.9020: Eine präparierte Projektdatei kann in App und Bericht keinen Code
 mehr ausführen, und Projekte mit gleichem Dateinamen löschen sich nicht mehr
 gegenseitig die Backups. Seit 0.11.0.9019 bleiben beim Pseudonymisieren keine
 Namen mehr stehen, die über einen Zeilenumbruch laufen oder im Dateinamen stehen.
@@ -32,7 +34,7 @@ R neu starten (RStudio: *Session → Restart R*) und dann
     install.packages("jellyqda",
       repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 
-Danach zeigt `packageVersion("jellyqda")` 0.11.0.9020 oder höher. Steht dort noch
+Danach zeigt `packageVersion("jellyqda")` 0.11.0.9021 oder höher. Steht dort noch
 eine ältere Nummer, versuch es ein paar Stunden später noch einmal.
 
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).

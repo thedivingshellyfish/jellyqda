@@ -33,12 +33,12 @@ codes, codings, memos, variables, summary-grid cells and cases are **new**,
 | Data | Recognised by | Rule |
 |---|---|---|
 | documents | their **text**; if several have the same text, their name | documents only in the copy are added (can be switched off – then their codings are left out too); one that cannot be matched with certainty is left out and reported |
-| codes | their **path** (`Team / Support`) | missing codes are created below the right parent; empty guideline fields (definition, anchor examples, coding rule) are filled in |
+| codes | their **path** (`Team / Support`) | missing codes are created below the right parent; empty guideline fields (definition, anchor examples, coding rule) are filled in; a different guideline is a conflict, and the preview names the code – talk about it, you may not mean the same |
 | codings | document + code + passage | added unless exactly the same coding exists; then its empty notes (memo, paraphrase, generalisation) are filled in, a different note is a conflict |
 | memos | kind, title, text, reference | added unless an identical memo exists |
 | document and case variables | name | missing ones are added; a **different value is a conflict** – your project keeps its own |
 | summary grid | code + document | filled in where your cell is empty; a different text is a conflict |
-| cases | name | missing cases are created; documents, passages and variables as above |
+| cases | name | missing cases are created; documents, passages and variables as above; a different description is a conflict |
 
 Merging the same copy twice adds nothing the second time. The other file is
 only **read**, never changed.
@@ -47,8 +47,9 @@ only **read**, never changed.
 
 Merging is a big step, so it is **not** undone with Ctrl+Z. Instead jellyqda
 writes a **backup** of your project right before merging
-([Undo & data safety](Undo-and-data-safety.md#backups)). To undo, restore
-this backup. Steps from before the merge can no longer be undone with Ctrl+Z
+([Undo & data safety](Undo-and-data-safety.md#backups)). Its
+name ends in `_before-merge.zip`, and it is not deleted automatically. To undo,
+restore this backup. Steps from before the merge can no longer be undone with Ctrl+Z
 afterwards.
 
 ## Tips
