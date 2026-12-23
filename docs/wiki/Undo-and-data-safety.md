@@ -41,7 +41,8 @@ laptop.
 - **Automatically** after every 25 actions (adjustable: `qda_open(..., auto_snapshot = 50)`).
 - Quitting with the red **X** also creates a backup.
 - Location: `jellyqda-backups/` **outside** the project folder (if that is not
-  writable: inside the project folder). The last 10 are kept.
+  writable: inside the project folder). The last 10 of each project are
+  kept. The file name holds the project, a short key of its folder and the time.
 
 To restore: unzip and open the `.jellyqda` file with `qda_open()`.
 

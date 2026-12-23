@@ -28,7 +28,7 @@ qda_view <- function(source, open = TRUE) {
   codings <- .codings_of(source_row$id)
   dup_ids <- .dup_ids(codings)
   memos <- .passage_memos_of(source_row$id)
-  escape <- htmltools::htmlEscape
+  escape <- .html_escape
   # same marking as the app (render.R): overlaps grey with a number, the
   # code names appear as tooltip
   body <- vapply(seq_len(nrow(segments)), function(i) {

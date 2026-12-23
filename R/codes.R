@@ -33,7 +33,7 @@ qda_codes <- function() {
     id = rows$id,
     label = rows$label,
     parent_id = rows$parent_id,
-    color = rows$color,
+    color = .safe_color(rows$color),
     description = rows$description,
     anchor = ifelse(is.na(rows$anchor), "", rows$anchor),
     coding_rule = ifelse(is.na(rows$coding_rule), "", rows$coding_rule),

@@ -174,3 +174,17 @@ test_that("damaged details of one document do not stop the backup", {
     expect_true("originals/b.txt" %in% found); expect_false("originals/a.txt" %in% found)
   }
 })
+
+test_that("projects with the same file name in neighbouring folders keep their own backups (EN-1)", {
+  outer <- tempfile("qda-outer-"); shared <- file.path(outer, "backups")
+  on.exit({qda_close(); unlink(outer, recursive = TRUE)}, add = TRUE)
+  first <- file.path(outer, "a", "study.jellyqda"); second <- file.path(outer, "b", "study.jellyqda")
+  old_style <- file.path(shared, "study_20260101-120000.zip")   # written by an older version
+  dir.create(shared, recursive = TRUE); file.create(old_style)
+  qda_open(first); kept <- qda_backup(path = shared, keep = 1, quiet = TRUE); qda_close()
+  qda_open(second); other <- qda_backup(path = shared, keep = 1, quiet = TRUE)
+  expect_true(all(file.exists(c(kept, other, old_style))))
+  # rotation still works for one project
+  Sys.sleep(1.1); newest <- qda_backup(path = shared, keep = 1, quiet = TRUE)
+  expect_equal(file.exists(c(kept, other, newest)), c(TRUE, FALSE, TRUE))
+})

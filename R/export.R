@@ -190,7 +190,7 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
   step <- function(value, detail) if (is.function(progress)) progress(value, detail)
   step(0.02, .t("Code-System und H\u00e4ufigkeiten"))
   con <- qda_con()
-  escape <- htmltools::htmlEscape
+  escape <- .html_escape
   overall_stats <- qda_stats()$overall
   codes <- .code_tree(qda_codes())
   sources <- DBI::dbGetQuery(con, "SELECT id, name, format, meta_json FROM sources ORDER BY id")
@@ -450,7 +450,7 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
 #' @return HTML string <div class="rdoc">
 #' @noRd
 .report_doc_html <- function(source_id, codes, source_codings, coding_numbers, memos) {
-  escape <- htmltools::htmlEscape
+  escape <- .html_escape
   source_row <- .resolve_source(source_id)
   text <- source_row$frozen_text
   layout <- .segment_layout(text, .segments_for(source_row))

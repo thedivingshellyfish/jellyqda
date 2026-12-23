@@ -27,7 +27,9 @@ the same folder are left out. The default backup directory is
 broken project directory (a project lying directly in R's temporary folder,
 as in the examples, keeps them inside its folder instead, so nothing is left
 behind there). Old backups are rotated: only the newest \code{keep}
-snapshots are kept.
+snapshots of this project are kept. The file name holds the project name, a
+short key of its folder and the time, so projects with the same name in
+different folders do not delete each other's backups.
 }
 \details{
 An automatic snapshot is also taken after every \code{auto_snapshot} logged

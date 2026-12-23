@@ -63,6 +63,10 @@ browser, with an **English and a German** user interface.
 > You can install the development version 0.11.0.90xx of the “main” branch via r-universe or the installation script. It includes all fixes since 0.11.0;
 > Once CRAN has decided on 0.11.0, they will appear as version 0.12.0 on GitHub and CRAN as a new release (0.12.0, not 0.11.1: besides fixes the development version has new functions such as `qda_rescue()`). r-universe will continue to provide the latest development version of the “main” branch.
 >
+> ⚠️ **Pseudonymising in 0.10.0 and 0.11.0:** names that run over a line break (often in PDFs) or stand in the file name are not replaced. Please use the development version from 0.11.0.9019 on and search existing projects for parts of names. What to do then: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
+>
+> ⚠️ **Project files from others:** up to 0.11.0.9019 a prepared project file could run code in the app and the report. Open only files from people you trust, or update to 0.11.0.9020.
+>
 > ⚠️ **Known bug in 0.11.0:** code matrix, summary grid and “All Codings” stay empty when you open them. Open the panel, then reload the page (browser reload, in RStudio the refresh button of the viewer): the panel stays open and is filled. Fixed in the development version and in 0.12.0.
 
 
@@ -415,5 +419,5 @@ GitHub shows a ready-made reference under "Cite this repository" (from
 > https://doi.org/10.5281/zenodo.24657122
 
 Working with the development version? Then give the version that
-`packageVersion("jellyqda")` shows (e.g. 0.11.0.9019); `citation("jellyqda")`
+`packageVersion("jellyqda")` shows (e.g. 0.11.0.9020); `citation("jellyqda")`
 does this for you.
