@@ -1,10 +1,29 @@
 # jellyqda (development version)
 
+## Safer project files and backups (0.11.0.9020)
+
+  * **A prepared project file can no longer run code** in the app or the
+    report. Quotation marks in code names and names of variables, and colours
+    that are none, could add foreign HTML; it was enough to open or merge the
+    file. All text from the project now goes through one function, colours are
+    checked when they are read. Affects 0.11.0 and older versions too: until
+    you have updated, open only project files from people you trust (EN-14).
+  * Names with quotation marks work: they are shown completely in tooltips,
+    and such a case variable can be deleted.
+  * **Backups of projects with the same file name** in neighbouring folders no
+    longer delete each other. The name of the ZIP now holds a short key of the
+    folder (`study-1a2b3c4d_20261223-120000.zip`). Backups with the old names
+    stay; delete them yourself when you no longer need them (EN-1).
+  * **Pseudonymising:** where a name runs over an empty line, the two
+    paragraphs are no longer joined (F-14).
+
 ## Pseudonymisation finds more spellings (0.11.0.9019)
 
 **Please check projects pseudonymised with 0.10.0 up to 0.11.0.9018:** search the
 texts for parts of the names (only "Schmidt") and look at the document names.
-Affected documents have to be imported again; old backups still hold the names.
+jellyqda skips a file the project already knows, so import affected documents into
+a **new project**. Codings cannot be taken along. The old project and its backups
+still hold the names: delete them when you no longer need them.
 
   * **Names over a line break stay no longer in the text.** "Anna Schmidt" was
     replaced only with one normal space in between. Now it is also found over

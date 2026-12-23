@@ -19,14 +19,20 @@ R neu starten (RStudio: *Session → Restart R*) und dann
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**Neue Entwicklungsversion 0.11.0.9019 (23. Dezember 2026)** mit einer
-wichtigen Korrektur: Beim Pseudonymisieren konnten Namen stehen bleiben, die über
-einen Zeilenumbruch laufen (oft in PDFs) oder im Dateinamen stehen. **Wer Namen
-beim Import ersetzt, bitte aktualisieren** und in vorhandenen Projekten nach
-Namensteilen suchen (nur „Schmidt“) und die Dokumentnamen ansehen. 0.11.0 liegt bei CRAN zur Prüfung. So geht das Update:
+**Neue Entwicklungsversion 0.11.0.9020 (23. Dezember 2026)** mit wichtigen
+Korrekturen: Eine präparierte Projektdatei kann in App und Bericht keinen Code
+mehr ausführen, und Projekte mit gleichem Dateinamen löschen sich nicht mehr
+gegenseitig die Backups. Seit 0.11.0.9019 bleiben beim Pseudonymisieren keine
+Namen mehr stehen, die über einen Zeilenumbruch laufen oder im Dateinamen stehen.
+**Bitte aktualisieren, auch von 0.11.0.** Wer Namen beim Import ersetzt hat, sucht
+in vorhandenen Projekten bitte nach Namensteilen (nur „Schmidt“).
+0.11.0 liegt bei CRAN zur Prüfung. So geht das Update:
 R neu starten (RStudio: *Session → Restart R*) und dann
 
     install.packages("jellyqda",
       repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
+
+Danach zeigt `packageVersion("jellyqda")` 0.11.0.9020 oder höher. Steht dort noch
+eine ältere Nummer, versuch es ein paar Stunden später noch einmal.
 
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).

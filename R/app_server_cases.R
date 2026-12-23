@@ -68,8 +68,13 @@
         esc(members$source), ifelse(is.na(members$start), .t("(ganzes Dokument)"), paste0("\u00b7 \u201e", esc(.shorten(members$text, 90, squish = TRUE)), "\u201c")),
         .t("Aus dem Fall nehmen"), members$id), collapse = ""), "</ul>"))
     case_vars <- qda_case_vars(selected_case)
-    case_vars_ui <- if (length(case_vars)) shiny::HTML(paste0('<ul class="cslist">', paste(sprintf('<li>%s = <b>%s</b> <button class="mini" onclick="Shiny.setInputValue(\'case_var_del\', \'%s\', {priority: \'event\'})">\u00d7</button></li>',
-        esc(names(case_vars)), esc(case_vars), gsub("'", "\\\\'", esc(names(case_vars)))), collapse = ""), "</ul>")) else NULL
+    # js_text(): a name as a JavaScript string inside onclick="..."
+    js_text <- function(names) {
+      strings <- vapply(names, function(name) as.character(jsonlite::toJSON(name, auto_unbox = TRUE)), character(1))
+      esc(unname(strings), attribute = TRUE)
+    }
+    case_vars_ui <- if (length(case_vars)) shiny::HTML(paste0('<ul class="cslist">', paste(sprintf('<li>%s = <b>%s</b> <button class="mini" onclick="Shiny.setInputValue(\'case_var_del\', %s, {priority: \'event\'})">\u00d7</button></li>',
+        esc(names(case_vars)), esc(case_vars), js_text(names(case_vars))), collapse = ""), "</ul>")) else NULL
     selection <- rv$sel
     overview <- paste0('<table class="antable"><thead><tr><th>', .t("Fall"), "</th><th>", .t("Dokumente"), "</th><th>", .t("Stellen"), "</th><th>",
       .t("Variablen"), "</th></tr></thead><tbody>", paste(vapply(seq_len(nrow(cases)), function(i) {

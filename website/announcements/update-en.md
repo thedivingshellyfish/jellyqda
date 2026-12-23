@@ -20,15 +20,20 @@ Example to copy below this comment (only the text between the lines):
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**New development version 0.11.0.9019 (23 December 2026)** with an
-important fix: pseudonymisation could leave names that run over a line break
-(often in PDFs) or stand in the file name. **If you replace names at import,
-please update**, search existing projects for parts of names (only "Schmidt")
-and look at the document names. 0.11.0 is under review
+**New development version 0.11.0.9020 (23 December 2026)** with important fixes:
+a prepared project file can no longer run code in the app and the report, and
+projects with the same file name no longer delete each other's backups. Since
+0.11.0.9019 pseudonymisation leaves no names that run over a line break or stand
+in the file name. **Please update, also from 0.11.0.** If you replaced names at
+import, please search existing projects for parts of names (only "Schmidt").
+0.11.0 is under review
 at CRAN. To update, restart R
 (RStudio: *Session → Restart R*) and run
 
     install.packages("jellyqda",
       repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
+
+Afterwards `packageVersion("jellyqda")` shows 0.11.0.9020 or higher. If it still
+shows an older number, try again a few hours later.
 
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).

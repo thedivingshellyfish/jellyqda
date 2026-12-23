@@ -63,6 +63,10 @@ Browser.
 > Die Entwicklungsversion 0.11.0.90xx von main installierst du über r-universe oder das Installationsskript. Sie enthält alle Korrekturen seit 0.11.0;
 > Sobald CRAN über 0.11.0 entschieden hat, erscheinen sie als 0.12.0 auf GitHub und CRAN als neues Release (0.12.0, nicht 0.11.1: Neben Korrekturen bringt die Entwicklungsversion neue Funktionen wie `qda_rescue()`). r-universe liefert weiterhin die neueste Entwicklungsversion von main.
 >
+> ⚠️ **Pseudonymisieren in 0.10.0 und 0.11.0:** Namen, die über einen Zeilenumbruch laufen (oft in PDFs) oder im Dateinamen stehen, werden nicht ersetzt. Bitte nimm die Entwicklungsversion ab 0.11.0.9019 und such in vorhandenen Projekten nach Namensteilen. Was dann zu tun ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
+>
+> ⚠️ **Projektdateien von anderen:** Bis 0.11.0.9019 konnte eine präparierte Projektdatei in App und Bericht Code ausführen. Öffne nur Dateien von Leuten, denen du vertraust, oder aktualisiere auf 0.11.0.9020.
+>
 > ⚠️ **Bekannter Fehler in 0.11.0:** Code-Matrix, Summary-Grid und „Alle Codings“ bleiben beim Öffnen leer. Panel öffnen, dann die Seite neu laden (im Browser „Neu laden“, in RStudio der Aktualisieren-Knopf des Viewers): Das Panel bleibt offen und wird gefüllt. Behoben in der Entwicklungsversion und in 0.12.0.
 
 **Ausführliche Anleitung mit Screenshots zu allen Funktionen:**
@@ -415,5 +419,5 @@ Wenn du jellyqda in einer wissenschaftlichen Arbeit verwendest, zitiere es bitte
 > https://doi.org/10.5281/zenodo.24657122
 
 Du arbeitest mit der Entwicklungsversion? Dann gib die Version an, die
-`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9019); `citation("jellyqda")`
+`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9020); `citation("jellyqda")`
 macht das automatisch.

@@ -211,8 +211,8 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
   skipped_documents <- sum(is.na(source_map) & !matches$unclear)
 
   # --- codes: by path, parents first ----------------------------------------------------
-  code_tree <- .code_tree(transform(their$codes,
-                                    color = ifelse(is.na(their$codes$color), "#E69F00", their$codes$color)))
+  their$codes$color <- .safe_color(their$codes$color)
+  code_tree <- .code_tree(their$codes)
   their_paths <- stats::setNames(.code_paths(their$codes), their$codes$id)
   code_map <- stats::setNames(rep(NA_integer_, nrow(their$codes)), their$codes$id)
   for (their_code_id in code_tree$id) {
@@ -233,7 +233,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
     } else {
       parent_id <- if (is.na(their_row$parent_id)) NA_integer_ else code_map[[as.character(their_row$parent_id)]]
       DBI::dbExecute(con, "INSERT INTO codes (label, parent_id, color, description, anchor, coding_rule) VALUES (?, ?, ?, ?, ?, ?)",
-                     params = list(their_row$label, parent_id, .or(their_row$color, "#E69F00"),
+                     params = list(their_row$label, parent_id, their_row$color,
                                    .or(their_row$description, ""), .or(their_row$anchor, ""),
                                    .or(their_row$coding_rule, "")))
       code_map[[as.character(their_code_id)]] <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id

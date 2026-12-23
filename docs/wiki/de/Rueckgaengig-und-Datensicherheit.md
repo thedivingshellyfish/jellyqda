@@ -44,7 +44,9 @@ dem Link **Rückgängig**.
 - **Automatisch** nach je 25 Aktionen (einstellbar: `qda_open(..., auto_snapshot = 50)`).
 - Beim Beenden über das rote **X** wird ebenfalls ein Backup angelegt.
 - Ablage: `jellyqda-backups/` **außerhalb** des Projektordners (falls dort
-  nicht beschreibbar: im Projektordner). Die letzten 10 bleiben erhalten.
+  nicht beschreibbar: im Projektordner). Die letzten 10 je Projekt
+  bleiben erhalten. Der Dateiname enthält das Projekt, ein kurzes Kennzeichen
+  seines Ordners und die Zeit.
 
 Wiederherstellen: ZIP entpacken und die `.jellyqda`-Datei mit `qda_open()` öffnen.
 

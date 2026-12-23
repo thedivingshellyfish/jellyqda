@@ -291,6 +291,29 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   .check_one(value, argument)
 }
 
+#' Text for HTML that is safe in an attribute as well. htmltools::htmlEscape()
+#' leaves quotation marks as they are unless told otherwise; in title="..." a
+#' code name with a quotation mark then ended the attribute, and the rest was
+#' read as HTML (EN-14). Use this function for every text from the project.
+#' `attribute` = TRUE also keeps line breaks in attributes.
+#' @noRd
+.html_escape <- function(text, attribute = FALSE) {
+  escaped <- htmltools::htmlEscape(text, attribute = attribute)
+  if (attribute) return(escaped)
+  gsub("'", "&#39;", gsub("\"", "&quot;", escaped, fixed = TRUE), fixed = TRUE)
+}
+
+#' Colours as read from a project file: everything that is not "#RRGGBB"
+#' becomes the first colour of the palette. A prepared file could otherwise
+#' put any CSS into the app and the report, also one that loads a page (EN-14).
+#' In and out: character vector.
+#' @noRd
+.safe_color <- function(colors) {
+  colors <- as.character(colors)
+  colors[!grepl("^#[0-9A-Fa-f]{6}$", colors)] <- .PALETTE[1]
+  colors
+}
+
 #' A colour as "#RRGGBB" (as the colour picker of the app writes it). The
 #' graphics, the report and the app rely on this form (ST-4).
 #' Out: the colour as text; stops with a message otherwise.
@@ -495,6 +518,7 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
     codes$n_children <- integer(); codes$has_children <- logical()
     return(codes)
   }
+  if (!is.null(codes$color)) codes$color <- .safe_color(codes$color)
   ids <- codes$id
   parent <- codes$parent_id
   parent[!is.na(parent) & !(parent %in% ids)] <- NA

@@ -117,7 +117,7 @@
 .report_response <- function() {
   html <- tryCatch(.report_html(), error = function(e)
     paste0(.t("<!DOCTYPE html><meta charset='utf-8'><p>Bericht konnte nicht erzeugt werden: "),
-           htmltools::htmlEscape(conditionMessage(e)), "</p>"))
+           .html_escape(conditionMessage(e)), "</p>"))
   shiny::httpResponse(200L, "text/html; charset=UTF-8", enc2utf8(html),
                       headers = list(`Cache-Control` = "no-store"))
 }

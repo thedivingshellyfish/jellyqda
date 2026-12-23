@@ -32,6 +32,7 @@ What would hurt most if it were wrong, and where it is tested:
 | Undo restores the state before | [`test-history.R`](tests/testthat/test-history.R) |
 | Pseudonymised names do not reach the project | [`test-pseudonymise.R`](tests/testthat/test-pseudonymise.R) |
 | Merging loses and mixes up nothing | [`test-merge.R`](tests/testthat/test-merge.R) |
+| A prepared project file runs no code in the app or the report | [`test-hostile-project.R`](tests/testthat/test-hostile-project.R) |
 | Nothing is sent over the network | [`test-offline.R`](tests/testthat/test-offline.R) |
 
 ## Known answers (VF-4)

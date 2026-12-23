@@ -226,3 +226,10 @@ test_that("no written form of a name reaches the project: documents and survey (
   tables <- lapply(DBI::dbListTables(qda_con()), function(table) DBI::dbReadTable(qda_con(), table))
   expect_false(grepl("anna|schmidt", paste(unlist(tables), collapse = " "), ignore.case = TRUE))
 })
+
+test_that("a name over an empty line is replaced, the paragraphs stay apart (F-14)", {
+  key <- qda_pseudonyms(c("Anna Schmidt" = "[A]"))
+  result <- jellyqda:::.pseudo_apply(c("Thanks, Anna\n\nSchmidt: Yes. Anna Schmidt", "Anna\nSchmidt", "none", NA), key)
+  expect_equal(result$text, c("Thanks, [A]\n\n[A]: Yes. [A]", "[A]", "none", NA))
+  expect_equal(unname(result$counts), 3L)
+})

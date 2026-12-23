@@ -54,7 +54,7 @@
     rv$last_saved <- format(Sys.time(), "%H:%M:%S")
   }
   rv$last_saved <- format(Sys.time(), "%H:%M:%S")
-  esc <- htmltools::htmlEscape
+  esc <- .html_escape
 
   # notification with an "Undo" link (js/15-code-tree.js then clicks #undo_btn)
   notify_undo <- function(message_text, type = "message") {

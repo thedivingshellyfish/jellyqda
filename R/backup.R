@@ -14,7 +14,9 @@
 #' broken project directory (a project lying directly in R's temporary folder,
 #' as in the examples, keeps them inside its folder instead, so nothing is left
 #' behind there). Old backups are rotated: only the newest `keep`
-#' snapshots are kept.
+#' snapshots of this project are kept. The file name holds the project name, a
+#' short key of its folder and the time, so projects with the same name in
+#' different folders do not delete each other's backups.
 #'
 #' An automatic snapshot is also taken after every `auto_snapshot` logged
 #' actions (see [qda_open()]).
@@ -44,12 +46,17 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
     warning(sprintf(.t("Backup-Pfad nicht beschreibbar - fallback: %s"), backup_dir), call. = FALSE)
   }
   timestamp <- format(Sys.time(), "%Y%m%d-%H%M%S", tz = "UTC")
-  project_name <- tools::file_path_sans_ext(basename(project_file))
+  # projects in neighbouring folders share the backup folder. The key of the
+  # full path keeps two projects with the same file name apart: the rotation
+  # of one deleted the backups of the other (EN-1)
+  path_key <- substr(digest::digest(enc2utf8(normalizePath(project_file, winslash = "/", mustWork = FALSE)),
+                                    algo = "md5", serialize = FALSE), 1, 8)
+  project_name <- paste0(tools::file_path_sans_ext(basename(project_file)), "-", path_key)
   zip_file <- file.path(backup_dir, paste0(project_name, "_", timestamp, ".zip"))
   files <- basename(project_file)
   files <- c(files, .project_originals())
   zip::zip(zip_file, files = files, root = dirname(project_file))
-  # backup_pattern: "<project>_<date>-<time>.zip"; special characters of the
+  # backup_pattern: "<project>-<key>_<date>-<time>.zip"; special characters of the
   # project name are escaped so that they match literally
   backup_pattern <- paste0("^", gsub("([.|()\\^{}+$*?\\[\\]])", "\\\\\\1", project_name),
                 "_[0-9]{8}-[0-9]{6}\\.zip$")

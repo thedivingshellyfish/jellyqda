@@ -219,12 +219,33 @@ qda_pseudonyms <- function(x, whole_word = TRUE, ignore_case = FALSE) {
     pattern <- .name_pattern(names(key)[entry], isTRUE(attr(key, "whole_word")),
                              isTRUE(attr(key, "ignore_case")), in_file_name)
     counts[entry] <- sum(stringi::stri_count_regex(text, pattern), na.rm = TRUE)
-    if (counts[entry] > 0) text <- stringi::stri_replace_all_regex(text, pattern, placeholder(entry))
+    if (counts[entry] > 0) text <- .replace_name(text, pattern, placeholder(entry))
   }
   for (entry in which(counts > 0)) {
     text <- stringi::stri_replace_all_fixed(text, placeholder(entry), key[[entry]])
   }
   list(text = if (in_file_name) paste0(text, extension) else text, counts = counts)
+}
+
+#' Replace all hits of `pattern` by `replacement`. Where a name runs over an
+#' empty line (page break of a PDF, or two speakers), the empty line stays with
+#' the replacement on both sides: no name is left, and no paragraphs are joined.
+#' In: `text` (vector), one pattern, one replacement. Out: the texts.
+#' @noRd
+.replace_name <- function(text, pattern, replacement) {
+  empty_line <- "[^\\S\\n]*\\n\\s*\\n\\s*"
+  has_empty_line <- vapply(stringi::stri_extract_all_regex(text, pattern), function(hits) {
+    any(stringi::stri_detect_regex(hits, empty_line), na.rm = TRUE)
+  }, logical(1))
+  for (i in which(has_empty_line)) {
+    hits <- stringi::stri_extract_all_regex(text[i], pattern)[[1]]
+    gap <- stringi::stri_extract_first_regex(hits, empty_line)
+    new <- ifelse(is.na(gap), replacement, paste0(replacement, gap, replacement))
+    outside <- stringi::stri_split_regex(text[i], pattern)[[1]]
+    text[i] <- paste0(outside, c(new, ""), collapse = "")
+  }
+  text[!has_empty_line] <- stringi::stri_replace_all_regex(text[!has_empty_line], pattern, replacement)
+  text
 }
 
 #' Replace the names in the text of a document and in its name.

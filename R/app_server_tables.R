@@ -25,7 +25,7 @@
       return(shiny::tags$div(class = "jq-hint", .t("Codes und Dokumente n\u00f6tig.")))
     }
     code_tree <- .code_tree(codes)
-    html_escape <- htmltools::htmlEscape
+    html_escape <- .html_escape
     # in: a code id; out: ids of its parent, grandparent, ... (for data-anc)
     ancestors_of <- function(id) {
       ancestors <- integer(); parent <- code_tree$parent_id[code_tree$id == id]
@@ -168,7 +168,7 @@
                                      "SELECT code_id, source_id, COUNT(*) AS n FROM codings GROUP BY code_id, source_id")
     summaries <- qda_summaries()
     summary_keys <- if (nrow(summaries)) paste(summaries$code_id, summaries$source_id, sep = "_") else character()
-    html_escape <- htmltools::htmlEscape
+    html_escape <- .html_escape
     codes <- .code_tree(codes)
     header_html <- paste0(.t('<tr><th>Code \\ Dokument</th>'),
                    paste0("<th>", html_escape(substr(sources$name, 1, 12)), "</th>", collapse = ""), "</tr>")

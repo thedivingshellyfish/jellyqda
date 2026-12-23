@@ -24,7 +24,7 @@
     WHERE c.source_id = ? ORDER BY c.start, c.id", params = list(source_id))
   code_tree <- .code_tree(DBI::dbGetQuery(qda_con(), "SELECT id, label, parent_id, color FROM codes"))
   tree_rows <- match(codings$code_id, code_tree$id)
-  codings$color <- ifelse(is.na(tree_rows), codings$color, code_tree$root_color[tree_rows])
+  codings$color <- ifelse(is.na(tree_rows), .safe_color(codings$color), code_tree$root_color[tree_rows])
   codings$sub <- !is.na(tree_rows) & code_tree$depth[tree_rows] > 1L
   codings
 }
@@ -74,7 +74,7 @@
 #' @noRd
 .marked_html <- function(text, from, to, codings, dup_ids = integer(), sel_mid = NULL,
                          memos = NULL, anchors = NULL) {
-  escape <- htmltools::htmlEscape
+  escape <- .html_escape
   # codings and passage memos in one table; `kind` tells them apart
   is_sub <- if (is.null(codings$sub)) rep(FALSE, nrow(codings)) else as.logical(codings$sub)
   marks <- data.frame(id = codings$id, start = codings$start, end = codings$end,
@@ -181,7 +181,7 @@
 .render_doc_html <- function(source_id, sel_mid = NULL) {
   source_row <- .resolve_source(source_id)
   text <- source_row$frozen_text
-  escape <- htmltools::htmlEscape
+  escape <- .html_escape
   layout <- .segment_layout(text, .segments_for(source_row))
   codings <- .codings_of(source_row$id)
   memos <- .passage_memos_of(source_row$id)
