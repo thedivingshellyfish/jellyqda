@@ -35,7 +35,7 @@ qda_sources <- function() {
     segments = as.integer(n_segments),
     coded_chars = .coded_chars_per_source(rows$id, codings),
     imported_at = vapply(rows$meta_json, function(meta_json) {
-      imported_at <- jsonlite::fromJSON(meta_json)$imported_at
+      imported_at <- .read_details(meta_json)$imported_at
       if (is.null(imported_at)) NA_character_ else imported_at
     }, character(1))
   )
@@ -56,7 +56,7 @@ qda_sources <- function() {
 #' qda_source_vars(1)
 #' qda_close()
 qda_source_vars <- function(source) {
-  meta <- jsonlite::fromJSON(.resolve_source(source, with_text = FALSE)$meta_json)
+  meta <- .read_details(.resolve_source(source, with_text = FALSE)$meta_json)
   variables <- meta$variables
   if (is.null(variables)) return(character())
   variables <- unlist(variables)
@@ -82,7 +82,7 @@ qda_source_set_var <- function(source, key, value) {
   source_row <- .resolve_source(source, with_text = FALSE)   # no need for the text
   .check_string(key, "key"); .check_string(value, "value")
   if (!nzchar(trimws(as.character(key)))) stop("A variable needs a name.", call. = FALSE)
-  meta <- jsonlite::fromJSON(source_row$meta_json)
+  meta <- .details_to_change(source_row$meta_json, source_row$name)
   if (is.null(meta$variables)) meta$variables <- list()
   # the same value again: nothing changes, no undo step (ST-16)
   if (identical(as.character(meta$variables[[as.character(key)]] %||% NA), as.character(value))) {
@@ -117,7 +117,7 @@ qda_source_del_var <- function(source, key) {
   con <- qda_con()
   source_row <- .resolve_source(source, with_text = FALSE)   # no need for the text
   .check_string(key, "key")
-  meta <- jsonlite::fromJSON(source_row$meta_json)
+  meta <- .details_to_change(source_row$meta_json, source_row$name)
   # nothing to delete: no undo step (ST-6)
   if (is.null(meta$variables) || !as.character(key) %in% names(meta$variables)) {
     return(invisible(qda_source_vars(source_row$id)))

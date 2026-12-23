@@ -1,5 +1,28 @@
 # jellyqda (development version)
 
+## Backups, surveys and clear messages (0.11.0.9024)
+
+  * **A failed backup no longer pushes out a good one.** If writing stopped
+    halfway (full disk), the broken zip file stayed, counted as a backup, and the
+    rotation deleted a good one instead. A backup now gets its name only when it
+    is complete. A failed automatic backup is reported, once per opened project,
+    in the console and in the app; before, nothing was said (EN-20).
+  * **A survey imported again with a key list no longer adds everybody twice.**
+    If the id column holds names from the key list, people who are in the project
+    under their real name are recognised; you get the known hint that their
+    documents keep the real names. If the same file adds documents again (another
+    id column, or the first time with a key list and now without), a warning
+    asks you to check for people who are in it twice (ST-28).
+  * Clear messages instead of "attempt to write a readonly database" and
+    "database is locked": for a write-protected project of an older version, and
+    when another program is writing to the project file (EN-21, ST-29, ST-30).
+  * Damaged details of one document no longer stop the document list, the import
+    and the report. Opening the project names the document or case; its variables
+    cannot be changed, so that nothing left of them is replaced (EN-5, ST-31).
+  * A merge that changes nothing leaves no `_before-merge.zip` behind (EN-22).
+  * Text in a project file that should be JSON is never taken for a file path or
+    a web address. A prepared project file could make jellyqda open one.
+
 ## Fixes checked against each other (0.11.0.9023)
 
 All commits were read for fixes that a later fix took back. None was lost by

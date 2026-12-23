@@ -54,7 +54,7 @@
 #' @return named character vector
 #' @noRd
 .merge_vars <- function(json) {
-  vars <- tryCatch(jsonlite::fromJSON(json %||% "{}")$variables, error = function(e) NULL)
+  vars <- .read_details(json)$variables
   if (is.null(vars)) character() else { vars <- unlist(vars); stats::setNames(as.character(vars), names(vars)) }
 }
 
@@ -64,7 +64,9 @@
 #' @return list(json = new meta_json, added = number added, conflicts = number of different values)
 #' @noRd
 .merge_fill_vars <- function(our_json, theirs) {
-  meta <- tryCatch(jsonlite::fromJSON(our_json %||% "{}"), error = function(e) list())
+  meta <- .read_details(our_json)
+  # damaged: leave it as it is, adding would replace what is left (ST-31)
+  if (is.null(meta)) return(list(json = our_json, added = 0L, conflicts = length(theirs)))
   if (is.null(meta$variables)) meta$variables <- list()
   added <- 0L; conflicts <- 0L
   for (var_name in names(theirs)) {
@@ -171,7 +173,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
     counts[[what]] <<- so_far + c(added, already, conflicts)
   }
   # the only way back after a merge, so the rotation must not delete it (EN-3)
-  if (!dry_run && isTRUE(backup)) .write_backup(quiet = TRUE, label = "_before-merge")
+  backup_file <- if (!dry_run && isTRUE(backup)) .write_backup(quiet = TRUE, action = NULL, label = "_before-merge")
   # one step (R/steps.R); a dry run does everything and takes it back at the end
   .begin_step()
   finished <- FALSE
@@ -203,7 +205,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
       count("documents", already = 1L); count("variables", added = filled$added, conflicts = filled$conflicts)
     } else if (isTRUE(add_documents)) {
       taken_names <- DBI::dbGetQuery(con, "SELECT name FROM sources")$name
-      meta <- tryCatch(jsonlite::fromJSON(their_source$meta_json %||% "{}"), error = function(e) list())
+      meta <- .read_details(their_source$meta_json) %||% list()
       meta$merged_from <- basename(other); meta$original <- NULL     # the original file is not copied along
       DBI::dbExecute(con, "INSERT INTO sources (name, format, frozen_text, meta_json) VALUES (?, ?, ?, ?)",
                      params = list(.unique_name(their_source$name, .mark_utf8(taken_names)), their_source$format,
@@ -367,6 +369,8 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
   attr(result, "unclear_documents") <- their$sources$name[matches$unclear]
   if (!isTRUE(dry_run)) {
     action <- if (rows_written() > rows_before) "merge" else "merge_unchanged"
+    # nothing merged, nothing to go back to: no backup that stays forever (EN-22)
+    if (!is.null(backup_file) && action == "merge") log_event("backup", list(file = backup_file))
     log_event(action, list(file = basename(other), added = as.list(stats::setNames(result$added, result$what)),
                            conflicts = sum(result$conflicts)),
               desc = sprintf(.t("Projekt zusammengef\u00fchrt: %s (%d Codings, %d Memos neu)"), basename(other),
@@ -374,6 +378,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
   }
   .end_step(save = !isTRUE(dry_run))
   finished <- TRUE
+  if (!isTRUE(dry_run) && action == "merge_unchanged" && !is.null(backup_file)) unlink(backup_file)
   if (!isTRUE(dry_run)) .backup_if_due()   # R/backup.R
   result
 }

@@ -127,5 +127,8 @@
     if (!is.null(rv$pseudo) && attr(result, "known") > 0) {
       shiny::showNotification(.not_pseudonymised_text(attr(result, "known")), type = "warning", duration = NULL)
     }
+    if (attr(result, "again") > 0) {
+      shiny::showNotification(.survey_again_text(attr(result, "again")), type = "warning", duration = NULL)
+    }
   })
 }

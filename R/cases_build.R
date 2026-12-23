@@ -57,7 +57,7 @@
       case_vars <- vars[[case_name]]
       if (length(case_vars)) {
         meta_json <- DBI::dbGetQuery(con, "SELECT meta_json FROM cases WHERE id = ?", params = list(case_id))$meta_json
-        meta <- tryCatch(jsonlite::fromJSON(meta_json %||% "{}"), error = function(e) list())
+        meta <- .details_to_change(meta_json, case_name)
         if (is.null(meta$variables)) meta$variables <- list()
         for (var_name in names(case_vars)) meta$variables[[var_name]] <- unname(case_vars[[var_name]])
         DBI::dbExecute(con, "UPDATE cases SET meta_json = ? WHERE id = ?", params = list(.to_json(meta), case_id))

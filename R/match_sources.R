@@ -39,7 +39,7 @@
 #' @noRd
 .source_respondents <- function(meta_json) {
   vapply(meta_json, function(json) {
-    meta <- tryCatch(jsonlite::fromJSON(json), error = function(e) NULL)
+    meta <- .read_details(json)
     if (is.null(meta$respondent)) NA_character_ else as.character(meta$respondent)
   }, character(1), USE.NAMES = FALSE)
 }

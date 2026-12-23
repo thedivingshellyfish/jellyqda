@@ -189,7 +189,7 @@ qda_export_qdpx <- function(path = NULL, user = NULL) {
   # --- variables ------------------------------------------------------------------
   # the variables of each document: a named character vector (name -> value)
   variables_per_source <- lapply(source_rows$meta_json, function(meta_json) {
-    meta <- tryCatch(jsonlite::fromJSON(meta_json), error = function(err) list())
+    meta <- .read_details(meta_json)
     variables <- meta$variables %||% list()
     if (length(variables)) unlist(variables) else character()
   })

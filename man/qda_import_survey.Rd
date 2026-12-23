@@ -51,7 +51,8 @@ left out like empty answers.}
 \value{
 Invisibly, a tibble of the new documents (\code{id}, \code{name}, \code{format},
 \code{chars}, \code{status}), like \code{\link[=qda_import]{qda_import()}}. Attribute \code{"skipped"}: number
-of respondents without answers or already imported.
+of respondents without answers or already imported. A warning says when
+a survey file that is in the project already adds documents again.
 }
 \description{
 Turns a survey export (SoSci Survey, LimeSurvey, Qualtrics, Google Forms

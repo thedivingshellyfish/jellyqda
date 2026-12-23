@@ -402,7 +402,7 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
   # large projects it is by far the biggest and slowest part
   documents_html <- if (!isTRUE(documents)) "" else if (n_sources == 0) .t("<p class=\"meta\">Keine Dokumente.</p>") else paste(vapply(seq_len(n_sources), function(doc_index) {
     step(0.15 + 0.83 * (doc_index - 1) / n_sources, sprintf(.t("Dokument %d von %d: %s"), doc_index, n_sources, sources$name[doc_index]))
-    meta <- jsonlite::fromJSON(sources$meta_json[doc_index])
+    meta <- .read_details(sources$meta_json[doc_index])
     doc_vars_html <- if (!is.null(meta$variables) && length(meta$variables) > 0) {
       paste0('<div class="meta">', escape(paste(names(meta$variables), unlist(meta$variables), sep = " = ", collapse = " \u00b7 ")), "</div>")
     } else ""
