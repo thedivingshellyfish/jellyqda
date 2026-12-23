@@ -60,7 +60,8 @@ tests yet.
 - The tests check the app mostly without a real browser. Clicking through it in a
   browser is done by hand or with scripts, not on every change.
 - Exports to MAXQDA, ATLAS.ti and NVivo are not yet tested with real files.
-- Pseudonymising replaces the names in your list, nothing else. Read the result.
+- Pseudonymising replaces the names in your list, nothing else: "Annas" or a
+  misspelling needs a line of its own. Read the result.
   It does not change projects and backups made before.
 - When projects are merged, documents with the same text and different names can be
   impossible to match. They are left out and named, never guessed.

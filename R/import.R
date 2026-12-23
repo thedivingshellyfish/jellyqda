@@ -102,8 +102,8 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
     text <- .normalize_text(extracted$text)
     n_pseudo <- NA_integer_
     if (length(key)) {
-      pseudonymised <- .pseudo_apply(c(text, display_name), key)
-      text <- pseudonymised$text[1]; display_name <- pseudonymised$text[2]; n_pseudo <- sum(pseudonymised$counts)
+      pseudonymised <- .pseudo_document(text, display_name, key)
+      text <- pseudonymised$text; display_name <- pseudonymised$name; n_pseudo <- sum(pseudonymised$counts)
     }
     has_warning <- isTRUE(extracted$warn)
     if (has_warning && file_format == "pdf") {   # a damaged .docx has already warned (.read_docx_file)

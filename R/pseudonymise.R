@@ -5,7 +5,8 @@
 #   qda_pseudonymise_preview()  how often each name would be replaced, per
 #                               file, without importing anything
 #   .pseudo_apply()             the replacement itself (used by qda_import()
-#                               and qda_import_survey(), argument pseudonyms)
+#                               and qda_import_survey(), argument pseudonyms);
+#                               .name_pattern() says which spellings count
 #
 # The text of a document is frozen at import and can never be changed
 # afterwards (offsets must stay stable). So pseudonymisation has to happen
@@ -25,6 +26,11 @@
 #' * a named character vector `c("Anna Schmidt" = "[Person A]")`.
 #'
 #' Longer names are replaced first, so "Anna Schmidt" wins over "Anna".
+#' A name is also found when it runs over a line break, is divided by a hyphen
+#' at the end of a line or holds a no-break space. In file names it is found as
+#' "Anna_Schmidt", "anna-schmidt" or "AnnaSchmidt" as well, whatever
+#' `ignore_case` says. Other spellings need a line of their own.
+#'
 #' A file that does not exist or a line without `=` is an error. Save a CSV
 #' as UTF-8 if you can; other files are read as Windows-1252, with a warning.
 #'
@@ -151,28 +157,83 @@ qda_pseudonyms <- function(x, whole_word = TRUE, ignore_case = FALSE) {
   key
 }
 
+#' Characters nobody sees: soft hyphen, zero-width characters, byte order mark.
+#' For use inside [...] of a stringi pattern.
+#' @noRd
+.INVISIBLE_CHARACTERS <- "\\u00AD\\u200B-\\u200D\\u2060\\uFEFF"
+
+#' The regular expression that finds one name in the ways files write it:
+#' over a line break (PDF), divided by a hyphen at the end of a line, with
+#' no-break or double spaces (Word), with typographic apostrophes and hyphens.
+#' In a file name also "Anna_Schmidt", "anna-schmidt" and "AnnaSchmidt".
+#' In: `name` as in the key list; `whole_word`, `ignore_case`; `in_file_name`.
+#' Out: one pattern for stringi.
+#' @noRd
+.name_pattern <- function(name, whole_word, ignore_case, in_file_name = FALSE) {
+  space <- sprintf("[\\s\\p{Z}_%s]", .INVISIBLE_CHARACTERS)
+  cleaned <- stringi::stri_replace_all_regex(name, sprintf("[%s]", .INVISIBLE_CHARACTERS), "")
+  cleaned <- stringi::stri_trim_both(stringi::stri_replace_all_regex(cleaned, "[\\s\\p{Z}_]+", " "))
+  if (!nzchar(cleaned)) cleaned <- name          # only signs such as "_": taken as they are
+  characters <- stringi::stri_sub(cleaned, seq_len(nchar(cleaned)), length = 1)
+  is_letter <- stringi::stri_detect_regex(characters, "\\p{L}")
+  is_hyphen <- characters %in% c("-", "\u2010", "\u2011", "\u2013")
+  pieces <- stringi::stri_replace_all_regex(characters, "([^\\p{L}\\p{N}\\p{M}])", "\\\\$1")
+  pieces[characters == " "] <- if (in_file_name) "[\\s\\p{Z}_.\\-]*" else paste0(space, "+")
+  pieces[is_hyphen] <- if (in_file_name) "[\\s\\p{Z}_.\\-\u2010\u2011\u2013]*" else "[\\-\u2010\u2011\u2013]\\s*"
+  pieces[characters %in% c("'", "\u2019", "\u2018", "\u02BC", "`", "\u00B4")] <- "['\u2019\u2018\u02BC`\u00B4]"
+  # between two letters: invisible characters, or a hyphen at the end of a line
+  line_break <- sprintf("(?:[\\-\u2010\\u00AD][ \\t]*\\n\\s*|[%s])*", .INVISIBLE_CHARACTERS)
+  before_letter <- which(is_letter[-length(is_letter)] & is_letter[-1])
+  pieces[before_letter] <- paste0(pieces[before_letter], line_break)
+  # whole words: in a file name a digit next to a letter is a border too ("Anna2.txt")
+  border <- function(letter_at_edge) if (in_file_name && letter_at_edge) "\\p{L}" else "[\\p{L}\\p{N}]"
+  paste0(if (ignore_case || in_file_name) "(?i)",
+         if (whole_word) sprintf("(?<!%s)", border(is_letter[1])),
+         paste(pieces, collapse = ""),
+         if (whole_word) sprintf("(?!%s)", border(is_letter[length(is_letter)])))
+}
+
 #' Replace every original of `key` in `text` (vectorised over text).
 #' Two passes via placeholders, so a replacement is never replaced again.
+#' In: `text`; `key` from qda_pseudonyms(); `in_file_name` = `text` holds file
+#' or document names (more ways of writing a name, upper/lower case ignored,
+#' the file extension stays).
 #' @return list(text, counts = named integer per original, summed over text)
 #' @noRd
-.pseudo_apply <- function(text, key) {
+.pseudo_apply <- function(text, key, in_file_name = FALSE) {
   counts <- stats::setNames(integer(length(key)), names(key))
   if (length(key) == 0) return(list(text = text, counts = counts))
   # the names of the key list are NFC; file names from a Mac often hold
   # "u" + two dots instead of one letter and would not match
   text <- stringi::stri_trans_nfc(text)
-  escape_regex <- function(literal) gsub("([.\\\\|()\\[\\]{}^$*+?])", "\\\\\\1", literal, perl = TRUE)
-  before <- if (isTRUE(attr(key, "whole_word"))) "(?<![\\p{L}\\p{N}])" else ""
-  after <- if (isTRUE(attr(key, "whole_word"))) "(?![\\p{L}\\p{N}])" else ""
-  flags <- if (isTRUE(attr(key, "ignore_case"))) "(?i)" else ""
-  for (entry in seq_along(key)) {
-    pattern <- paste0(flags, before, escape_regex(names(key)[entry]), after)
-    matches <- gregexpr(pattern, text, perl = TRUE)
-    counts[entry] <- sum(vapply(matches, function(match_positions) sum(match_positions > 0), integer(1)))
-    if (counts[entry] > 0) text <- gsub(pattern, sprintf("\001%d\002", entry), text, perl = TRUE)
+  extension <- ""
+  if (in_file_name) {
+    extension <- stringi::stri_extract_first_regex(text, "(?i)\\.(txt|md|docx|pdf|csv|tsv|xlsx|xls)$")
+    extension[is.na(extension)] <- ""
+    text <- stringi::stri_sub(text, 1, nchar(text) - nchar(extension))
   }
-  for (entry in seq_along(key)) text <- gsub(sprintf("\001%d\002", entry), key[[entry]], text, fixed = TRUE)
-  list(text = text, counts = counts)
+  # one private-use character per entry: no other entry can match it (a
+  # number such as "\0012\002" was hit by an entry "2")
+  placeholder <- function(entry) intToUtf8(0xF0000L + entry)
+  for (entry in seq_along(key)) {
+    pattern <- .name_pattern(names(key)[entry], isTRUE(attr(key, "whole_word")),
+                             isTRUE(attr(key, "ignore_case")), in_file_name)
+    counts[entry] <- sum(stringi::stri_count_regex(text, pattern), na.rm = TRUE)
+    if (counts[entry] > 0) text <- stringi::stri_replace_all_regex(text, pattern, placeholder(entry))
+  }
+  for (entry in which(counts > 0)) {
+    text <- stringi::stri_replace_all_fixed(text, placeholder(entry), key[[entry]])
+  }
+  list(text = if (in_file_name) paste0(text, extension) else text, counts = counts)
+}
+
+#' Replace the names in the text of a document and in its name.
+#' Out: list(text, name, counts = named integer per original, both together).
+#' @noRd
+.pseudo_document <- function(text, name, key) {
+  in_text <- .pseudo_apply(text, key)
+  in_name <- .pseudo_apply(name, key, in_file_name = TRUE)
+  list(text = in_text$text, name = in_name$text, counts = in_text$counts + in_name$counts)
 }
 
 #' Preview a pseudonymisation
@@ -197,7 +258,7 @@ qda_pseudonymise_preview <- function(files, pseudonyms) {
     extracted <- switch(file_format, txt = , md = .read_text_file(file), docx = .read_docx_file(file),
                         pdf = .read_pdf_file(file),
                         stop(sprintf("Unsupported format '.%s' (%s).", file_format, basename(file)), call. = FALSE))
-    applied <- .pseudo_apply(c(.normalize_text(extracted$text), basename(file)), key)
+    applied <- .pseudo_document(.normalize_text(extracted$text), basename(file), key)
     tibble::tibble(file = basename(file), original = names(key), replacement = unname(key), n = unname(applied$counts))
   })
   do.call(rbind, rows)

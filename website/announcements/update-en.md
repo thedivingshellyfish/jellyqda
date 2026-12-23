@@ -20,11 +20,11 @@ Example to copy below this comment (only the text between the lines):
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**New development version 0.11.0.9018 (22 December 2026)** with important fixes:
-pseudonymisation at import is never skipped silently any more, merging and the
-intercoder comparison tell documents with the same text apart, and the app fits
-narrow windows. **If you replace names at import, please update** and check
-existing projects for real names that are still in them. 0.11.0 is under review
+**New development version 0.11.0.9019 (23 December 2026)** with an
+important fix: pseudonymisation could leave names that run over a line break
+(often in PDFs) or stand in the file name. **If you replace names at import,
+please update**, search existing projects for parts of names (only "Schmidt")
+and look at the document names. 0.11.0 is under review
 at CRAN. To update, restart R
 (RStudio: *Session → Restart R*) and run
 

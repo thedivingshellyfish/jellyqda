@@ -32,11 +32,11 @@ test_that("pseudonymised import: text and name replaced, no original copy, no na
            "Hamburg" = "[City 1]", "Ben" = "[Person B]")
   prev <- qda_pseudonymise_preview(f, key)
   expect_equal(prev$n[prev$original == "Hamburg"], 2L)
-  expect_equal(prev$n[prev$original == "Anna"], 2L)              # in the text + in the file name
+  expect_equal(prev$n[prev$original == "Anna Schmidt"], 2L)      # in the text + in the file name
   expect_message(imported <- qda_import(f, pseudonyms = key), "not copied")
-  expect_match(imported$status, "pseudonymised \\(7 replacements\\)")
+  expect_match(imported$status, "pseudonymised \\(6 replacements\\)")
   s <- qda_sources()
-  expect_equal(s$name, "interview_[Person A]_[Person A].txt")
+  expect_equal(s$name, "interview_[Person A].txt")
   txt <- qda_source_segments(1)$text
   expect_false(any(grepl("Anna|Hamburg|Ben|Schmidt", txt)))
   expect_match(txt[1], "[Person A], how did you start in [City 1]", fixed = TRUE)
@@ -179,4 +179,50 @@ test_that("app: messages stand in the dialog, red only after Apply", {
     session$setInputs(pseudo_text = "Anna = liste.csv"); session$setInputs(pseudo_ok = 2)
     expect_equal(c(rv$pseudo), c(Anna = "liste.csv"), ignore_attr = c("jq_pseudonyms", "whole_word", "ignore_case"))
   })
+})
+
+test_that("names are found over line breaks and with special spaces, hyphens and apostrophes (F-11)", {
+  key <- qda_pseudonyms(c("Anna Schmidt" = "[A]", "O'Neil" = "[O]", "Hans-Peter" = "[H]"))
+  replaced <- function(text) jellyqda:::.pseudo_apply(text, key)$text
+  separators <- c("\n", " \n", "  ", "\u00a0", "\u202f", "\u2009", "\u200b", "\t")
+  expect_equal(replaced(paste0("So Anna", separators, "Schmidt says")), rep("So [A] says", length(separators)))
+  expect_equal(replaced(c("Anna Schmi-\ndt.", "Anna Schmi\u00addt.", "An\u00ad\nna Schmidt.")), rep("[A].", 3))
+  expect_equal(replaced(c("O\u2019Neil", "Hans-\nPeter", "Hans\u2011Peter")), c("[O]", "[H]", "[H]"))
+  # a name in the list can hold such characters itself (copied from Word)
+  copied <- qda_pseudonyms(stats::setNames("[A]", "Anna\u00a0Schmidt\u00a0"))
+  expect_equal(jellyqda:::.pseudo_apply("Anna Schmidt.", copied)$text, "[A].")
+  # and nothing else is touched
+  other <- c("Anna and Schmidt", "Hanna Schmidt", "Anna Schmidtke", "Anna, Schmidt", "well-\nknown  words")
+  expect_equal(replaced(other), other)
+})
+
+test_that("a number in the key list does not spoil other replacements (F-12)", {
+  key <- qda_pseudonyms(c("Anna" = "[A]", "Ben" = "[B]", "2" = "[n]", "1" = "$1 \\1"))
+  result <- jellyqda:::.pseudo_apply("Anna, Ben, 2 children, 1 dog, 12 cats", key)
+  expect_equal(result$text, "[A], [B], [n] children, $1 \\1 dog, 12 cats")
+  expect_equal(unname(result$counts[c("Anna", "Ben", "1", "2")]), rep(1L, 4))
+})
+
+test_that("names in file names are replaced however they are written (F-13)", {
+  key <- qda_pseudonyms(c("Anna Schmidt" = "[A]", "Md" = "[M]"))
+  replaced <- function(name) jellyqda:::.pseudo_apply(name, key, in_file_name = TRUE)$text
+  names <- c("Interview_Anna_Schmidt.txt", "Interview_anna-schmidt.txt", "Interview_AnnaSchmidt2.txt",
+             "Interview_ANNA.SCHMIDT.txt")
+  expect_equal(replaced(names), c("Interview_[A].txt", "Interview_[A].txt", "Interview_[A]2.txt", "Interview_[A].txt"))
+  expect_equal(replaced(c("notes.md", "md.md", "Hanna_Schmidtke.txt")), c("notes.md", "[M].md", "Hanna_Schmidtke.txt"))
+})
+
+test_that("no written form of a name reaches the project: documents and survey (F-11, F-13)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  folder <- tempfile(); dir.create(folder); key <- c("Anna Schmidt" = "[A]")
+  f <- file.path(folder, "Interview_Anna_Schmidt.txt")
+  writeLines("I met Anna\nSchmidt and Anna\u00a0Schmidt, not Anna Schmidt.", f, useBytes = TRUE)
+  expect_equal(qda_pseudonymise_preview(f, key)$n, 4L)
+  suppressMessages(qda_import(f, pseudonyms = key))
+  s <- file.path(folder, "anna_schmidt.csv")
+  writeLines(c("id,answer", "anna_schmidt,\"My colleague Anna\nSchmidt helped me a lot.\""), s)
+  qda_import_survey(s, text = "answer", id = "id", pseudonyms = key)
+  expect_equal(qda_sources()$name, c("Interview_[A].txt", "[A]_[A]"))
+  tables <- lapply(DBI::dbListTables(qda_con()), function(table) DBI::dbReadTable(qda_con(), table))
+  expect_false(grepl("anna|schmidt", paste(unlist(tables), collapse = " "), ignore.case = TRUE))
 })

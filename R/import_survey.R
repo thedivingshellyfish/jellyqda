@@ -360,7 +360,9 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
                               missing = .survey_missing_default) {
   con <- qda_con()
   key <- .import_key(pseudonyms)   # R/pseudonymise.R
-  pseudonymise <- function(texts) if (length(key)) .pseudo_apply(texts, key)$text else texts
+  pseudonymise <- function(texts, in_file_name = FALSE) {
+    if (length(key)) .pseudo_apply(texts, key, in_file_name)$text else texts
+  }
   n_pseudo <- 0L
   file <- normalizePath(file, mustWork = TRUE)
   file_name <- basename(name %||% file)
@@ -380,9 +382,11 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
   prefix <- prefix %||% sub("\\.[A-Za-z0-9]+$", "", file_name)
   # from here on only the replaced names: file name, questions and variable
   # names are stored in the project too
-  file_name <- pseudonymise(file_name)
+  file_name <- pseudonymise(file_name, in_file_name = TRUE)
   questions <- pseudonymise(text)
   var_names <- make.unique(pseudonymise(vars), sep = " ")
+  # ids are written like file names ("anna_schmidt")
+  shown_ids <- pseudonymise(respondent_ids, in_file_name = TRUE)
   sha256 <- digest::digest(file, algo = "sha256", file = TRUE)
   known_respondents <- vapply(DBI::dbGetQuery(con, "SELECT meta_json FROM sources")$meta_json,
                               function(meta_json) {
@@ -400,7 +404,7 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
   rows <- list(); skipped <- 0L; answer_blocks <- list()
   DBI::dbWithTransaction(con, {
     for (row in seq_len(nrow(survey))) {
-      if (paste(sha256, pseudonymise(respondent_ids[row])) %in% known_respondents) { skipped <- skipped + 1L; next }
+      if (paste(sha256, shown_ids[row]) %in% known_respondents) { skipped <- skipped + 1L; next }
       answers <- .survey_answers(survey, text, row, missing)
       if (length(key)) {
         pseudonymised <- .pseudo_apply(answers, key)
@@ -410,7 +414,7 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
       if (!any(answered)) { skipped <- skipped + 1L; next }
       document <- .survey_doc(questions[answered], answers[answered])
       body <- document$body; answer_start <- document$a_start; answer_end <- document$a_end
-      doc_name <- .unique_name(pseudonymise(paste0(prefix, "_", respondent_ids[row])), taken_names)
+      doc_name <- .unique_name(pseudonymise(paste0(prefix, "_", respondent_ids[row]), in_file_name = TRUE), taken_names)
       taken_names <- c(taken_names, doc_name)
       doc_vars <- if (length(vars))
         stats::setNames(as.list(vapply(vars, function(column) survey[[column]][row], character(1))), var_names)
@@ -418,7 +422,7 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
       doc_vars <- lapply(doc_vars, .survey_blank, missing)
       doc_vars <- lapply(doc_vars[nzchar(unlist(doc_vars))], pseudonymise)
       meta <- list(file = doc_name, original = if (length(key)) NULL else file.path("originals", original_name),
-                   survey = file_name, survey_sha256 = sha256, respondent = pseudonymise(respondent_ids[row]), format = "survey",
+                   survey = file_name, survey_sha256 = sha256, respondent = shown_ids[row], format = "survey",
                    imported_at = .now(), variables = doc_vars,
                    pseudonymised = if (length(key)) TRUE else NULL)
       DBI::dbExecute(con, "INSERT INTO sources (name, format, frozen_text, meta_json) VALUES (?, ?, ?, ?)",
