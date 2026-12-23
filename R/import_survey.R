@@ -398,11 +398,13 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
   originals_dir <- file.path(project_dir(), "originals")
   dir.create(originals_dir, recursive = TRUE, showWarnings = FALSE)
   original_name <- .unique_name(file_name, list.files(originals_dir))
-  if (!length(key) && !any(grepl(sha256, known_respondents, fixed = TRUE)))
+  original_copied <- !length(key) && !any(grepl(sha256, known_respondents, fixed = TRUE)) &&
     file.copy(file, file.path(originals_dir, original_name))
   taken_names <- DBI::dbGetQuery(con, "SELECT name FROM sources")$name
   rows <- list(); skipped <- 0L; known <- 0L; answer_blocks <- list()
-  DBI::dbWithTransaction(con, {
+  # documents, codes and codings are one step: importing again would skip
+  # documents that are there already, and their answers would stay uncoded
+  tryCatch(.in_one_step({
     for (row in seq_len(nrow(survey))) {
       if (paste(sha256, shown_ids[row]) %in% known_respondents) {
         skipped <- skipped + 1L; known <- known + 1L
@@ -437,33 +439,31 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
       rows[[length(rows) + 1]] <- tibble::tibble(id = as.integer(source_id), name = doc_name, format = "survey",
                                                  chars = nchar(body, type = "chars"), status = "ok")
     }
-  })
-  result <- if (length(rows)) do.call(rbind, rows) else
-    tibble::tibble(id = integer(), name = character(), format = character(), chars = integer(), status = character())
-  log_event("import", list(survey = file_name, documents = nrow(result), skipped = skipped,
-                           questions = length(text), variables = length(vars),
-                           pseudonymised = if (length(key)) n_pseudo else NULL,
-                           desc = sprintf(.t("Fragebogen importiert: %s (%d Dokumente, %d offene Fragen)"),
-                                          file_name, nrow(result), length(text))))
-  # optional: one code per question, every answer coded with it (one undo step)
-  if (isTRUE(code_questions) && length(answer_blocks)) {
-    answer_table <- do.call(rbind, answer_blocks)
-    parent_label <- .t("Fragen")
-    code_tree <- .code_categories()
-    parent_id <- code_tree$id[code_tree$label == parent_label & code_tree$depth == 1L][1]
-    if (is.na(parent_id)) parent_id <- qda_code_add(parent_label)$id
-    question_label <- function(question) {
-      question <- gsub("\\s+", " ", pseudonymise(question))
-      if (nchar(question) > 60) paste0(substr(question, 1, 59), "\u2026") else question
-    }
-    question_code_ids <- integer()   # question -> code id
-    for (question in unique(answer_table$question)) {
-      full_question <- questions[match(question, text)]
-      question_code_ids[[question]] <- .question_code(question_label(question), full_question,
-                                                      parent_id, used_ids = question_code_ids)
-    }
-    new_ids <- integer(nrow(answer_table))
-    DBI::dbWithTransaction(con, {
+    result <- if (length(rows)) do.call(rbind, rows) else
+      tibble::tibble(id = integer(), name = character(), format = character(), chars = integer(), status = character())
+    log_event("import", list(survey = file_name, documents = nrow(result), skipped = skipped,
+                             questions = length(text), variables = length(vars),
+                             pseudonymised = if (length(key)) n_pseudo else NULL,
+                             desc = sprintf(.t("Fragebogen importiert: %s (%d Dokumente, %d offene Fragen)"),
+                                            file_name, nrow(result), length(text))))
+    # optional: one code per question, every answer coded with it (one undo step)
+    if (isTRUE(code_questions) && length(answer_blocks)) {
+      answer_table <- do.call(rbind, answer_blocks)
+      parent_label <- .t("Fragen")
+      code_tree <- .code_categories()
+      parent_id <- code_tree$id[code_tree$label == parent_label & code_tree$depth == 1L][1]
+      if (is.na(parent_id)) parent_id <- qda_code_add(parent_label)$id
+      question_label <- function(question) {
+        question <- gsub("\\s+", " ", pseudonymise(question))
+        if (nchar(question) > 60) paste0(substr(question, 1, 59), "\u2026") else question
+      }
+      question_code_ids <- integer()   # question -> code id
+      for (question in unique(answer_table$question)) {
+        full_question <- questions[match(question, text)]
+        question_code_ids[[question]] <- .question_code(question_label(question), full_question,
+                                                        parent_id, used_ids = question_code_ids)
+      }
+      new_ids <- integer(nrow(answer_table))
       for (answer_row in seq_len(nrow(answer_table))) {
         DBI::dbExecute(con, "INSERT INTO codings (source_id, code_id, start, end, memo) VALUES (?, ?, ?, ?, '')",
                        params = list(answer_table$sid[answer_row],
@@ -472,12 +472,15 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
                                      as.integer(answer_table$end[answer_row])))
         new_ids[answer_row] <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
       }
-    })
-    log_event("coding_add", list(survey = file_name, by_question = TRUE, n = length(new_ids)),
-              changes = list(.change_record("codings", .snapshot_rows("codings", integer()),
-                                            .snapshot_rows("codings", new_ids))),
-              desc = sprintf(.t("Antworten nach Frage codiert: %d Stellen"), length(new_ids)))
-  }
+      log_event("coding_add", list(survey = file_name, by_question = TRUE, n = length(new_ids)),
+                changes = list(.change_record("codings", .snapshot_rows("codings", integer()),
+                                              .snapshot_rows("codings", new_ids))),
+                desc = sprintf(.t("Antworten nach Frage codiert: %d Stellen"), length(new_ids)))
+    }
+  }), error = function(error) {
+    if (original_copied) unlink(file.path(originals_dir, original_name))
+    stop(error)
+  })
   if (skipped > 0) {
     message(sprintf(.t("%d Zeile(n) \u00fcbersprungen: ohne Antwort oder schon importiert (deren Text bleibt, wie er ist)."),
                     skipped))

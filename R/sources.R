@@ -90,11 +90,13 @@ qda_source_set_var <- function(source, key, value) {
   }
   meta$variables[[as.character(key)]] <- as.character(value)
   before <- .snapshot_rows("sources", source_row$id)
-  DBI::dbExecute(con, "UPDATE sources SET meta_json = ? WHERE id = ?",
-                 params = list(.to_json(meta), source_row$id))
-  log_event("source_var_set", list(source_id = source_row$id, key = key, value = as.character(value)),
-            changes = list(.change_record("sources", before, .snapshot_rows("sources", source_row$id))),
-            desc = sprintf(.t("Variable gesetzt: %s = '%s' (%s)"), key, value, source_row$name))
+  .in_one_step({
+    DBI::dbExecute(con, "UPDATE sources SET meta_json = ? WHERE id = ?",
+                   params = list(.to_json(meta), source_row$id))
+    log_event("source_var_set", list(source_id = source_row$id, key = key, value = as.character(value)),
+              changes = list(.change_record("sources", before, .snapshot_rows("sources", source_row$id))),
+              desc = sprintf(.t("Variable gesetzt: %s = '%s' (%s)"), key, value, source_row$name))
+  })
   invisible(qda_source_vars(source_row$id))
 }
 
@@ -122,10 +124,12 @@ qda_source_del_var <- function(source, key) {
   }
   meta$variables[[as.character(key)]] <- NULL
   before <- .snapshot_rows("sources", source_row$id)
-  DBI::dbExecute(con, "UPDATE sources SET meta_json = ? WHERE id = ?",
-                 params = list(.to_json(meta), source_row$id))
-  log_event("source_var_del", list(source_id = source_row$id, key = key),
-            changes = list(.change_record("sources", before, .snapshot_rows("sources", source_row$id))),
-            desc = sprintf(.t("Variable gel\u00f6scht: %s (%s)"), key, source_row$name))
+  .in_one_step({
+    DBI::dbExecute(con, "UPDATE sources SET meta_json = ? WHERE id = ?",
+                   params = list(.to_json(meta), source_row$id))
+    log_event("source_var_del", list(source_id = source_row$id, key = key),
+              changes = list(.change_record("sources", before, .snapshot_rows("sources", source_row$id))),
+              desc = sprintf(.t("Variable gel\u00f6scht: %s (%s)"), key, source_row$name))
+  })
   invisible(qda_source_vars(source_row$id))
 }

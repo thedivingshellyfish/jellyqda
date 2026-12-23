@@ -43,13 +43,15 @@ qda_undo <- function() {
   }
   event <- state$undo[nrow(state$undo), , drop = FALSE]
   action <- event$action
-  if (grepl("\"changes\"", event$details, fixed = TRUE)) {
-    .apply_changes(.changes_from_json(event$details), "before")
-    description <- .describe_event(action, event$details)
-  } else {
-    description <- .legacy_undo(action, event$details)
-  }
-  log_event("undo", list(undid_event_id = event$id, action = action, detail = description))
+  .in_one_step({
+    if (grepl("\"changes\"", event$details, fixed = TRUE)) {
+      .apply_changes(.changes_from_json(event$details), "before")
+      description <- .describe_event(action, event$details)
+    } else {
+      description <- .legacy_undo(action, event$details)
+    }
+    log_event("undo", list(undid_event_id = event$id, action = action, detail = description))
+  })
   invisible(tibble::tibble(undone = action, detail = description))
 }
 

@@ -50,17 +50,19 @@ qda_summary_set <- function(code, source, text_) {
                                     updated_at = if (nrow(current)) current$updated_at[1] else NA_character_)))
   }
   before <- .snapshot_rows("summaries", summary_id())
-  DBI::dbExecute(con, "
-    INSERT INTO summaries (code_id, source_id, text_, updated_at)
-    VALUES (?, ?, ?, ?)
-    ON CONFLICT(code_id, source_id) DO UPDATE SET
-      text_ = excluded.text_, updated_at = excluded.updated_at",
-    params = list(code_row$id, source_row$id, as.character(text_), .now()))
-  log_event("summary_set", list(code_id = code_row$id, source_id = source_row$id,
-                                text = as.character(text_)),
-            changes = list(.change_record("summaries", before, .snapshot_rows("summaries", summary_id()))),
-            desc = sprintf(.t("Zusammenfassung ge\u00e4ndert (Summary-Grid): '%s' \u00d7 %s"), code_row$label,
-                           source_row$name))
+  .in_one_step({
+    DBI::dbExecute(con, "
+      INSERT INTO summaries (code_id, source_id, text_, updated_at)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(code_id, source_id) DO UPDATE SET
+        text_ = excluded.text_, updated_at = excluded.updated_at",
+      params = list(code_row$id, source_row$id, as.character(text_), .now()))
+    log_event("summary_set", list(code_id = code_row$id, source_id = source_row$id,
+                                  text = as.character(text_)),
+              changes = list(.change_record("summaries", before, .snapshot_rows("summaries", summary_id()))),
+              desc = sprintf(.t("Zusammenfassung ge\u00e4ndert (Summary-Grid): '%s' \u00d7 %s"), code_row$label,
+                             source_row$name))
+  })
   invisible(tibble::tibble(code_id = code_row$id, source_id = source_row$id,
                            text_ = as.character(text_), updated_at = .now()))
 }

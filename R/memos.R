@@ -81,16 +81,18 @@ qda_memo_add <- function(text_, source = NULL, start = NULL, end = NULL, code = 
     code_row <- .resolve_code(code); code_id <- code_row$id; reference <- code_row$label
   }
   now <- .now()
-  DBI::dbExecute(con, "
-    INSERT INTO memos (kind, title, text_, source_id, code_id, start, end, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-    params = list(kind, as.character(title), as.character(text_), source_id, code_id, memo_start, memo_end, now, now))
-  memo_id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
-  log_event("memo_add", list(memo_id = memo_id, kind = kind, text = as.character(text_)),
-            changes = list(.change_record("memos", .snapshot_rows("memos", integer()),
-                                          .snapshot_rows("memos", memo_id))),
-            desc = sprintf(.t("%s-Memo angelegt%s"), .t(.MEMO_KINDS[[kind]]),
-                           if (nzchar(reference)) paste0(" (", reference, ")") else ""))
+  .in_one_step({
+    DBI::dbExecute(con, "
+      INSERT INTO memos (kind, title, text_, source_id, code_id, start, end, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      params = list(kind, as.character(title), as.character(text_), source_id, code_id, memo_start, memo_end, now, now))
+    memo_id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
+    log_event("memo_add", list(memo_id = memo_id, kind = kind, text = as.character(text_)),
+              changes = list(.change_record("memos", .snapshot_rows("memos", integer()),
+                                            .snapshot_rows("memos", memo_id))),
+              desc = sprintf(.t("%s-Memo angelegt%s"), .t(.MEMO_KINDS[[kind]]),
+                             if (nzchar(reference)) paste0(" (", reference, ")") else ""))
+  })
   invisible(qda_memos()[qda_memos()$id == memo_id, , drop = FALSE])
 }
 
@@ -164,10 +166,12 @@ qda_memo_delete <- function(memo) {
                          params = list(memo_id))
   if (nrow(memo_row) == 0) stop(sprintf("No memo found with id '%s'.", memo), call. = FALSE)
   before <- .snapshot_rows("memos", memo_id)
-  DBI::dbExecute(con, "DELETE FROM memos WHERE id = ?", params = list(memo_id))
-  log_event("memo_delete", list(memo_id = memo_id, text = memo_row$text_[1], created_at = memo_row$created_at[1]),
-            changes = list(.change_record("memos", before, .snapshot_rows("memos", integer()))),
-            desc = sprintf(.t("%s-Memo #%d gel\u00f6scht"), .t(.MEMO_KINDS[[memo_row$kind[1]]]), memo_id))
+  .in_one_step({
+    DBI::dbExecute(con, "DELETE FROM memos WHERE id = ?", params = list(memo_id))
+    log_event("memo_delete", list(memo_id = memo_id, text = memo_row$text_[1], created_at = memo_row$created_at[1]),
+              changes = list(.change_record("memos", before, .snapshot_rows("memos", integer()))),
+              desc = sprintf(.t("%s-Memo #%d gel\u00f6scht"), .t(.MEMO_KINDS[[memo_row$kind[1]]]), memo_id))
+  })
   invisible(NULL)
 }
 
@@ -197,13 +201,15 @@ qda_memo_update <- function(memo, text_ = NULL, title = NULL) {
     return(invisible(qda_memos()[qda_memos()$id == memo_id, , drop = FALSE]))
   }
   before <- .snapshot_rows("memos", memo_id)
-  DBI::dbExecute(con, "UPDATE memos SET text_ = ?, title = ?, updated_at = ? WHERE id = ?",
-                 params = list(as.character(text_ %||% memo_row$text_), as.character(title %||% memo_row$title),
-                               .now(), memo_id))
-  log_event("memo_update", list(memo_id = memo_id, text = as.character(text_ %||% memo_row$text_),
-                                old_text = memo_row$text_[1]),
-            changes = list(.change_record("memos", before, .snapshot_rows("memos", memo_id))),
-            desc = sprintf(.t("%s-Memo #%d ge\u00e4ndert"), .t(.MEMO_KINDS[[memo_row$kind[1]]]), memo_id))
+  .in_one_step({
+    DBI::dbExecute(con, "UPDATE memos SET text_ = ?, title = ?, updated_at = ? WHERE id = ?",
+                   params = list(as.character(text_ %||% memo_row$text_), as.character(title %||% memo_row$title),
+                                 .now(), memo_id))
+    log_event("memo_update", list(memo_id = memo_id, text = as.character(text_ %||% memo_row$text_),
+                                  old_text = memo_row$text_[1]),
+              changes = list(.change_record("memos", before, .snapshot_rows("memos", memo_id))),
+              desc = sprintf(.t("%s-Memo #%d ge\u00e4ndert"), .t(.MEMO_KINDS[[memo_row$kind[1]]]), memo_id))
+  })
   invisible(qda_memos()[qda_memos()$id == memo_id, , drop = FALSE])
 }
 
@@ -247,7 +253,7 @@ qda_memo_update <- function(memo, text_ = NULL, title = NULL) {
                           params = list(sprintf('%%"coding_id":%d,%%', coding_id)))
     if (nrow(events) == 0) .now() else events$created_at[1]
   }
-  DBI::dbWithTransaction(con, {
+  .in_one_step({
     for (i in seq_len(nrow(rows))) {
       created_at <- created_at_of(rows$id[i])
       DBI::dbExecute(con, "
@@ -258,8 +264,8 @@ qda_memo_update <- function(memo, text_ = NULL, title = NULL) {
     DBI::dbExecute(con, "DELETE FROM codings WHERE code_id = ?", params = list(memo_code_id))
     DBI::dbExecute(con, "DELETE FROM summaries WHERE code_id = ?", params = list(memo_code_id))
     DBI::dbExecute(con, "DELETE FROM codes WHERE id = ?", params = list(memo_code_id))
+    log_event("memo_migrate", list(converted = nrow(rows), removed_code_id = memo_code_id),
+              desc = sprintf(.t("%d Memo-Markierungen in Textstellen-Memos umgewandelt"), nrow(rows)))
   })
-  log_event("memo_migrate", list(converted = nrow(rows), removed_code_id = memo_code_id),
-            desc = sprintf(.t("%d Memo-Markierungen in Textstellen-Memos umgewandelt"), nrow(rows)))
   invisible(nrow(rows))
 }

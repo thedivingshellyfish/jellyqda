@@ -132,17 +132,23 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
       format = file_format, imported_at = .now(),
       pseudonymised = if (!is.na(n_pseudo)) TRUE else NULL
     )
-    DBI::dbExecute(
-      con,
-      "INSERT INTO sources (name, format, frozen_text, meta_json) VALUES (?, ?, ?, ?)",
-      params = list(display_name, file_format, text, .to_json(meta))
-    )
-    source_id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
-    log_event("import", list(
-      source_id = source_id, file = display_name, format = file_format,
-      chars = nchar(text, type = "chars"), sha256 = sha256, warning = has_warning,
-      pseudonymised = if (!is.na(n_pseudo)) n_pseudo else NULL      # only the number, never the names
-    ))
+    tryCatch(.in_one_step({
+      DBI::dbExecute(
+        con,
+        "INSERT INTO sources (name, format, frozen_text, meta_json) VALUES (?, ?, ?, ?)",
+        params = list(display_name, file_format, text, .to_json(meta))
+      )
+      source_id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
+      log_event("import", list(
+        source_id = source_id, file = display_name, format = file_format,
+        chars = nchar(text, type = "chars"), sha256 = sha256, warning = has_warning,
+        pseudonymised = if (!is.na(n_pseudo)) n_pseudo else NULL      # only the number, never the names
+      ))
+    }), error = function(error) {
+      # not in the project: no original left behind either
+      if (!is.na(original_path)) unlink(file.path(project_dir(), original_path))
+      stop(error)
+    })
     rows[[length(rows) + 1]] <- tibble::tibble(
       id = source_id, name = display_name, format = file_format,
       chars = nchar(text, type = "chars"),

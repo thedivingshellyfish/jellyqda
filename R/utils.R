@@ -153,6 +153,7 @@ default_backup_dir <- function() {
 #' `changes` (list of .change_record() entries for undo, or NULL), `desc`
 #' (one-line description for the app, or NULL).
 #' Out: invisible NULL. Nothing is written if `changes` shows no change.
+#' Call it together with the change inside .in_one_step() (R/steps.R).
 #' @noRd
 log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   con <- qda_con()
@@ -172,24 +173,8 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
     created_at = .now(),
     stringsAsFactors = FALSE
   ))
-  # automatic backup after every `snapshot_every` events (Inf or 0 = never)
-  snapshot_every <- .jellyqda_env$auto_snapshot
-  if (is.finite(snapshot_every) && snapshot_every > 0 && !isTRUE(.jellyqda_env$auto_busy)) {
-    last_backup_id <- DBI::dbGetQuery(
-      con,
-      "SELECT COALESCE(MAX(id), 0) AS id FROM events
-       WHERE action IN ('backup', 'auto_snapshot')"
-    )$id
-    events_since <- DBI::dbGetQuery(
-      con,
-      sprintf("SELECT COUNT(*) AS n FROM events WHERE id > %d", as.integer(last_backup_id))
-    )$n
-    if (events_since >= snapshot_every) {
-      .jellyqda_env$auto_busy <- TRUE
-      on.exit(.jellyqda_env$auto_busy <- FALSE, add = TRUE)
-      tryCatch(qda_backup(quiet = TRUE, auto = TRUE), error = function(error) NULL)
-    }
-  }
+  # inside a step (R/steps.R) the change is not saved yet: the backup waits
+  if (!isTRUE(.jellyqda_env$in_step)) .backup_if_due()
   invisible(NULL)
 }
 
