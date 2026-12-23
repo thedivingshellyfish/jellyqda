@@ -1,5 +1,29 @@
 # jellyqda (development version)
 
+## Backups that hold what they promise (0.11.0.9025)
+
+  * **No backup replaces or deletes another one.** The file name holds the time in
+    seconds. Two merges within one second shared one file, so the backup from
+    before the first was lost; since 0.11.0.9024 it could even be deleted. This
+    could happen in scripts with small projects (ST-32, EN-25, F-16).
+  * **A backup is complete although another window or program is writing to the
+    project.** Before, half a change could end up in the zip file, without a
+    message (ST-33).
+  * After a backup failed on a full disk, the space is free again. With versions of
+    the zip package before 3.0, nothing more could be saved until R was closed
+    (EN-24). The next automatic backup is tried after the usual number of actions,
+    not after every single one (EN-27).
+  * A merge stopped by an error leaves no `_before-merge.zip` behind (ST-34).
+  * The clear message "another program is writing" comes for backups and exports
+    too (ST-35).
+  * Details of a document that are JSON, but not what jellyqda writes, count as
+    damaged and no longer stop the document list (ST-36, EN-28).
+  * README, website and wiki said that everything can be undone. An import cannot,
+    and they say so now (C-10).
+  * **Security, for the record:** up to 0.11.0.9023, 0.11.0 included, a prepared
+    project file could make jellyqda open a web address. Fixed in 0.11.0.9024
+    (OS-8).
+
 ## Backups, surveys and clear messages (0.11.0.9024)
 
   * **A failed backup no longer pushes out a good one.** If writing stopped

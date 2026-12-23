@@ -4,7 +4,8 @@ hero:
     R. <span class="cm" data-code="Privacy" style="--c:var(--c3)">Fully offline</span>, every step <span
     class="cm" data-code="Audit trail" style="--c:var(--c1)">on record</span>.
   lede: 'jellyqda is qualitative content analysis inside RStudio: import transcripts, build a code system,
-    mark text and write memos. A project is one file on your computer, and every action can be undone.'
+    mark text and write memos. A project is one file on your computer, and every change to codes,
+    codings and memos can be undone.'
   note: 'One line in the R console installs jellyqda and everything the app needs. On Linux, R builds
     the packages itself: install the system libraries first – the <a href="#install">install guide</a>
     has the one command for your system.'
@@ -33,7 +34,7 @@ facts:
   title: One project, one file
   text: Everything lives in a single <code>.jellyqda</code> file (SQLite). Copy it, back it up, done.
 - icon: undo
-  title: Undo for everything
+  title: Undo, step by step
   text: Each action is in the audit trail with a timestamp, ready for your methods section.
 - icon: code
   title: App and script

@@ -34,6 +34,7 @@ qda_import(c("interview_01.docx", "interview_02.txt"), segments = "speaker")
 - Die **Originaldatei** wird unverändert in den Ordner `originals/` neben der
   Projektdatei kopiert.
 - Dieselbe Datei ein zweites Mal zu importieren wird erkannt und übersprungen.
+- Ein Import lässt sich **nicht rückgängig machen**, und Dokumente lassen sich nicht löschen.
 
 ## Fragebogen: offene Antworten aus einer Online-Umfrage
 
@@ -53,8 +54,9 @@ Jede befragte Person wird **ein Dokument** (z. B. `umfrage_DEMO_07`), jede
 offene Antwort **ein Segment** (die Frage als erste Zeile, darunter die
 Antwort), die gewählten Spalten werden **Dokument-Variablen**. Leere Antworten
 fallen weg, Personen ganz ohne Antwort werden übersprungen, und dieselbe Datei
-ein zweites Mal importiert niemanden doppelt. Die Umfrage-Datei bleibt in
-`originals/`.
+ein zweites Mal importiert niemanden doppelt, solange die ID-Spalte gleich
+bleibt. Kommen doch neue Dokumente dazu, warnt jellyqda. Die Umfrage-Datei bleibt
+in `originals/`.
 
 <img src="../../screenshots/de/45-fragebogen-import.png" alt="Dialog: Fragebogen importieren" width="700">
 

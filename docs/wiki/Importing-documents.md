@@ -34,6 +34,7 @@ qda_import(c("interview_01.docx", "interview_02.txt"), segments = "speaker")
 - The **original file** is copied unchanged into the folder `originals/` next
   to the project file.
 - Importing the same file a second time is detected and skipped.
+- An import can **not be undone**, and documents cannot be deleted.
 
 ## Survey: open answers from an online survey
 
@@ -53,7 +54,8 @@ Every respondent becomes **one document** (e.g. `survey_DEMO_07`), every open
 answer **one segment** (the question as the first line, the answer below), the
 chosen columns become **document variables**. Empty answers are left out;
 respondents without any answer are skipped; importing the same file again
-imports nobody twice. The survey file is kept in `originals/`.
+imports nobody twice, as long as the id column is the same. If new documents are
+added after all, jellyqda warns you. The survey file is kept in `originals/`.
 
 <img src="../screenshots/45-fragebogen-import.png" alt="Dialog: import a survey" width="700">
 

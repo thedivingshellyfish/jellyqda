@@ -21,6 +21,11 @@ Codings und Memos), Variablen, Summaries und Segmente. Der Verlauf bleibt auch
 nach einem Neustart erhalten. Wie in jedem Editor: Nach einer neuen Aktion
 ist „Wiederholen“ leer.
 
+**Nicht** rückgängig machen lässt sich ein **Import**: Das Dokument bleibt im
+Projekt, und Strg+Z nimmt die Aktion davor zurück. Prüfe die Datei also vor dem
+Import, vor allem auf echte Namen. Auch das [Zusammenführen](Teamarbeit.md) geht
+nur über das Backup zurück.
+
 In Textfeldern gilt Strg+Z wie gewohnt nur für den Text im Feld.
 
 ```r
@@ -48,7 +53,7 @@ dem Link **Rückgängig**.
   bleiben erhalten. Der Dateiname enthält das Projekt, ein kurzes Kennzeichen
   seines Ordners und die Zeit. Backups von vor dem Zusammenführen
   (`_before-merge.zip`) bleiben, bis du sie löschst. Hat das Zusammenführen
-  nichts geändert, bleibt keins liegen.
+  nichts geändert oder wurde es durch einen Fehler abgebrochen, bleibt keins liegen.
 - Scheitert ein automatisches Backup, etwa weil die Festplatte voll ist, sagt
   jellyqda das. Ältere Backups bleiben dann erhalten.
 
