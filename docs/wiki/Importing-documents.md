@@ -97,6 +97,10 @@ original, replacement). Choose the transcripts under **Files…** first – then
 the dialog shows how often each name will be replaced. A name with 0 hits is
 perhaps spelled differently in the transcript (or already part of a longer
 name, e.g. "Schmidt" in "Anna Schmidt"; longer names are replaced first).
+jellyqda also finds a name that runs over a line break, is divided at the end of
+a line ("Schmi-dt") or holds a no-break space, and in file names forms such as
+`Anna_Schmidt` or `anna-schmidt`. **Other forms need a line of their own**, for
+example "Annas" or a misspelling. Read the text after the import.
 Save the list in Excel as `.xlsx` or "CSV UTF-8". Other CSV files are read as
 Windows-1252; jellyqda then asks you to check the special letters.
 

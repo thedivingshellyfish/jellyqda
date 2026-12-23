@@ -58,7 +58,7 @@ Browser.
 > Fallvariablen, Fälle vergleichen), **Projekte zusammenführen** für die
 > Teamarbeit und **Pseudonymisieren beim Import**. Alle früheren Versionen: [NEWS.md](NEWS.md).
 
-> 📦 Welche Version ist welche? (Stand: 22. Dezember 2026)
+> 📦 Welche Version ist welche? (Stand: 23. Dezember 2026)
 > 0.11.0 ist das neueste Release vom 04.12.2026: auf GitHub veröffentlicht und seit dem 30. November 2026 bei CRAN zur Prüfung.
 > Die Entwicklungsversion 0.11.0.90xx von main installierst du über r-universe oder das Installationsskript. Sie enthält alle Korrekturen seit 0.11.0;
 > Sobald CRAN über 0.11.0 entschieden hat, erscheinen sie als 0.12.0 auf GitHub und CRAN als neues Release (0.12.0, nicht 0.11.1: Neben Korrekturen bringt die Entwicklungsversion neue Funktionen wie `qda_rescue()`). r-universe liefert weiterhin die neueste Entwicklungsversion von main.
@@ -415,5 +415,5 @@ Wenn du jellyqda in einer wissenschaftlichen Arbeit verwendest, zitiere es bitte
 > https://doi.org/10.5281/zenodo.24657122
 
 Du arbeitest mit der Entwicklungsversion? Dann gib die Version an, die
-`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9018); `citation("jellyqda")`
+`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9019); `citation("jellyqda")`
 macht das automatisch.

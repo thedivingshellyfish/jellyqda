@@ -19,12 +19,11 @@ R neu starten (RStudio: *Session → Restart R*) und dann
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**Neue Entwicklungsversion 0.11.0.9018 (22. Dezember 2026)** mit wichtigen
-Korrekturen: Die Pseudonymisierung beim Import wird nie mehr still übersprungen,
-Zusammenführen und Intercoder-Vergleich halten Dokumente mit gleichem Text
-auseinander, und die App passt sich schmalen Fenstern an. **Wer Namen beim Import
-ersetzt, bitte aktualisieren** und in vorhandenen Projekten prüfen, ob noch echte
-Namen darin stehen. 0.11.0 liegt bei CRAN zur Prüfung. So geht das Update:
+**Neue Entwicklungsversion 0.11.0.9019 (23. Dezember 2026)** mit einer
+wichtigen Korrektur: Beim Pseudonymisieren konnten Namen stehen bleiben, die über
+einen Zeilenumbruch laufen (oft in PDFs) oder im Dateinamen stehen. **Wer Namen
+beim Import ersetzt, bitte aktualisieren** und in vorhandenen Projekten nach
+Namensteilen suchen (nur „Schmidt“) und die Dokumentnamen ansehen. 0.11.0 liegt bei CRAN zur Prüfung. So geht das Update:
 R neu starten (RStudio: *Session → Restart R*) und dann
 
     install.packages("jellyqda",

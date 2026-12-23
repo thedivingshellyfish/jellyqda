@@ -1,5 +1,22 @@
 # jellyqda (development version)
 
+## Pseudonymisation finds more spellings (0.11.0.9019)
+
+**Please check projects pseudonymised with 0.10.0 up to 0.11.0.9018:** search the
+texts for parts of the names (only "Schmidt") and look at the document names.
+Affected documents have to be imported again; old backups still hold the names.
+
+  * **Names over a line break stay no longer in the text.** "Anna Schmidt" was
+    replaced only with one normal space in between. Now it is also found over
+    a line break (often in PDFs), with no-break or double spaces, divided at
+    the end of a line, and with typographic apostrophes and hyphens. The
+    preview counted only the other hits and gave no hint (F-11).
+  * **File names:** `Interview_Anna_Schmidt.txt` kept the name as the name of
+    the document. Forms with `_`, `-`, `.` or without a space are replaced,
+    in upper and lower case; the same holds for the ids of a survey (F-13).
+  * **Numbers in the key list** no longer spoil other replacements: an entry
+    such as "2" could leave control characters in the text (F-12).
+
 ## Narrow windows (0.11.0.9018)
 
   * **The app fits narrow windows** (RStudio viewer, half a screen, large

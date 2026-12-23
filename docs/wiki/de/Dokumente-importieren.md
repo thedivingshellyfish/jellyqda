@@ -100,6 +100,11 @@ der Dialog, wie oft jeder Name ersetzt wird. Ein Name mit 0 Treffern ist
 vielleicht im Transkript anders geschrieben (oder schon Teil eines längeren
 Namens, z. B. „Schmidt“ in „Anna Schmidt“; längere Namen werden zuerst
 ersetzt).
+jellyqda findet einen Namen auch, wenn er über einen Zeilenumbruch läuft, am
+Zeilenende getrennt ist („Schmi-dt“) oder ein geschütztes Leerzeichen enthält,
+und in Dateinamen Formen wie `Anna_Schmidt` oder `anna-schmidt`. **Andere Formen
+brauchen eine eigene Zeile**, zum Beispiel „Annas“ oder ein Tippfehler. Lies den
+Text nach dem Import.
 Speichere die Liste in Excel als `.xlsx` oder „CSV UTF-8“. Andere CSV-Dateien
 werden als Windows-1252 gelesen; jellyqda bittet dich dann, die Umlaute zu prüfen.
 
