@@ -50,7 +50,7 @@ writes a **backup** of your project right before merging
 ([Undo & data safety](Undo-and-data-safety.md#backups)). Its
 name ends in `_before-merge.zip`, and it is not deleted automatically. To undo,
 restore this backup. Steps from before the merge can no longer be undone with Ctrl+Z
-afterwards.
+afterwards, unless the merge brought nothing new.
 
 ## Tips
 

@@ -39,7 +39,8 @@ out with its codings and counted as a conflict, too.
 Run it with \code{dry_run = TRUE} first to see what would be added. A real
 merge writes a backup of the open project first (\code{\link[=qda_backup]{qda_backup()}}); it is
 not undone with \code{\link[=qda_undo]{qda_undo()}} but by restoring that backup, and steps from
-before the merge can no longer be undone. The other file is only read.
+before the merge can no longer be undone (unless the merge changed
+nothing). The other file is only read.
 }
 \examples{
 dir <- tempfile()

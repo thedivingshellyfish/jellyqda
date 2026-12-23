@@ -190,3 +190,37 @@ test_that("app: documents left out in a merge are named, not shown as conflicts"
     expect_match(html, "<tr><td>Dokumente</td><td><b>0</b></td><td>0</td><td>0</td></tr>", fixed = TRUE)
   })
 })
+
+test_that("a merge that changes nothing keeps the undo history, but stays in the audit trail", {
+  p <- merge_setup(); on.exit(qda_close(), add = TRUE)
+  n_undo <- qda_history()$n_undo
+  result <- qda_merge(p$copy, backup = FALSE)
+  expect_equal(sum(result$added), 0L)
+  expect_equal(qda_history()$n_undo, n_undo)
+  expect_true("merge_unchanged" %in% qda_events()$action)
+  expect_false("merge" %in% qda_events()$action)
+  qda_undo()                                               # the variable set before the merge
+  expect_length(qda_source_vars(1), 0L)
+})
+
+test_that("a merge that only fills in a field is a change, although it adds no row", {
+  p <- merge_setup(); on.exit(qda_close(), add = TRUE); qda_close()
+  qda_open(p$copy, auto_snapshot = Inf); qda_code_guide("Career path", definition = "Way into the job"); qda_close()
+  qda_open(p$lead, auto_snapshot = Inf)
+  result <- qda_merge(p$copy, backup = FALSE)
+  expect_equal(sum(result$added), 0L)
+  expect_equal(qda_codes()$description[qda_codes()$label == "Career path"], "Way into the job")
+  expect_true("merge" %in% qda_events()$action)
+  expect_equal(qda_history()$n_undo, 0L)
+})
+
+test_that("the open project is recognised under another path: copy, comparison and merge (F-8)", {
+  p <- merge_setup(); on.exit(qda_close(), add = TRUE)
+  other_path <- file.path(p$dir, "other-name.jellyqda")
+  skip_if_not(isTRUE(suppressWarnings(file.link(p$lead, other_path))), "no hard links here")
+  skip_if(is.null(.file_id(p$lead)), "no file ids here")
+  expect_error(qda_intercoder_copy(other_path, overwrite = TRUE), "active project")
+  expect_error(qda_intercoder(other_path), "active project")
+  expect_error(qda_intercoder_diff(other_path), "active project")
+  expect_error(qda_merge(other_path), "open project itself")
+})

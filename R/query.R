@@ -4,7 +4,7 @@
 #                        others and NONE of a third group -- optionally only
 #                        in documents with certain variable values
 #   qda_query_to_code()  code the hits with a (new) code; the codings and a
-#                        newly created code are one undo step
+#                        newly created code are one undo step (ST-19)
 #
 # A passage is a unit of analysis (R/units.R): a segment (default, e.g. a
 # speaker turn) or a whole document. A code counts with its subcodes unless

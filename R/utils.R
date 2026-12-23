@@ -93,6 +93,18 @@ qda_con <- function() {
   c(as.numeric(info$device_id), as.numeric(info$inode))
 }
 
+#' TRUE if `path` is the file of the open project, also under another spelling
+#' (case-insensitive file systems on macOS and Windows, links): the paths are
+#' compared first, then device and inode (audit F-8). Every function that
+#' takes another project file asks here.
+#' In: `path`, normalised with normalizePath(); the file may be missing.
+#' @noRd
+.is_open_project <- function(path) {
+  if (identical(path, normalizePath(project_path(), mustWork = FALSE))) return(TRUE)
+  file_id <- if (file.exists(path)) .file_id(path)
+  !is.null(file_id) && identical(file_id, .file_id(project_path()))
+}
+
 #' TRUE if the open project's path now holds another file. Checks at most
 #' every half second (qda_con() calls it on every database access); once
 #' replaced, stays replaced until the next qda_open().
