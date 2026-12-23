@@ -158,7 +158,7 @@
   event <- DBI::dbGetQuery(qda_con(),
                            "SELECT details, created_at FROM events WHERE action = 'intercoder' ORDER BY id DESC LIMIT 1")
   if (nrow(event) == 0) return(NULL)
-  details <- tryCatch(jsonlite::fromJSON(.mark_utf8(event$details[1])), error = function(e) NULL)
+  details <- tryCatch(.from_json(.mark_utf8(event$details[1])), error = function(e) NULL)
   if (is.null(details)) return(NULL)
   details$created_at <- event$created_at[1]
   details

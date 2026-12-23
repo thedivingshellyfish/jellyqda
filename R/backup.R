@@ -42,7 +42,8 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
 }
 
 #' Write the zip file of qda_backup().
-#' In: `path`, `keep`, `quiet` as there; `action` (name of the event); `label`
+#' In: `path`, `keep`, `quiet` as there; `action` (name of the event,
+#' NULL: the caller logs it); `label`
 #' (added to the file name; such a backup is never deleted by the rotation).
 #' Out: invisibly, the path of the zip file.
 #' @noRd
@@ -65,7 +66,12 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
   zip_file <- file.path(backup_dir, paste0(project_name, "_", timestamp, label, ".zip"))
   files <- basename(project_file)
   files <- c(files, .project_originals())
-  zip::zip(zip_file, files = files, root = dirname(project_file))
+  # under another name first: an unfinished file (full disk) must not stay,
+  # count as a backup and push a good one out of the rotation (EN-20)
+  unfinished <- paste0(zip_file, ".part")
+  on.exit(unlink(unfinished), add = TRUE)
+  zip::zip(unfinished, files = files, root = dirname(project_file))
+  if (!file.rename(unfinished, zip_file)) stop("The backup could not be written: ", zip_file, call. = FALSE)
   # backup_pattern: "<project>-<key>_<date>-<time>.zip"; special characters of the
   # project name are escaped so that they match literally
   backup_pattern <- paste0("^", gsub("([.|()\\^{}+$*?\\[\\]])", "\\\\\\1", project_name),
@@ -75,7 +81,7 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
   if (length(existing_backups) > keep) {
     unlink(sort(existing_backups)[seq_len(length(existing_backups) - keep)])
   }
-  log_event(action, list(file = zip_file, keep = keep, n_files = length(files)))
+  if (!is.null(action)) log_event(action, list(file = zip_file, keep = keep, n_files = length(files)))
   if (!quiet) message("jellyqda backup written: ", zip_file)
   invisible(zip_file)
 }
@@ -101,10 +107,24 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
     if (events_since >= snapshot_every) {
       .jellyqda_env$auto_busy <- TRUE
       on.exit(.jellyqda_env$auto_busy <- FALSE, add = TRUE)
-      tryCatch(qda_backup(quiet = TRUE, auto = TRUE), error = function(error) NULL)
+      tryCatch(qda_backup(quiet = TRUE, auto = TRUE), error = function(error) {
+        # the change itself is saved; say it once per opened project, not
+        # after every action. The app shows it too (app_server.R).
+        if (is.null(.jellyqda_env$backup_problem)) {
+          .jellyqda_env$backup_problem <- .backup_problem_text(conditionMessage(error))
+          warning(.jellyqda_env$backup_problem, call. = FALSE)
+        }
+      })
     }
   }
   invisible(NULL)
+}
+
+#' The message about a failed automatic backup. In: `reason` (error message).
+#' @noRd
+.backup_problem_text <- function(reason) {
+  sprintf(.t("Das automatische Backup ist fehlgeschlagen: %s. Dein Projekt ist gespeichert, aber ohne neues Backup. Ist die Festplatte voll?"),
+          reason)
 }
 
 #' The original files that belong to the open project. Several projects in one
@@ -114,7 +134,7 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
 .project_originals <- function() {
   sources <- DBI::dbGetQuery(qda_con(), "SELECT name, meta_json FROM sources")
   # damaged details of one document must not stop the backup of the project
-  details <- lapply(sources$meta_json, function(json) tryCatch(jsonlite::fromJSON(json), error = function(e) NULL))
+  details <- lapply(sources$meta_json, .read_details)
   damaged <- vapply(details, is.null, logical(1))
   if (any(damaged)) {
     warning(sprintf(.t("Angaben zum Dokument nicht lesbar, sein Original fehlt im Backup: %s"),

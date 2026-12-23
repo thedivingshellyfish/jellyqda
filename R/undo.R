@@ -62,7 +62,7 @@ qda_undo <- function() {
 #' @noRd
 .legacy_undo <- function(action, details_json) {
   con <- qda_con()
-  details <- jsonlite::fromJSON(details_json, simplifyVector = FALSE)
+  details <- .from_json(details_json, simplifyVector = FALSE)
   description <- switch(action,
     coding_add = {
       DBI::dbExecute(con, "DELETE FROM codings WHERE id = ?", params = list(details$coding_id))

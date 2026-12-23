@@ -344,7 +344,8 @@ qda_survey_columns <- function(file, sheet = 1, name = NULL, missing = .survey_m
 #'   `originals/`.
 #' @return Invisibly, a tibble of the new documents (`id`, `name`, `format`,
 #'   `chars`, `status`), like [qda_import()]. Attribute `"skipped"`: number
-#'   of respondents without answers or already imported.
+#'   of respondents without answers or already imported. A warning says when
+#'   a survey file that is in the project already adds documents again.
 #' @seealso [qda_survey_columns()]
 #' @export
 #' @examples
@@ -390,10 +391,11 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
   sha256 <- digest::digest(file, algo = "sha256", file = TRUE)
   known_respondents <- vapply(DBI::dbGetQuery(con, "SELECT meta_json FROM sources")$meta_json,
                               function(meta_json) {
-                                meta <- jsonlite::fromJSON(meta_json)
+                                meta <- .read_details(meta_json)
                                 if (is.null(meta$survey_sha256)) "" else paste(meta$survey_sha256, meta$respondent)
                               },
                               character(1))
+  file_known <- any(startsWith(known_respondents, paste0(sha256, " ")))
   # original survey file, once
   originals_dir <- file.path(project_dir(), "originals")
   dir.create(originals_dir, recursive = TRUE, showWarnings = FALSE)
@@ -406,7 +408,9 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
   # documents that are there already, and their answers would stay uncoded
   tryCatch(.in_one_step({
     for (row in seq_len(nrow(survey))) {
-      if (paste(sha256, shown_ids[row]) %in% known_respondents) {
+      # also by the id as it stands in the file: imported before without a key
+      # list, the person is in the project under the real name (ST-28)
+      if (any(paste(sha256, c(shown_ids[row], respondent_ids[row])) %in% known_respondents)) {
         skipped <- skipped + 1L; known <- known + 1L
         next
       }
@@ -486,7 +490,20 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
                     skipped))
   }
   if (length(key)) .warn_not_pseudonymised(known)   # R/pseudonymise.R
+  # the same file, but new people: another id column, or before with a key list
+  # and now without. They cannot be recognised, so say it (ST-28)
+  again <- if (file_known) nrow(result) else 0L
+  if (again > 0) warning(.survey_again_text(again), call. = FALSE)
   attr(result, "skipped") <- skipped
   attr(result, "known") <- known
+  attr(result, "again") <- again
   invisible(result)
+}
+
+#' The message when a survey file that is in the project already adds documents
+#' again. In: `n` (number of new documents).
+#' @noRd
+.survey_again_text <- function(n) {
+  sprintf(.t("Dieser Fragebogen war schon im Projekt, und es sind %d neue Dokument(e) dazugekommen. Bitte pr\u00fcfe, ob Personen jetzt doppelt vorkommen (andere ID-Spalte oder andere Zuordnungsliste als beim ersten Mal). Dokumente lassen sich nicht l\u00f6schen: Hilfe bietet ein Backup oder ein neues Projekt."),
+          n)
 }

@@ -83,7 +83,7 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
     sha256 <- digest::digest(file, algo = "sha256", file = TRUE)
     known <- vapply(
       DBI::dbGetQuery(con, "SELECT meta_json FROM sources")$meta_json,
-      function(meta_json) isTRUE(jsonlite::fromJSON(meta_json)$sha256 == sha256),
+      function(meta_json) isTRUE(.read_details(meta_json)$sha256 == sha256),
       logical(1)
     )
     if (any(known)) {

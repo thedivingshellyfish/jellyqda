@@ -36,7 +36,8 @@
   # on a line of its own: inside dbExecute(), R would turn the message "project
   # file is gone" (ST-20) into another kind of error
   con <- qda_con()
-  DBI::dbExecute(con, "BEGIN IMMEDIATE")
+  tryCatch(DBI::dbExecute(con, "BEGIN IMMEDIATE"),
+           error = function(error) .stop_cannot_write(error, .jellyqda_env$path))   # R/open.R
   .jellyqda_env$in_step <- TRUE
   invisible(NULL)
 }
@@ -48,7 +49,8 @@
 .end_step <- function(save) {
   con <- .jellyqda_env$con   # not qda_con(): it stops if the file is gone
   if (save) {
-    DBI::dbExecute(con, "COMMIT")
+    tryCatch(DBI::dbExecute(con, "COMMIT"),
+             error = function(error) .stop_cannot_write(error, .jellyqda_env$path))
   } else {
     # after some errors SQLite has taken the step back itself already
     try(DBI::dbExecute(con, "ROLLBACK"), silent = TRUE)

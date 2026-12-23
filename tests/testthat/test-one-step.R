@@ -132,7 +132,7 @@ test_that("a second program writing at the same time does not lose anything", {
   con <- DBI::dbConnect(RSQLite::SQLite(), p); on.exit(DBI::dbDisconnect(con), add = TRUE)
   DBI::dbExecute(qda_con(), "PRAGMA busy_timeout = 100")
   DBI::dbExecute(con, "BEGIN IMMEDIATE")
-  expect_error(qda_code_add("A"), "locked")
+  expect_error(qda_code_add("A"), "Ein anderes Programm schreibt gerade")   # ST-30: in plain words
   expect_equal(nrow(qda_codes()), 0L)
   DBI::dbExecute(con, "ROLLBACK")
   qda_code_add("A"); expect_equal(qda_codes()$label, "A")

@@ -33,6 +33,7 @@ What would hurt most if it were wrong, and where it is tested:
 | Pseudonymised names do not reach the project | [`test-pseudonymise.R`](tests/testthat/test-pseudonymise.R) |
 | Merging loses and mixes up nothing | [`test-merge.R`](tests/testthat/test-merge.R) |
 | A prepared project file runs no code in the app or the report | [`test-hostile-project.R`](tests/testthat/test-hostile-project.R) |
+| A failed backup never replaces a good one; damaged details do not block a project | [`test-safe-files.R`](tests/testthat/test-safe-files.R) |
 | A change and its entry in the audit trail are saved together or not at all | [`test-one-step.R`](tests/testthat/test-one-step.R) |
 | Nothing is sent over the network | [`test-offline.R`](tests/testthat/test-offline.R) |
 
@@ -66,7 +67,7 @@ earlier decision. It needs a reason, the number of the finding and a test.
 | The word and colour for kappa and alpha follow the value shown, not the unrounded one | Readers compare the printed number with the limits | 0.11.0.9001 | same file |
 | An action that changes nothing is no undo step | Otherwise Ctrl+Z seems to do nothing | ST-6, ST-16, ST-17 | [`test-stresstest-regressions.R`](tests/testthat/test-stresstest-regressions.R) |
 | Steps from before a merge cannot be undone, unless the merge changed nothing | Undoing an older "new code" would delete the merged codings | RV-5 | [`test-merge.R`](tests/testthat/test-merge.R) |
-| The backup from before a merge (`_before-merge.zip`) is never deleted automatically | It is the only way back | EN-3 | [`test-audit-december.R`](tests/testthat/test-audit-december.R) |
+| The backup from before a merge (`_before-merge.zip`) is never deleted automatically, unless the merge changed nothing | It is the only way back | EN-3, EN-22 | [`test-audit-december.R`](tests/testthat/test-audit-december.R), [`test-safe-files.R`](tests/testthat/test-safe-files.R) |
 | Documents of two projects are matched by text, then by name; unclear ones are left out | A wrong guess gives codings to the wrong person | RV-4 | same file |
 | The same code on exactly the same passage is stored once; duplicates in old projects stay | They counted twice; old data is not changed without being asked | 0.11.0.9003 | [`test-codes-coding.R`](tests/testthat/test-codes-coding.R) |
 | `qda_matrix()` counts a code's own codings; `subcodes = TRUE` gives the numbers of the app | Existing scripts keep their results | F-1 | [`test-app.R`](tests/testthat/test-app.R) |

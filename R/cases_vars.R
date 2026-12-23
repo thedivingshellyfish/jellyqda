@@ -13,7 +13,7 @@
 .all_case_vars <- function() {
   cases <- DBI::dbGetQuery(qda_con(), "SELECT id, meta_json FROM cases ORDER BY id")
   case_vars <- lapply(cases$meta_json, function(meta_json) {
-    vars <- tryCatch(jsonlite::fromJSON(meta_json %||% "{}")$variables, error = function(e) NULL)
+    vars <- .read_details(meta_json)$variables
     if (is.null(vars)) character() else {
       vars <- unlist(vars); stats::setNames(.mark_utf8(as.character(vars)), .mark_utf8(names(vars)))
     }
@@ -84,7 +84,7 @@ qda_case_del_var <- function(case, key) {
   .check_string(key, "key")
   if (!is.null(value)) .check_string(value, "value")
   if (!nzchar(trimws(key))) stop("A variable needs a name.", call. = FALSE)
-  meta <- tryCatch(jsonlite::fromJSON(case_row$meta_json %||% "{}"), error = function(e) list())
+  meta <- .details_to_change(case_row$meta_json, case_row$name)
   if (is.null(meta$variables)) meta$variables <- list()
   if (is.null(value) && !key %in% names(meta$variables)) {   # nothing to delete: no undo step (ST-6)
     return(invisible(qda_case_vars(case_row$id)))

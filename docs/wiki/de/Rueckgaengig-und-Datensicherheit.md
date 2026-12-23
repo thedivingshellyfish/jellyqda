@@ -47,7 +47,10 @@ dem Link **Rückgängig**.
   nicht beschreibbar: im Projektordner). Die letzten 10 je Projekt
   bleiben erhalten. Der Dateiname enthält das Projekt, ein kurzes Kennzeichen
   seines Ordners und die Zeit. Backups von vor dem Zusammenführen
-  (`_before-merge.zip`) bleiben, bis du sie löschst.
+  (`_before-merge.zip`) bleiben, bis du sie löschst. Hat das Zusammenführen
+  nichts geändert, bleibt keins liegen.
+- Scheitert ein automatisches Backup, etwa weil die Festplatte voll ist, sagt
+  jellyqda das. Ältere Backups bleiben dann erhalten.
 
 Wiederherstellen: ZIP entpacken und die `.jellyqda`-Datei mit `qda_open()` öffnen.
 

@@ -135,8 +135,18 @@
     .jellyqda_env$rescue_note <- NULL
     shiny::showNotification(note, type = "message", duration = NULL)
   }
+  # damaged details of documents or cases (utils.R), said once per page
+  if (length(damaged <- .damaged_details())) {
+    shiny::showNotification(.damaged_text(damaged), type = "warning", duration = NULL)
+  }
+  backup_problem_shown <- shiny::reactiveVal(FALSE)
   shiny::observe({
     shiny::invalidateLater(2000)
+    # a failed automatic backup (backup.R), once
+    if (!shiny::isolate(backup_problem_shown()) && !is.null(.jellyqda_env$backup_problem)) {
+      backup_problem_shown(TRUE)
+      shiny::showNotification(.jellyqda_env$backup_problem, type = "warning", duration = NULL)
+    }
     if (!shiny::isolate(gone_shown()) && .project_gone()) {
       gone_shown(TRUE)
       shiny::showModal(shiny::modalDialog(

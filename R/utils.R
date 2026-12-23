@@ -1,6 +1,7 @@
 # jellyqda :: utils.R -- internal state & helpers shared by all files
 # .jellyqda_env (active project), project_path()/project_dir(), qda_con(),
 # .resolve_source/code/coding(), argument checks (.check_*), .to_json(),
+# .from_json(), .read_details() (JSON in the project file),
 # .or() / .text_or_empty() (missing value -> default), .now(),
 # .frozen_texts() / .passages() (text cache), interval helpers
 # (.union_length(), .union_ranges(), .coded_chars_*()), code tree helpers
@@ -41,6 +42,54 @@
 .to_json <- function(x) {
   if (length(x) == 0) return("{}")
   jsonlite::toJSON(x, auto_unbox = TRUE)
+}
+
+#' Read JSON text from the project file. Never jsonlite::fromJSON() for this:
+#' it takes text that is not JSON for a file path or a web address and opens
+#' it, so a prepared project file could make jellyqda go online.
+#' In: `json` (text), `simplifyVector` as in fromJSON(). Out: the value; stops
+#' if the text is not JSON.
+#' @noRd
+.from_json <- function(json, simplifyVector = TRUE) {
+  jsonlite::parse_json(as.character(json), simplifyVector = simplifyVector)
+}
+
+#' Read the details (meta_json) of a document or a case.
+#' In: `json` (NULL or NA: no details). Out: a list, or NULL if the text is
+#' damaged. Damaged details of one document must not stop the project (EN-5,
+#' ST-31): NULL$variables is NULL too, so readers need no extra check.
+#' @noRd
+.read_details <- function(json) {
+  if (is.null(json) || is.na(json)) return(list())
+  details <- tryCatch(.from_json(json), error = function(error) NULL)
+  if (is.list(details)) details
+}
+
+#' The same before a change: stops if the details are damaged, because saving
+#' would replace what is left of them. In: `name` (of the document or case).
+#' @noRd
+.details_to_change <- function(json, name) {
+  details <- .read_details(json)
+  if (is.null(details)) {
+    stop(sprintf(.t("Die Angaben zu '%s' sind besch\u00e4digt. Damit nichts verloren geht, werden sie nicht ge\u00e4ndert."),
+                 name), call. = FALSE)
+  }
+  details
+}
+
+#' Names of the documents and cases with damaged details.
+#' @noRd
+.damaged_details <- function() {
+  rows <- DBI::dbGetQuery(qda_con(), "SELECT name, meta_json FROM sources UNION ALL SELECT name, meta_json FROM cases")
+  damaged <- vapply(rows$meta_json, function(json) is.null(.read_details(json)), logical(1))
+  .mark_utf8(rows$name[damaged])
+}
+
+#' The message about them for console and app. In: `names` (.damaged_details()).
+#' @noRd
+.damaged_text <- function(names) {
+  sprintf(.t("Angaben besch\u00e4digt: %s. Texte, Codes und Codings sind nicht betroffen, aber Variablen und Importangaben dazu fehlen. Ein \u00e4lteres Backup kann helfen."),
+          paste(names, collapse = ", "))
 }
 
 #' TRUE if a project is open and its database connection still works.
@@ -246,7 +295,7 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
 .all_source_vars <- function() {
   rows <- DBI::dbGetQuery(qda_con(), "SELECT id, meta_json FROM sources ORDER BY id")
   variables <- lapply(rows$meta_json, function(meta_json) {
-    values <- tryCatch(jsonlite::fromJSON(meta_json)$variables, error = function(error) NULL)
+    values <- .read_details(meta_json)$variables
     if (is.null(values)) character() else {
       values <- unlist(values)
       stats::setNames(as.character(values), names(values))

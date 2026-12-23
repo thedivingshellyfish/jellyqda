@@ -195,7 +195,7 @@
     event_action <- events$action[i]
     if (event_action %in% .UNDO_BARRIERS) { undo <- integer(); redo <- integer(); next }
     if (event_action == "undo" || event_action == "redo") {
-      details <- jsonlite::fromJSON(events$details[i])
+      details <- .from_json(events$details[i])
       event_id <- if (event_action == "undo") details$undid_event_id else details$redid_event_id
       if (is.null(event_id)) next
       if (event_action == "undo") { undo <- setdiff(undo, event_id); redo <- c(redo, event_id) }
@@ -252,7 +252,7 @@
 #' the action (or the action name itself) and, if known, the label or key.
 #' @noRd
 .describe_event <- function(action, details_json) {
-  details <- tryCatch(jsonlite::fromJSON(details_json), error = function(error) list())
+  details <- tryCatch(.from_json(details_json), error = function(error) list())
   if (!is.null(details$desc) && nzchar(details$desc)) return(details$desc)
   # [action], not [[action]]: an action without label gives NA instead of an error (ST-24)
   label <- if (is.na(.ACTION_DE[action])) action else .t(.ACTION_DE[[action]])
@@ -328,7 +328,7 @@ qda_redo <- function() {
 #' In: `json` (an event's details). Out: the list of change records.
 #' @noRd
 .changes_from_json <- function(json) {
-  parsed <- jsonlite::fromJSON(json, simplifyVector = FALSE)
+  parsed <- .from_json(json, simplifyVector = FALSE)
   lapply(parsed$changes, function(change) {
     list(table = change$table, before = .json_rows_to_table(change$before, change$table),
          after = .json_rows_to_table(change$after, change$table))

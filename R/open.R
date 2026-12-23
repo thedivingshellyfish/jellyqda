@@ -46,13 +46,18 @@ qda_open <- function(path, auto_snapshot = 25) {
   con <- DBI::dbConnect(RSQLite::SQLite(), path)
   DBI::dbExecute(con, "PRAGMA busy_timeout = 5000")
   DBI::dbExecute(con, "PRAGMA foreign_keys = ON")
-  create_schema(con)
+  # adds what a project of an older version does not have yet, so it writes too
+  tryCatch(create_schema(con), error = function(error) {
+    DBI::dbDisconnect(con)
+    .stop_cannot_write(error, path)
+  })
   .jellyqda_env$con <- con
   .jellyqda_env$path <- path
   .jellyqda_env$texts <- NULL       # text cache (utils.R: .frozen_texts())
   .jellyqda_env$hist <- NULL        # undo/redo stacks (history.R)
   .jellyqda_env$auto_snapshot <- auto_snapshot
   .jellyqda_env$auto_busy <- FALSE
+  .jellyqda_env$backup_problem <- NULL   # backup.R: .backup_if_due()
   # remembered to notice when the path holds another file later (audit F-6)
   .jellyqda_env$file_id <- .file_id(path)
   .jellyqda_env$file_id_checked <- NULL
@@ -63,12 +68,29 @@ qda_open <- function(path, auto_snapshot = 25) {
     log_event(if (is_new) "project_create" else "project_open", list(file = basename(path))),
     error = function(error) {
       qda_close()
-      if (!grepl("readonly database", conditionMessage(error), fixed = TRUE)) stop(error)
-      stop(sprintf(.t("Die Projektdatei oder ihr Ordner ist schreibgesch\u00fctzt: %s. Kopiere das Projekt in einen Ordner, in dem du schreiben darfst."),
-                   path), call. = FALSE)
+      .stop_cannot_write(error, path)
     })
   .migrate_memo_codings()   # older projects: memo passages -> memos (memos.R)
+  damaged <- .damaged_details()   # utils.R
+  if (length(damaged)) warning(.damaged_text(damaged), call. = FALSE)
   invisible(qda_project())
+}
+
+#' Say in plain words why the project file cannot be written (ST-25, ST-29,
+#' ST-30). In: `error` (the condition), `path` (the project file).
+#' Out: always stops; any other error is passed on as it is.
+#' @noRd
+.stop_cannot_write <- function(error, path) {
+  reason <- conditionMessage(error)
+  if (grepl("readonly database", reason, fixed = TRUE)) {
+    stop(sprintf(.t("Die Projektdatei oder ihr Ordner ist schreibgesch\u00fctzt: %s. Kopiere das Projekt in einen Ordner, in dem du schreiben darfst."),
+                 path), call. = FALSE)
+  }
+  if (grepl("database is locked", reason, fixed = TRUE)) {
+    stop(sprintf(.t("Ein anderes Programm schreibt gerade in die Projektdatei: %s. Es wurde nichts ge\u00e4ndert. Versuche es gleich noch einmal."),
+                 path), call. = FALSE)
+  }
+  stop(error)
 }
 
 #' Rescue the open project into a new file
