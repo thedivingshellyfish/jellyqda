@@ -1,5 +1,23 @@
 # jellyqda (development version)
 
+## Fixes checked against each other (0.11.0.9023)
+
+All commits were read for fixes that a later fix took back. None was lost by
+accident; three loose ends are tied up:
+
+  * **A merge that changes nothing keeps the undo history.** Merging the same
+    copy a second time cleared it, although nothing was new. The audit trail
+    names such a merge `merge_unchanged`.
+  * **The open project is recognised under another path** (another spelling,
+    a link) by the intercoder comparison and `qda_merge()` too, not only by
+    `qda_intercoder_copy()` (completes F-8). Before, a project could be
+    compared or merged with itself.
+  * A comment in `R/query.R` still described two undo steps for "Save hits as
+    code"; it is one since ST-19.
+  * `VALIDITY.md` has a new section **Settled decisions**: behaviour that is
+    meant to be this way, with the reason and the test. Audits and AI
+    assistants read it before they report or change something.
+
 ## A change and its entry in the audit trail are saved together (0.11.0.9022)
 
   * Every action writes two things: the change itself and the entry for the audit

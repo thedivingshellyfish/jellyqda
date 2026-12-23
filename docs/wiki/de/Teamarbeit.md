@@ -52,7 +52,8 @@ rückgängig gemacht. Stattdessen legt jellyqda direkt davor ein **Backup**
 deines Projekts an ([Rückgängig & Datensicherheit](Rueckgaengig-und-Datensicherheit.md#backups)).
 Sein Name endet auf `_before-merge.zip`, und es wird nicht automatisch gelöscht.
 Zum Rückgängigmachen stellst du dieses Backup wieder her. Schritte von vor dem
-Zusammenführen lassen sich danach nicht mehr mit Strg+Z zurücknehmen.
+Zusammenführen lassen sich danach nicht mehr mit Strg+Z zurücknehmen, außer
+das Zusammenführen hat nichts Neues gebracht.
 
 ## Tipps
 

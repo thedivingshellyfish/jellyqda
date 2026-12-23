@@ -50,6 +50,29 @@ What would hurt most if it were wrong, and where it is tested:
 **Open:** a comparison of kappa and alpha with another program (for example the R
 package irr) is not among the tests yet.
 
+## Settled decisions
+
+Read this before you report a bug or change behaviour. What stands here is meant to
+be this way; some of it was once decided differently. It can be changed, but as a new
+decision: say what is new, then change this table, the test and `NEWS.md` together.
+
+A line belongs here when a finding turns out to be intended, or when a fix reverses an
+earlier decision. It needs a reason, the number of the finding and a test.
+
+| Behaviour | Why | Decided in | Test |
+|---|---|---|---|
+| "Save hits as code" is one undo step, a newly created code included | Two steps left an empty code behind. **Was two steps before** (A-3) | ST-19 | [`test-query.R`](tests/testthat/test-query.R), [`test-stresstest-regressions.R`](tests/testthat/test-stresstest-regressions.R) |
+| Kappa and alpha are rounded half away from zero (0.205 → 0.21), by jellyqda itself | Windows and Linux round values ending in 5 differently. **Was 0.20 for a few hours** | 0.11.0.9001 | [`test-intercoder-stats.R`](tests/testthat/test-intercoder-stats.R) |
+| The word and colour for kappa and alpha follow the value shown, not the unrounded one | Readers compare the printed number with the limits | 0.11.0.9001 | same file |
+| An action that changes nothing is no undo step | Otherwise Ctrl+Z seems to do nothing | ST-6, ST-16, ST-17 | [`test-stresstest-regressions.R`](tests/testthat/test-stresstest-regressions.R) |
+| Steps from before a merge cannot be undone, unless the merge changed nothing | Undoing an older "new code" would delete the merged codings | RV-5 | [`test-merge.R`](tests/testthat/test-merge.R) |
+| The backup from before a merge (`_before-merge.zip`) is never deleted automatically | It is the only way back | EN-3 | [`test-audit-december.R`](tests/testthat/test-audit-december.R) |
+| Documents of two projects are matched by text, then by name; unclear ones are left out | A wrong guess gives codings to the wrong person | RV-4 | same file |
+| The same code on exactly the same passage is stored once; duplicates in old projects stay | They counted twice; old data is not changed without being asked | 0.11.0.9003 | [`test-codes-coding.R`](tests/testthat/test-codes-coding.R) |
+| `qda_matrix()` counts a code's own codings; `subcodes = TRUE` gives the numbers of the app | Existing scripts keep their results | F-1 | [`test-app.R`](tests/testthat/test-app.R) |
+| `qda_case_matrix()` names the column without a value `(ohne)` in every language; only app, report and export translate it | Scripts need a fixed name | F-5, ST-18 | [`test-stresstest-regressions.R`](tests/testthat/test-stresstest-regressions.R) |
+| A name that runs over an empty line is replaced on both sides of it | Keeps the paragraphs apart and leaves no part of the name | F-11, F-14 | [`test-pseudonymise.R`](tests/testthat/test-pseudonymise.R) |
+
 ## Review (VF-5)
 
 The maintainer reads and tests every change made with AI before it is merged; the

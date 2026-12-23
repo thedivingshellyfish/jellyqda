@@ -26,7 +26,8 @@
 # can show what would happen. A real merge first writes a backup -- merging
 # is not undone with Ctrl+Z but by restoring that backup (qda_backup()).
 # It is also a barrier for undo (R/history.R): undoing an older step, e.g. a
-# new code, would delete the merged codings with it.
+# new code, would delete the merged codings with it. A merge that changed
+# nothing is no barrier; it is logged as "merge_unchanged".
 
 #' Read one table of the other project. Columns that do not exist there
 #' come back as NA, so older project files can be merged too.
@@ -110,7 +111,8 @@
 #' Run it with `dry_run = TRUE` first to see what would be added. A real
 #' merge writes a backup of the open project first ([qda_backup()]); it is
 #' not undone with [qda_undo()] but by restoring that backup, and steps from
-#' before the merge can no longer be undone. The other file is only read.
+#' before the merge can no longer be undone (unless the merge changed
+#' nothing). The other file is only read.
 #'
 #' @param other Path to the other `.jellyqda` file.
 #' @param add_documents Logical; also add documents that exist only in the
@@ -145,8 +147,7 @@
 qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRUE) {
   con <- qda_con()
   other <- normalizePath(other, mustWork = TRUE)
-  if (identical(other, normalizePath(project_path(), mustWork = FALSE)))
-    stop("That is the open project itself.", call. = FALSE)
+  if (.is_open_project(other)) stop("That is the open project itself.", call. = FALSE)
   other_con <- DBI::dbConnect(RSQLite::SQLite(), other, flags = RSQLite::SQLITE_RO)
   on.exit(DBI::dbDisconnect(other_con), add = TRUE)
   if (!all(c("sources", "codes", "codings") %in% DBI::dbListTables(other_con)))
@@ -175,6 +176,10 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
   .begin_step()
   finished <- FALSE
   on.exit(if (!finished) .end_step(save = FALSE), add = TRUE)
+  # rows written on this connection so far; `added` alone misses filled-in
+  # guideline fields and notes, and new members of a case
+  rows_written <- function() DBI::dbGetQuery(con, "SELECT total_changes() AS n")$n
+  rows_before <- rows_written()
 
   # --- documents: by text ------------------------------------------------------------
   our_sources <- DBI::dbGetQuery(con, "SELECT id, name, meta_json FROM sources ORDER BY id")
@@ -361,8 +366,9 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
   attr(result, "different_codes") <- different_codes
   attr(result, "unclear_documents") <- their$sources$name[matches$unclear]
   if (!isTRUE(dry_run)) {
-    log_event("merge", list(file = basename(other), added = as.list(stats::setNames(result$added, result$what)),
-                            conflicts = sum(result$conflicts)),
+    action <- if (rows_written() > rows_before) "merge" else "merge_unchanged"
+    log_event(action, list(file = basename(other), added = as.list(stats::setNames(result$added, result$what)),
+                           conflicts = sum(result$conflicts)),
               desc = sprintf(.t("Projekt zusammengef\u00fchrt: %s (%d Codings, %d Memos neu)"), basename(other),
                              result$added[result$what == "codings"], result$added[result$what == "memos"]))
   }

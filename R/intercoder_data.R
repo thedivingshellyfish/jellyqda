@@ -33,7 +33,7 @@
   if (!file.exists(path) && file.exists(paste0(path, ".jellyqda"))) path <- paste0(path, ".jellyqda")
   if (!file.exists(path)) stop(sprintf("Project file not found: %s", path), call. = FALSE)
   path <- normalizePath(path, mustWork = TRUE)
-  if (identical(path, normalizePath(project_path(), mustWork = FALSE))) {
+  if (.is_open_project(path)) {
     stop("`other` is the active project itself; choose the file of the second coder.", call. = FALSE)
   }
   path

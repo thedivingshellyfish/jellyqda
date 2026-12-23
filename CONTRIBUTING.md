@@ -70,6 +70,10 @@ tool (e.g. `Claude <noreply@anthropic.com>`, `Mistral Vibe`), or the tool as
 author. Changes are read, tested (`testthat::test_local(".")`) and decided by a
 human before they are merged.
 
+Before an audit, a review or an AI assistant reports or "fixes" behaviour, read
+[Settled decisions](VALIDITY.md#settled-decisions): what is listed there is meant
+to be this way.
+
 ## Releasing (maintainer)
 
 From 0.12.0 on there is at most one release a month, plus urgent ones for lost
