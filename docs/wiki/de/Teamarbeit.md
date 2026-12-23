@@ -35,12 +35,12 @@ schreibt etwas.
 | Daten | Erkannt an | Regel |
 |---|---|---|
 | Dokumente | ihrem **Text**; haben mehrere denselben Text, am Namen | Dokumente, die nur in der Kopie sind, kommen dazu (abschaltbar – dann fallen auch ihre Codings weg); was sich nicht eindeutig zuordnen lässt, wird ausgelassen und gemeldet |
-| Codes | ihrem **Pfad** (`Team / Unterstützung`) | fehlende Codes werden unter dem richtigen Obercode angelegt; leere Felder im Kodierleitfaden (Definition, Ankerbeispiele, Kodierregel) werden ergänzt |
+| Codes | ihrem **Pfad** (`Team / Unterstützung`) | fehlende Codes werden unter dem richtigen Obercode angelegt; leere Felder im Kodierleitfaden (Definition, Ankerbeispiele, Kodierregel) werden ergänzt; ein anderer Leitfaden ist ein Konflikt, und die Vorschau nennt den Code – sprecht darüber, vielleicht meint ihr nicht dasselbe |
 | Codings | Dokument + Code + Textstelle | kommen dazu, außer es gibt genau dasselbe Coding schon; dann werden seine leeren Notizen (Memo, Paraphrase, Generalisierung) ergänzt, eine andere Notiz ist ein Konflikt |
 | Memos | Art, Titel, Text, Bezug | kommen dazu, außer es gibt ein gleiches Memo schon |
 | Dokument- und Fallvariablen | Name | fehlende kommen dazu; ein **anderer Wert ist ein Konflikt** – dein Projekt behält seinen |
 | Summary-Grid | Code + Dokument | wird ergänzt, wo deine Zelle leer ist; ein anderer Text ist ein Konflikt |
-| Fälle | Name | fehlende Fälle werden angelegt; Dokumente, Stellen und Variablen wie oben |
+| Fälle | Name | fehlende Fälle werden angelegt; Dokumente, Stellen und Variablen wie oben; eine andere Beschreibung ist ein Konflikt |
 
 Wer dieselbe Kopie zweimal zusammenführt, bekommt beim zweiten Mal nichts
 Neues. Die andere Datei wird nur **gelesen**, nie verändert.
@@ -50,6 +50,7 @@ Neues. Die andere Datei wird nur **gelesen**, nie verändert.
 Zusammenführen ist ein großer Schritt und wird deshalb **nicht** mit Strg+Z
 rückgängig gemacht. Stattdessen legt jellyqda direkt davor ein **Backup**
 deines Projekts an ([Rückgängig & Datensicherheit](Rueckgaengig-und-Datensicherheit.md#backups)).
+Sein Name endet auf `_before-merge.zip`, und es wird nicht automatisch gelöscht.
 Zum Rückgängigmachen stellst du dieses Backup wieder her. Schritte von vor dem
 Zusammenführen lassen sich danach nicht mehr mit Strg+Z zurücknehmen.
 

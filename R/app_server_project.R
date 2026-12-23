@@ -28,11 +28,15 @@
   # Save (button or Ctrl+S): checkpoint the database + restore point
   shiny::observeEvent(input$save_btn, {
     tryCatch(DBI::dbGetQuery(qda_con(), "PRAGMA wal_checkpoint(TRUNCATE)"), error = function(e) NULL)
-    backup_file <- tryCatch(qda_backup(quiet = TRUE), error = function(e) NULL)
+    problem <- NULL
+    backup_file <- tryCatch(qda_backup(quiet = TRUE), error = function(e) { problem <<- conditionMessage(e); NULL })
     bump()
-    shiny::showNotification(
-      if (is.null(backup_file)) .t("Gespeichert.") else paste(.t("Gespeichert \u00b7 Sicherungspunkt:"), basename(backup_file)),
-      type = "message")
+    if (is.null(problem)) {
+      shiny::showNotification(paste(.t("Gespeichert \u00b7 Sicherungspunkt:"), basename(backup_file)), type = "message")
+    } else {
+      shiny::showNotification(sprintf(.t("Gespeichert, aber ohne Sicherungspunkt: %s"), problem),
+                              type = "warning", duration = NULL)
+    }
   })
 }
 
@@ -109,11 +113,18 @@
 # close the app
 #' @noRd
 .srv_close_app <- function(input, output, session, rv, shared) {
-  # close app: save work (export + backup), then stop ---------------------------
+  # close app: save work (backup, then export), then stop ------------------------
+  # An error in one step must neither stop the other one nor closing (EN-15):
+  # every action is in the project file already. R shows what is missing.
   shiny::observeEvent(input$close_app, {
-    qda_export("all")
-    backup_file <- qda_backup(quiet = TRUE)
-    shiny::showNotification(paste(.t("Gespeichert. Export + Backup:"), backup_file), type = "message", duration = 10)
+    try_step <- function(step, action) tryCatch(action(), error = function(e) {
+      message(sprintf(.t("Beim Beenden hat nicht geklappt: %s (%s). Das Projekt selbst ist gespeichert."),
+                      step, conditionMessage(e)))
+      NULL
+    })
+    backup_file <- try_step("Backup", function() qda_backup(quiet = TRUE))
+    export <- try_step("Export", function() qda_export("all"))
+    if (!is.null(backup_file) && !is.null(export)) shiny::showNotification(paste(.t("Gespeichert. Export + Backup:"), backup_file), type = "message", duration = 10)
     shiny::stopApp()
   })
 }

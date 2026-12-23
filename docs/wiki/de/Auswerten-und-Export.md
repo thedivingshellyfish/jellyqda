@@ -56,7 +56,7 @@ Menü **Export ▾** oben → **Alles exportieren** (oder `qda_export("all")`): 
 
 | Was | Datei(en) | Inhalt |
 |---|---|---|
-| `segments` | CSV + Excel (`.xlsx`) | alle Codings mit Text, Code, Dokument, Kommentar |
+| `segments` | CSV + Excel (`.xlsx`) | alle Codings mit Text, Code, Dokument, Kommentar; in Excel endet ein Text nach 32.767 Zeichen mit „[...]“, die CSV enthält ihn ganz |
 | `codings` | CSV | Codings-Tabelle (Positionen) |
 | `codebook` | CSV + Word (`.docx`) | das Code-System in Baum-Reihenfolge, mit Ebene, Beschreibung und Code-Memos |
 | `audit` | CSV | das vollständige Protokoll aller Aktionen |

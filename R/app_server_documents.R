@@ -50,6 +50,13 @@
                        error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
     if (is.null(result)) return()
     bump()
+    skipped <- sum(is.na(result$id))   # already in the project
+    if (skipped > 0) {
+      shiny::showNotification(
+        if (is.null(rv$pseudo)) sprintf(.t("%d Dokument(e) schon im Projekt: \u00fcbersprungen."), skipped)
+        else .not_pseudonymised_text(skipped), type = "warning", duration = if (is.null(rv$pseudo)) 5 else NULL)
+    }
+    if (skipped == nrow(result)) return()
     shiny::showNotification(if (is.null(rv$pseudo)) .t("Importiert (Text eingefroren, Original in originals/).")
                             else .t("Pseudonymisiert importiert (Text eingefroren; keine Originale gespeichert)."), type = "message")
   })

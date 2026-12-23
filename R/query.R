@@ -3,8 +3,8 @@
 #   qda_query()          passages that contain ALL of some codes, ANY of
 #                        others and NONE of a third group -- optionally only
 #                        in documents with certain variable values
-#   qda_query_to_code()  code the hits with a (new) code; the codings are one
-#                        undo step, a newly created code a second one
+#   qda_query_to_code()  code the hits with a (new) code; the codings and a
+#                        newly created code are one undo step
 #
 # A passage is a unit of analysis (R/units.R): a segment (default, e.g. a
 # speaker turn) or a whole document. A code counts with its subcodes unless
@@ -73,6 +73,10 @@ qda_query <- function(all = NULL, any = NULL, none = NULL, vars = NULL,
   unit <- match.arg(unit)
   all <- unique(as.character(all)); any <- unique(as.character(any)); none <- unique(as.character(none))
   if (length(all) == 0 && length(any) == 0) stop("Give at least one code in `all` or `any`.", call. = FALSE)
+  # without names the filter would be ignored, and the result looks filtered (A-15)
+  if (length(vars) && (is.null(names(vars)) || !all(nzchar(names(vars))))) {
+    stop("`vars` must be a named list, e.g. list(role = \"nurse\").", call. = FALSE)
+  }
   con <- qda_con()
   sources <- DBI::dbGetQuery(con, "SELECT id, name FROM sources ORDER BY id")
   sources$name <- .mark_utf8(sources$name)

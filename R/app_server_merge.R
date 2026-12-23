@@ -54,7 +54,11 @@
     shiny::tagList(
       shiny::p(shiny::strong(sprintf(.t("Vorschau f\u00fcr %s:"), chosen$name))),
       shiny::HTML(table_html(result)),
-      if (sum(result$conflicts[result$what != "documents"])) shiny::p(class = "jq-sub", .t("Konflikte: Wo beide Projekte einen anderen Wert haben (Variable, Summary-Grid, Notiz an einem Coding), beh\u00e4lt dieses Projekt seinen Wert.")),
+      if (sum(result$conflicts[result$what != "documents"])) shiny::p(class = "jq-sub", .t("Konflikte: Wo beide Projekte einen anderen Wert haben (Variable, Summary-Grid, Notiz an einem Coding, Kodierleitfaden, Fallbeschreibung), beh\u00e4lt dieses Projekt seinen Wert.")),
+      if (length(attr(result, "different_codes"))) shiny::p(
+        class = "jq-note warn",
+        sprintf(.t("Anderer Kodierleitfaden (Definition, Ankerbeispiel oder Kodierregel) bei: %s. Die Codings werden trotzdem \u00fcbernommen; kl\u00e4rt, ob ihr dasselbe meint."),
+                paste(attr(result, "different_codes"), collapse = ", "))),
       if (isTRUE(attr(result, "skipped_documents") > 0)) shiny::p(class = "jq-sub", sprintf(.t("%d Dokument(e) fehlen hier und werden mit ihren Codings ausgelassen."), attr(result, "skipped_documents"))),
       if (length(attr(result, "unclear_documents"))) shiny::p(
         class = "jq-note warn",

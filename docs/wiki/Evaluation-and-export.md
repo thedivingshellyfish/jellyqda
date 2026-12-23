@@ -56,7 +56,7 @@ everything goes into the folder `exports/` next to the project file.
 
 | What | File(s) | Content |
 |---|---|---|
-| `segments` | CSV + Excel (`.xlsx`) | all codings with text, code, document, comment, paraphrase, generalisation |
+| `segments` | CSV + Excel (`.xlsx`) | all codings with text, code, document, comment, paraphrase, generalisation; in Excel a text ends after 32,767 characters with "[...]", the CSV has all of it |
 | `codings` | CSV | codings table (positions) |
 | `codebook` | CSV + Word (`.docx`) | the code system in tree order with level, definition, anchor example, coding rule and code memos |
 | `audit` | CSV | the complete log of all actions |

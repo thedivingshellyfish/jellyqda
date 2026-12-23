@@ -30,8 +30,8 @@ unit to count.}
 
 \item{coders}{Two names for the coders; default the two file names.}
 
-\item{code}{Optional code path (or label of a top-level code) to show
-only its disagreements.}
+\item{code}{Optional code path (or a label that only one code has) to show
+only its disagreements. An unknown code is an error.}
 }
 \value{
 A tibble: \code{source_id}, \code{source}, \code{segment}, \code{start}, \code{end} (the

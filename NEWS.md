@@ -1,5 +1,34 @@
 # jellyqda (development version)
 
+## Fixes from the audit and the stress test (0.11.0.9021)
+
+  * **Importing a file again does not remove names, and jellyqda now says so.**
+    A document the project already has is skipped. With a key list the app
+    still reported "Imported with pseudonyms", and a survey gave no message in
+    the console. Now a warning names the way out: a new project (ST-27).
+  * **A very long coding no longer stops the export.** From 32,768 characters
+    on (about 5,000 words) no Excel file, codebook or report was written, and
+    closing the app hung without a backup. The Excel cell is now cut and ends
+    in "[...]", the CSV has the full text. Closing makes the backup first, and
+    an error in one step stops neither the other one nor closing (EN-15).
+  * **Merging: different coding guides are shown.** If a code has another
+    definition, anchor example or coding rule in the other project, the preview
+    names it and counts a conflict; so do descriptions of cases. An empty
+    description of a case is filled in (EN-4).
+  * **The backup from before a merge is kept.** It is the only way back, but was
+    deleted after ten more backups. Its name ends in `_before-merge.zip`; delete
+    it yourself when you no longer need it (EN-3).
+  * If the backup fails while saving, the app says so and why (EN-17).
+  * A write-protected project gives a clear message and is no longer left half
+    open (ST-25).
+  * `qda_intercoder_diff()` stops at an unknown code, before it looked like "no
+    disagreements"; a label is enough if only one code has it (A-14).
+    `qda_query()` stops if `vars` has no names, before it was ignored (A-15).
+  * Pseudonymising: the preview in the app counts names in file names too
+    (EN-18); a missing replacement (`NA`) stops the import with a clear message
+    (ST-26); the help says that "InterviewAnnaSchmidt" is not found (EN-19).
+  * Intercoder table: the note under it explains the kappa "–" correctly (A-13).
+
 ## Safer project files and backups (0.11.0.9020)
 
   * **A prepared project file can no longer run code** in the app or the

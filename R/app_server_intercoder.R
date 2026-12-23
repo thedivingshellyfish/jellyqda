@@ -171,7 +171,7 @@
     table_html <- paste0(sprintf(.t('<table class="antable ictable"><thead><tr><th>Code</th><th>beide</th><th>nur %s</th><th>nur %s</th><th>\u00dcbereinst.</th><th>Kappa</th><th></th><th>Alpha</th><th>Bewertung</th></tr></thead><tbody>'),
                           esc(info$coder_a), esc(info$coder_b)),
                   paste(rows, collapse = ""), "</tbody></table>",
-                  .t('<p class="jq-sub">Bewertung nach Landis &amp; Koch (1977): unter 0 schlecht \u00b7 bis 0,20 etwas \u00b7 bis 0,40 ausreichend \u00b7 bis 0,60 mittelm\u00e4\u00dfig \u00b7 bis 0,80 substanziell \u00b7 dar\u00fcber fast vollkommen. Kappa \u201e\u2013\u201c = nicht berechenbar (Code nur von einer Seite und dort \u00fcberall bzw. nie vergeben).</p>'))
+                  .t('<p class="jq-sub">Bewertung nach Landis &amp; Koch (1977): unter 0 schlecht \u00b7 bis 0,20 etwas \u00b7 bis 0,40 ausreichend \u00b7 bis 0,60 mittelm\u00e4\u00dfig \u00b7 bis 0,80 substanziell \u00b7 dar\u00fcber fast vollkommen. Kappa \u201e\u2013\u201c = nicht berechenbar (Code von beiden \u00fcberall oder von niemandem vergeben).</p>'))
 
     diff_table <- result$diff
     shown <- utils::head(diff_table, 200)

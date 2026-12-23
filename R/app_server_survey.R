@@ -124,5 +124,8 @@
     shiny::removeModal(); rv$survey <- NULL; bump()
     shiny::showNotification(sprintf(.t("%d Dokument(e) aus dem Fragebogen importiert, %d \u00fcbersprungen (ohne Antwort oder schon vorhanden)."),
                                     nrow(result), attr(result, "skipped") %||% 0L), type = "message")
+    if (!is.null(rv$pseudo) && attr(result, "known") > 0) {
+      shiny::showNotification(.not_pseudonymised_text(attr(result, "known")), type = "warning", duration = NULL)
+    }
   })
 }

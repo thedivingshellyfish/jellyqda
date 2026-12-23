@@ -34,7 +34,8 @@ Longer names are replaced first, so "Anna Schmidt" wins over "Anna".
 A name is also found when it runs over a line break, is divided by a hyphen
 at the end of a line or holds a no-break space. In file names it is found as
 "Anna_Schmidt", "anna-schmidt" or "AnnaSchmidt" as well, whatever
-\code{ignore_case} says. Other spellings need a line of their own.
+\code{ignore_case} says; a letter right before or after it hides it
+("InterviewAnnaSchmidt"). Other spellings need a line of their own.
 
 A file that does not exist or a line without \code{=} is an error. Save a CSV
 as UTF-8 if you can; other files are read as Windows-1252, with a warning.

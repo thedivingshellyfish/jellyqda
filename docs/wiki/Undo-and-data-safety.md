@@ -43,6 +43,7 @@ laptop.
 - Location: `jellyqda-backups/` **outside** the project folder (if that is not
   writable: inside the project folder). The last 10 of each project are
   kept. The file name holds the project, a short key of its folder and the time.
+  Backups from before a merge (`_before-merge.zip`) stay until you delete them.
 
 To restore: unzip and open the `.jellyqda` file with `qda_open()`.
 

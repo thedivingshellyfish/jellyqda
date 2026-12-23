@@ -36,6 +36,7 @@
     "merge.R",
     "open.R",
     "pseudonymise.R",
+    "pseudonymise_apply.R",
     "schema.R",
     "segments.R",
     "sources.R",
