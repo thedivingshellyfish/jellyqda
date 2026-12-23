@@ -40,6 +40,7 @@
     "schema.R",
     "segments.R",
     "sources.R",
+    "steps.R",
     "summary.R"
   ],
   "analyse": [

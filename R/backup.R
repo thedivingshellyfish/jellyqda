@@ -1,7 +1,7 @@
 # jellyqda :: backup.R -- qda_backup(): timestamped zip snapshots + rotation
 # Backups go to jellyqda-backups/ OUTSIDE the project dir (fallback: inside
-# the project dir when the parent is not writable). Auto-snapshot is wired
-# in utils.R log_event().
+# the project dir when the parent is not writable). Automatic backups:
+# .backup_if_due(), called after every step (steps.R) and event (log_event()).
 
 # Backup ---------------------------------------------------------------------
 
@@ -78,6 +78,33 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
   log_event(action, list(file = zip_file, keep = keep, n_files = length(files)))
   if (!quiet) message("jellyqda backup written: ", zip_file)
   invisible(zip_file)
+}
+
+#' The automatic backup, if enough events were added since the last one. Not
+#' inside a step (R/steps.R): the file on the disk would not have the change yet.
+#' Out: invisible NULL.
+#' @noRd
+.backup_if_due <- function() {
+  con <- qda_con()
+  # automatic backup after every `snapshot_every` events (Inf or 0 = never)
+  snapshot_every <- .jellyqda_env$auto_snapshot
+  if (is.finite(snapshot_every) && snapshot_every > 0 && !isTRUE(.jellyqda_env$auto_busy)) {
+    last_backup_id <- DBI::dbGetQuery(
+      con,
+      "SELECT COALESCE(MAX(id), 0) AS id FROM events
+       WHERE action IN ('backup', 'auto_snapshot')"
+    )$id
+    events_since <- DBI::dbGetQuery(
+      con,
+      sprintf("SELECT COUNT(*) AS n FROM events WHERE id > %d", as.integer(last_backup_id))
+    )$n
+    if (events_since >= snapshot_every) {
+      .jellyqda_env$auto_busy <- TRUE
+      on.exit(.jellyqda_env$auto_busy <- FALSE, add = TRUE)
+      tryCatch(qda_backup(quiet = TRUE, auto = TRUE), error = function(error) NULL)
+    }
+  }
+  invisible(NULL)
 }
 
 #' The original files that belong to the open project. Several projects in one

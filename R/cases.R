@@ -110,7 +110,7 @@ qda_case_add <- function(name, sources = NULL, description = "") {
     stop(sprintf("A case named '%s' already exists.", name), call. = FALSE)
   }
   source_ids <- vapply(sources %||% integer(), function(source) as.integer(.resolve_source(source)$id), integer(1))
-  DBI::dbWithTransaction(con, {
+  .in_one_step({
     DBI::dbExecute(con, "INSERT INTO cases (name, description, meta_json) VALUES (?, ?, '{}')",
                    params = list(name, as.character(description %||% "")))
     case_id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
@@ -118,13 +118,13 @@ qda_case_add <- function(name, sources = NULL, description = "") {
       DBI::dbExecute(con, "INSERT INTO case_members (case_id, source_id) VALUES (?, ?)",
                      params = list(case_id, source_id))
     }
+    log_event("case_add", list(case_id = case_id, name = name, documents = length(unique(source_ids))),
+              changes = list(.change_record("cases", .snapshot_rows("cases", integer()),
+                                            .snapshot_rows("cases", case_id)),
+                             .change_record("case_members", .snapshot_rows("case_members", integer()),
+                                            .snapshot_rows("case_members", .case_member_ids(case_id)))),
+              desc = sprintf(.t("Fall angelegt: %s"), name))
   })
-  log_event("case_add", list(case_id = case_id, name = name, documents = length(unique(source_ids))),
-            changes = list(.change_record("cases", .snapshot_rows("cases", integer()),
-                                          .snapshot_rows("cases", case_id)),
-                           .change_record("case_members", .snapshot_rows("case_members", integer()),
-                                          .snapshot_rows("case_members", .case_member_ids(case_id)))),
-            desc = sprintf(.t("Fall angelegt: %s"), name))
   invisible(qda_cases()[qda_cases()$id == case_id, ])
 }
 
@@ -151,12 +151,14 @@ qda_case_update <- function(case, name = NULL, description = NULL) {
     stop(sprintf("A case named '%s' already exists.", new_name), call. = FALSE)
   }
   before <- .snapshot_rows("cases", case_row$id)
-  DBI::dbExecute(con, "UPDATE cases SET name = ?, description = ? WHERE id = ?",
-                 params = list(new_name, as.character(description %||% case_row$description), case_row$id))
-  log_event("case_update", list(case_id = case_row$id),
-            changes = list(.change_record("cases", before, .snapshot_rows("cases", case_row$id))),
-            desc = if (new_name != case_row$name) sprintf(.t("Fall umbenannt: %s -> %s"), case_row$name, new_name)
-                   else sprintf(.t("Fall bearbeitet: %s"), case_row$name))
+  .in_one_step({
+    DBI::dbExecute(con, "UPDATE cases SET name = ?, description = ? WHERE id = ?",
+                   params = list(new_name, as.character(description %||% case_row$description), case_row$id))
+    log_event("case_update", list(case_id = case_row$id),
+              changes = list(.change_record("cases", before, .snapshot_rows("cases", case_row$id))),
+              desc = if (new_name != case_row$name) sprintf(.t("Fall umbenannt: %s -> %s"), case_row$name, new_name)
+                     else sprintf(.t("Fall bearbeitet: %s"), case_row$name))
+  })
   invisible(qda_cases()[qda_cases()$id == case_row$id, ])
 }
 
@@ -179,11 +181,13 @@ qda_case_delete <- function(case) {
   case_row <- .resolve_case(case)
   member_ids <- .case_member_ids(case_row$id)
   before <- list(.snapshot_rows("cases", case_row$id), .snapshot_rows("case_members", member_ids))
-  DBI::dbExecute(con, "DELETE FROM cases WHERE id = ?", params = list(case_row$id))   # members: ON DELETE CASCADE
-  log_event("case_delete", list(case_id = case_row$id, name = case_row$name),
-            changes = list(.change_record("cases", before[[1]], .snapshot_rows("cases", integer())),
-                           .change_record("case_members", before[[2]], .snapshot_rows("case_members", integer()))),
-            desc = sprintf(.t("Fall gel\u00f6scht: %s"), case_row$name))
+  .in_one_step({
+    DBI::dbExecute(con, "DELETE FROM cases WHERE id = ?", params = list(case_row$id))   # members: ON DELETE CASCADE
+    log_event("case_delete", list(case_id = case_row$id, name = case_row$name),
+              changes = list(.change_record("cases", before[[1]], .snapshot_rows("cases", integer())),
+                             .change_record("case_members", before[[2]], .snapshot_rows("case_members", integer()))),
+              desc = sprintf(.t("Fall gel\u00f6scht: %s"), case_row$name))
+  })
   invisible(TRUE)
 }
 
@@ -235,20 +239,20 @@ qda_case_assign <- function(case, source, start = NULL, end = NULL, segment = NU
   ranges <- ranges[!range_key(ranges$start, ranges$end) %in% range_key(existing$start, existing$end), , drop = FALSE]
   if (nrow(ranges) == 0) return(invisible(qda_case_members(case_row$id)))
   before_ids <- .case_member_ids(case_row$id)
-  DBI::dbWithTransaction(con, {
+  .in_one_step({
     for (row in seq_len(nrow(ranges))) {
       DBI::dbExecute(con, "INSERT INTO case_members (case_id, source_id, start, end) VALUES (?, ?, ?, ?)",
                      params = list(case_row$id, source_row$id, ranges$start[row], ranges$end[row]))
     }
+    new_ids <- setdiff(.case_member_ids(case_row$id), before_ids)
+    log_event("case_assign", list(case_id = case_row$id, source_id = source_row$id, n = length(new_ids)),
+              changes = list(.change_record("case_members", .snapshot_rows("case_members", integer()),
+                                            .snapshot_rows("case_members", new_ids))),
+              desc = if (is.na(ranges$start[1])) sprintf(.t("Dokument zum Fall %s: %s"), case_row$name,
+                                                         .mark_utf8(source_row$name))
+                     else sprintf(.t("%d Stelle(n) aus %s zum Fall %s"), length(new_ids), .mark_utf8(source_row$name),
+                                  case_row$name))
   })
-  new_ids <- setdiff(.case_member_ids(case_row$id), before_ids)
-  log_event("case_assign", list(case_id = case_row$id, source_id = source_row$id, n = length(new_ids)),
-            changes = list(.change_record("case_members", .snapshot_rows("case_members", integer()),
-                                          .snapshot_rows("case_members", new_ids))),
-            desc = if (is.na(ranges$start[1])) sprintf(.t("Dokument zum Fall %s: %s"), case_row$name,
-                                                       .mark_utf8(source_row$name))
-                   else sprintf(.t("%d Stelle(n) aus %s zum Fall %s"), length(new_ids), .mark_utf8(source_row$name),
-                                case_row$name))
   invisible(qda_case_members(case_row$id))
 }
 
@@ -277,10 +281,12 @@ qda_case_unassign <- function(case, source = NULL, member = NULL) {
               else stop("Give `source` or `member`.", call. = FALSE)
   if (length(member_ids) == 0) return(invisible(qda_case_members(case_row$id)))
   before <- .snapshot_rows("case_members", member_ids)
-  DBI::dbExecute(con, sprintf("DELETE FROM case_members WHERE id IN (%s)", paste(member_ids, collapse = ",")))
-  log_event("case_unassign", list(case_id = case_row$id, n = length(member_ids)),
-            changes = list(.change_record("case_members", before, .snapshot_rows("case_members", integer()))),
-            desc = sprintf(.t("%d Teil(e) aus dem Fall %s entfernt"), length(member_ids), case_row$name))
+  .in_one_step({
+    DBI::dbExecute(con, sprintf("DELETE FROM case_members WHERE id IN (%s)", paste(member_ids, collapse = ",")))
+    log_event("case_unassign", list(case_id = case_row$id, n = length(member_ids)),
+              changes = list(.change_record("case_members", before, .snapshot_rows("case_members", integer()))),
+              desc = sprintf(.t("%d Teil(e) aus dem Fall %s entfernt"), length(member_ids), case_row$name))
+  })
   invisible(qda_case_members(case_row$id))
 }
 

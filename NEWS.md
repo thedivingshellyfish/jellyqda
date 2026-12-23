@@ -1,5 +1,17 @@
 # jellyqda (development version)
 
+## A change and its entry in the audit trail are saved together (0.11.0.9022)
+
+  * Every action writes two things: the change itself and the entry for the audit
+    trail, which undo needs as well. They were saved one after the other. If the
+    second one failed (full disk, project file replaced by a cloud service), the
+    change was there, but not logged, and undo did not know it. Now both are
+    saved or neither, and the error message says that something went wrong. This
+    holds for all actions, for undo and redo, import and merge (EN-2).
+  * A survey with "one code per question" is imported completely or not at all.
+    After a failed import no copy stays behind in `originals/`.
+  * The automatic backup waits until the change is saved, so it is in the backup.
+
 ## Fixes from the audit and the stress test (0.11.0.9021)
 
   * **Importing a file again does not remove names, and jellyqda now says so.**

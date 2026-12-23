@@ -61,20 +61,20 @@ qda_intercoder_adopt <- function(other, source, start, end, code, level = c("cod
                                                                 code_id = integer(), start = integer(),
                                                                 end = integer())))
   coding_ids <- integer(nrow(their_codings))
-  DBI::dbWithTransaction(con, {
+  .in_one_step({
     for (row in seq_len(nrow(their_codings))) {
       DBI::dbExecute(con, "INSERT INTO codings (source_id, code_id, start, end, memo) VALUES (?, ?, ?, ?, ?)",
                      params = list(source_row$id, as.integer(our_code_ids[row]), as.integer(their_codings$start[row]),
                                    as.integer(their_codings$end[row]), ""))
       coding_ids[row] <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
     }
+    log_event("coding_add", list(intercoder_adopt = basename(comparison$path_b), source_id = source_row$id,
+                                 code = as.character(code), n = length(coding_ids)),
+              changes = list(.change_record("codings", .snapshot_rows("codings", integer()),
+                                            .snapshot_rows("codings", coding_ids))),
+              desc = sprintf(.t("Von %s \u00fcbernommen: %d Coding(s) '%s' in %s"),
+                             comparison$coders[2], length(coding_ids), as.character(code), source_row$name))
   })
-  log_event("coding_add", list(intercoder_adopt = basename(comparison$path_b), source_id = source_row$id,
-                               code = as.character(code), n = length(coding_ids)),
-            changes = list(.change_record("codings", .snapshot_rows("codings", integer()),
-                                          .snapshot_rows("codings", coding_ids))),
-            desc = sprintf(.t("Von %s \u00fcbernommen: %d Coding(s) '%s' in %s"),
-                           comparison$coders[2], length(coding_ids), as.character(code), source_row$name))
   invisible(tibble::tibble(id = coding_ids, source_id = source_row$id, code_id = as.integer(our_code_ids),
                            start = as.integer(their_codings$start), end = as.integer(their_codings$end)))
 }

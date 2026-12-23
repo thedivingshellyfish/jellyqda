@@ -20,8 +20,9 @@ Example to copy below this comment (only the text between the lines):
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**New development version 0.11.0.9021 (23 December 2026)** with important fixes:
-very long codings no longer stop the export and closing, a merge shows different
+**New development version 0.11.0.9022 (23 December 2026)** with important fixes:
+every change is saved together with its entry in the audit trail, so undo always
+knows it. Since 0.11.0.9021: very long codings no longer stop the export and closing, a merge shows different
 coding guides, and the backup from before it is kept. Since 0.11.0.9020: a prepared project file can no longer run code in the app and the report, and
 projects with the same file name no longer delete each other's backups. Since
 0.11.0.9019 pseudonymisation leaves no names that run over a line break or stand
@@ -34,7 +35,7 @@ at CRAN. To update, restart R
     install.packages("jellyqda",
       repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 
-Afterwards `packageVersion("jellyqda")` shows 0.11.0.9021 or higher. If it still
+Afterwards `packageVersion("jellyqda")` shows 0.11.0.9022 or higher. If it still
 shows an older number, try again a few hours later.
 
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).

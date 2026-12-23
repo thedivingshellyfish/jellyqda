@@ -94,14 +94,16 @@ qda_case_del_var <- function(case, key) {
   }
   meta$variables[[key]] <- value
   before <- .snapshot_rows("cases", case_row$id)
-  DBI::dbExecute(con, "UPDATE cases SET meta_json = ? WHERE id = ?", params = list(.to_json(meta), case_row$id))
-  changes <- list(.change_record("cases", before, .snapshot_rows("cases", case_row$id)))
-  if (is.null(value)) {
-    log_event("case_var_del", list(case_id = case_row$id, key = key), changes = changes,
-              desc = sprintf(.t("Fallvariable gel\u00f6scht: %s (%s)"), key, case_row$name))
-  } else {
-    log_event("case_var_set", list(case_id = case_row$id, key = key, value = value), changes = changes,
-              desc = sprintf(.t("Fallvariable gesetzt: %s = '%s' (%s)"), key, value, case_row$name))
-  }
+  .in_one_step({
+    DBI::dbExecute(con, "UPDATE cases SET meta_json = ? WHERE id = ?", params = list(.to_json(meta), case_row$id))
+    changes <- list(.change_record("cases", before, .snapshot_rows("cases", case_row$id)))
+    if (is.null(value)) {
+      log_event("case_var_del", list(case_id = case_row$id, key = key), changes = changes,
+                desc = sprintf(.t("Fallvariable gel\u00f6scht: %s (%s)"), key, case_row$name))
+    } else {
+      log_event("case_var_set", list(case_id = case_row$id, key = key, value = value), changes = changes,
+                desc = sprintf(.t("Fallvariable gesetzt: %s = '%s' (%s)"), key, value, case_row$name))
+    }
+  })
   invisible(qda_case_vars(case_row$id))
 }

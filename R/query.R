@@ -166,46 +166,48 @@ qda_query_to_code <- function(hits, code, parent = NULL) {
   # no hits: return before a new code would be created (an empty code is clutter)
   if (nrow(hits) == 0) return(invisible(tibble::tibble(id = integer(), source_id = integer(),
                                                        code_id = integer(), start = integer(), end = integer())))
-  new_code <- integer()
-  if (length(code_id) == 0) {
-    label <- code
-    if (is.null(parent) && grepl(" / ", code, fixed = TRUE)) {
-      # a path "Parent / New": create New below the existing parent instead of a
-      # top-level code with " / " in its label (qda_code_add() refuses that)
-      parts <- strsplit(code, " / ", fixed = TRUE)[[1]]
-      parent_path <- paste(parts[-length(parts)], collapse = " / ")
-      parent <- code_tree$id[code_tree$path == parent_path]
-      if (length(parent) != 1) stop(sprintf("Parent code '%s' not found.", parent_path), call. = FALSE)
-      label <- parts[length(parts)]
+  # a new code and its codings are one step: no empty code after an error
+  .in_one_step({
+    new_code <- integer()
+    if (length(code_id) == 0) {
+      label <- code
+      if (is.null(parent) && grepl(" / ", code, fixed = TRUE)) {
+        # a path "Parent / New": create New below the existing parent instead of a
+        # top-level code with " / " in its label (qda_code_add() refuses that)
+        parts <- strsplit(code, " / ", fixed = TRUE)[[1]]
+        parent_path <- paste(parts[-length(parts)], collapse = " / ")
+        parent <- code_tree$id[code_tree$path == parent_path]
+        if (length(parent) != 1) stop(sprintf("Parent code '%s' not found.", parent_path), call. = FALSE)
+        label <- parts[length(parts)]
+      }
+      # no event of its own: the new code is part of the coding step below, so
+      # one Ctrl+Z removes code and codings together (stress test ST-19)
+      code_id <- .code_insert(label, parent = parent)$id
+      new_code <- code_id
     }
-    # no event of its own: the new code is part of the coding step below, so
-    # one Ctrl+Z removes code and codings together (stress test ST-19)
-    code_id <- .code_insert(label, parent = parent)$id
-    new_code <- code_id
-  }
-  existing <- DBI::dbGetQuery(con, "SELECT source_id, start, end FROM codings WHERE code_id = ?",
-                              params = list(code_id))
-  new_hits <- hits[!paste(hits$source_id, hits$start, hits$end) %in%
-                     paste(existing$source_id, existing$start, existing$end), , drop = FALSE]
-  coding_ids <- integer(nrow(new_hits))
-  if (nrow(new_hits)) {
-    DBI::dbWithTransaction(con, {
+    existing <- DBI::dbGetQuery(con, "SELECT source_id, start, end FROM codings WHERE code_id = ?",
+                                params = list(code_id))
+    new_hits <- hits[!paste(hits$source_id, hits$start, hits$end) %in%
+                       paste(existing$source_id, existing$start, existing$end), , drop = FALSE]
+    coding_ids <- integer(nrow(new_hits))
+    if (nrow(new_hits)) {
       for (row in seq_len(nrow(new_hits))) {
         DBI::dbExecute(con, "INSERT INTO codings (source_id, code_id, start, end, memo) VALUES (?, ?, ?, ?, '')",
                        params = list(new_hits$source_id[row], as.integer(code_id), new_hits$start[row],
                                      new_hits$end[row]))
         coding_ids[row] <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
       }
-    })
-    label <- DBI::dbGetQuery(con, "SELECT label FROM codes WHERE id = ?", params = list(code_id))$label
-    log_event("coding_add", list(code_id = code_id, query = TRUE, n = length(coding_ids),
-                                 new_code = length(new_code) > 0),
-              changes = c(if (length(new_code)) list(.change_record("codes", .snapshot_rows("codes", integer()),
-                                                                    .snapshot_rows("codes", new_code))),
-                          list(.change_record("codings", .snapshot_rows("codings", integer()),
-                                              .snapshot_rows("codings", coding_ids)))),
-              desc = sprintf(.t("Abfrage-Treffer codiert: %d Stellen mit '%s'"), length(coding_ids), .mark_utf8(label)))
-  }
+      label <- DBI::dbGetQuery(con, "SELECT label FROM codes WHERE id = ?", params = list(code_id))$label
+      log_event("coding_add", list(code_id = code_id, query = TRUE, n = length(coding_ids),
+                                   new_code = length(new_code) > 0),
+                changes = c(if (length(new_code)) list(.change_record("codes", .snapshot_rows("codes", integer()),
+                                                                      .snapshot_rows("codes", new_code))),
+                            list(.change_record("codings", .snapshot_rows("codings", integer()),
+                                                .snapshot_rows("codings", coding_ids)))),
+                desc = sprintf(.t("Abfrage-Treffer codiert: %d Stellen mit '%s'"), length(coding_ids),
+                               .mark_utf8(label)))
+    }
+  })
   invisible(tibble::tibble(id = coding_ids, source_id = as.integer(new_hits$source_id), code_id = as.integer(code_id),
                            start = as.integer(new_hits$start), end = as.integer(new_hits$end)))
 }

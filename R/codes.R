@@ -64,12 +64,14 @@ qda_codes <- function() {
 #' qda_codes()
 #' qda_close()
 qda_code_add <- function(label, parent = NULL, color = NULL, description = "") {
-  out <- .code_insert(label, parent = parent, color = color, description = description)
-  log_event("code_add", list(code_id = out$id, label = out$label,
-                             parent_id = if (is.na(out$parent_id)) NULL else out$parent_id),
-            changes = list(.change_record("codes", .snapshot_rows("codes", integer()),
-                                          .snapshot_rows("codes", out$id))),
-            desc = sprintf(.t("Code angelegt: '%s'"), out$label))
+  .in_one_step({
+    out <- .code_insert(label, parent = parent, color = color, description = description)
+    log_event("code_add", list(code_id = out$id, label = out$label,
+                               parent_id = if (is.na(out$parent_id)) NULL else out$parent_id),
+              changes = list(.change_record("codes", .snapshot_rows("codes", integer()),
+                                            .snapshot_rows("codes", out$id))),
+              desc = sprintf(.t("Code angelegt: '%s'"), out$label))
+  })
   invisible(out)
 }
 
@@ -146,11 +148,13 @@ qda_code_rename <- function(code, new_label) {
     stop(sprintf("A code '%s' already exists under this parent.", new_label), call. = FALSE)
   }
   before <- .snapshot_rows("codes", code_row$id)
-  DBI::dbExecute(con, "UPDATE codes SET label = ? WHERE id = ?",
-                 params = list(new_label, code_row$id))
-  log_event("code_rename", list(code_id = code_row$id, old_label = code_row$label, new_label = new_label),
-            changes = list(.change_record("codes", before, .snapshot_rows("codes", code_row$id))),
-            desc = sprintf(.t("Code umbenannt: '%s' -> '%s'"), code_row$label, new_label))
+  .in_one_step({
+    DBI::dbExecute(con, "UPDATE codes SET label = ? WHERE id = ?",
+                   params = list(new_label, code_row$id))
+    log_event("code_rename", list(code_id = code_row$id, old_label = code_row$label, new_label = new_label),
+              changes = list(.change_record("codes", before, .snapshot_rows("codes", code_row$id))),
+              desc = sprintf(.t("Code umbenannt: '%s' -> '%s'"), code_row$label, new_label))
+  })
   invisible(tibble::tibble(id = code_row$id, label = new_label, parent_id = code_row$parent_id))
 }
 
@@ -191,20 +195,20 @@ qda_code_delete <- function(code) {
   memo_ids <- DBI::dbGetQuery(con, sprintf("SELECT id FROM memos WHERE code_id IN (%s)", family_list))$id
   before <- list(codes = .snapshot_rows("codes", family_ids), codings = .snapshot_rows("codings", coding_ids),
                  summaries = .snapshot_rows("summaries", summary_ids), memos = .snapshot_rows("memos", memo_ids))
-  DBI::dbWithTransaction(con, {
+  .in_one_step({
     DBI::dbExecute(con, sprintf("DELETE FROM codings WHERE code_id IN (%s)",
                                 paste(family_ids, collapse = ",")))
     DBI::dbExecute(con, sprintf("DELETE FROM codes WHERE id IN (%s)",
                                 paste(family_ids, collapse = ",")))
+    log_event("code_delete", list(code_id = code_row$id, label = code_row$label,
+                                  deleted_code_ids = family_ids, deleted_codings = n_codings),
+              changes = list(.change_record("codes", before$codes, .snapshot_rows("codes", integer())),
+                             .change_record("codings", before$codings, .snapshot_rows("codings", integer())),
+                             .change_record("summaries", before$summaries, .snapshot_rows("summaries", integer())),
+                             .change_record("memos", before$memos, .snapshot_rows("memos", integer()))),
+              desc = sprintf(.t("Code gel\u00f6scht: '%s' (mit %d Unter-Codes und %d Codings)"),
+                             code_row$label, length(family_ids) - 1L, n_codings))
   })
-  log_event("code_delete", list(code_id = code_row$id, label = code_row$label,
-                                deleted_code_ids = family_ids, deleted_codings = n_codings),
-            changes = list(.change_record("codes", before$codes, .snapshot_rows("codes", integer())),
-                           .change_record("codings", before$codings, .snapshot_rows("codings", integer())),
-                           .change_record("summaries", before$summaries, .snapshot_rows("summaries", integer())),
-                           .change_record("memos", before$memos, .snapshot_rows("memos", integer()))),
-            desc = sprintf(.t("Code gel\u00f6scht: '%s' (mit %d Unter-Codes und %d Codings)"),
-                           code_row$label, length(family_ids) - 1L, n_codings))
   invisible(tibble::tibble(codes_deleted = length(family_ids), codings_deleted = n_codings))
 }
 
@@ -255,13 +259,15 @@ qda_code_move <- function(code, parent = NULL) {
     }
   }
   before <- .snapshot_rows("codes", code_row$id)
-  DBI::dbExecute(con, "UPDATE codes SET parent_id = ? WHERE id = ?",
-                 params = list(if (is.na(parent_id)) NA_integer_ else parent_id, code_row$id))
-  log_event("code_move", list(code_id = code_row$id,
-                              old_parent_id = if (is.na(code_row$parent_id)) NULL else code_row$parent_id,
-                              new_parent_id = if (is.na(parent_id)) NULL else parent_id),
-            changes = list(.change_record("codes", before, .snapshot_rows("codes", code_row$id))),
-            desc = sprintf(.t("Code verschoben: '%s'"), code_row$label))
+  .in_one_step({
+    DBI::dbExecute(con, "UPDATE codes SET parent_id = ? WHERE id = ?",
+                   params = list(if (is.na(parent_id)) NA_integer_ else parent_id, code_row$id))
+    log_event("code_move", list(code_id = code_row$id,
+                                old_parent_id = if (is.na(code_row$parent_id)) NULL else code_row$parent_id,
+                                new_parent_id = if (is.na(parent_id)) NULL else parent_id),
+              changes = list(.change_record("codes", before, .snapshot_rows("codes", code_row$id))),
+              desc = sprintf(.t("Code verschoben: '%s'"), code_row$label))
+  })
   invisible(tibble::tibble(id = code_row$id, parent_id = parent_id))
 }
 
@@ -294,11 +300,13 @@ qda_code_set_color <- function(code, color, family = TRUE) {
     code_ids <- .code_descendants(DBI::dbGetQuery(con, "SELECT id, parent_id FROM codes"), code_row$id)
   }
   before <- .snapshot_rows("codes", code_ids)
-  DBI::dbExecute(con, sprintf("UPDATE codes SET color = ? WHERE id IN (%s)",
-                              paste(code_ids, collapse = ",")), params = list(color))
-  log_event("code_update", list(code_id = code_row$id, old_color = code_row$color, new_color = color),
-            changes = list(.change_record("codes", before, .snapshot_rows("codes", code_ids))),
-            desc = sprintf(.t("Farbe von Code '%s' ge\u00e4ndert"), code_row$label))
+  .in_one_step({
+    DBI::dbExecute(con, sprintf("UPDATE codes SET color = ? WHERE id IN (%s)",
+                                paste(code_ids, collapse = ",")), params = list(color))
+    log_event("code_update", list(code_id = code_row$id, old_color = code_row$color, new_color = color),
+              changes = list(.change_record("codes", before, .snapshot_rows("codes", code_ids))),
+              desc = sprintf(.t("Farbe von Code '%s' ge\u00e4ndert"), code_row$label))
+  })
   invisible(tibble::tibble(id = code_row$id, label = code_row$label, color = color))
 }
 

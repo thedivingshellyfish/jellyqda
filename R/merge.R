@@ -171,9 +171,10 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
   }
   # the only way back after a merge, so the rotation must not delete it (EN-3)
   if (!dry_run && isTRUE(backup)) .write_backup(quiet = TRUE, label = "_before-merge")
-  DBI::dbBegin(con)
+  # one step (R/steps.R); a dry run does everything and takes it back at the end
+  .begin_step()
   finished <- FALSE
-  on.exit(if (!finished) try(DBI::dbRollback(con), silent = TRUE), add = TRUE)
+  on.exit(if (!finished) .end_step(save = FALSE), add = TRUE)
 
   # --- documents: by text ------------------------------------------------------------
   our_sources <- DBI::dbGetQuery(con, "SELECT id, name, meta_json FROM sources ORDER BY id")
@@ -359,15 +360,14 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
   attr(result, "skipped_documents") <- as.integer(skipped_documents)
   attr(result, "different_codes") <- different_codes
   attr(result, "unclear_documents") <- their$sources$name[matches$unclear]
-  if (isTRUE(dry_run)) {
-    DBI::dbRollback(con)
-  } else {
-    DBI::dbCommit(con)
+  if (!isTRUE(dry_run)) {
     log_event("merge", list(file = basename(other), added = as.list(stats::setNames(result$added, result$what)),
                             conflicts = sum(result$conflicts)),
               desc = sprintf(.t("Projekt zusammengef\u00fchrt: %s (%d Codings, %d Memos neu)"), basename(other),
                              result$added[result$what == "codings"], result$added[result$what == "memos"]))
   }
+  .end_step(save = !isTRUE(dry_run))
   finished <- TRUE
+  if (!isTRUE(dry_run)) .backup_if_due()   # R/backup.R
   result
 }

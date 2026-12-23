@@ -54,7 +54,8 @@ Wiederherstellen: ZIP entpacken und die `.jellyqda`-Datei mit `qda_open()` öffn
 ## Protokoll (Audit-Trail)
 
 Jede Aktion steht mit Zeitstempel in der Projektdatei: Import, neue Codes,
-Codings, Memos, Rückgängig … Für den Methodenteil deiner Arbeit:
+Codings, Memos, Rückgängig … Eine Aktion und ihr Eintrag werden zusammen
+gespeichert oder gar nicht. Für den Methodenteil deiner Arbeit:
 
 ```r
 qda_events()             # in R ansehen

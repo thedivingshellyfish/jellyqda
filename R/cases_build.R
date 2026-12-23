@@ -36,7 +36,7 @@
   before_cases <- .snapshot_rows("cases", touched_ids)
   before_ids <- DBI::dbGetQuery(con, "SELECT id FROM case_members")$id
   range_key <- function(from, to) paste(ifelse(is.na(from), "-", from), ifelse(is.na(to), "-", to))
-  DBI::dbWithTransaction(con, {
+  .in_one_step({
     for (case_name in case_names) {
       case_id <- existing$id[existing$name == case_name]
       if (length(case_id) == 0) {
@@ -63,15 +63,15 @@
         DBI::dbExecute(con, "UPDATE cases SET meta_json = ? WHERE id = ?", params = list(.to_json(meta), case_id))
       }
     }
+    cases_after <- DBI::dbGetQuery(con, "SELECT id, name FROM cases")
+    case_ids <- cases_after$id[.mark_utf8(cases_after$name) %in% case_names]
+    new_members <- setdiff(DBI::dbGetQuery(con, "SELECT id FROM case_members")$id, before_ids)
+    log_event("cases_build", list(cases = length(case_ids), members = length(new_members)),
+              changes = list(.change_record("cases", before_cases, .snapshot_rows("cases", case_ids)),
+                             .change_record("case_members", .snapshot_rows("case_members", integer()),
+                                            .snapshot_rows("case_members", new_members))),
+              desc = desc)
   })
-  cases_after <- DBI::dbGetQuery(con, "SELECT id, name FROM cases")
-  case_ids <- cases_after$id[.mark_utf8(cases_after$name) %in% case_names]
-  new_members <- setdiff(DBI::dbGetQuery(con, "SELECT id FROM case_members")$id, before_ids)
-  log_event("cases_build", list(cases = length(case_ids), members = length(new_members)),
-            changes = list(.change_record("cases", before_cases, .snapshot_rows("cases", case_ids)),
-                           .change_record("case_members", .snapshot_rows("case_members", integer()),
-                                          .snapshot_rows("case_members", new_members))),
-            desc = desc)
   result <- qda_cases()
   invisible(result[result$id %in% case_ids, ])
 }

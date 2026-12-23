@@ -50,7 +50,8 @@ To restore: unzip and open the `.jellyqda` file with `qda_open()`.
 ## Audit trail
 
 Every action is stored with a time stamp in the project file: import, new
-codes, codings, memos, undo … For the methods section of your thesis:
+codes, codings, memos, undo … An action and its entry are saved together or not
+at all. For the methods section of your thesis:
 
 ```r
 qda_events()             # look at it in R

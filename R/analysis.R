@@ -66,11 +66,13 @@ qda_code_guide <- function(code, definition = NULL, anchor = NULL, rule = NULL,
                                     anchor = old_anchor, coding_rule = .text_or_empty(code_row$coding_rule))))
   }
   before <- .snapshot_rows("codes", code_row$id)
-  DBI::dbExecute(con, "UPDATE codes SET description = ?, anchor = ?, coding_rule = ? WHERE id = ?",
-                 params = list(new_definition, new_anchor, new_rule, code_row$id))
-  log_event("code_update", list(code_id = code_row$id, guide = TRUE),
-            changes = list(.change_record("codes", before, .snapshot_rows("codes", code_row$id))),
-            desc = sprintf(.t("Kodierleitfaden von '%s' ge\u00e4ndert"), code_row$label))
+  .in_one_step({
+    DBI::dbExecute(con, "UPDATE codes SET description = ?, anchor = ?, coding_rule = ? WHERE id = ?",
+                   params = list(new_definition, new_anchor, new_rule, code_row$id))
+    log_event("code_update", list(code_id = code_row$id, guide = TRUE),
+              changes = list(.change_record("codes", before, .snapshot_rows("codes", code_row$id))),
+              desc = sprintf(.t("Kodierleitfaden von '%s' ge\u00e4ndert"), code_row$label))
+  })
   invisible(tibble::tibble(id = code_row$id, label = code_row$label, definition = new_definition,
                            anchor = new_anchor, coding_rule = new_rule))
 }
@@ -189,16 +191,18 @@ qda_code_merge <- function(from, into) {
     }
     DBI::dbExecute(con, "DELETE FROM codes WHERE id = ?", params = list(from_id))
   }
-  DBI::dbWithTransaction(con, merge_code_into(from_code$id, into_code$id))
-  log_event("code_merge", list(from = from_code$id, into = into_code$id,
-                               from_label = from_code$label, into_label = into_code$label,
-                               codings = length(moved_coding_ids)),
-            changes = list(.change_record("codes", before$codes, .snapshot_rows("codes", family_code_ids)),
-                           .change_record("codings", before$codings, .snapshot_rows("codings", snapshot_coding_ids)),
-                           .change_record("memos", before$memos, .snapshot_rows("memos", memo_ids)),
-                           .change_record("summaries", before$summaries, .snapshot_rows("summaries", summary_ids))),
-            desc = sprintf(.t("Codes zusammengef\u00fchrt: '%s' -> '%s' (%d Codings)"),
-                           from_code$label, into_code$label, length(moved_coding_ids)))
+  .in_one_step({
+    merge_code_into(from_code$id, into_code$id)
+    log_event("code_merge", list(from = from_code$id, into = into_code$id,
+                                 from_label = from_code$label, into_label = into_code$label,
+                                 codings = length(moved_coding_ids)),
+              changes = list(.change_record("codes", before$codes, .snapshot_rows("codes", family_code_ids)),
+                             .change_record("codings", before$codings, .snapshot_rows("codings", snapshot_coding_ids)),
+                             .change_record("memos", before$memos, .snapshot_rows("memos", memo_ids)),
+                             .change_record("summaries", before$summaries, .snapshot_rows("summaries", summary_ids))),
+              desc = sprintf(.t("Codes zusammengef\u00fchrt: '%s' -> '%s' (%d Codings)"),
+                             from_code$label, into_code$label, length(moved_coding_ids)))
+  })
   invisible(tibble::tibble(into = into_code$id, codings_moved = length(moved_coding_ids)))
 }
 
@@ -303,20 +307,20 @@ qda_autocode <- function(pattern, code, scope = c("match", "segment"), source = 
                                     start = integer(), end = integer())))
   }
   ids <- integer(nrow(ranges))
-  DBI::dbWithTransaction(con, {
+  .in_one_step({
     for (row in seq_len(nrow(ranges))) {
       DBI::dbExecute(con, "INSERT INTO codings (source_id, code_id, start, end, memo) VALUES (?, ?, ?, ?, ?)",
                      params = list(as.integer(ranges$source_id[row]), code_row$id, as.integer(ranges$start[row]),
                                    as.integer(ranges$end[row]), as.character(memo)))
       ids[row] <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
     }
+    log_event("coding_add", list(code_id = code_row$id, autocode = pattern, scope = scope, n = length(ids)),
+              changes = list(.change_record("codings", .snapshot_rows("codings", integer()),
+                                            .snapshot_rows("codings", ids))),
+              desc = sprintf(.t("Automatisch codiert: %d Stellen mit '%s' (Suche '%s', %s)"),
+                             length(ids), code_row$label, pattern,
+                             if (scope == "match") .t("Treffer") else .t("Segmente")))
   })
-  log_event("coding_add", list(code_id = code_row$id, autocode = pattern, scope = scope, n = length(ids)),
-            changes = list(.change_record("codings", .snapshot_rows("codings", integer()),
-                                          .snapshot_rows("codings", ids))),
-            desc = sprintf(.t("Automatisch codiert: %d Stellen mit '%s' (Suche '%s', %s)"),
-                           length(ids), code_row$label, pattern,
-                           if (scope == "match") .t("Treffer") else .t("Segmente")))
   invisible(tibble::tibble(id = ids, source_id = as.integer(ranges$source_id), code_id = code_row$id,
                            start = as.integer(ranges$start), end = as.integer(ranges$end)))
 }
@@ -358,11 +362,13 @@ qda_coding_set_summary <- function(coding, paraphrase = NULL, generalization = N
     as.character(generalization)
   }
   before <- .snapshot_rows("codings", coding_row$id)
-  DBI::dbExecute(con, "UPDATE codings SET paraphrase = ?, generalization = ? WHERE id = ?",
-                 params = list(new_paraphrase, new_generalization, coding_row$id))
-  log_event("coding_update", list(coding_id = coding_row$id, summary = TRUE),
-            changes = list(.change_record("codings", before, .snapshot_rows("codings", coding_row$id))),
-            desc = sprintf(.t("Paraphrase/Generalisierung von Coding #%d ge\u00e4ndert"), coding_row$id))
+  .in_one_step({
+    DBI::dbExecute(con, "UPDATE codings SET paraphrase = ?, generalization = ? WHERE id = ?",
+                   params = list(new_paraphrase, new_generalization, coding_row$id))
+    log_event("coding_update", list(coding_id = coding_row$id, summary = TRUE),
+              changes = list(.change_record("codings", before, .snapshot_rows("codings", coding_row$id))),
+              desc = sprintf(.t("Paraphrase/Generalisierung von Coding #%d ge\u00e4ndert"), coding_row$id))
+  })
   invisible(tibble::tibble(id = coding_row$id, paraphrase = new_paraphrase, generalization = new_generalization))
 }
 

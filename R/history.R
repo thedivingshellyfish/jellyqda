@@ -91,7 +91,7 @@
 #' rows are never deleted+reinserted, which would trigger ON DELETE CASCADE).
 #' In: `changes` (list of .change_record() entries), `which` ("before" for
 #' undo, "after" for redo).
-#' Out: invisible NULL; the database is changed in one transaction.
+#' Out: invisible NULL; the database is changed in one step (R/steps.R).
 #' @noRd
 .apply_changes <- function(changes, which = c("before", "after")) {
   which <- match.arg(which)
@@ -100,7 +100,7 @@
   tables <- vapply(changes, function(change) change$table, character(1))
   write_order <- order(match(tables, .SNAPSHOT_TABLE_ORDER))
   delete_order <- rev(write_order)
-  DBI::dbWithTransaction(con, {
+  .in_one_step({
     # foreign keys are checked at COMMIT, so e.g. a code and its sub-codes
     # can be restored in any order
     DBI::dbExecute(con, "PRAGMA defer_foreign_keys = ON")
@@ -314,9 +314,11 @@ qda_redo <- function() {
     stop(.t("Diese Aktion stammt aus einer \u00e4lteren jellyqda-Version und kann nicht wiederholt werden."),
          call. = FALSE)
   }
-  .apply_changes(.changes_from_json(event$details), "after")
   description <- .describe_event(event$action, event$details)
-  log_event("redo", list(redid_event_id = event$id, action = event$action, detail = description))
+  .in_one_step({
+    .apply_changes(.changes_from_json(event$details), "after")
+    log_event("redo", list(redid_event_id = event$id, action = event$action, detail = description))
+  })
   invisible(tibble::tibble(redone = event$action, detail = description))
 }
 
