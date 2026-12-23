@@ -57,6 +57,7 @@ qda_open <- function(path, auto_snapshot = 25) {
   .jellyqda_env$hist <- NULL        # undo/redo stacks (history.R)
   .jellyqda_env$auto_snapshot <- auto_snapshot
   .jellyqda_env$auto_busy <- FALSE
+  .jellyqda_env$backup_failed_at <- NULL
   .jellyqda_env$backup_problem <- NULL   # backup.R: .backup_if_due()
   # remembered to notice when the path holds another file later (audit F-6)
   .jellyqda_env$file_id <- .file_id(path)
@@ -87,7 +88,7 @@ qda_open <- function(path, auto_snapshot = 25) {
                  path), call. = FALSE)
   }
   if (grepl("database is locked", reason, fixed = TRUE)) {
-    stop(sprintf(.t("Ein anderes Programm schreibt gerade in die Projektdatei: %s. Es wurde nichts ge\u00e4ndert. Versuche es gleich noch einmal."),
+    stop(sprintf(.t("Ein anderes Programm schreibt gerade in die Projektdatei: %s. Im Projekt wurde nichts ge\u00e4ndert. Versuche es gleich noch einmal."),
                  path), call. = FALSE)
   }
   stop(error)

@@ -41,4 +41,5 @@ erklärt alle Funktionen Schritt für Schritt mit Screenshots.
 Ein Projekt ist **eine einzige Datei** (`meine-arbeit.jellyqda`) auf deinem
 Rechner. Beim Import wird der Text **eingefroren**; alle Codings und Memos
 merken sich die genaue Zeichenposition und verrutschen nie. Jede Aktion wird
-mit Zeitstempel protokolliert und kann rückgängig gemacht werden.
+mit Zeitstempel protokolliert, und jede Änderung an Codes, Codings und Memos lässt
+sich rückgängig machen.

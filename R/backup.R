@@ -56,21 +56,29 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
     .writable_dir(backup_dir)
     warning(sprintf(.t("Backup-Pfad nicht beschreibbar - fallback: %s"), backup_dir), call. = FALSE)
   }
-  timestamp <- format(Sys.time(), "%Y%m%d-%H%M%S", tz = "UTC")
   # projects in neighbouring folders share the backup folder. The key of the
   # full path keeps two projects with the same file name apart: the rotation
   # of one deleted the backups of the other (EN-1)
   path_key <- substr(digest::digest(enc2utf8(normalizePath(project_file, winslash = "/", mustWork = FALSE)),
                                     algo = "md5", serialize = FALSE), 1, 8)
   project_name <- paste0(tools::file_path_sans_ext(basename(project_file)), "-", path_key)
-  zip_file <- file.path(backup_dir, paste0(project_name, "_", timestamp, label, ".zip"))
-  files <- basename(project_file)
-  files <- c(files, .project_originals())
+  zip_file <- .free_backup_name(backup_dir, project_name, label)
+  originals <- .project_originals()
   # under another name first: an unfinished file (full disk) must not stay,
   # count as a backup and push a good one out of the rotation (EN-20)
-  unfinished <- paste0(zip_file, ".part")
-  on.exit(unlink(unfinished), add = TRUE)
-  zip::zip(unfinished, files = files, root = dirname(project_file))
+  # The folder is in the backup folder, not in R's temporary folder: that one may
+  # be on another, unencrypted disk
+  work_dir <- paste0(zip_file, ".part")
+  dir.create(work_dir)
+  on.exit(.remove_unfinished(work_dir), add = TRUE)
+  # not the project file itself: another program may be writing to it, and half
+  # a change in the zip file cannot be opened (ST-33)
+  con <- qda_con()
+  tryCatch(DBI::dbExecute(con, "VACUUM INTO ?", params = list(file.path(work_dir, basename(project_file)))),
+           error = function(error) .stop_cannot_write(error, project_file))   # R/open.R
+  unfinished <- file.path(work_dir, "backup.zip")
+  zip::zip(unfinished, files = basename(project_file), root = work_dir)
+  if (length(originals)) zip::zip_append(unfinished, files = originals, root = dirname(project_file))
   if (!file.rename(unfinished, zip_file)) stop("The backup could not be written: ", zip_file, call. = FALSE)
   # backup_pattern: "<project>-<key>_<date>-<time>.zip"; special characters of the
   # project name are escaped so that they match literally
@@ -81,9 +89,32 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
   if (length(existing_backups) > keep) {
     unlink(sort(existing_backups)[seq_len(length(existing_backups) - keep)])
   }
-  if (!is.null(action)) log_event(action, list(file = zip_file, keep = keep, n_files = length(files)))
+  if (!is.null(action)) log_event(action, list(file = zip_file, keep = keep, n_files = 1L + length(originals)))
   if (!quiet) message("jellyqda backup written: ", zip_file)
   invisible(zip_file)
+}
+
+#' The path for a new backup. The name holds the time in seconds; if it is taken,
+#' the next free second: two merges within one second must not share one file,
+#' the backup from before the first would be lost (ST-32).
+#' In: `dir`, `project_name`, `label` (see .write_backup()). Out: a path.
+#' @noRd
+.free_backup_name <- function(dir, project_name, label) {
+  time <- Sys.time()
+  repeat {
+    zip_file <- file.path(dir, paste0(project_name, "_", format(time, "%Y%m%d-%H%M%S", tz = "UTC"), label, ".zip"))
+    if (!any(file.exists(zip_file, paste0(zip_file, ".part")))) return(zip_file)
+    time <- time + 1
+  }
+}
+
+#' Remove the working folder of a backup. Its files are emptied first: after an
+#' error, older versions of the zip package keep their file open, and a deleted
+#' open file still fills the disk, so nothing more could be saved (EN-24).
+#' @noRd
+.remove_unfinished <- function(work_dir) {
+  for (path in list.files(work_dir, full.names = TRUE)) try(close(file(path, "wb")), silent = TRUE)
+  unlink(work_dir, recursive = TRUE)
 }
 
 #' The automatic backup, if enough events were added since the last one. Not
@@ -100,6 +131,8 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
       "SELECT COALESCE(MAX(id), 0) AS id FROM events
        WHERE action IN ('backup', 'auto_snapshot')"
     )$id
+    # after a failed one: not again at every action, but as late as usual (EN-27)
+    last_backup_id <- max(last_backup_id, .jellyqda_env$backup_failed_at)
     events_since <- DBI::dbGetQuery(
       con,
       sprintf("SELECT COUNT(*) AS n FROM events WHERE id > %d", as.integer(last_backup_id))
@@ -108,6 +141,7 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
       .jellyqda_env$auto_busy <- TRUE
       on.exit(.jellyqda_env$auto_busy <- FALSE, add = TRUE)
       tryCatch(qda_backup(quiet = TRUE, auto = TRUE), error = function(error) {
+        .jellyqda_env$backup_failed_at <- DBI::dbGetQuery(con, "SELECT MAX(id) AS id FROM events")$id
         # the change itself is saved; say it once per opened project, not
         # after every action. The app shows it too (app_server.R).
         if (is.null(.jellyqda_env$backup_problem)) {

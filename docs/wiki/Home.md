@@ -40,5 +40,5 @@ explains every function step by step with screenshots.
 
 A project is **one single file** (`my-thesis.jellyqda`) on your computer. On
 import the text is **frozen**; all codings and memos remember the exact
-character position and never drift. Every action is logged with a time stamp
-and can be undone.
+character position and never drift. Every action is logged with a time stamp,
+and every change to codes, codings and memos can be undone.

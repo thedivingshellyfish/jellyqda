@@ -30,7 +30,7 @@ test_that("a merge that changes nothing keeps no backup (EN-22)", {
   new_project(); on.exit(qda_close(), add = TRUE)
   backups <- function() list.files(default_backup_dir(), pattern = "_before-merge\\.zip$")
   before <- backups()
-  qda_merge(other); Sys.sleep(1.1)
+  qda_merge(other)
   expect_length(setdiff(backups(), before), 1)
   expect_equal(sum(qda_events()$action == "backup"), 1)
   qda_merge(other); qda_merge(other, backup = FALSE)
@@ -93,4 +93,77 @@ test_that("text in a project file is never opened as a file or web address", {
   skip_if_not(dir.exists(test_path("../../R")))
   code <- unlist(lapply(list.files(test_path("../../R"), full.names = TRUE), readLines))
   expect_length(grep("^[^#]*fromJSON\\(", code), 1)
+})
+
+test_that("two merges within one second keep both ways back (ST-32)", {
+  first <- new_project(); qda_code_add("One"); qda_close()
+  second <- new_project(); qda_code_add("Two"); qda_close()
+  new_project(); on.exit(qda_close(), add = TRUE)
+  zips <- function() list.files(default_backup_dir(), pattern = "_before-merge\\.zip$", full.names = TRUE)
+  before <- zips()
+  # the clock stands still: always the same second
+  now <- Sys.time(); local_mocked_bindings(Sys.time = function() now, .package = "base")
+  qda_merge(first); qda_merge(second); qda_merge(second)
+  added <- sort(setdiff(zips(), before)); expect_length(added, 2)
+  codes_in <- function(zip_file) {
+    dir <- tempfile(); utils::unzip(zip_file, exdir = dir)
+    con <- DBI::dbConnect(RSQLite::SQLite(), list.files(dir, "jellyqda$", full.names = TRUE)); on.exit(DBI::dbDisconnect(con))
+    DBI::dbGetQuery(con, "SELECT label FROM codes")$label
+  }
+  expect_equal(lapply(added, codes_in), list(character(), "One"))
+})
+
+test_that("a backup is complete although another program is writing (ST-33)", {
+  p <- new_project(); on.exit(qda_close(), add = TRUE)
+  for (i in 1:200) qda_memo_add(strrep("x", 500), kind = "project")
+  other <- DBI::dbConnect(RSQLite::SQLite(), p); on.exit(DBI::dbDisconnect(other), add = TRUE, after = FALSE)
+  zip_now <- zip::zip
+  local_mocked_bindings(zip = function(...) {   # the other program starts right before the zip
+    DBI::dbExecute(other, "PRAGMA cache_size = 1"); DBI::dbExecute(other, "BEGIN IMMEDIATE")
+    DBI::dbExecute(other, "UPDATE memos SET text_ = replace(text_, 'x', 'y')")
+    zip_now(...)
+    DBI::dbExecute(other, "ROLLBACK")
+  }, .package = "zip")
+  dir <- tempfile(); utils::unzip(qda_backup(quiet = TRUE), exdir = dir)
+  con <- DBI::dbConnect(RSQLite::SQLite(), file.path(dir, basename(p))); on.exit(DBI::dbDisconnect(con), add = TRUE)
+  expect_equal(DBI::dbGetQuery(con, "PRAGMA integrity_check")[[1]], "ok")
+  expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM memos WHERE text_ LIKE '%y%'")$n, 0L)
+  expect_length(list.files(default_backup_dir(), pattern = "part$"), 0)
+})
+
+test_that("a merge stopped by an error leaves no backup and no change (ST-34)", {
+  other <- new_project(); qda_code_add("New"); qda_close()
+  new_project(); on.exit(qda_close(), add = TRUE)
+  before <- list.files(default_backup_dir())
+  local_mocked_bindings(.match_sources = function(...) stop("stopped"))
+  expect_error(qda_merge(other), "stopped")
+  expect_equal(list.files(default_backup_dir()), before)
+  expect_equal(nrow(qda_codes()), 0L)
+  expect_false(isTRUE(.jellyqda_env$in_step))
+})
+
+test_that("a failed automatic backup is tried again as late as usual (EN-27)", {
+  new_project(auto_snapshot = 3); on.exit(qda_close(), add = TRUE)
+  tries <- 0
+  local_mocked_bindings(zip = function(...) { tries <<- tries + 1; stop("disk full") }, .package = "zip")
+  suppressWarnings(for (label in LETTERS[1:9]) qda_code_add(label))
+  expect_equal(tries, 3)
+})
+
+test_that("backup and export say in plain words that another program is writing (ST-35)", {
+  p <- new_project(); on.exit(qda_close(), add = TRUE)
+  other <- DBI::dbConnect(RSQLite::SQLite(), p); on.exit(DBI::dbDisconnect(other), add = TRUE, after = FALSE)
+  DBI::dbExecute(qda_con(), "PRAGMA busy_timeout = 100"); DBI::dbExecute(other, "BEGIN IMMEDIATE")
+  expect_error(qda_backup(quiet = TRUE), "Ein anderes Programm schreibt gerade")
+  expect_error(suppressMessages(qda_export("codebook")), "Ein anderes Programm schreibt gerade")
+  DBI::dbExecute(other, "ROLLBACK")
+})
+
+test_that("details with unexpected contents count as damaged (ST-36, EN-28)", {
+  for (json in c('{"imported_at":5}', '{"imported_at":["a","b"]}', '{"variables":"text"}', '{"respondent":{"a":1}}')) {
+    expect_null(.read_details(json))
+  }
+  # what jellyqda itself writes is not
+  expect_type(.read_details('{"original":{},"variables":{},"imported_at":"2026-01-01T00:00:00Z"}'), "list")
+  expect_type(.read_details('{"variables":[]}'), "list"); expect_type(.read_details(NA), "list")
 })

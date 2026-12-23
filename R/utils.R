@@ -62,7 +62,13 @@
 .read_details <- function(json) {
   if (is.null(json) || is.na(json)) return(list())
   details <- tryCatch(.from_json(json), error = function(error) NULL)
-  if (is.list(details)) details
+  if (!is.list(details)) return(NULL)
+  # JSON, but not what jellyqda writes there: damaged too (ST-36, EN-28)
+  is_text <- function(value) is.null(value) || (is.character(value) && length(value) == 1L)
+  texts <- c("imported_at", "respondent", "survey_sha256")
+  variables <- details$variables
+  if (all(vapply(details[intersect(texts, names(details))], is_text, logical(1))) &&
+        (is.null(variables) || is.list(variables))) details
 }
 
 #' The same before a change: stops if the details are damaged, because saving
@@ -228,12 +234,12 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   if (!is.null(changes)) details$changes <- changes
   json <- if (is.null(changes)) .to_json(details) else
     jsonlite::toJSON(details, auto_unbox = TRUE, dataframe = "rows", na = "null")
-  DBI::dbAppendTable(con, "events", data.frame(
+  tryCatch(DBI::dbAppendTable(con, "events", data.frame(
     action = action,
     details = as.character(json),
     created_at = .now(),
     stringsAsFactors = FALSE
-  ))
+  )), error = function(error) .stop_cannot_write(error, .jellyqda_env$path))   # R/open.R, ST-35
   # inside a step (R/steps.R) the change is not saved yet: the backup waits
   if (!isTRUE(.jellyqda_env$in_step)) .backup_if_due()
   invisible(NULL)

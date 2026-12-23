@@ -21,6 +21,10 @@ memos), variables, summaries, segments, coding guidelines, Mayring fields
 and automatic coding (one step). The history survives a restart. As in every
 editor: after a new action, "redo" is empty.
 
+An **import** can **not** be undone: the document stays in the project, and Ctrl+Z
+takes back the action before it. So check the file before you import it, above all
+for real names. [Merging](Team-work.md) too goes back only with the backup.
+
 In text fields Ctrl+Z works as usual for the text in the field only.
 
 ```r
@@ -44,7 +48,7 @@ laptop.
   writable: inside the project folder). The last 10 of each project are
   kept. The file name holds the project, a short key of its folder and the time.
   Backups from before a merge (`_before-merge.zip`) stay until you delete them.
-  If the merge changed nothing, none is left behind.
+  If the merge changed nothing or was stopped by an error, none is left behind.
 - If an automatic backup fails, for example because the disk is full, jellyqda
   says so. Older backups are kept.
 

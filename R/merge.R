@@ -175,9 +175,12 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
   # the only way back after a merge, so the rotation must not delete it (EN-3)
   backup_file <- if (!dry_run && isTRUE(backup)) .write_backup(quiet = TRUE, action = NULL, label = "_before-merge")
   # one step (R/steps.R); a dry run does everything and takes it back at the end
-  .begin_step()
   finished <- FALSE
-  on.exit(if (!finished) .end_step(save = FALSE), add = TRUE)
+  # stopped by an error, nothing merged: no backup that stays forever (ST-34).
+  # Deleted last, when everything is taken back
+  on.exit(if (!finished && !is.null(backup_file)) unlink(backup_file), add = TRUE)
+  .begin_step()
+  on.exit(if (!finished) .end_step(save = FALSE), add = TRUE, after = FALSE)
   # rows written on this connection so far; `added` alone misses filled-in
   # guideline fields and notes, and new members of a case
   rows_written <- function() DBI::dbGetQuery(con, "SELECT total_changes() AS n")$n

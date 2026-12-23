@@ -49,7 +49,7 @@ Browser.
 - 🔁 **Export als REFI-QDA-Projekt (.qdpx)** für MAXQDA, ATLAS.ti, NVivo, QualCoder, geprüft gegen das offizielle Schema des Standards; der Import aus anderer Software geht mit dem [Converter](https://thedivingshellyfish.github.io/jellyqda-converter/de/). Ihr Projekt ist nie eingesperrt.
 - 📊 **Auswerten:** Codings je Code, Volltextsuche, Code-Matrix mit **Fallvergleich**, Worthäufigkeiten, Stichwort im Kontext, Summary-Grid, Export (CSV, Excel, Word).
 - 🖨️ **Bericht** im eigenen Browser-Tab, druckfertig auf **A4** (ohne Hintergrundfarben), mit Häufigkeiten in Prozent und einer **Randspalte** neben jedem Interview: welche Codings, Kommentare und Memos an welcher Stelle stehen.
-- ↩️ **Rückgängig/Wiederholen** für alles (Strg+Z / Strg+Y) und ein lückenloses **Protokoll** für den Methodenteil.
+- ↩️ **Rückgängig/Wiederholen** für alles an Codes, Codings, Memos und Variablen (Strg+Z / Strg+Y) und ein lückenloses **Protokoll** für den Methodenteil.
 - 🪼 **Dark Mode**, gut lesbar (geprüfter Kontrast): Die kleine Qualle oben rechts taucht ab.
 - 🌐 **Deutsch und Englisch:** Oberfläche und Bericht in beiden Sprachen, umschaltbar per Klick (**DE/EN**).
 
@@ -65,7 +65,7 @@ Browser.
 >
 > ⚠️ **Pseudonymisieren in 0.10.0 und 0.11.0:** Namen, die über einen Zeilenumbruch laufen (oft in PDFs) oder im Dateinamen stehen, werden nicht ersetzt. Bitte nimm die Entwicklungsversion ab 0.11.0.9019 und such in vorhandenen Projekten nach Namensteilen. Was dann zu tun ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 >
-> ⚠️ **Projektdateien von anderen:** Bis 0.11.0.9019 konnte eine präparierte Projektdatei in App und Bericht Code ausführen. Öffne nur Dateien von Leuten, denen du vertraust, oder aktualisiere auf 0.11.0.9020.
+> ⚠️ **Projektdateien von anderen:** Bis 0.11.0.9019 konnte eine präparierte Projektdatei in App und Bericht Code ausführen, und bis 0.11.0.9023 konnte sie jellyqda eine Webadresse aufrufen lassen. Öffne nur Dateien von Leuten, denen du vertraust, oder aktualisiere auf 0.11.0.9024 oder neuer.
 >
 > ⚠️ **Bekannter Fehler in 0.11.0:** Code-Matrix, Summary-Grid und „Alle Codings“ bleiben beim Öffnen leer. Panel öffnen, dann die Seite neu laden (im Browser „Neu laden“, in RStudio der Aktualisieren-Knopf des Viewers): Das Panel bleibt offen und wird gefüllt. Behoben in der Entwicklungsversion und in 0.12.0.
 
@@ -419,5 +419,5 @@ Wenn du jellyqda in einer wissenschaftlichen Arbeit verwendest, zitiere es bitte
 > https://doi.org/10.5281/zenodo.24657122
 
 Du arbeitest mit der Entwicklungsversion? Dann gib die Version an, die
-`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9024); `citation("jellyqda")`
+`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9025); `citation("jellyqda")`
 macht das automatisch.

@@ -20,8 +20,9 @@ Example to copy below this comment (only the text between the lines):
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**New development version 0.11.0.9024 (23 December 2026)** with important fixes:
-a failed backup no longer pushes out a good one, and a survey imported again with
+**New development version 0.11.0.9025 (23 December 2026)** with important fixes:
+backups stay intact when a second window is saving at the same time, and none
+replaces another one. Since 0.11.0.9024 a failed backup no longer pushes out a good one, and a survey imported again with
 a key list no longer adds everybody twice. Since 0.11.0.9022 every change is
 saved together with its entry in the audit trail, so undo always knows it. Since 0.11.0.9021: very long codings no longer stop the export and closing, a merge shows different
 coding guides, and the backup from before it is kept. Since 0.11.0.9020: a prepared project file can no longer run code in the app and the report, and
@@ -36,7 +37,7 @@ at CRAN. To update, restart R
     install.packages("jellyqda",
       repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 
-Afterwards `packageVersion("jellyqda")` shows 0.11.0.9024 or higher. If it still
+Afterwards `packageVersion("jellyqda")` shows 0.11.0.9025 or higher. If it still
 shows an older number, try again a few hours later.
 
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).

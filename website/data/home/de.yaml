@@ -4,8 +4,8 @@ hero:
     <span class="cm" data-code="Datenschutz" style="--c:var(--c3)">Komplett offline</span>, jeder Schritt
     <span class="cm" data-code="Audit-Trail" style="--c:var(--c1)">nachvollziehbar</span>.
   lede: 'jellyqda ist qualitative Inhaltsanalyse direkt in RStudio: Transkripte importieren, ein Kategoriensystem
-    aufbauen, Text markieren und Memos schreiben. Ein Projekt ist eine Datei auf deinem Rechner, und jede
-    Aktion lässt sich rückgängig machen.'
+    aufbauen, Text markieren und Memos schreiben. Ein Projekt ist eine Datei auf deinem Rechner, und alles,
+    was du an Codes, Codings und Memos änderst, lässt sich rückgängig machen.'
   note: 'Eine Zeile in der R-Konsole installiert jellyqda und alles, was die App braucht. Unter Linux
     baut R die Pakete selbst: Installier zuerst die Systembibliotheken – die <a href="#install">Installationsanleitung</a>
     hat den einen Befehl für dein System.'
@@ -34,7 +34,7 @@ facts:
   title: Ein Projekt, eine Datei
   text: Alles steckt in einer <code>.jellyqda</code>-Datei (SQLite). Kopieren, sichern, fertig.
 - icon: undo
-  title: Alles rückgängig machbar
+  title: Rückgängig, Schritt für Schritt
   text: Jede Aktion steht mit Zeitstempel im Audit-Trail, bereit für den Methodenteil.
 - icon: code
   title: App und Skript
