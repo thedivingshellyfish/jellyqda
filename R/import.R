@@ -120,7 +120,7 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
     originals_dir <- file.path(project_dir(), "originals")
     taken_names <- DBI::dbGetQuery(con, "SELECT name FROM sources")$name
     if (isTRUE(copy_originals)) taken_names <- c(taken_names, list.files(originals_dir))
-    display_name <- .unique_name(display_name, taken_names)
+    display_name <- .unique_name(.clean_code_label(display_name), taken_names)   # NFC (EN-37), R/codes.R
     original_path <- NA_character_
     if (isTRUE(copy_originals)) {
       dir.create(originals_dir, recursive = TRUE, showWarnings = FALSE)
@@ -173,17 +173,19 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
 }
 
 #' `name`, or "stem (2).ext", "stem (3).ext", ... if `name` is in `taken`
-#' (compared case-insensitively, as on Windows and macOS file systems).
+#' (compared case-insensitively, as on Windows and macOS file systems, and by
+#' the same letters: "\u00fc" can be one character or two, EN-37).
 #' @noRd
 .unique_name <- function(name, taken) {
-  taken <- tolower(taken)
-  if (!tolower(name) %in% taken) return(name)
+  compared <- function(names) tolower(.clean_code_label(names))   # R/codes.R
+  taken <- compared(taken)
+  if (!compared(name) %in% taken) return(name)
   extension <- tools::file_ext(name)
   stem <- if (nzchar(extension)) substr(name, 1, nchar(name) - nchar(extension) - 1) else name
   counter <- 2L
   repeat {
     candidate <- paste0(stem, " (", counter, ")", if (nzchar(extension)) paste0(".", extension) else "")
-    if (!tolower(candidate) %in% taken) return(candidate)
+    if (!compared(candidate) %in% taken) return(candidate)
     counter <- counter + 1L
   }
 }

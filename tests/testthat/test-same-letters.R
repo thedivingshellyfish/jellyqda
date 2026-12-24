@@ -110,3 +110,48 @@ test_that("survey: a question code from an older project is found in both spelli
   expect_no_error(import(c("1;gut", "2;neu")))
   expect_equal(nrow(qda_codes()), 2L)
 })
+
+test_that("two cases cannot look the same, and both ways find the case (EN-37)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  import_text("a b c")
+  qda_case_add(two_characters)
+  expect_identical(qda_cases()$name, one_letter)
+  expect_error(qda_case_add(one_letter), "already exists")
+  qda_case_add("Other"); expect_error(qda_case_update("Other", name = two_characters), "already exists")
+  qda_case_set_var(two_characters, "age", "40"); expect_equal(qda_case_vars(one_letter)[["age"]], "40")
+  # a case of an older version, stored with two characters
+  DBI::dbExecute(qda_con(), "UPDATE cases SET name = ? WHERE id = 1", params = list(two_characters))
+  expect_error(qda_case_add(one_letter), "already exists")
+  qda_source_set_var(1, "person", one_letter)
+  qda_cases_from_variable("person")
+  expect_equal(nrow(qda_cases()), 2)
+  expect_equal(nrow(qda_case_members(1)), 1); expect_equal(qda_case_vars(1)[["person"]], one_letter)
+})
+
+test_that("a document is found in both ways of writing its name (EN-37)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  import_as <- function(name, text) {
+    file <- file.path(tempfile(), name); dir.create(dirname(file)); writeLines(text, file); qda_import(file)
+  }
+  expect_identical(import_as(paste0(two_characters, ".txt"), "one")$name, paste0(one_letter, ".txt"))
+  expect_identical(import_as(paste0(one_letter, ".txt"), "two")$name, paste0(one_letter, " (2).txt"))
+  DBI::dbExecute(qda_con(), "UPDATE sources SET name = ? WHERE id = 1", params = list(paste0(two_characters, ".txt")))
+  for (name in c(one_letter, two_characters)) {
+    expect_equal(jellyqda:::.resolve_source(paste0(name, ".txt"))$id, 1L)
+  }
+})
+
+test_that("merge and comparison: cases and documents with the same letters belong together (EN-37)", {
+  # two documents with the same text: only the name tells them apart
+  project <- function(names, case) {
+    path <- new_project()
+    for (i in 1:2) DBI::dbExecute(qda_con(), "INSERT INTO sources (name, format, frozen_text, meta_json) VALUES (?, 'txt', 'same text', '{}')",
+                                  params = list(names[i]))
+    qda_case_add("C"); DBI::dbExecute(qda_con(), "UPDATE cases SET name = ?", params = list(case)); path
+  }
+  other <- project(c("b.txt", two_characters), two_characters); qda_close()
+  project(c(one_letter, "b.txt"), one_letter); on.exit(qda_close(), add = TRUE)
+  result <- suppressMessages(qda_merge(other))
+  expect_equal(result$already[result$what == "documents"], 2)
+  expect_equal(nrow(qda_cases()), 1); expect_equal(nrow(qda_sources()), 2)
+})

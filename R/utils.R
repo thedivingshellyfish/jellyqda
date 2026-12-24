@@ -447,8 +447,8 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
     row <- DBI::dbGetQuery(con, "SELECT id, name, format, meta_json FROM sources WHERE id = ?",
                           params = list(as.integer(source)))
   } else {
-    row <- DBI::dbGetQuery(con, "SELECT id, name, format, meta_json FROM sources WHERE name = ?",
-                          params = list(as.character(source)))
+    row <- DBI::dbGetQuery(con, "SELECT id, name, format, meta_json FROM sources")
+    row <- row[.is_label(row$name, as.character(source)), , drop = FALSE]   # R/codes.R
   }
   if (nrow(row) == 0) stop(sprintf("No source found for '%s'.", source), call. = FALSE)
   if (nrow(row) > 1) stop(sprintf("'%s' matches several sources; use the id.", source), call. = FALSE)

@@ -29,9 +29,17 @@
 .cases_build <- function(plan, vars = list(), desc = "") {
   con <- qda_con()
   if (nrow(plan) == 0) return(invisible(qda_cases()[0, ]))
-  case_names <- unique(plan$case)
   existing <- DBI::dbGetQuery(con, "SELECT id, name FROM cases")
   existing$name <- .mark_utf8(existing$name)
+  # the name as the project has it, or as a new case gets it (EN-37)
+  stored_name <- function(name) {
+    found <- existing$name[.is_label(existing$name, name)]
+    if (length(found)) found[1] else .clean_code_label(name)
+  }
+  stored_names <- function(names) vapply(names, stored_name, character(1), USE.NAMES = FALSE)
+  plan$case <- stored_names(plan$case)
+  names(vars) <- stored_names(names(vars) %||% character())
+  case_names <- unique(plan$case)
   touched_ids <- existing$id[existing$name %in% case_names]
   before_cases <- .snapshot_rows("cases", touched_ids)
   before_ids <- DBI::dbGetQuery(con, "SELECT id FROM case_members")$id

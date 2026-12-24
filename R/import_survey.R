@@ -465,7 +465,8 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
       repeated <- repeated + in_other_survey[row]
       document <- .survey_doc(questions[answered], answers[answered])
       body <- document$body; answer_start <- document$a_start; answer_end <- document$a_end
-      doc_name <- .unique_name(pseudonymise(paste0(prefix, "_", respondent_ids[row]), in_file_name = TRUE), taken_names)
+      doc_name <- .clean_code_label(pseudonymise(paste0(prefix, "_", respondent_ids[row]), in_file_name = TRUE))
+      doc_name <- .unique_name(doc_name, taken_names)
       taken_names <- c(taken_names, doc_name)
       doc_vars <- if (length(vars))
         stats::setNames(as.list(vapply(vars, function(column) survey[[column]][row], character(1))), var_names)

@@ -118,7 +118,7 @@
     if (!nzchar(case_name)) { shiny::showNotification(.t("Bitte einen Namen f\u00fcr den Fall eingeben."), type = "warning"); return() }
     source_ids <- if (isTRUE(input$case_new_doc) && !is.null(rv$src)) rv$src else NULL
     if (run_action(qda_case_add(case_name, sources = source_ids), sprintf(.t("Fall angelegt: %s"), case_name))) {
-      rv$case_sel <- qda_cases()$id[qda_cases()$name == case_name]
+      rv$case_sel <- .resolve_case(case_name)$id
     }
   })
   shiny::observeEvent(input$case_speakers_btn, {

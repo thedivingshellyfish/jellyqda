@@ -315,6 +315,7 @@ qda_code_set_color <- function(code, color, family = TRUE) {
 
 #' Which `labels` are the code name `label`? First exactly as written: an older
 #' project may hold both forms of one name; otherwise the same letters (EN-9).
+#' Names of cases and documents are compared and stored the same way (EN-37).
 #' Out: TRUE / FALSE for each label.
 #' @noRd
 .is_label <- function(labels, label) {

@@ -22,6 +22,12 @@
     only_one <- length(our_rows) == 1 && length(their_rows) == 1
     # 1. same name
     row[their_rows] <- our_rows[match(theirs$name[their_rows], ours$name[our_rows])]
+    #    or the same letters: older versions kept the name of a Mac file as it was (EN-37)
+    for (their_row in their_rows[is.na(row[their_rows])]) {
+      free <- setdiff(our_rows, row)
+      same <- free[.clean_code_label(ours$name[free]) == .clean_code_label(theirs$name[their_row])]
+      if (length(same) == 1) row[their_row] <- same
+    }
     # 2. what is left: a respondent is never another respondent
     for (their_row in their_rows[is.na(row[their_rows])]) {
       candidates <- setdiff(our_rows, row)
