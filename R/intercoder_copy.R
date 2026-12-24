@@ -42,6 +42,7 @@ qda_intercoder_copy <- function(path, keep_memos = "code", overwrite = FALSE) {
   if (.is_open_project(path)) {
     stop("The copy cannot replace the active project.", call. = FALSE)
   }
+  .stop_if_foreign_originals(dirname(project_path()), dirname(path))   # R/open.R
   if (file.exists(path)) {
     if (!isTRUE(overwrite)) stop(sprintf("File exists: %s (use overwrite = TRUE).", path), call. = FALSE)
     unlink(path, expand = FALSE)
