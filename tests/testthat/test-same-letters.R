@@ -96,3 +96,17 @@ test_that("in vivo assigns a code of an older project instead of refusing (ST-51
   })
   expect_equal(nrow(qda_codes()), 1); expect_equal(nrow(qda_codings()), 2)
 })
+
+test_that("survey: a question code from an older project is found in both spellings (A-16)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  question <- "Was macht U\u0308bung?"; file <- tempfile(fileext = ".csv")
+  import <- function(rows) {
+    writeLines(enc2utf8(c(paste0("id;", question), rows)), file, useBytes = TRUE)
+    suppressWarnings(suppressMessages(qda_import_survey(file, text = question, id = "id", code_questions = TRUE)))
+  }
+  import("1;gut")
+  # as 0.11.0 stored it: "U" + two dots
+  DBI::dbExecute(jellyqda:::qda_con(), "UPDATE codes SET label = ? WHERE parent_id IS NOT NULL", params = list(question))
+  expect_no_error(import(c("1;gut", "2;neu")))
+  expect_equal(nrow(qda_codes()), 2L)
+})

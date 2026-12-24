@@ -219,8 +219,9 @@
                               params = list(parent_id))
   siblings$label <- .mark_utf8(siblings$label)
   candidate <- label <- .clean_code_label(label); counter <- 1L   # as qda_code_add() stores it
-  while (candidate %in% siblings$label) {
-    code_id <- siblings$id[siblings$label == candidate]
+  # .is_label(): a project from before 0.11.0.9029 can hold the label with "u" + two dots
+  while (any(same <- .is_label(siblings$label, candidate))) {
+    code_id <- siblings$id[same][1]
     if (!code_id %in% used_ids && .code_has_question(code_id, question)) return(code_id)
     counter <- counter + 1L
     candidate <- sprintf("%s (%d)", label, counter)
