@@ -56,6 +56,7 @@
 #' @noRd
 .xml_escape <- function(text) {
   text <- gsub("[\x01-\x08\x0B\x0C\x0E-\x1F]", "", enc2utf8(as.character(text)), perl = TRUE)
+  text <- gsub("[\uFFFE\uFFFF]", "", text, perl = TRUE)   # one of them made the whole file invalid (F-24)
   text <- gsub("&", "&amp;", text, fixed = TRUE)
   text <- gsub("<", "&lt;", text, fixed = TRUE)
   text <- gsub(">", "&gt;", text, fixed = TRUE)
