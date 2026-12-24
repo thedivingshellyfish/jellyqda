@@ -511,7 +511,7 @@ test_that("the Mayring table for Excel has headings in the language of the app (
   skip_if_not_installed("shiny")
   new_project(); on.exit(qda_close(), add = TRUE)
   qda_import(ext("interview_01.txt")); qda_code_add("A"); qda_code(1, "A", segment = 1)
-  old <- qda_language("en"); on.exit(qda_language(old), add = TRUE)
+  old <- options(jellyqda.lang = "en"); on.exit(options(old), add = TRUE)
   shiny::testServer(jellyqda:::.jellyqda_server, {
     session$setInputs(may_code = "", may_src = "")
     heading <- names(readr::read_csv2(output$may_csv, show_col_types = FALSE, progress = FALSE))
