@@ -24,7 +24,7 @@
 #'
 #' @param path Backup directory. Defaults to `jellyqda-backups/` next to the
 #'   project folder (in the folder that contains it).
-#' @param keep How many snapshots to keep (rotation).
+#' @param keep How many snapshots to keep (rotation), at least 1; `Inf` keeps all.
 #' @param quiet Suppress the message.
 #' @param auto Internal: called by the auto-snapshot mechanism.
 #' @return Invisibly, the path of the written zip file.
@@ -48,6 +48,10 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
 #' Out: invisibly, the path of the zip file.
 #' @noRd
 .write_backup <- function(path = NULL, keep = 10, quiet = FALSE, action = "backup", label = "") {
+  # before anything is written: keep = 0 deleted every backup, the new one too (ST-41)
+  .check_number(keep, "keep")
+  keep <- as.numeric(keep)
+  if (keep < 1) stop("`keep` must be at least 1.", call. = FALSE)
   qda_con()
   project_file <- project_path()
   backup_dir <- path %||% default_backup_dir()
@@ -56,12 +60,14 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
     .writable_dir(backup_dir)
     warning(sprintf(.t("Backup-Pfad nicht beschreibbar - fallback: %s"), backup_dir), call. = FALSE)
   }
+  backup_dir <- normalizePath(backup_dir)   # zip::zip() works from another folder (ST-40, EN-31)
   # projects in neighbouring folders share the backup folder. The key of the
   # full path keeps two projects with the same file name apart: the rotation
   # of one deleted the backups of the other (EN-1)
   path_key <- substr(digest::digest(enc2utf8(normalizePath(project_file, winslash = "/", mustWork = FALSE)),
                                     algo = "md5", serialize = FALSE), 1, 8)
   project_name <- paste0(tools::file_path_sans_ext(basename(project_file)), "-", path_key)
+  .remove_old_leftovers(backup_dir, project_name)
   zip_file <- .free_backup_name(backup_dir, project_name, label)
   originals <- .project_originals()
   # under another name first: an unfinished file (full disk) must not stay,
@@ -80,27 +86,58 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
   zip::zip(unfinished, files = basename(project_file), root = work_dir)
   if (length(originals)) zip::zip_append(unfinished, files = originals, root = dirname(project_file))
   if (!file.rename(unfinished, zip_file)) stop("The backup could not be written: ", zip_file, call. = FALSE)
-  # backup_pattern: "<project>-<key>_<date>-<time>.zip"; special characters of the
-  # project name are escaped so that they match literally
-  backup_pattern <- paste0("^", gsub("([.|()\\^{}+$*?\\[\\]])", "\\\\\\1", project_name),
-                "_[0-9]{8}-[0-9]{6}\\.zip$")
-  existing_backups <- list.files(backup_dir, pattern = backup_pattern, full.names = TRUE)
-  # rotation: delete the oldest (the names sort by date and time)
+  # rotation: delete the oldest
+  existing_backups <- .rotated_backups(backup_dir, project_name)
   if (length(existing_backups) > keep) {
-    unlink(sort(existing_backups)[seq_len(length(existing_backups) - keep)])
+    unlink(existing_backups[seq_len(length(existing_backups) - keep)], expand = FALSE)
   }
   if (!is.null(action)) log_event(action, list(file = zip_file, keep = keep, n_files = 1L + length(originals)))
   if (!quiet) message("jellyqda backup written: ", zip_file)
   invisible(zip_file)
 }
 
+#' The names in `dir` that are "<project_name>_<date>-<time><ending>". The project
+#' name is compared as plain text, not as a regular expression: it may hold
+#' brackets, as in "Study (2026)" (EN-30). In: `ending` (a regular expression).
+#' @noRd
+.backup_names <- function(dir, project_name, ending) {
+  stamp <- paste0("_[0-9]{8}-[0-9]{6}", ending, "$")
+  names <- list.files(dir, pattern = stamp)
+  names[enc2utf8(sub(stamp, "", names)) == enc2utf8(project_name)]
+}
+
+#' The backups the rotation may delete, oldest first (the names sort by date and
+#' time); those from before a merge have a label and are not among them.
+#' @noRd
+.rotated_backups <- function(dir, project_name) {
+  names <- .backup_names(dir, project_name, "\\.zip")
+  if (length(names)) file.path(dir, sort(names)) else character()
+}
+
+#' Remove what an interrupted backup of this project left behind (R was killed):
+#' a folder with a copy of the project. Only after a day, a younger one can
+#' belong to another window that is writing its backup right now (ST-42).
+#' @noRd
+.remove_old_leftovers <- function(dir, project_name) {
+  folders <- file.path(dir, .backup_names(dir, project_name, "[^/]*\\.zip\\.part"))
+  age <- difftime(Sys.time(), file.mtime(folders), units = "days")
+  for (folder in folders[!is.na(age) & age > 1]) .remove_unfinished(folder)
+}
+
 #' The path for a new backup. The name holds the time in seconds; if it is taken,
 #' the next free second: two merges within one second must not share one file,
-#' the backup from before the first would be lost (ST-32).
+#' the backup from before the first would be lost (ST-32). Always later than the
+#' newest backup: the rotation takes the lowest name for the oldest and would
+#' delete the new one at once (ST-37, EN-29, F-19).
 #' In: `dir`, `project_name`, `label` (see .write_backup()). Out: a path.
 #' @noRd
 .free_backup_name <- function(dir, project_name, label) {
   time <- Sys.time()
+  newest <- utils::tail(.rotated_backups(dir, project_name), 1)
+  if (length(newest)) {
+    stamp <- sub(".*_([0-9]{8}-[0-9]{6})\\.zip$", "\\1", newest)
+    time <- max(time, as.POSIXct(stamp, format = "%Y%m%d-%H%M%S", tz = "UTC") + 1, na.rm = TRUE)
+  }
   repeat {
     zip_file <- file.path(dir, paste0(project_name, "_", format(time, "%Y%m%d-%H%M%S", tz = "UTC"), label, ".zip"))
     if (!any(file.exists(zip_file, paste0(zip_file, ".part")))) return(zip_file)
@@ -114,7 +151,7 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
 #' @noRd
 .remove_unfinished <- function(work_dir) {
   for (path in list.files(work_dir, full.names = TRUE)) try(close(file(path, "wb")), silent = TRUE)
-  unlink(work_dir, recursive = TRUE)
+  unlink(work_dir, recursive = TRUE, expand = FALSE)
 }
 
 #' The automatic backup, if enough events were added since the last one. Not
@@ -166,7 +203,16 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
 #' Out: paths relative to the project folder, only files that exist.
 #' @noRd
 .project_originals <- function() {
-  sources <- DBI::dbGetQuery(qda_con(), "SELECT name, meta_json FROM sources")
+  originals <- .original_paths(qda_con())
+  originals[file.exists(file.path(project_dir(), originals))]
+}
+
+#' The paths of all originals as the documents name them, whether they exist or
+#' not. In: `con` (the connection; qda_rescue() has one without a file).
+#' Out: paths relative to the project folder.
+#' @noRd
+.original_paths <- function(con) {
+  sources <- DBI::dbGetQuery(con, "SELECT name, meta_json FROM sources")
   # damaged details of one document must not stop the backup of the project
   details <- lapply(sources$meta_json, .read_details)
   damaged <- vapply(details, is.null, logical(1))
@@ -176,6 +222,6 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
   }
   originals <- unlist(lapply(details, function(detail) as.list(detail)$original))
   # basename(): a prepared project file must not add files from elsewhere
-  originals <- file.path("originals", unique(basename(as.character(originals[!is.na(originals)]))))
-  originals[file.exists(file.path(project_dir(), originals)) & basename(originals) != "originals"]
+  names <- setdiff(basename(as.character(originals[!is.na(originals)])), c("originals", "", ".", ".."))
+  if (length(names)) file.path("originals", names) else character()
 }

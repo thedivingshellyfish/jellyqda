@@ -316,7 +316,7 @@ install:
         parts:
         - p: Im Terminal. Die Bibliotheken braucht R einmalig für den PDF- und Word-Import.
         - cmd: apt_libs
-        - p: 'Ab Ubuntu 22.04 ist R 4.1 oder neuer dabei. Neuestes R: das <a href="https://cloud.r-project.org/bin/linux/ubuntu/">CRAN-Repository
+        - p: 'jellyqda braucht R 4.2 oder neuer. Bei Ubuntu 24.04 und Debian 12 passt das mitgelieferte R, Ubuntu 22.04 bringt nur R 4.1 mit. Dann, oder für das neueste R: das <a href="https://cloud.r-project.org/bin/linux/ubuntu/">CRAN-Repository
             für Ubuntu</a> einbinden.'
       - title: RStudio installieren (empfohlen)
         parts:

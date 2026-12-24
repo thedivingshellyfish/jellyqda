@@ -99,6 +99,9 @@
     if (is.null(result)) return()
     shiny::showNotification(sprintf(.t("%d Coding(s) \u00fcbernommen (Strg+Z macht es r\u00fcckg\u00e4ngig)."), nrow(result)),
                             type = "message")
+    if (!is.null(attr(result, "memos_note"))) {
+      shiny::showNotification(attr(result, "memos_note"), type = "message", duration = 10)
+    }
     new_result <- compute_result(log = FALSE); if (!is.null(new_result)) new_result$consensus <- TRUE
     rv$ic_res <- new_result; bump()
   })

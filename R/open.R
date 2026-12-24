@@ -28,9 +28,8 @@ qda_open <- function(path, auto_snapshot = 25) {
   }
   path <- normalizePath(as.character(path), mustWork = FALSE)
   if (!grepl("\\.jellyqda$", path, ignore.case = TRUE)) path <- paste0(path, ".jellyqda")
-  path <- normalizePath(path, mustWork = FALSE)
   if (qda_is_open()) qda_close()
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+  path <- .full_path(path)   # a new project, too, must be found after setwd() (ST-39)
   is_new <- !file.exists(path)
   if (!is_new && dir.exists(path)) {
     stop(sprintf("'%s' is a folder, not a jellyqda project file.", path), call. = FALSE)
@@ -71,10 +70,25 @@ qda_open <- function(path, auto_snapshot = 25) {
       qda_close()
       .stop_cannot_write(error, path)
     })
+  if (is_new) .hint_special_characters(basename(path))
   .migrate_memo_codings()   # older projects: memo passages -> memos (memos.R)
   damaged <- .damaged_details()   # utils.R
   if (length(damaged)) warning(.damaged_text(damaged), call. = FALSE)
   invisible(qda_project())
+}
+
+#' A hint for a new project whose name holds characters other than letters,
+#' digits, spaces, dots, - and _. They work in jellyqda, but not on every
+#' computer: Windows does not allow : or ?, some cloud services change others.
+#' In: `file_name`. Out: invisible NULL; a message that names the characters.
+#' @noRd
+.hint_special_characters <- function(file_name) {
+  special <- unique(regmatches(file_name, gregexpr("[^\\p{L}\\p{M}\\p{N} ._-]", enc2utf8(file_name), perl = TRUE))[[1]])
+  if (length(special)) {
+    message(sprintf(.t("Hinweis: Der Projektname enth\u00e4lt Sonderzeichen: %s  Auf anderen Rechnern oder in einer Cloud k\u00f6nnen sie Probleme machen. Am sichersten sind Buchstaben, Ziffern, - und _."),
+                    paste(special, collapse = " ")))
+  }
+  invisible(NULL)
 }
 
 #' Say in plain words why the project file cannot be written (ST-25, ST-29,
@@ -94,6 +108,22 @@ qda_open <- function(path, auto_snapshot = 25) {
   stop(error)
 }
 
+#' Copy the original files of the open project's documents to another folder, so
+#' that its backups there hold them too (EN-6).
+#' In: `from`, `to` (project folders). Out: the originals that are not there
+#' afterwards (missing, or another file has the name), relative to the folder.
+#' @noRd
+.copy_originals <- function(from, to) {
+  originals <- .original_paths(.jellyqda_env$con)   # R/backup.R; qda_con() would stop, the file may be gone
+  same_folder <- normalizePath(from, mustWork = FALSE) == normalizePath(to, mustWork = FALSE)
+  if (!length(originals) || same_folder) return(character())
+  dir.create(file.path(to, "originals"), showWarnings = FALSE)
+  suppressWarnings(file.copy(file.path(from, originals), file.path(to, originals), overwrite = FALSE))
+  old_sums <- unname(tools::md5sum(file.path(from, originals)))   # NA: no such file
+  new_sums <- unname(tools::md5sum(file.path(to, originals)))
+  originals[is.na(old_sums) | is.na(new_sums) | old_sums != new_sums]
+}
+
 #' Rescue the open project into a new file
 #'
 #' Writes the open project, with everything in it (documents, codes,
@@ -102,7 +132,9 @@ qda_open <- function(path, auto_snapshot = 25) {
 #' moved or replaced by another file while jellyqda had it open (file
 #' manager, cloud sync): jellyqda then stops saving and says so, but the open
 #' connection can still read the whole project. A file that replaced it is
-#' left as it is. Works as "save as" too, when the file is still there.
+#' left as it is. Works as "save as" too, when the file is still there. In
+#' another folder, the original files of the documents are copied along; a
+#' warning names those that could not be copied.
 #'
 #' @param path Path of the new file. Default: next to the old file, named
 #'   `"<name> (gerettet).jellyqda"` (English session: `"(rescued)"`); if
@@ -140,7 +172,7 @@ qda_rescue <- function(path = NULL) {
       stop("`path` must be a single file path (text, not NA, not empty, not several).",
            call. = FALSE)
     }
-    path <- normalizePath(path.expand(path), mustWork = FALSE)
+    path <- .full_path(path)
     if (dir.exists(path)) {
       path <- default_path_in(path)          # a folder: the default name inside it
     } else if (!grepl("\\.jellyqda$", path, ignore.case = TRUE)) {
@@ -152,6 +184,7 @@ qda_rescue <- function(path = NULL) {
   # the open connection still sees every page, even if the file is gone
   DBI::dbExecute(.jellyqda_env$con, "VACUUM INTO ?", params = list(path))
   auto_snapshot <- .jellyqda_env$auto_snapshot
+  not_copied <- .copy_originals(dirname(old_path), dirname(path))
   # leave the old file alone: no close event into a file that may be gone
   try(DBI::dbDisconnect(.jellyqda_env$con), silent = TRUE)
   .jellyqda_env$con <- NULL
@@ -162,6 +195,10 @@ qda_rescue <- function(path = NULL) {
   path <- project_path()
   log_event("project_rescue", list(from = old_path, to = path))
   message(sprintf("Project saved to %s; it is the open project now.", path))
+  if (length(not_copied)) {
+    warning(sprintf(.t("Diese Originale fehlen im neuen Ordner und damit in k\u00fcnftigen Backups: %s. Die Texte im Projekt sind vollst\u00e4ndig. Kopiere die Dateien selbst nach %s."),
+                    paste(.mark_utf8(basename(not_copied)), collapse = ", "), file.path(dirname(path), "originals")), call. = FALSE)
+  }
   invisible(path)
 }
 

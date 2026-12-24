@@ -19,26 +19,27 @@ R neu starten (RStudio: *Session → Restart R*) und dann
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**Neue Entwicklungsversion 0.11.0.9025 (23. Dezember 2026)** mit wichtigen
-Korrekturen: Backups bleiben auch dann heil, wenn ein zweites Fenster gerade
-speichert, und keins überschreibt mehr ein anderes. Seit 0.11.0.9024: Ein gescheitertes Backup verdrängt kein gutes mehr, und eine Umfrage,
-die du nochmal mit Zuordnungsliste importierst, legt niemanden doppelt an. Seit
-0.11.0.9022 wird jede Änderung zusammen mit ihrem Protokolleintrag gespeichert,
-Rückgängig kennt sie also immer. Seit 0.11.0.9021: Sehr lange Codings brechen Export und Beenden nicht mehr ab, beim
-Zusammenführen siehst du abweichende Kodierleitfäden, und das Backup davor bleibt
-erhalten. Seit 0.11.0.9020: Eine präparierte Projektdatei kann in App und Bericht keinen Code
-mehr ausführen, und Projekte mit gleichem Dateinamen löschen sich nicht mehr
-gegenseitig die Backups. Seit 0.11.0.9019 bleiben beim Pseudonymisieren keine
-Namen mehr stehen, die über einen Zeilenumbruch laufen oder im Dateinamen stehen.
-**Bitte aktualisieren, auch von 0.11.0.** Wer Namen beim Import ersetzt hat, sucht
-in vorhandenen Projekten bitte nach Namensteilen (nur „Schmidt“).
+**Neue Entwicklungsversion 0.11.0.9026 (24. Dezember 2026). Bitte aktualisieren,
+auch von 0.11.0.** Die wichtigsten Korrekturen seit 0.11.0:
+
+- **Umfragen:** jellyqda sagt vor dem Import, wenn ein neuerer Export Personen
+  doppelt anlegen würde, und kann sie überspringen.
+- **Backups:** Keins verdrängt oder überschreibt mehr ein gutes, auch wenn die
+  Festplatte voll ist oder ein zweites Fenster gerade speichert.
+- **Dateien von anderen:** Eine präparierte Projektdatei kann keinen Code mehr
+  ausführen und keine Webadresse mehr aufrufen.
+- **Pseudonymisieren:** Namen, die über einen Zeilenumbruch laufen oder im
+  Dateinamen stehen, bleiben nicht mehr stehen. Wer Namen beim Import ersetzt hat,
+  sucht in vorhandenen Projekten bitte nach Namensteilen (nur „Schmidt“).
+
+Neu: jellyqda braucht jetzt R 4.2 oder neuer.
 0.11.0 liegt bei CRAN zur Prüfung. So geht das Update:
 R neu starten (RStudio: *Session → Restart R*) und dann
 
     install.packages("jellyqda",
       repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 
-Danach zeigt `packageVersion("jellyqda")` 0.11.0.9025 oder höher. Steht dort noch
+Danach zeigt `packageVersion("jellyqda")` 0.11.0.9026 oder höher. Steht dort noch
 eine ältere Nummer, versuch es ein paar Stunden später noch einmal.
 
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).

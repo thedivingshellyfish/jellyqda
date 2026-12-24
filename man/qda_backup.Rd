@@ -10,7 +10,7 @@ qda_backup(path = NULL, keep = 10, quiet = FALSE, auto = FALSE)
 \item{path}{Backup directory. Defaults to \verb{jellyqda-backups/} next to the
 project folder (in the folder that contains it).}
 
-\item{keep}{How many snapshots to keep (rotation).}
+\item{keep}{How many snapshots to keep (rotation), at least 1; \code{Inf} keeps all.}
 
 \item{quiet}{Suppress the message.}
 

@@ -14,7 +14,8 @@ qda_import_survey(
   prefix = NULL,
   name = NULL,
   pseudonyms = NULL,
-  missing = .survey_missing_default
+  missing = .survey_missing_default,
+  skip_known_ids = FALSE
 )
 }
 \arguments{
@@ -47,12 +48,19 @@ replaced before the text is frozen; the survey file is then not copied to
 
 \item{missing}{Values that mean "no answer" (see \code{\link[=qda_survey_columns]{qda_survey_columns()}}):
 left out like empty answers.}
+
+\item{skip_known_ids}{Logical; leave out people whose id is in the project
+already, from another survey file. For a newer export of the same survey:
+it holds everybody from the first one again, and only the new people are
+added. Texts and variables of the others stay as they are. Leave it \code{FALSE}
+for a different survey that uses the same ids (e.g. 1, 2, 3).}
 }
 \value{
 Invisibly, a tibble of the new documents (\code{id}, \code{name}, \code{format},
 \code{chars}, \code{status}), like \code{\link[=qda_import]{qda_import()}}. Attribute \code{"skipped"}: number
 of respondents without answers or already imported. A warning says when
-a survey file that is in the project already adds documents again.
+a survey file that is in the project already adds documents again, or when
+ids are in the project from another survey file.
 }
 \description{
 Turns a survey export (SoSci Survey, LimeSurvey, Qualtrics, Google Forms

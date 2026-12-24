@@ -72,6 +72,9 @@ earlier decision. It needs a reason, the number of the finding and a test.
 | The same code on exactly the same passage is stored once; duplicates in old projects stay | They counted twice; old data is not changed without being asked | 0.11.0.9003 | [`test-codes-coding.R`](tests/testthat/test-codes-coding.R) |
 | `qda_matrix()` counts a code's own codings; `subcodes = TRUE` gives the numbers of the app | Existing scripts keep their results | F-1 | [`test-app.R`](tests/testthat/test-app.R) |
 | `qda_case_matrix()` names the column without a value `(ohne)` in every language; only app, report and export translate it | Scripts need a fixed name | F-5, ST-18 | [`test-stresstest-regressions.R`](tests/testthat/test-stresstest-regressions.R) |
+| People whose id is in the project from another survey file are imported all the same, with a warning; only `skip_known_ids = TRUE` or the tick in the dialog leaves them out | Two different surveys can both have the ids 1, 2, 3 | F-18 | [`test-paths-and-names.R`](tests/testthat/test-paths-and-names.R) |
+| Project names may hold any character the file system allows; a new project only gets a hint | jellyqda itself writes "(gerettet)", and existing projects must keep opening | EN-30 | same file |
+| `qda_intercoder_adopt()` does not copy the other coder's memos, it says so | They are the other coder's notes | EN-7 | same file |
 | A name that runs over an empty line is replaced on both sides of it | Keeps the paragraphs apart and leaves no part of the name | F-11, F-14 | [`test-pseudonymise.R`](tests/testthat/test-pseudonymise.R) |
 
 ## Review (VF-5)

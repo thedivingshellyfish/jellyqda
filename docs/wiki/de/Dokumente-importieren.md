@@ -58,6 +58,16 @@ ein zweites Mal importiert niemanden doppelt, solange die ID-Spalte gleich
 bleibt. Kommen doch neue Dokumente dazu, warnt jellyqda. Die Umfrage-Datei bleibt
 in `originals/`.
 
+**Nachzügler: Es haben inzwischen mehr Leute geantwortet?** Der neue Export
+enthält alle bisherigen Personen noch einmal, und jellyqda erkennt sie nicht von
+selbst: Auch zwei verschiedene Umfragen können beide die IDs 1, 2, 3 haben. Gibt es
+eine ID schon aus einer anderen Umfrage-Datei, sagt der Dialog das **vor** dem
+Import. Ist es dieselbe Umfrage, setz den Haken bei **Diese Personen überspringen
+(nur neue importieren)** (in R: `skip_known_ids = TRUE`). Texte und Variablen der
+schon vorhandenen Personen bleiben, wie sie sind. Ohne den Haken stehen sie danach
+doppelt im Projekt, und ein Import lässt sich nicht rückgängig machen. Wähle dabei
+dieselbe ID-Spalte wie beim ersten Mal.
+
 <img src="../../screenshots/de/45-fragebogen-import.png" alt="Dialog: Fragebogen importieren" width="700">
 
 Danach geht alles wie bei Interviews: Antworten kodieren, Gruppen im
@@ -65,9 +75,9 @@ Fallvergleich vergleichen oder per **Abfrage** etwa „Antworten auf Frage 2, di
 Belastung ansprechen, nur von Pflege-Studierenden“ finden.
 
 In R: `qda_survey_columns("umfrage.csv")` und
-`qda_import_survey("umfrage.csv", code_questions = TRUE)`. Excel-Dateien
-brauchen das Paket `readxl` (`install.packages("readxl")`); CSV geht immer. Ein
-fiktives Beispiel: `system.file("extdata", "survey_demo.csv", package = "jellyqda")`
+`qda_import_survey("umfrage.csv", code_questions = TRUE)`. CSV- und
+Excel-Dateien gehen ohne weitere Pakete. Ein fiktives Beispiel:
+`system.file("extdata", "survey_demo.csv", package = "jellyqda")`
 (deutsch: `survey_demo_de.csv`; als Excel: `survey_demo.xlsx`).
 
 ### Was der Fragebogen-Import erkennt

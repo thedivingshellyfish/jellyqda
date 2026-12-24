@@ -327,9 +327,8 @@ qda_export_qdpx <- function(path = NULL, user = NULL) {
     paste(sprintf('<NoteRef targetGUID="%s"/>\n', vapply(project_memo_ids, memo_guid, character(1))), collapse = ""),
     "</Project>\n")
   writeBin(charToRaw(enc2utf8(xml)), file.path(temp_dir, "project.qde"))
-  path <- normalizePath(path, mustWork = FALSE)
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  if (file.exists(path)) unlink(path)
+  path <- .full_path(path)   # zip::zip() works from the folder that is deleted at the end (ST-38)
+  if (file.exists(path)) unlink(path, expand = FALSE)
   zip::zip(path, files = c("project.qde", "sources"), root = temp_dir, recurse = TRUE)
   log_event("export", list(what = "qdpx", files = basename(path), sources = nrow(source_rows),
                            codings = nrow(codings)))

@@ -65,6 +65,8 @@ jobs:
         config:
           - {os: ubuntu-latest,  r: 'release', manual: true}
           - {os: ubuntu-latest,  r: 'devel',   manual: false}
+          # the oldest version DESCRIPTION promises (OC-6, OC-7)
+          - {os: ubuntu-latest,  r: '4.2',     manual: false}
           - {os: macos-latest,   r: 'release', manual: false}
           - {os: windows-latest, r: 'release', manual: false}
     steps:

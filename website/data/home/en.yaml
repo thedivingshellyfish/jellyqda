@@ -311,7 +311,7 @@ install:
         parts:
         - p: In a terminal. The libraries are needed once for the PDF and Word import.
         - cmd: apt_libs
-        - p: 'Ubuntu 22.04 and newer ship R 4.1 or later. Newest R: add the <a href="https://cloud.r-project.org/bin/linux/ubuntu/">CRAN
+        - p: 'jellyqda needs R 4.2 or newer. The R of Ubuntu 24.04 and Debian 12 is fine, Ubuntu 22.04 only has R 4.1. In that case, or for the newest R: add the <a href="https://cloud.r-project.org/bin/linux/ubuntu/">CRAN
             repository for Ubuntu</a>.'
       - title: Install RStudio (recommended)
         parts:

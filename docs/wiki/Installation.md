@@ -6,7 +6,7 @@ You only need to do this **once**. Afterwards jellyqda runs without internet.
 
 ## 1. Install R and RStudio (if you do not have them yet)
 
-- **R** (version 4.0 or newer): <https://cran.r-project.org>
+- **R** (version 4.2 or newer): <https://cran.r-project.org>
 - **RStudio** (recommended, but not required): <https://docs.posit.co/ide/user/download.html>
 
 Both are free and run on Windows, macOS and Linux.

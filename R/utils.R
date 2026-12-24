@@ -63,6 +63,8 @@
   if (is.null(json) || is.na(json)) return(list())
   details <- tryCatch(.from_json(json), error = function(error) NULL)
   if (!is.list(details)) return(NULL)
+  # a list of things, e.g. [1, "a"] or [{"a": 1}] (read as a table), holds no details (ST-36)
+  if (is.data.frame(details) || (length(details) && is.null(names(details)))) return(NULL)
   # JSON, but not what jellyqda writes there: damaged too (ST-36, EN-28)
   is_text <- function(value) is.null(value) || (is.character(value) && length(value) == 1L)
   texts <- c("imported_at", "respondent", "survey_sha256")
@@ -193,6 +195,18 @@ project_dir <- function() dirname(.jellyqda_env$path)
   test_file <- tempfile("wtest", dir)
   ok <- tryCatch({ writeLines("x", test_file); unlink(test_file); TRUE }, error = function(error) FALSE)
   ok
+}
+
+#' A full path, also for a file that does not exist yet. normalizePath() leaves a
+#' relative path to a missing file as it is on Linux and macOS (Windows makes it
+#' a full one); after setwd() it means another place. The folder exists, or is
+#' created here, so its own path can always be found.
+#' In: `path` (a file). Out: the full path.
+#' @noRd
+.full_path <- function(path) {
+  path <- path.expand(path)
+  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+  normalizePath(file.path(normalizePath(dirname(path), mustWork = FALSE), basename(path)), mustWork = FALSE)
 }
 
 #' The folder for backups of the open project.
