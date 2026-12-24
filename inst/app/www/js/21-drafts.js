@@ -50,7 +50,7 @@ function jqRestoreDrafts(panel) {
 // The cursor goes back into the field that was drawn again, so that writing can
 // go on after Ctrl+S. Not if the field was left on purpose before.
 var jqTypingIn = null;
-$(document).on('focusin', function(e) { jqTypingIn = $(e.target).closest(jqDraftPanels).length ? e.target : null; });
+$(document).on('focusin', function(e) { jqTypingIn = $(e.target).closest(jqDraftPanels + ', #memo_field').length ? e.target : null; });
 $(document).on('focusout', function(e) {
   var left = e.target;
   setTimeout(function() {
@@ -73,6 +73,24 @@ $(function() {
   });
 });
 
+// The memo field of the coding bar belongs to the marked passage, not to a memo
+// or coding yet: Save does not save it, but it must stay when the bar is drawn
+// again (ST-49). It ends when the bar closes or another passage is marked.
+var jqBarMemo = null;
+function jqBarPassage() { return $('#actionbar .selinfo').text(); }
+$(document).on('input', '#memo_field', function() { jqBarMemo = {passage: jqBarPassage(), text: this.value}; });
+$(document).on('click', '#memo_only_btn', function() { jqBarMemo = null; });
+$(function() {
+  var bar = document.getElementById('actionbar');
+  if (!bar) return;
+  new MutationObserver(function() {
+    var field = document.getElementById('memo_field');
+    if (!field || !jqBarMemo || jqBarMemo.passage !== jqBarPassage()) { jqBarMemo = null; return; }
+    if (field.value !== jqBarMemo.text) $(field).val(jqBarMemo.text).trigger('change');
+    jqRestoreCursor(bar);
+  }).observe(bar, {childList: true, subtree: true});
+});
+
 // Save. Capture phase: this runs before Shiny sends the click on the button,
 // so the texts are saved first and the backup holds them.
 document.addEventListener('click', function(e) {
@@ -86,6 +104,10 @@ document.addEventListener('click', function(e) {
   }
   if (filled(['memo_new_text', 'memo_new_title'], false)) $('[data-memonew="save"]').trigger('click');
   if (filled(['guide_def', 'guide_anchor', 'guide_rule'], true)) $('[data-guidesave]').trigger('click');
+  // memo field of the coding bar: Shiny sends typed text with a delay, the server
+  // needs it now to put it back when it draws the bar again
+  var memoField = document.getElementById('memo_field');
+  if (memoField) Shiny.setInputValue('memo_field', memoField.value);
   // Mayring table: a field is saved when it is left
   var active = document.activeElement;
   if (active && active.matches('textarea[data-mayid]')) { active.blur(); active.focus(); }

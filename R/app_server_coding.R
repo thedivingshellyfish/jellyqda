@@ -42,9 +42,13 @@
   # click codes directly. Plus: search field over all codes (path), Enter
   # without a hit creates a new code; "Recent" = recently assigned codes.
   # Everything that codes has class "codebtn" -> input$assign_code.
+  bar_selection <- NULL   # the marked passage the bar was last drawn for
   output$actionbar <- shiny::renderUI({
     rv$tick
     selection <- rv$sel
+    # drawn again for the same passage (e.g. after Ctrl+S): keep the typed memo
+    typed_memo <- if (!is.null(selection) && identical(selection, bar_selection)) shiny::isolate(input$memo_field)
+    bar_selection <<- selection
     if (is.null(selection)) return(NULL)
     codes <- qda_codes()
     code_tree <- .code_tree(codes)
@@ -132,7 +136,7 @@
         shiny::tags$button(id = "memo_only_btn", .t("Memo speichern"),
                            title = paste(.t("Textstellen-Memo zur Markierung anlegen (Strg+M)."),
                                          .t("Mit Text im Feld daneben: sofort speichern; ohne: Formular im Memo-Panel"))),
-        shiny::textInput("memo_field", label = NULL,
+        shiny::textInput("memo_field", label = NULL, value = typed_memo %||% "",
                          placeholder = .t("Memo oder Kommentar zum Coding (optional)")))
     )
   })
@@ -178,6 +182,7 @@
       result <- qda_memo_add(memo_txt, source = rv$src, start = selection$start, end = passage_end)
       rv$sel_memo <- result$id
       rv$memo_focus <- paste0("memo_", result$id)
+      bar_selection <<- NULL   # the typed text is saved: draw the bar with an empty field
       bump()
       session$sendCustomMessage("jellyqdaMemoFocus", list(key = rv$memo_focus))
       shiny::showNotification(.t("Textstellen-Memo gespeichert (Strg+Z macht es r\u00fcckg\u00e4ngig)."),
