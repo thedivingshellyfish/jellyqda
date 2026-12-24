@@ -165,7 +165,7 @@ function jqRename(row) {
     var v = inp.value.trim();
     inp.replaceWith(span); row.draggable = true;
     if (save && v && v !== old) {
-      span.textContent = v;
+      // the server draws the tree anew; a refused name must not stay here (ST-45)
       Shiny.setInputValue('rename_code', {id: id, label: v, t: Date.now()}, {priority: 'event'});
     }
   }
