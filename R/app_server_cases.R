@@ -18,12 +18,15 @@
 .srv_cases <- function(input, output, session, rv, shared) {
   bump <- shared$bump; esc <- shared$esc; notify_undo <- shared$notify_undo
   rv$case_sel <- NULL          # id of the case shown in the dialog
-  # in: an action (lazy expression) and the message shown with "Undo";
+  # in: an action (lazy expression), the message shown with "Undo" and the text
+  # fields it has used: they are empty afterwards, any other typed text stays
+  # (js/21-drafts.js, F-26);
   # out: invisible TRUE if the action ran without error, else FALSE (shown)
-  run_action <- function(expr, done_message = NULL) {
+  run_action <- function(expr, done_message = NULL, fields = character()) {
     n_before <- qda_history()$n_undo
     succeeded <- tryCatch({ force(expr); TRUE },
                           error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); FALSE })
+    if (succeeded && length(fields)) session$sendCustomMessage("jellyqdaCaseSaved", as.list(fields))
     # "Undo" only if the action made a step: after a no-op (same value again,
     # ST-16) the link would undo an older action
     if (succeeded) { bump(); if (!is.null(done_message) && qda_history()$n_undo > n_before) notify_undo(done_message) }
@@ -117,7 +120,7 @@
     case_name <- trimws(input$case_new %||% "")
     if (!nzchar(case_name)) { shiny::showNotification(.t("Bitte einen Namen f\u00fcr den Fall eingeben."), type = "warning"); return() }
     source_ids <- if (isTRUE(input$case_new_doc) && !is.null(rv$src)) rv$src else NULL
-    if (run_action(qda_case_add(case_name, sources = source_ids), sprintf(.t("Fall angelegt: %s"), case_name))) {
+    if (run_action(qda_case_add(case_name, sources = source_ids), sprintf(.t("Fall angelegt: %s"), case_name), "case_new")) {
       rv$case_sel <- .resolve_case(case_name)$id
     }
   })
@@ -129,7 +132,7 @@
     shiny::req(input$case_var_key)
     run_action(qda_cases_from_variable(input$case_var_key), sprintf(.t("Ein Fall je Wert von %s"), input$case_var_key))
   })
-  shiny::observeEvent(input$case_rename_btn, run_action(qda_case_update(current_case(), name = input$case_rename), .t("Fall umbenannt")))
+  shiny::observeEvent(input$case_rename_btn, run_action(qda_case_update(current_case(), name = input$case_rename), .t("Fall umbenannt"), "case_rename"))
   shiny::observeEvent(input$case_delete_btn, run_action(qda_case_delete(current_case()), .t("Fall gel\u00f6scht")))
   shiny::observeEvent(input$case_assign_doc, { shiny::req(rv$src); run_action(qda_case_assign(current_case(), rv$src), .t("Dokument zugeordnet")) })
   shiny::observeEvent(input$case_assign_sel, {
@@ -140,7 +143,8 @@
   shiny::observeEvent(input$case_var_set, {
     var_name <- trimws(input$case_var_k %||% "")
     if (!nzchar(var_name)) { shiny::showNotification(.t("Bitte einen Variablennamen eingeben."), type = "warning"); return() }
-    run_action(qda_case_set_var(current_case(), var_name, input$case_var_v %||% ""), sprintf(.t("Fallvariable gesetzt: %s"), var_name))
+    run_action(qda_case_set_var(current_case(), var_name, input$case_var_v %||% ""), sprintf(.t("Fallvariable gesetzt: %s"), var_name),
+               c("case_var_k", "case_var_v"))
   })
   shiny::observeEvent(input$case_var_del, run_action(qda_case_del_var(current_case(), input$case_var_del), .t("Fallvariable gel\u00f6scht")))
 }

@@ -50,7 +50,7 @@ function jqRestoreDrafts(panel) {
 // The cursor goes back into the field that was drawn again, so that writing can
 // go on after Ctrl+S. Not if the field was left on purpose before.
 var jqTypingIn = null;
-$(document).on('focusin', function(e) { jqTypingIn = $(e.target).closest(jqDraftPanels + ', #memo_field').length ? e.target : null; });
+$(document).on('focusin', function(e) { jqTypingIn = $(e.target).closest(jqDraftPanels + ', #memo_field, #cases_body').length ? e.target : null; });
 $(document).on('focusout', function(e) {
   var left = e.target;
   setTimeout(function() {
@@ -89,6 +89,33 @@ $(function() {
     if (field.value !== jqBarMemo.text) $(field).val(jqBarMemo.text).trigger('change');
     jqRestoreCursor(bar);
   }).observe(bar, {childList: true, subtree: true});
+});
+
+// The text fields of the cases dialog have buttons of their own: Save does not
+// save them, but they stay when the dialog is drawn again (F-26). The name of a
+// new case belongs to no case, the other fields to the chosen one. A text ends
+// when its button has worked (-> jellyqdaCaseSaved) or the dialog is opened anew.
+var jqCaseTexts = {};
+function jqCaseOwner(field) { return field.id === 'case_new' ? '' : String($('#case_sel').val()); }
+$(document).on('input', '#cases_body input[type=text]', function() {
+  jqCaseTexts[this.id] = {owner: jqCaseOwner(this), text: this.value};
+});
+$(document).on('click', '#cases_btn', function() { jqCaseTexts = {}; });
+Shiny.addCustomMessageHandler('jellyqdaCaseSaved', function(ids) {
+  [].concat(ids).forEach(function(id) { delete jqCaseTexts[id]; });
+});
+$(document).on('shiny:bound', function(e) {
+  if (e.target.id !== 'cases_body') return;
+  var body = e.target;
+  new MutationObserver(function() {
+    $(body).find('input[type=text]').each(function() {
+      var typed = jqCaseTexts[this.id];
+      if (!typed) return;
+      if (typed.owner !== jqCaseOwner(this)) delete jqCaseTexts[this.id];
+      else if (this.value !== typed.text) $(this).val(typed.text).trigger('change');
+    });
+    jqRestoreCursor(body);
+  }).observe(body, {childList: true, subtree: true});
 });
 
 // Save. Capture phase: this runs before Shiny sends the click on the button,
