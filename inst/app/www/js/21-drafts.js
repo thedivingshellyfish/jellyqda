@@ -102,6 +102,13 @@ document.addEventListener('click', function(e) {
 
 Shiny.addCustomMessageHandler('jellyqdaDraftsSaved', function(msg) {
   msg.saved.forEach(function(item) {
+    // the field stays on the page until the backup is written: its saved text
+    // is the new one from now on, or what is typed meanwhile is lost (ST-48)
+    $(jqDraftPanels).find('input, textarea').each(function() {
+      if (jqDraftKey(this) !== item.key) return;
+      if (this.hasAttribute('data-saved')) this.setAttribute('data-saved', item.text);
+      else this.defaultValue = item.text;
+    });
     var draft = jqDrafts[item.key];
     if (!draft) return;
     // written further in the meantime: the rest is still a draft

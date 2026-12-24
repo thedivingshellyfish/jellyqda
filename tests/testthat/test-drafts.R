@@ -75,3 +75,10 @@ test_that("Ctrl+S clicks the button for real, so typed texts go out before the b
   expect_false(grepl("$('#save_btn').click()", js, fixed = TRUE))
   expect_match(js, "saveBtn.click()", fixed = TRUE)
 })
+
+test_that("Save: the field knows its saved text before it is drawn again, so typing on is safe (ST-48)", {
+  js <- paste(readLines(system.file("app/www/js/21-drafts.js", package = "jellyqda"), encoding = "UTF-8"), collapse = "\n")
+  answer <- sub(".*'jellyqdaDraftsSaved'", "", js)
+  expect_match(answer, "this.defaultValue = item.text", fixed = TRUE)
+  expect_match(answer, "this.setAttribute('data-saved', item.text)", fixed = TRUE)
+})
