@@ -94,7 +94,8 @@ document.addEventListener('click', function(e) {
     return jqDrafts[key].text !== jqDrafts[key].base;
   }).map(function(key) {
     var cut = key.indexOf('|');
-    return {key: key, field: key.slice(0, cut), owner: key.slice(cut + 1), text: jqDrafts[key].text};
+    return {key: key, field: key.slice(0, cut), owner: key.slice(cut + 1),
+            text: jqDrafts[key].text, base: jqDrafts[key].base};
   });
   // {items: ...}: Shiny flattens a bare array into one vector of texts
   if (typed.length) Shiny.setInputValue('typed_texts', {items: typed}, {priority: 'event'});
