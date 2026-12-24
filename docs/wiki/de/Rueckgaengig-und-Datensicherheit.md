@@ -10,14 +10,15 @@ wiederholt sie. Dasselbe geht mit den Buttons oben.
 <img src="../../screenshots/de/17-rueckgaengig.png" alt="Rückgängig und Wiederholen" width="222">
 
 Der **Tooltip** der Buttons zeigt, was passieren würde, z. B. *„Rückgängig:
-Code geloescht: 'Ambivalenz' (mit 0 Unter-Codes und 4 Codings)“*. Nach jedem
+Code gelöscht: 'Ambivalenz' (mit 0 Subcodes und 4 Codings)“*. Nach jedem
 Schritt bestätigt eine Meldung, was rückgängig gemacht wurde:
 
 <img src="../../screenshots/de/17b-rueckgaengig-meldung.png" alt="Meldung nach Rückgängig" width="426">
 
 Rückgängig machen lässt sich **alles, was Inhalte ändert:** Codings, Kommentare,
-Memos, Codes (anlegen, umbenennen, verschieben, **löschen** samt Unter-Codes,
-Codings und Memos), Variablen, Summaries und Segmente. Der Verlauf bleibt auch
+Memos, Codes (anlegen, umbenennen, verschieben, zusammenführen, **löschen** samt
+Subcodes, Codings und Memos), Variablen, Summaries, Segmente, Kodierleitfaden,
+Mayring-Felder und automatisches Kodieren (ein Schritt). Der Verlauf bleibt auch
 nach einem Neustart erhalten. Wie in jedem Editor: Nach einer neuen Aktion
 ist „Wiederholen“ leer.
 
@@ -37,7 +38,7 @@ qda_history()      # was würde als Nächstes rückgängig gemacht / wiederholt?
 
 **Jede Aktion wird sofort** in die Projektdatei geschrieben; oben steht
 „Alles gespeichert · Uhrzeit“. Der Button **Speichern** (Strg+S) schreibt die
-Datei zusätzlich fest und legt einen Sicherungspunkt (Backup) an, zum
+Datei zusätzlich fest und legt ein Backup an, zum
 Beispiel vor dem Zuklappen des Laptops.
 
 Nach dem Kodieren, Umbenennen, Umkodieren oder Löschen erscheint ein Hinweis mit
@@ -69,6 +70,8 @@ gespeichert oder gar nicht. Für den Methodenteil deiner Arbeit:
 qda_events()             # in R ansehen
 qda_export("audit")      # als CSV exportieren
 ```
+
+Die Beschreibungen stehen in der Sprache, in der die Oberfläche bei der Aktion war.
 
 ## Datenschutz
 

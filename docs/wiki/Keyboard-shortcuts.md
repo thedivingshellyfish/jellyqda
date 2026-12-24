@@ -16,7 +16,7 @@ On the Mac use **Cmd** instead of **Ctrl**.
 | **←** / **→** | code with the frame | fold / unfold its subcodes |
 | **↑** / **↓** | handle between two panels | change the height |
 | **F2** | code in the tree with the frame or selected | rename |
-| **Ctrl+S** | everywhere | save + restore point |
+| **Ctrl+S** | everywhere | save + backup |
 | **Ctrl+M** | text marked | passage memo (with text in the field: at once; otherwise the form) |
 | **Ctrl+Z** | everywhere except text fields | undo |
 | **Ctrl+Y** / **Ctrl+Shift+Z** | everywhere except text fields | redo |

@@ -78,7 +78,7 @@ test_that("English UI, app outputs and report", {
   qda_code(1, "A1", start = 10L, end = 30L)
   rt <- htmltools::renderTags(jellyqda:::.jellyqda_ui())
   ui <- paste(rt$head, rt$html)
-  expect_true(grepl("Save + create a restore point (Ctrl+S)", ui, fixed = TRUE))
+  expect_true(grepl("Save + create a backup (Ctrl+S)", ui, fixed = TRUE))
   expect_true(grepl("Documents", ui, fixed = TRUE))
   expect_true(grepl('window.jqLang = "en"', ui, fixed = TRUE))
   expect_true(grepl('data-setlang="de"', ui, fixed = TRUE))

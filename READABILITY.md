@@ -48,7 +48,8 @@ and why. Every exception is listed here, openly.
 ## Exceptions and outliers
 
 Measured on 19 December 2026 (0.11.0.9015) over all R, JavaScript and
-Python files of the repository.
+Python files of the repository; newer figures name their date. The nesting in
+`R/` was checked again on 24 December 2026: still at most 3 levels.
 
 * **RC-1, nesting (at most 3 levels):** counted are `if`, `for`, `while`,
   `repeat` (JavaScript also `do`, `switch`, `try`; Python also `with`,
@@ -129,10 +130,32 @@ Python files of the repository.
   the others (largest: `R/export.R`, `R/utils.R`, `R/analysis.R`,
   `R/app_server_coding.R`, `R/app_server_memos.R`) a split by topic is
   planned; each file states its topic in its header.
-* **RC-4, long functions:** `qda_export_qdpx()` (`R/export_qdpx.R`),
-  `.report_html()` (`R/export.R`), `qda_import_survey()`
-  (`R/import_survey.R`) and `qda_merge()` (`R/merge.R`) each do one task,
-  but in many steps. They are next in line for splitting.
+* **RC-4, long functions:** measured again on 24 December 2026 (0.11.0.9028): 16
+  functions in `R/` have more than 100 lines of code (without empty lines and
+  comments).
+
+  | Function | Lines | Why so long |
+  |---|---|---|
+  | `.srv_memos()` (`R/app_server_memos.R`) | 264 | one panel: list, filter, new, edit and delete share their state |
+  | `.report_html()` (`R/export.R`) | 224 | ten chapters, one after the other |
+  | `qda_merge()` (`R/merge.R`) | 219 | one step: everything or nothing |
+  | `.jellyqda_ui()` (`R/app_ui.R`) | 213 | the page as one nested tree, no logic |
+  | `.srv_analysis()` (`R/app_server_analysis.R`) | 193 | one window with several tabs |
+  | `qda_export_qdpx()` (`R/export_qdpx.R`) | 193 | follows the order of the REFI-QDA schema |
+  | `.srv_code_system()` (`R/app_server_codes.R`) | 157 | one handler per action in the code tree |
+  | `.srv_document_browser()` (`R/app_server_coding.R`) | 150 | text, coding bar and coding belong together |
+  | `.srv_intercoder()` (`R/app_server_intercoder.R`) | 143 | one tab: choose, compare, take over |
+  | `qda_import_survey()` (`R/import_survey.R`) | 140 | one step: documents, codes and codings together |
+  | `.srv_survey()` (`R/app_server_survey.R`) | 134 | one dialog |
+  | `.jellyqda_server()` (`R/app_server.R`) | 127 | starts all parts, holds the shared helpers |
+  | `.srv_code_matrix()` (`R/app_server_tables.R`) | 125 | one table with its filters |
+  | `.srv_coding_details()` (`R/app_server_coding.R`) | 122 | one bar with its actions |
+  | `.srv_cases()` (`R/app_server_cases.R`) | 118 | one dialog |
+  | `qda_import()` (`R/import.R`) | 107 | one step per file |
+
+  The `.srv_*` functions are mostly a list of short handlers that Shiny needs in one
+  place. Next in line for splitting: `.srv_memos()`, `.report_html()`, `qda_merge()`
+  and `qda_export_qdpx()`.
 * **RC-2, names outside `R/`:** the vague names `tmp`, `res`, `df` and `val`
   in the installer, the demos, `data-raw/`, `dev/` and the tests have
   speaking names since 0.11.0.9013. Short names that remain in the tests

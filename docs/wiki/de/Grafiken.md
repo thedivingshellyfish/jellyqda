@@ -23,7 +23,7 @@ für alle drei:
 Ein Dreieck aus Code × Code-Zellen. **Je dunkler eine Zelle, desto häufiger
 kommen die beiden Codes gemeinsam vor**; die Zahl steht in der Zelle. Mit der
 Maus über eine Zelle zeigt die Details, **ein Klick** listet die Textstellen
-darunter auf (mit **Zeigen** springen Sie hin).
+darunter auf (mit **Zeigen** springst du hin).
 
 - **Zahl in der Zelle: Anzahl** zeigt, wie oft. Häufige Codes haben
   natürlich hohe Zahlen.
@@ -57,7 +57,7 @@ Jedes Dokument ist ein Streifen von seinem **Anfang (links)** bis zum
 Text, in den Farben seiner Codes (mehrere Codes = übereinanderliegende
 Bänder; grau = nicht codiert). **Block anklicken** springt zur Stelle.
 
-So sehen Sie auf einen Blick, *wo* im Interview ein Thema auftaucht (am
+So siehst du auf einen Blick, *wo* im Interview ein Thema auftaucht (am
 Anfang, durchgehend, erst am Ende), wie dicht ein Interview kodiert ist und
 wie sich Interviews unterscheiden.
 
@@ -81,7 +81,7 @@ qda_plot_network(min_n = 3, layout = "force", file = "netzwerk.svg")
 qda_plot_portrait(file = "portraits.svg")
 ```
 
-Die Tabellen sind normale Tibbles, Sie können sie also auch mit ggplot2
+Die Tabellen sind normale Tibbles, du kannst sie also auch mit ggplot2
 zeichnen. Ein vollständiges Beispiel:
 [`demo/jellyqda-visuals-demo.R`](../../../demo/jellyqda-visuals-demo.R).
 

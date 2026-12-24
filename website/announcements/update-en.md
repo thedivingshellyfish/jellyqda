@@ -20,7 +20,7 @@ Example to copy below this comment (only the text between the lines):
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**New development version 0.11.0.9027 (24 December 2026). Please update, also from
+**New development version 0.11.0.9028 (24 December 2026). Please update, also from
 0.11.0.** The most important fixes since 0.11.0:
 
 - **Surveys:** jellyqda says before the import when a newer export would add people
@@ -42,7 +42,7 @@ New: jellyqda now needs R 4.2 or newer.
     install.packages("jellyqda",
       repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 
-Afterwards `packageVersion("jellyqda")` shows 0.11.0.9027 or higher. If it still
+Afterwards `packageVersion("jellyqda")` shows 0.11.0.9028 or higher. If it still
 shows an older number, try again a few hours later.
 
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).

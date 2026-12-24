@@ -19,7 +19,7 @@ R neu starten (RStudio: *Session → Restart R*) und dann
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**Neue Entwicklungsversion 0.11.0.9027 (24. Dezember 2026). Bitte aktualisieren,
+**Neue Entwicklungsversion 0.11.0.9028 (24. Dezember 2026). Bitte aktualisieren,
 auch von 0.11.0.** Die wichtigsten Korrekturen seit 0.11.0:
 
 - **Umfragen:** jellyqda sagt vor dem Import, wenn ein neuerer Export Personen
@@ -41,7 +41,7 @@ R neu starten (RStudio: *Session → Restart R*) und dann
     install.packages("jellyqda",
       repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 
-Danach zeigt `packageVersion("jellyqda")` 0.11.0.9027 oder höher. Steht dort noch
+Danach zeigt `packageVersion("jellyqda")` 0.11.0.9028 oder höher. Steht dort noch
 eine ältere Nummer, versuch es ein paar Stunden später noch einmal.
 
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).

@@ -16,7 +16,7 @@ Auf dem Mac jeweils **Cmd** statt **Strg**.
 | **←** / **→** | Code mit Rahmen | Subcodes ein- / ausklappen |
 | **↑** / **↓** | Griff zwischen zwei Panels | Höhe ändern |
 | **F2** | Code im Baum mit Rahmen oder ausgewählt | umbenennen |
-| **Strg+S** | überall | Speichern + Sicherungspunkt |
+| **Strg+S** | überall | Speichern + Backup |
 | **Strg+M** | Text markiert | Textstellen-Memo (mit Text im Feld: sofort; sonst Formular) |
 | **Strg+Z** | überall außer Textfeldern | Rückgängig |
 | **Strg+Y** / **Strg+Umschalt+Z** | überall außer Textfeldern | Wiederholen |

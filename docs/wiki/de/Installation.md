@@ -55,7 +55,8 @@ statt alles zu kompilieren (Minuten statt einer halben Stunde).
 Optionen, vor `source(...)` setzen:
 
 ```r
-# aus einer heruntergeladenen ZIP-Datei (Rechner ohne Internet, siehe Releases):
+# aus einer heruntergeladenen ZIP-Datei (siehe Releases; ohne Internet geht es nur,
+# wenn die anderen Pakete schon installiert sind):
 options(jellyqda.install.path = "~/Downloads/jellyqda.zip")
 
 # einen bestimmten Branch oder Tag installieren:

@@ -22,6 +22,8 @@
 ^\.gitattributes$
 ^dev$
 ^READABILITY\.md$
+^AGENTS\.md$
+^CLAUDE\.md$
 ^VALIDITY\.md$
 ^MAINTAINING\.md$
 ^\.lintr$

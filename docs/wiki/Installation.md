@@ -55,7 +55,8 @@ instead of compiling everything (minutes instead of half an hour).
 Options, set before `source(...)`:
 
 ```r
-# from a downloaded ZIP file (offline machine, see the releases):
+# from a downloaded ZIP file (see the releases; without internet this only works if
+# the other packages are installed already):
 options(jellyqda.install.path = "~/Downloads/jellyqda.zip")
 
 # install a particular branch or tag:

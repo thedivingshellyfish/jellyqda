@@ -48,7 +48,8 @@ the two. B's file is **only read, never changed**.
 4. **Consensus.** Discuss the disagreements together:
    - **Show** jumps to the passage in the document browser.
    - **Take over** copies B's coding into your project (it can be undone
-     with **Ctrl+Z**, like everything else).
+     with **Ctrl+Z**). If B wrote a memo on it, the memo stays in B's file; jellyqda
+     says so.
    - Codings only you made: click them in the text and delete or re-code
      them if you agree on that.
 

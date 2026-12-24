@@ -34,7 +34,7 @@
 <img src="../screenshots/23-symbolleiste-export.png" alt="Toolbar with the export menu" width="920">
 
 - **Save** (Ctrl+S): every action is saved immediately anyway; the button
-  additionally writes the file to disk and creates a restore point (backup).
+  additionally writes the file to disk and creates a backup.
 - **Report**: opens the report in a new browser tab, printable on A4.
 - **Analysis**: word frequencies, keyword in context, Mayring table, see
   [Analysis](Analysis.md).

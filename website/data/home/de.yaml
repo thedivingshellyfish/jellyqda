@@ -205,7 +205,7 @@ overview:
       button: Rückgängig & Backups
       img: 51-rueckgaengig-app.png
       title: Rückgängig, Protokoll, Backups
-      text: Strg+Z und Strg+Y für alles, jede Aktion mit Zeitstempel im Protokoll für deinen Methodenteil,
+      text: Strg+Z und Strg+Y für deine Arbeit an Codes, Codings, Memos und Variablen, jede Aktion mit Zeitstempel im Protokoll für deinen Methodenteil,
         automatische Backups alle 25 Aktionen. Und nichts verlässt deinen Rechner.
       wiki: /wiki/de/Rueckgaengig-und-Datensicherheit.html
 script:
@@ -464,7 +464,7 @@ install:
     ganz ohne Installation (sie läuft in deinem Browser; der erste Start dauert ein, zwei Minuten). Noch
     kein Material? <code>qda_import(system.file("extdata", "interview_01.txt", package = "jellyqda"))</code>.
     Rechner ohne Internet? Das <a href="https://github.com/thedivingshellyfish/jellyqda/releases">Release-ZIP</a>
-    installiert auch offline. Hängt es irgendwo? <a href="/wiki/de/Hilfe-bei-Problemen.html">Problemlösungen</a>
+    installiert auch ohne Internet, wenn die anderen R-Pakete schon da sind (<a href="/wiki/de/Installation.html">so geht das</a>). Hängt es irgendwo? <a href="/wiki/de/Hilfe-bei-Problemen.html">Problemlösungen</a>
     oder <a href="https://github.com/thedivingshellyfish/jellyqda/issues">schreib ein Issue</a>.
 about:
   eyebrow: Hinter jellyqda

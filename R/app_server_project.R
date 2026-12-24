@@ -25,16 +25,16 @@
     rv$tick
     sprintf(.t("Alles gespeichert \u00b7 %s"), rv$last_saved %||% "-")
   })
-  # Save (button or Ctrl+S): checkpoint the database + restore point
+  # Save (button or Ctrl+S): checkpoint the database + backup
   shiny::observeEvent(input$save_btn, {
     tryCatch(DBI::dbGetQuery(qda_con(), "PRAGMA wal_checkpoint(TRUNCATE)"), error = function(e) NULL)
     problem <- NULL
     backup_file <- tryCatch(qda_backup(quiet = TRUE), error = function(e) { problem <<- conditionMessage(e); NULL })
     bump()
     if (is.null(problem)) {
-      shiny::showNotification(paste(.t("Gespeichert \u00b7 Sicherungspunkt:"), basename(backup_file)), type = "message")
+      shiny::showNotification(paste(.t("Gespeichert \u00b7 Backup:"), basename(backup_file)), type = "message")
     } else {
-      shiny::showNotification(sprintf(.t("Gespeichert, aber ohne Sicherungspunkt: %s"), problem),
+      shiny::showNotification(sprintf(.t("Gespeichert, aber ohne Backup: %s"), problem),
                               type = "warning", duration = NULL)
     }
   })

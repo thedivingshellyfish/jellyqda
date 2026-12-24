@@ -7,8 +7,8 @@
 .I18N_PAIRS_APP <- c(
 
   # --- App: page layout (R/app_ui.R) ------------------------------------------
-  "Speichern + Sicherungspunkt anlegen (Strg+S)",
-    "Save + create a restore point (Ctrl+S)",
+  "Speichern + Backup anlegen (Strg+S)",
+    "Save + create a backup (Ctrl+S)",
   "R\u00fcckg\u00e4ngig (Strg+Z)",
     "Undo (Ctrl+Z)",
   "Wiederholen (Strg+Y)",
@@ -437,10 +437,10 @@
     "%d sources - %d codes - %d codings - %.1f %% coded",
   "Alles gespeichert \u00b7 %s",
     "All saved \u00b7 %s",
-  "Gespeichert, aber ohne Sicherungspunkt: %s",
-    "Saved, but without a restore point: %s",
-  "Gespeichert \u00b7 Sicherungspunkt:",
-    "Saved \u00b7 restore point:",
+  "Gespeichert, aber ohne Backup: %s",
+    "Saved, but without a backup: %s",
+  "Gespeichert \u00b7 Backup:",
+    "Saved \u00b7 backup:",
   "R\u00fcckg\u00e4ngig nicht m\u00f6glich:",
     "Undo not possible:",
   "Nichts mehr r\u00fcckg\u00e4ngig zu machen.",

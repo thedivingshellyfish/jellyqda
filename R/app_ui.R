@@ -49,7 +49,7 @@
         # point (backup).
         shiny::actionButton("save_btn", .t("Speichern"), icon = .jq_ico("floppy-disk"),
                             class = "btn-sm btn-primary jq-save",
-                            title = .t("Speichern + Sicherungspunkt anlegen (Strg+S)")),
+                            title = .t("Speichern + Backup anlegen (Strg+S)")),
         # Undo / redo (Ctrl+Z / Ctrl+Y). The tooltip shows exactly what will
         # happen; the server updates it via "jellyqdaHistory".
         shiny::actionButton("undo_btn", NULL, icon = .jq_ico("rotate-left"),

@@ -153,6 +153,7 @@ Unten im Dokumente-Panel: Dokument wählen, Variable und Wert eintragen,
 
 Die Variablen erscheinen als Chips über dem Text. In der Codings-Liste kannst
 du mit **„Nur Dokumente mit Variable“** auf z. B. `Rolle=Projektleitung` filtern.
+Sie sind auch die Grundlage des [Fallvergleichs](Analysieren.md#fallvergleich).
 Ist ein Fall nicht ein Dokument – eine Person, zweimal interviewt, die
 Teilnehmenden eines Gruppeninterviews –, nimm [Fälle](Faelle.md) mit eigenen
 Fallvariablen.

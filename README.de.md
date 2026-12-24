@@ -190,7 +190,7 @@ Mehr: [Erste Schritte](docs/wiki/de/Erste-Schritte.md) ·
 | **Strg+1 … 9** | Text markiert: 1.–9. Code der Kodier-Leiste (kodiert oder klappt die Subcodes aus) |
 | **1 … 9 / 0** | danach: Subcode wählen / nur den Code vergeben (**Esc** klappt zu) |
 | **Doppelklick / F2** | Code im Codebaum umbenennen |
-| **Strg+S** | Speichern + Sicherungspunkt |
+| **Strg+S** | Speichern + Backup |
 | **Strg+M** | Textstellen-Memo zur Markierung |
 | **Strg+Z / Strg+Y** | Rückgängig / Wiederholen |
 | **Strg+Enter** | Memo speichern (im Memo-Feld) |
@@ -205,7 +205,7 @@ Auf dem Mac jeweils **Cmd** statt Strg.
 - Ein Projekt ist **eine Datei** (`meine-arbeit.jellyqda`, SQLite). Daneben
   liegen `originals/` (unveränderte Originaldateien) und `exports/`.
 - **Gespeichert wird sofort** bei jeder Aktion. **Speichern** (Strg+S) schreibt
-  die Datei zusätzlich fest und legt einen Sicherungspunkt an.
+  die Datei zusätzlich fest und legt ein Backup an.
 - **Backups:** Button „Speichern“, „Backup anlegen“ im Export-Menü bzw. `qda_backup()`, außerdem automatisch alle
   25 Aktionen, als ZIP in `jellyqda-backups/` *außerhalb* des Projektordners.
   Die letzten 10 werden behalten.
@@ -380,13 +380,13 @@ Was mir dabei wichtig ist:
 jellyqda entsteht mit KI-Unterstützung: mit **Claude** (Anthropic) und
 **Mistral Vibe**. Ideen, Anforderungen aus der Forschungspraxis und die
 Entscheidungen kommen von mir; ich lese und teste die Änderungen, bevor ich sie
-übernehme, und bei jeder Änderung laufen über 160 automatische Tests.
+übernehme, und bei jeder Änderung laufen über 300 automatische Tests.
 
 **Nachvollziehbar in den Commits:** Commits, an denen Claude mitgeschrieben hat,
 tragen „Claude“ als Autor oder eine `Co-Authored-By`-Zeile. Das ist bisher nicht
 lückenlos: Frühere Versionen (bis 0.9.2), die ersten Fassungen von Converter,
 Assistenz und drift & play sowie die Arbeit mit Mistral Vibe sind nicht einzeln
-gekennzeichnet. Ab jetzt wird jeder KI-Beitrag im Commit genannt
+gekennzeichnet. Ein Commit der Demo stammt von **Codex** (OpenAI) und sagt das auch. Ab jetzt wird jeder KI-Beitrag im Commit genannt
 (siehe [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ### Danke
@@ -419,5 +419,5 @@ Wenn du jellyqda in einer wissenschaftlichen Arbeit verwendest, zitiere es bitte
 > https://doi.org/10.5281/zenodo.24657122
 
 Du arbeitest mit der Entwicklungsversion? Dann gib die Version an, die
-`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9027); `citation("jellyqda")`
+`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9028); `citation("jellyqda")`
 macht das automatisch.

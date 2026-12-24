@@ -108,7 +108,7 @@ test_that("app: a failed backup is shown when saving, and closing still works (E
     session$setInputs(save_btn = 1)
     expect_message(expect_message(session$setInputs(close_app = 1), "disk full"), "no space")
   })
-  expect_true(any(grepl("ohne Sicherungspunkt: disk full", shown, fixed = TRUE)))
+  expect_true(any(grepl("ohne Backup: disk full", shown, fixed = TRUE)))
   expect_true(stopped)
 })
 

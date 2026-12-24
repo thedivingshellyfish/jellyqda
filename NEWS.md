@@ -1,5 +1,19 @@
 # jellyqda (development version)
 
+## Wiki, website and rules brought up to date (0.11.0.9028)
+
+  * German wiki: the export page names everything the files and the report hold, in the
+    order of the report (C-8); the undo page lists all actions that can be undone
+    (C-13); all pages say "du" (C-9). Both languages: the report has a chapter with
+    graphics.
+  * App and wiki say "backup" throughout, no longer "Sicherungspunkt" or "restore
+    point" (part of EN-10). Four texts of the app say "du" like all others.
+  * The start page no longer promises undo "for everything" (C-10) or that the release
+    ZIP installs offline in any case: the other R packages must be there (C-11).
+  * New: `AGENTS.md`, the rules of the code for AI assistants and a short overview for
+    people (EN-13). `READABILITY.md` lists all 16 long functions (OQ-3), the README
+    names Codex (OT-1), `SECURITY.md` keeps ways to report and the CPE apart (OS-6).
+
 ## Usable without a mouse, easier to read (0.11.0.9027)
 
   * **Documents, codes, codings, search hits and memos can be reached with the

@@ -202,7 +202,7 @@ overview:
       button: Undo & backups
       img: 51-rueckgaengig-app.png
       title: Undo, audit trail, backups
-      text: Ctrl+Z and Ctrl+Y for everything, every action with a timestamp in the audit trail for your
+      text: Ctrl+Z and Ctrl+Y for your work on codes, codings, memos and variables, every action with a timestamp in the audit trail for your
         methods section, automatic backups every 25 actions. And nothing leaves your computer.
       wiki: /wiki/Undo-and-data-safety.html
 script:
@@ -457,7 +457,7 @@ install:
     demo</a>, no installation needed (it runs in your browser; the first start takes a minute or two).
     No material yet? <code>qda_import(system.file("extdata", "interview_01.txt", package = "jellyqda"))</code>.
     Offline machine? The <a href="https://github.com/thedivingshellyfish/jellyqda/releases">release ZIP</a>
-    installs without internet. Stuck? <a href="/wiki/Troubleshooting.html">Troubleshooting</a> or <a href="https://github.com/thedivingshellyfish/jellyqda/issues">open
+    installs without internet if the other R packages are there already (<a href="/wiki/Installation.html">how to</a>). Stuck? <a href="/wiki/Troubleshooting.html">Troubleshooting</a> or <a href="https://github.com/thedivingshellyfish/jellyqda/issues">open
     an issue</a>.
 about:
   eyebrow: Behind jellyqda

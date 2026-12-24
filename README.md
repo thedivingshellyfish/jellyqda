@@ -191,7 +191,7 @@ More: [First steps](https://github.com/thedivingshellyfish/jellyqda/blob/main/do
 | **Ctrl+1 … 9** | text marked: 1st–9th code of the coding bar (codes or unfolds the subcodes) |
 | **1 … 9 / 0** | then: choose the subcode / assign only the code (**Esc** folds up) |
 | **Double click / F2** | rename a code in the code tree |
-| **Ctrl+S** | save + restore point |
+| **Ctrl+S** | save + backup |
 | **Ctrl+M** | passage memo for the marked text |
 | **Ctrl+Z / Ctrl+Y** | undo / redo |
 | **Ctrl+Enter** | save memo (in the memo field) |
@@ -206,7 +206,7 @@ On the Mac use **Cmd** instead of Ctrl.
 - A project is **one file** (`my-thesis.jellyqda`, SQLite). Next to it are
   `originals/` (unchanged original files) and `exports/`.
 - **Every action is saved immediately.** **Save** (Ctrl+S) additionally
-  writes the file to disk and creates a restore point.
+  writes the file to disk and creates a backup.
 - **Backups:** "Save" button, "Create backup" in the export menu or
   `qda_backup()`, plus automatically every 25 actions, as a ZIP in
   `jellyqda-backups/` *outside* the project folder. The last 10 are kept.
@@ -380,13 +380,14 @@ and became jellyqda. What matters to me:
 
 jellyqda is developed with AI assistance: with **Claude** (Anthropic) and
 **Mistral Vibe**. Ideas, requirements from research practice and the decisions
-are mine; I read and test the changes before I merge them, and more than 160
+are mine; I read and test the changes before I merge them, and more than 300
 automated tests run on every change.
 
 **Traceable in the commits:** commits that Claude co-wrote carry "Claude" as
 author or a `Co-Authored-By` line. So far this is not complete: earlier versions
 (up to 0.9.2), the first versions of the converter, the assistant and drift &
-play, and the work with Mistral Vibe are not marked one by one. From now on,
+play, and the work with Mistral Vibe are not marked one by one. One commit of the
+demo is by **Codex** (OpenAI) and says so. From now on,
 every AI contribution is named in its commit (see [CONTRIBUTING.md](https://github.com/thedivingshellyfish/jellyqda/blob/main/CONTRIBUTING.md)).
 
 ### Thank you
@@ -419,5 +420,5 @@ GitHub shows a ready-made reference under "Cite this repository" (from
 > https://doi.org/10.5281/zenodo.24657122
 
 Working with the development version? Then give the version that
-`packageVersion("jellyqda")` shows (e.g. 0.11.0.9027); `citation("jellyqda")`
+`packageVersion("jellyqda")` shows (e.g. 0.11.0.9028); `citation("jellyqda")`
 does this for you.
