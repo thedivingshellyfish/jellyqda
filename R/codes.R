@@ -239,10 +239,10 @@ qda_code_move <- function(code, parent = NULL) {
   }
   # the new parent must not have a code with the same label already
   # (otherwise the unique index answers with an SQLite error, ST-9)
-  same_label <- DBI::dbGetQuery(
-    con, "SELECT id FROM codes WHERE label = ? AND IFNULL(parent_id, 0) = IFNULL(?, 0) AND id != ?",
-    params = list(code_row$label, parent_id, code_row$id))
-  if (nrow(same_label) > 0) {
+  siblings <- DBI::dbGetQuery(
+    con, "SELECT label FROM codes WHERE IFNULL(parent_id, 0) = IFNULL(?, 0) AND id != ?",
+    params = list(parent_id, code_row$id))
+  if (any(.is_label(siblings$label, code_row$label))) {
     stop(sprintf(.t("Unter dem neuen Parent gibt es schon einen Code '%s'; erst umbenennen oder zusammenf\u00fchren."),
                  code_row$label), call. = FALSE)
   }
@@ -320,6 +320,14 @@ qda_code_set_color <- function(code, color, family = TRUE) {
 .is_label <- function(labels, label) {
   exact <- labels == label
   if (any(exact)) exact else .clean_code_label(labels) == .clean_code_label(label)
+}
+
+#' Where the code paths `paths` stand in `table`: like match(), first exactly as
+#' written, then by the same letters (ST-51). Out: positions, NA = not there.
+#' @noRd
+.match_paths <- function(paths, table) {
+  exact <- match(paths, table)
+  ifelse(is.na(exact), match(.clean_code_label(paths), .clean_code_label(table)), exact)
 }
 
 #' Check a new code label: not empty (or only spaces) and without " / ".

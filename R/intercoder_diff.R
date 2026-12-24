@@ -70,8 +70,8 @@ qda_intercoder_diff <- function(other, unit = c("segment", "document"), level = 
   columns <- c("path", "label", key_column)
   codes <- rbind(as.data.frame(comparison$A$codes)[columns], as.data.frame(comparison$B$codes)[columns])
   vapply(as.character(code), function(term) {
-    paths <- unique(codes[[key_column]][codes$path == term])
-    if (length(paths) == 0) paths <- unique(codes[[key_column]][codes$label == term])
+    paths <- unique(codes[[key_column]][.is_label(codes$path, term)])
+    if (length(paths) == 0) paths <- unique(codes[[key_column]][.is_label(codes$label, term)])
     if (length(paths) == 0) stop(sprintf("No code found for '%s'.", term), call. = FALSE)
     if (length(paths) > 1) stop(sprintf("'%s' matches several codes; use the path.", term), call. = FALSE)
     paths

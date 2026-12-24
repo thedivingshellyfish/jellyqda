@@ -153,7 +153,7 @@
       shiny::showNotification(.t("Kein Text markiert."), type = "warning"); return()
     }
     codes <- qda_codes()
-    existing <- codes$id[is.na(codes$parent_id) & codes$label == code_label]
+    existing <- codes$id[is.na(codes$parent_id)][.is_label(codes$label[is.na(codes$parent_id)], code_label)]
     id <- if (length(existing)) existing[1] else tryCatch(qda_code_add(code_label)$id, error = function(e) {
       shiny::showNotification(conditionMessage(e), type = "warning"); NULL })
     if (!is.null(id)) assign_sel(id)

@@ -35,3 +35,64 @@ test_that("codes of an older project with both ways of writing stay apart (EN-9)
   expect_equal(jellyqda:::.resolve_code(one_letter)$id, 1L)
   expect_equal(jellyqda:::.resolve_code(two_characters)$id, 2L)
 })
+
+# a project whose only code is stored as `label`, as older versions did, with one coding
+old_project <- function(label) {
+  path <- new_project(); qda_import(ext("interview_01.txt")); qda_code_add("X")
+  DBI::dbExecute(qda_con(), "UPDATE codes SET label = ?", params = list(label))
+  qda_code(1, 1, segment = 1); path
+}
+
+test_that("codes that look the same are one code for intercoder and merge (ST-51, A-17)", {
+  other <- old_project(two_characters); qda_close()
+  old_project(one_letter); on.exit(qda_close(), add = TRUE)
+  stats <- suppressMessages(qda_intercoder(other))
+  expect_equal(stats$only_b[1], 0); expect_equal(sum(stats$scope == "code"), 1)
+  suppressMessages(qda_merge(other))
+  expect_equal(nrow(qda_codes()), 1); expect_equal(nrow(qda_codings()), 1)
+})
+
+test_that("a new code from a merge is stored like any new code (ST-51)", {
+  other <- old_project(two_characters); qda_close()
+  new_project(); on.exit(qda_close(), add = TRUE)
+  suppressMessages(qda_merge(other))
+  expect_identical(qda_codes()$label, one_letter)
+})
+
+test_that("the intercoder comparison of an older project finds its code in both ways of writing (ST-51)", {
+  other <- old_project(two_characters); qda_coding_delete(1); qda_code(1, 1, segment = 2); qda_close()
+  old_project(two_characters); on.exit(qda_close(), add = TRUE)
+  for (term in c(one_letter, two_characters)) expect_gt(nrow(qda_intercoder_diff(other, code = term)), 0)
+  there <- qda_intercoder_diff(other); there <- there[there$coded_by == "B", ]
+  expect_equal(nrow(qda_intercoder_adopt(other, 1, there$start[1], there$end[1], two_characters)), 1)
+})
+
+test_that("moving and merging codes does not make two that look the same (ST-51)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  for (parent in c("Y", "Z")) { qda_code_add(parent); qda_code_add(one_letter, parent = parent) }
+  qda_code_add(one_letter)
+  DBI::dbExecute(qda_con(), "UPDATE codes SET label = ? WHERE id = 2", params = list(two_characters))
+  expect_error(qda_code_move(2, NULL), "ller")
+  qda_code_merge("Y", "Z")
+  expect_equal(sum(!is.na(qda_codes()$parent_id)), 1)
+})
+
+test_that("a code path is found in both ways of writing (A-17)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  import_text("a b c"); qda_code_add("Y"); qda_code_add(one_letter, parent = "Y"); qda_code(1, 2, start = 1, end = 1)
+  path <- paste("Y /", two_characters)
+  hits <- qda_query(all = path)
+  expect_equal(nrow(hits), 1L)
+  expect_no_error(qda_query_to_code(hits, paste(path, "/ New")))
+  expect_equal(nrow(qda_codes()), 3)
+  expect_identical(jellyqda:::.resolve_category(path, jellyqda:::.code_categories(), "code"), paste("Y /", one_letter))
+})
+
+test_that("in vivo assigns a code of an older project instead of refusing (ST-51)", {
+  old_project(two_characters); on.exit(qda_close(), add = TRUE)
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    session$setInputs(open_source = 1L)
+    session$setInputs(selection = list(start = 5L, end = 9L, text = one_letter)); session$setInputs(invivo = 1)
+  })
+  expect_equal(nrow(qda_codes()), 1); expect_equal(nrow(qda_codings()), 2)
+})

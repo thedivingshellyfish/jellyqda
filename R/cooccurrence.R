@@ -22,8 +22,10 @@
   .check_one(code, "code")
   code <- as.character(code)
   category_keys <- if (level == "top") code_tree$root_path else code_tree$path
-  if (code %in% category_keys) return(code)
-  if (code %in% code_tree$path) return(.category_of(code_tree, code_tree$id[match(code, code_tree$path)], level))
+  key_row <- .match_paths(code, category_keys)   # R/codes.R
+  if (!is.na(key_row)) return(category_keys[key_row])
+  path_row <- .match_paths(code, code_tree$path)
+  if (!is.na(path_row)) return(.category_of(code_tree, code_tree$id[path_row], level))
   matches <- code_tree$id[.is_label(code_tree$label, code)]
   if (length(matches) == 1) return(.category_of(code_tree, matches, level))
   if (length(matches) > 1) stop(sprintf("'%s' matches several codes; use the path.", code), call. = FALSE)

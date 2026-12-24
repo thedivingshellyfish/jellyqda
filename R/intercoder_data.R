@@ -52,7 +52,7 @@
   sources$frozen_text <- .mark_utf8(sources$frozen_text); sources$name <- .mark_utf8(sources$name)
   sources$hash <- if (nrow(sources)) .ic_hash(sources$frozen_text) else character()
   codes <- DBI::dbGetQuery(con, "SELECT id, label, parent_id, color FROM codes ORDER BY id")
-  codes$label <- .mark_utf8(codes$label)
+  codes$label <- .clean_code_label(.mark_utf8(codes$label))   # ST-51
   code_tree <- .code_tree(codes)
   code_tree$path <- .code_paths(code_tree)
   code_tree$root_path <- code_tree$path[match(code_tree$root_id, code_tree$id)]

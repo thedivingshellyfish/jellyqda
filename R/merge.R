@@ -234,7 +234,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
     their_row <- their$codes[their$codes$id == their_code_id, ]
     our_codes <- DBI::dbGetQuery(con, "SELECT id, label, parent_id, description, anchor, coding_rule FROM codes")
     our_paths <- stats::setNames(.code_paths(our_codes), our_codes$id)
-    match_row <- match(their_paths[[as.character(their_code_id)]], our_paths)
+    match_row <- .match_paths(their_paths[[as.character(their_code_id)]], our_paths)   # R/codes.R
     if (!is.na(match_row)) {
       code_map[[as.character(their_code_id)]] <- our_codes$id[match_row]
       their_fields <- c(description = their_row$description, anchor = their_row$anchor,
@@ -251,7 +251,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
     } else {
       parent_id <- if (is.na(their_row$parent_id)) NA_integer_ else code_map[[as.character(their_row$parent_id)]]
       DBI::dbExecute(con, "INSERT INTO codes (label, parent_id, color, description, anchor, coding_rule) VALUES (?, ?, ?, ?, ?, ?)",
-                     params = list(their_row$label, parent_id, their_row$color,
+                     params = list(.clean_code_label(their_row$label), parent_id, their_row$color,
                                    .or(their_row$description, ""), .or(their_row$anchor, ""),
                                    .or(their_row$coding_rule, "")))
       code_map[[as.character(their_code_id)]] <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id

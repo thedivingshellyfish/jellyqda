@@ -44,7 +44,7 @@ qda_intercoder_adopt <- function(other, source, start, end, code, level = c("cod
   }
   start <- as.integer(start); end <- as.integer(end)
   codings_b <- comparison$cb
-  their_codings <- codings_b[codings_b$sid == source_row$id & codings_b$cat == as.character(code) &
+  their_codings <- codings_b[codings_b$sid == source_row$id & codings_b$cat == .clean_code_label(code) &
               (pmin(end, codings_b$end) - pmax(start, codings_b$start) + 1L) >= comparison$min_overlap, , drop = FALSE]
   if (nrow(their_codings) == 0) stop("The other coder has no coding of this code here.", call. = FALSE)
   code_paths <- comparison$B$codes$path[match(their_codings$code_id, comparison$B$codes$id)]
