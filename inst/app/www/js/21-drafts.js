@@ -5,7 +5,9 @@
 /* --------------------------------------------------------------------------
    21. Drafts: the server draws these panels again after every action (also
    after Ctrl+S). Text that was typed but not saved yet is put back (F-20).
-   A draft ends when its text is saved or its form is cancelled.
+   A draft ends when its text is saved or its form is cancelled. Save (the
+   button or Ctrl+S) saves all drafts: -> input$typed_texts, and the server
+   answers with jellyqdaDraftsSaved.
    -------------------------------------------------------------------------- */
 
 var jqDrafts = {};
@@ -16,9 +18,14 @@ function jqDraftKey(field) {
   var owner = $(field).closest('[data-cbid], [data-sumkey]');
   return field.id + '|' + (owner.attr('data-cbid') || owner.attr('data-sumkey') || '');
 }
+// the text in the project. data-saved: the server offers another text in the
+// field that is not saved yet (comment for a passage that already had the code)
+function jqSavedText(field) {
+  return field.hasAttribute('data-saved') ? field.getAttribute('data-saved') : field.defaultValue;
+}
 $(document).on('input', jqDraftPanels, function(e) {
   var f = e.target;
-  if (f.id && f.defaultValue !== undefined) jqDrafts[jqDraftKey(f)] = {base: f.defaultValue, text: f.value};
+  if (f.id && f.defaultValue !== undefined) jqDrafts[jqDraftKey(f)] = {base: jqSavedText(f), text: f.value};
 });
 // Saving or cancelling a memo closes its form. Forget the drafts of this form
 // only: a summary that is being written elsewhere must stay. Without this, a
@@ -30,15 +37,78 @@ $(document).on('click', '[data-canceledit], [data-savememo]', function() {
 function jqRestoreDrafts(panel) {
   $(panel).find('input[type=text], textarea').each(function() {
     var key = jqDraftKey(this), draft = jqDrafts[key];
+    if (!draft && this.hasAttribute('data-saved')) {
+      jqDrafts[key] = {base: jqSavedText(this), text: this.value};
+      return;
+    }
     if (!draft) return;
     // the saved text is another one now (saved, Ctrl+Z): the draft is done
-    if (draft.base !== this.defaultValue) { delete jqDrafts[key]; return; }
+    if (draft.base !== jqSavedText(this)) { delete jqDrafts[key]; return; }
     if (this.value !== draft.text) $(this).val(draft.text).trigger('change');
   });
+}
+// The cursor goes back into the field that was drawn again, so that writing can
+// go on after Ctrl+S. Not if the field was left on purpose before.
+var jqTypingIn = null;
+$(document).on('focusin', function(e) { jqTypingIn = $(e.target).closest(jqDraftPanels).length ? e.target : null; });
+$(document).on('focusout', function(e) {
+  var left = e.target;
+  setTimeout(function() {
+    if (jqTypingIn === left && left.isConnected && document.activeElement !== left) jqTypingIn = null;
+  }, 0);
+});
+function jqRestoreCursor(panel) {
+  var old = jqTypingIn, active = document.activeElement;
+  if (!old || !old.id || old.isConnected || (active && active !== document.body)) return;
+  var field = document.getElementById(old.id);
+  if (!field || !panel.contains(field) || field.selectionStart === undefined) return;
+  var start = old.selectionStart, end = old.selectionEnd;
+  field.focus({preventScroll: true});
+  field.setSelectionRange(start, end);
 }
 $(function() {
   $(jqDraftPanels).each(function() {
     var panel = this;
-    new MutationObserver(function() { jqRestoreDrafts(panel); }).observe(panel, {childList: true, subtree: true});
+    new MutationObserver(function() { jqRestoreDrafts(panel); jqRestoreCursor(panel); }).observe(panel, {childList: true, subtree: true});
   });
+});
+
+// Save. Capture phase: this runs before Shiny sends the click on the button,
+// so the texts are saved first and the backup holds them.
+document.addEventListener('click', function(e) {
+  if (!e.target.closest || !e.target.closest('#save_btn')) return;
+  // forms with a button of their own: a new memo, the coding guideline
+  function filled(ids, changed) {
+    return ids.some(function(id) {
+      var f = document.getElementById(id);
+      return f && (changed ? f.value !== f.defaultValue : f.value.trim() !== '');
+    });
+  }
+  if (filled(['memo_new_text', 'memo_new_title'], false)) $('[data-memonew="save"]').trigger('click');
+  if (filled(['guide_def', 'guide_anchor', 'guide_rule'], true)) $('[data-guidesave]').trigger('click');
+  // Mayring table: a field is saved when it is left
+  var active = document.activeElement;
+  if (active && active.matches('textarea[data-mayid]')) { active.blur(); active.focus(); }
+
+  var typed = Object.keys(jqDrafts).filter(function(key) {
+    return jqDrafts[key].text !== jqDrafts[key].base;
+  }).map(function(key) {
+    var cut = key.indexOf('|');
+    return {key: key, field: key.slice(0, cut), owner: key.slice(cut + 1), text: jqDrafts[key].text};
+  });
+  // {items: ...}: Shiny flattens a bare array into one vector of texts
+  if (typed.length) Shiny.setInputValue('typed_texts', {items: typed}, {priority: 'event'});
+}, true);
+
+Shiny.addCustomMessageHandler('jellyqdaDraftsSaved', function(msg) {
+  msg.saved.forEach(function(item) {
+    var draft = jqDrafts[item.key];
+    if (!draft) return;
+    // written further in the meantime: the rest is still a draft
+    if (draft.text === item.sent) delete jqDrafts[item.key]; else draft.base = item.text;
+  });
+  // the field is gone (e.g. its code was deleted): the message has shown the
+  // text, do not try again with every Ctrl+S
+  var shown = $(jqDraftPanels).find('input, textarea').get().map(jqDraftKey);
+  msg.failed.forEach(function(key) { if (shown.indexOf(key) < 0) delete jqDrafts[key]; });
 });

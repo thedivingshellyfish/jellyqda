@@ -5,7 +5,9 @@
   * **Typed text no longer disappears.** After Ctrl+S, a click on a coded passage or any
     other action, text that was not saved with the button of its field was gone: in the
     summary grid, while editing a memo and in the fields of a coding. It now stays in
-    the field. It is still saved only with that button. 0.10.0 and 0.11.0 are affected
+    the field, and **Save (Ctrl+S) saves it** before it writes the backup: summaries,
+    memos, the fields of a coding, the coding guideline and the Mayring table. The
+    cursor stays where it was. 0.10.0 and 0.11.0 are affected
     (F-20). After Ctrl+Z the summary grid shows the text that is in the project (F-21).
   * **Skipping known people of a survey needs an id column**; people without an id are
     always imported. Before, somebody new could be left out because of the row number

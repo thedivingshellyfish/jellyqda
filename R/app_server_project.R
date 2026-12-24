@@ -25,6 +25,19 @@
     rv$tick
     sprintf(.t("Alles gespeichert \u00b7 %s"), rv$last_saved %||% "-")
   })
+  # Text typed in the summary grid, a memo or a coding when Save is used
+  # (js/21-drafts.js) -> {items: [{key, field, owner, text}]}. The priority makes
+  # it run before the backup below: the backup holds these texts too.
+  shiny::observeEvent(input$typed_texts, priority = 10, {
+    result <- .save_typed_texts(input$typed_texts$items)
+    # tell the browser what is saved now, so that these drafts end there
+    session$sendCustomMessage("jellyqdaDraftsSaved", result[c("saved", "failed")])
+    bump()
+    if (length(result$problems)) {
+      shiny::showNotification(paste(.t("Nicht gespeichert:"), paste(unique(result$problems), collapse = " ")),
+                              type = "error", duration = NULL)
+    }
+  })
   # Save (button or Ctrl+S): checkpoint the database + backup
   shiny::observeEvent(input$save_btn, {
     tryCatch(DBI::dbGetQuery(qda_con(), "PRAGMA wal_checkpoint(TRUNCATE)"), error = function(e) NULL)
@@ -38,6 +51,75 @@
                               type = "warning", duration = NULL)
     }
   })
+}
+
+#' Save the texts that were typed in the app but not saved with their button.
+#' Texts of the same memo or coding are saved together; an error with one of
+#' them does not stop the others.
+#' In: `typed`, a list of list(key, field, owner, text): `field` is the id of
+#' the input, `owner` the grid cell ("code_document") or the coding it belongs to.
+#' Out: list(saved = list of list(key, sent, text) with the text as it is in
+#' the project now, failed = list of keys, problems = error messages with the text).
+#' @noRd
+.save_typed_texts <- function(typed) {
+  # what a field belongs to: kind ("sum", "memo", "cod"), ids and part
+  target_of <- function(item) {
+    if (identical(item$field, "sum_text")) return(c("sum", item$owner, "text"))
+    if (item$field %in% c("cb_comment", "cb_para", "cb_gen")) return(c("cod", item$owner, item$field))
+    pieces <- strsplit(item$field, "_", fixed = TRUE)[[1]]        # memo_edit_memo_3, memo_title_memo_3, memo_edit_cod_7
+    if (length(pieces) != 4 || pieces[1] != "memo") return(NULL)
+    if (pieces[3] == "cod") c("cod", pieces[4], "cb_comment") else c("memo", pieces[4], pieces[2])
+  }
+  targets <- lapply(typed, target_of)
+  typed <- typed[!vapply(targets, is.null, logical(1))]
+  targets <- Filter(Negate(is.null), targets)
+  # a comment can be open in two places (memo panel, coding bar): then both are
+  # saved one after the other, and Ctrl+Z brings back the first
+  groups <- vapply(seq_along(targets), function(i)
+    paste(targets[[i]][1], targets[[i]][2], startsWith(typed[[i]]$field, "memo_")), character(1))
+  saved <- list(); failed <- list(); problems <- character()
+  for (group in unique(groups)) {
+    items <- typed[groups == group]; parts <- vapply(targets[groups == group], `[`, character(1), 3)
+    texts <- stats::setNames(lapply(items, function(item) as.character(item$text)), parts)
+    target <- targets[groups == group][[1]]
+    done <- tryCatch({
+      ids <- as.integer(strsplit(target[2], "_", fixed = TRUE)[[1]])
+      if (target[1] == "sum") qda_summary_set(ids[1], ids[2], texts$text)
+      if (target[1] == "memo") qda_memo_update(ids[1], text_ = texts[["edit"]], title = texts[["title"]])
+      if (target[1] == "cod") {
+        texts <- lapply(texts, trimws)
+        .save_coding_texts(ids[1], texts$cb_comment, texts$cb_para, texts$cb_gen)
+      }
+      TRUE
+    }, error = function(e) {
+      # with the text itself: its field may be gone, then this is the last copy
+      problems <<- c(problems, sprintf("%s \u201e%s\u201c", conditionMessage(e), paste(unlist(texts), collapse = " / ")))
+      FALSE
+    })
+    if (!done) failed <- c(failed, lapply(items, function(item) item$key)) else {
+      saved <- c(saved, lapply(seq_along(items), function(i)
+        list(key = items[[i]]$key, sent = items[[i]]$text, text = texts[[i]])))
+    }
+  }
+  list(saved = saved, failed = failed, problems = problems)
+}
+
+#' Comment, paraphrase and generalisation of a coding: save what has changed.
+#' In: `id` of the coding; the three texts, `NULL` = leave as it is.
+#' Out: TRUE if something changed.
+#' @noRd
+.save_coding_texts <- function(id, comment = NULL, paraphrase = NULL, generalization = NULL) {
+  row <- qda_codings(); row <- row[row$id == id, , drop = FALSE]
+  if (nrow(row) == 0) stop(sprintf(.t("Coding #%d gibt es nicht mehr."), id), call. = FALSE)
+  changed <- FALSE
+  if (!identical(comment %||% row$memo, row$memo)) {
+    qda_coding_set_memo(id, comment); changed <- TRUE
+  }
+  if (!identical(paraphrase %||% row$paraphrase, row$paraphrase) ||
+      !identical(generalization %||% row$generalization, row$generalization)) {
+    qda_coding_set_summary(id, paraphrase = paraphrase, generalization = generalization); changed <- TRUE
+  }
+  changed
 }
 
 # undo / redo

@@ -39,6 +39,10 @@ shows "All saved · time". The **Save** button (Ctrl+S) additionally writes the
 file to disk and creates a backup, e.g. before closing your
 laptop.
 
+Text you are typing in a summary, a memo, the fields of a coding, the coding
+guideline or the Mayring table is saved with the button of the field or with **Save**
+(Ctrl+S).
+
 ## Backups
 
 - **Save** button, **Export ▾ → Create backup** or `qda_backup()`: ZIP with the project file and the originals of its documents (not those of other projects in the same folder).
