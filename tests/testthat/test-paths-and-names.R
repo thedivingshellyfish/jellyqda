@@ -157,3 +157,17 @@ test_that("a list of objects instead of details counts as damaged (ST-36)", {
   DBI::dbExecute(qda_con(), "UPDATE sources SET meta_json = '[{\"a\":1}]'")
   expect_error(qda_source_set_var(1, "age", "40"), "besch\u00e4digt")
 })
+
+test_that("a path is checked before anything is written or closed (ST-47)", {
+  project <- new_project(); on.exit(qda_close(), add = TRUE)
+  folder <- tempfile(); dir.create(folder)
+  old_folder <- setwd(folder); on.exit(setwd(old_folder), add = TRUE)
+  for (path in list(NA, NA_character_, "", " ", character(0), c("a", "b"), 5)) {
+    expect_error(qda_export_qdpx(path), "single file path")
+    expect_error(qda_backup(path, quiet = TRUE), "single file path")
+    expect_error(qda_open(path), "single file path")
+  }
+  expect_error(qda_open(NULL), "single file path")
+  expect_length(list.files(folder, all.files = TRUE, no.. = TRUE), 0)
+  expect_identical(basename(qda_project()$project), basename(project))   # still open
+})

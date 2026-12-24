@@ -26,6 +26,7 @@ qda_open <- function(path, auto_snapshot = 25) {
   if (missing(path)) {
     stop("qda_open(path): path to a .jellyqda project file is required.", call. = FALSE)
   }
+  .check_path(path)   # before the open project is closed
   path <- normalizePath(as.character(path), mustWork = FALSE)
   if (!grepl("\\.jellyqda$", path, ignore.case = TRUE)) path <- paste0(path, ".jellyqda")
   if (qda_is_open()) qda_close()
@@ -179,12 +180,7 @@ qda_rescue <- function(path = NULL) {
   if (is.null(path)) {
     path <- default_path_in(if (dir.exists(dirname(old_path))) dirname(old_path) else path.expand("~"))
   } else {
-    # stress test ST-21: NA, "", 123 or several paths used to create odd
-    # files ("NA.jellyqda") or fail with R's own messages
-    if (!is.character(path) || length(path) != 1L || is.na(path) || !nzchar(trimws(path))) {
-      stop("`path` must be a single file path (text, not NA, not empty, not several).",
-           call. = FALSE)
-    }
+    .check_path(path)
     path <- .full_path(path)
     if (dir.exists(path)) {
       path <- default_path_in(path)          # a folder: the default name inside it

@@ -112,6 +112,7 @@
 #' qda_close()
 qda_export_qdpx <- function(path = NULL, user = NULL) {
   con <- qda_con()
+  .check_path(path, null_ok = TRUE)
   project_name <- sub("\\.jellyqda$", "", basename(project_path()), ignore.case = TRUE)
   if (is.null(path)) {
     export_dir <- file.path(project_dir(), "exports")

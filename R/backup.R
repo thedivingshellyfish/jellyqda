@@ -51,6 +51,7 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
 #' @noRd
 .write_backup <- function(path = NULL, keep = 10, quiet = FALSE, action = "backup", label = "") {
   # before anything is written: keep = 0 deleted every backup, the new one too (ST-41)
+  .check_path(path, null_ok = TRUE)
   .check_number(keep, "keep")
   keep <- as.numeric(keep)
   if (keep < 1) stop("`keep` must be at least 1.", call. = FALSE)
