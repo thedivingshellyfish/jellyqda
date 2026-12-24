@@ -1,9 +1,13 @@
+# the year of this version: when CRAN published it or the package was built;
+# an installation straight from the source folder has neither (OL-3)
+dates <- c(meta$`Date/Publication`, meta$Packaged, "2026")
+
 bibentry(
   bibtype = "Manual",
   header = "To cite jellyqda in publications, please use:",
   title = "jellyqda: RStudio-Native, Fully Offline Coding of Interview Transcripts",
   author = person("Shelly", "Pröhl"),
-  year = "2026",
+  year = substr(dates[1], 1, 4),
   note = paste("R package version", meta$Version),
   doi = "10.5281/zenodo.24657122",
   url = "https://github.com/thedivingshellyfish/jellyqda"

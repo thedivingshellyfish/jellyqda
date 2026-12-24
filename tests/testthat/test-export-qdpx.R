@@ -114,3 +114,7 @@ test_that("qda_export('qdpx') and empty projects", {
   expect_true(grepl("\\.qdpx$", ex$file))
   expect_false("qdpx" %in% qda_export("all")$what)
 })
+
+test_that("characters XML does not allow are left out (F-24)", {
+  expect_identical(jellyqda:::.xml_escape("a\uFFFEb\uFFFFc\u0001d"), "abcd")
+})

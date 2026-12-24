@@ -1,4 +1,4 @@
-/* jellyqda app -- browser logic, part 20 of 20: Narrow windows (one or two columns)
+/* jellyqda app -- browser logic, part 20 of 21: Narrow windows (one or two columns)
    All js/*.js files are joined in name order into one
    <script> tag by .jellyqda_assets() (R/app.R). Overview: ../README.md */
 

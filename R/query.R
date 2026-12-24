@@ -22,7 +22,7 @@
 .query_ids <- function(term, code_tree, subcodes) {
   term <- as.character(term)
   code_id <- code_tree$id[code_tree$path == term]
-  if (length(code_id) == 0) code_id <- code_tree$id[code_tree$label == term]
+  if (length(code_id) == 0) code_id <- code_tree$id[.is_label(code_tree$label, term)]
   if (length(code_id) == 0) stop(sprintf("No code found for '%s'.", term), call. = FALSE)
   if (length(code_id) > 1) stop(sprintf("'%s' matches several codes; use the path.", term), call. = FALSE)
   if (isTRUE(subcodes)) .code_descendants(code_tree, code_id) else code_id
@@ -161,7 +161,7 @@ qda_query_to_code <- function(hits, code, parent = NULL) {
   code <- as.character(code)
   code_tree <- .code_categories()
   code_id <- code_tree$id[code_tree$path == code]
-  if (length(code_id) == 0) code_id <- code_tree$id[code_tree$label == code]
+  if (length(code_id) == 0) code_id <- code_tree$id[.is_label(code_tree$label, code)]
   if (length(code_id) > 1) stop(sprintf("'%s' matches several codes; use the path.", code), call. = FALSE)
   # no hits: return before a new code would be created (an empty code is clutter)
   if (nrow(hits) == 0) return(invisible(tibble::tibble(id = integer(), source_id = integer(),

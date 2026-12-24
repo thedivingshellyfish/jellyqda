@@ -218,7 +218,7 @@
   siblings <- DBI::dbGetQuery(qda_con(), "SELECT id, label FROM codes WHERE parent_id = ?",
                               params = list(parent_id))
   siblings$label <- .mark_utf8(siblings$label)
-  candidate <- label; counter <- 1L
+  candidate <- label <- .clean_code_label(label); counter <- 1L   # as qda_code_add() stores it
   while (candidate %in% siblings$label) {
     code_id <- siblings$id[siblings$label == candidate]
     if (!code_id %in% used_ids && .code_has_question(code_id, question)) return(code_id)
@@ -369,8 +369,9 @@ qda_survey_columns <- function(file, sheet = 1, name = NULL, missing = .survey_m
 #' @param skip_known_ids Logical; leave out people whose id is in the project
 #'   already, from another survey file. For a newer export of the same survey:
 #'   it holds everybody from the first one again, and only the new people are
-#'   added. Texts and variables of the others stay as they are. Leave it `FALSE`
-#'   for a different survey that uses the same ids (e.g. 1, 2, 3).
+#'   added. Texts and variables of the others stay as they are. Needs the column
+#'   `id`; people without an id are always imported. Leave it `FALSE` for a
+#'   different survey that uses the same ids (e.g. 1, 2, 3).
 #' @return Invisibly, a tibble of the new documents (`id`, `name`, `format`,
 #'   `chars`, `status`), like [qda_import()]. Attribute `"skipped"`: number
 #'   of respondents without answers or already imported. A warning says when
@@ -409,6 +410,10 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
   if (length(text) == 0) stop("No column with open answers: give `text`.", call. = FALSE)
   has_id_column <- !is.na(id %||% NA) && nzchar(id %||% "")
   respondent_ids <- if (has_id_column) survey[[id]] else sprintf("%03d", seq_len(nrow(survey)))
+  # a row number is no id: in another file, somebody else can stand in that row
+  own_id <- has_id_column & nzchar(respondent_ids)
+  if (isTRUE(skip_known_ids) && !has_id_column)
+    stop(.t("Bekannte Personen lassen sich nur mit einer ID-Spalte \u00fcberspringen: Eine Zeilennummer sagt nicht, wer es ist."), call. = FALSE)
   respondent_ids[!nzchar(respondent_ids)] <- sprintf("row%03d", which(!nzchar(respondent_ids)))
   prefix <- prefix %||% sub("\\.[A-Za-z0-9]+$", "", file_name)
   # from here on only the replaced names: file name, questions and variable
@@ -448,7 +453,7 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
         skipped <- skipped + 1L; known <- known + 1L
         next
       }
-      if (in_other_survey[row] && isTRUE(skip_known_ids)) { skipped <- skipped + 1L; next }
+      if (in_other_survey[row] && own_id[row] && isTRUE(skip_known_ids)) { skipped <- skipped + 1L; next }
       answers <- .survey_answers(survey, text, row, missing)
       if (length(key)) {
         pseudonymised <- .pseudo_apply(answers, key)

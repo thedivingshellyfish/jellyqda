@@ -64,7 +64,8 @@ from another survey file, the dialog says so **before** the import. If it is the
 same survey, tick **Skip these people (import only new ones)** (in R:
 `skip_known_ids = TRUE`). Texts and variables of the people who are there already
 stay as they are. Without the tick they are in the project twice afterwards, and an
-import cannot be undone. Choose the same id column as the first time.
+import cannot be undone. Choose the same id column as the first time:
+skipping needs one, and people without an id are always imported.
 
 <img src="../screenshots/45-fragebogen-import.png" alt="Dialog: import a survey" width="700">
 

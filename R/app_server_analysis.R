@@ -132,7 +132,7 @@
     shiny::HTML(paste0(.t('<table class="antable mayring"><thead><tr><th>Fall</th><th>Textstelle</th><th>Paraphrase</th><th>Generalisierung</th><th>Reduktion (Code)</th></tr></thead><tbody>'),
                        paste(rows, collapse = ""), "</tbody></table>"))
   })
-  shiny::observeEvent(input$mayring_save, {
+  shiny::observeEvent(input$mayring_save, priority = 10, {   # before the backup of Ctrl+S
     saved_field <- input$mayring_save
     field_value <- trimws(saved_field$value %||% "")
     result <- tryCatch(
@@ -146,11 +146,12 @@
     filename = function() paste0("mayring_", format(Sys.time(), "%Y%m%d-%H%M"), ".csv"),
     content = function(file) {
       codings <- may_rows()
-      readr::write_excel_csv2(data.frame(Fall = codings$source, Coding = codings$id,
-                                         Start = codings$start, Ende = codings$end,
-                                         Textstelle = codings$text, Paraphrase = codings$paraphrase,
-                                         Generalisierung = codings$generalization, Reduktion = codings$path,
-                                         check.names = FALSE), file)
+      table <- data.frame(codings$source, codings$id, codings$start, codings$end, codings$text,
+                          codings$paraphrase, codings$generalization, codings$path)
+      # headings in the language of the app, like the table on the screen (F-23)
+      names(table) <- c(.t("Fall"), "Coding", "Start", .t("Ende"), .t("Textstelle"), "Paraphrase",
+                        .t("Generalisierung"), .t("Reduktion"))
+      readr::write_excel_csv2(table, file)
     })
 
   # help modal: legend of icons + shortcuts
@@ -167,7 +168,7 @@
         shiny::tags$li(shiny::strong(.t("Suche")), .t(" - \u201eAlle Treffer codieren\u201c codiert jede Fundstelle (oder ihr Segment) in einem Schritt")),
         shiny::tags$li(shiny::strong(.t("Code-Matrix: Spalten")), .t(" - Fallvergleich nach einer Dokument-Variable")),
         shiny::tags$li(shiny::strong(.t("Analyse")), .t(" - Worth\u00e4ufigkeiten, Stichwort im Kontext, Zusammenfassung nach Mayring, Intercoder-\u00dcbereinstimmung (Kappa)")),
-        shiny::tags$li(shiny::strong(.t("Strg+S")), .t(" - Speichern + Backup (gespeichert wird ohnehin jede Aktion sofort)")),
+        shiny::tags$li(shiny::strong(.t("Strg+S")), .t(" - Speichern + Backup, auch f\u00fcr Text, der gerade in einem Feld steht (jede andere Aktion ist ohnehin sofort gespeichert)")),
         shiny::tags$li(shiny::strong(.t("Bericht")), .t(" - \u00f6ffnet den Bericht in einem neuen Tab, druckbar auf A4 (Strg+P)")),
         shiny::tags$li(shiny::strong(.t("Strg+M")), .t(" - Textstellen-Memo zur Markierung (mit Text im Memo-Feld: sofort, sonst Formular im Memo-Panel)")),
         shiny::tags$li(shiny::strong("Memos"), .t(" - vier Arten: Textstelle (unterstrichen), Dokument, Code (z.B. Definition, Kodierregel), Projekt; dazu Kommentare an Codings. Panel rechts: + Neues Memo, Filter, Suche; Bezug anklicken = hinspringen; Strg+Enter speichert")),
@@ -185,12 +186,22 @@
       easyClose = TRUE, footer = shiny::modalButton(.t("Schliessen"))
     ))
   })
+  # an error while writing (full disk, folder read-only) must not end the session:
+  # show it (F-22). In: an expression; out: its value, NULL after an error
+  try_write <- function(expr) {
+    tryCatch(expr, error = function(e) {
+      shiny::showNotification(conditionMessage(e), type = "error", duration = NULL)
+      NULL
+    })
+  }
   shiny::observeEvent(input$backup_btn, {
-    backup_file <- qda_backup(quiet = TRUE)
+    backup_file <- try_write(qda_backup(quiet = TRUE))
+    if (is.null(backup_file)) return()
     bump(); shiny::showNotification(paste(.t("Backup:"), backup_file), type = "message")
   })
   shiny::observeEvent(input$export_codebook_btn, {
-    exported <- qda_export("codebook")
+    exported <- try_write(qda_export("codebook"))
+    if (is.null(exported)) return()
     bump(); shiny::showNotification(paste(.t("Codebuch exportiert:"), paste(basename(exported$file), collapse = ", ")), type = "message")
   })
   shiny::observeEvent(input$export_qdpx_btn, {   # R/export_qdpx.R
@@ -212,11 +223,13 @@
     })
   }
   shiny::observeEvent(input$export_report_btn, {
-    exported <- with_report_progress(qda_export("report"))
+    exported <- try_write(with_report_progress(qda_export("report")))
+    if (is.null(exported)) return()
     bump(); shiny::showNotification(paste(.t("Bericht gespeichert:"), basename(exported$file)), type = "message")
   })
   shiny::observeEvent(input$export_btn, {
-    exported <- with_report_progress(qda_export("all"))
+    exported <- try_write(with_report_progress(qda_export("all")))
+    if (is.null(exported)) return()
     bump(); shiny::showNotification(paste(.t("Exportiert:"), nrow(exported), .t("Dateien nach exports/")), type = "message")
   })
 }

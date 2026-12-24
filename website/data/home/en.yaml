@@ -481,7 +481,7 @@ about:
   - title: 🤖 Developed with AI assistance – openly
     text:
     - jellyqda is developed with <b>Claude</b> (Anthropic) and <b>Mistral Vibe</b>. Ideas, requirements
-      and decisions are mine; I read and test every change, and more than 160 automated tests run each
+      and decisions are mine; I read and test every change, and more than 300 automated tests run each
       time. Commits co-written by Claude are marked in the history; earlier versions and the work with
       Vibe are not marked one by one yet – from now on, every AI contribution is named. <a href="https://github.com/thedivingshellyfish/jellyqda#how-jellyqda-came-about">More
       in the README</a>.

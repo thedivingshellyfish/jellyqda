@@ -31,6 +31,8 @@ snapshots of this project are kept. The file name holds the project name, a
 short key of its folder and the time, so projects with the same name in
 different folders do not delete each other's backups. The backup
 \code{\link[=qda_merge]{qda_merge()}} writes (\code{..._before-merge.zip}) is kept until you delete it.
+A backslash in a file name (possible on Linux and macOS) becomes \verb{_} in the
+zip file, which cannot hold it; the file in the project keeps its name.
 }
 \details{
 An automatic snapshot is also taken after every \code{auto_snapshot} logged

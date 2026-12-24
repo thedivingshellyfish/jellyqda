@@ -41,6 +41,10 @@ qda_history()      # was würde als Nächstes rückgängig gemacht / wiederholt?
 Datei zusätzlich fest und legt ein Backup an, zum
 Beispiel vor dem Zuklappen des Laptops.
 
+Text, den du gerade in einer Zusammenfassung, einem Memo, den Feldern eines Codings,
+dem Kodierleitfaden oder der Mayring-Tabelle schreibst, wird mit dem Button am Feld
+oder mit **Speichern** (Strg+S) gespeichert.
+
 Nach dem Kodieren, Umbenennen, Umkodieren oder Löschen erscheint ein Hinweis mit
 dem Link **Rückgängig**.
 

@@ -114,7 +114,7 @@
         shiny::tags$button(class = "mini ok", `data-memonew` = "save", fontawesome::fa("check"), .t("Speichern")),
         shiny::tags$button(class = "mini", `data-memonew` = "cancel", .t("Abbrechen"))))
   })
-  shiny::observeEvent(input$memo_new_save, {
+  shiny::observeEvent(input$memo_new_save, priority = 10, {   # before the backup of Ctrl+S
     new_memo <- rv$memo_new
     shiny::req(new_memo)
     memo_text <- input$memo_new_save$text %||% ""

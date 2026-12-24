@@ -1,4 +1,4 @@
-/* jellyqda app -- browser logic, part 15 of 20: Code tree (codes + subcodes) and coding bar
+/* jellyqda app -- browser logic, part 15 of 21: Code tree (codes + subcodes) and coding bar
    All js/*.js files are joined in name order into one
    <script> tag by .jellyqda_assets() (R/app.R). Overview: ../README.md */
 
@@ -165,7 +165,7 @@ function jqRename(row) {
     var v = inp.value.trim();
     inp.replaceWith(span); row.draggable = true;
     if (save && v && v !== old) {
-      span.textContent = v;
+      // the server draws the tree anew; a refused name must not stay here (ST-45)
       Shiny.setInputValue('rename_code', {id: id, label: v, t: Date.now()}, {priority: 'event'});
     }
   }

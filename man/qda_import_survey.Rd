@@ -52,8 +52,9 @@ left out like empty answers.}
 \item{skip_known_ids}{Logical; leave out people whose id is in the project
 already, from another survey file. For a newer export of the same survey:
 it holds everybody from the first one again, and only the new people are
-added. Texts and variables of the others stay as they are. Leave it \code{FALSE}
-for a different survey that uses the same ids (e.g. 1, 2, 3).}
+added. Texts and variables of the others stay as they are. Needs the column
+\code{id}; people without an id are always imported. Leave it \code{FALSE} for a
+different survey that uses the same ids (e.g. 1, 2, 3).}
 }
 \value{
 Invisibly, a tibble of the new documents (\code{id}, \code{name}, \code{format},

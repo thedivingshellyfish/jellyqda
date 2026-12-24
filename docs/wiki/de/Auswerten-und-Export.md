@@ -5,8 +5,8 @@
 ## Alle Stellen eines Codes
 
 Einen Code im **Code-System anklicken**: Das Panel **Codings** zeigt alle
-Stellen mit diesem Code aus allen Dokumenten, mit Kommentaren. Ein Klick auf
-eine Zeile springt zur Stelle im Text.
+Stellen mit diesem Code (und seinen Subcodes) aus allen Dokumenten, mit
+Kommentaren. Ein Klick auf eine Zeile springt zur Stelle im Text.
 
 <img src="../../screenshots/de/13-codings-eines-codes.png" alt="Codings eines Codes" width="802">
 
@@ -16,7 +16,8 @@ bestimmten Merkmal ein, z. B. `Rolle=Projektleitung`.
 ## Volltextsuche im ganzen Projekt
 
 Suchbegriff eingeben, **Suchen**. Jeder Treffer zeigt Dokument, Position und
-Umgebung; ein Klick springt hin.
+Umgebung; ein Klick springt hin. Alle Treffer lassen sich auf einmal codieren, siehe
+[Analysieren](Analysieren.md#alle-suchtreffer-codieren).
 
 <img src="../../screenshots/de/14-suche.png" alt="Suche" width="802">
 

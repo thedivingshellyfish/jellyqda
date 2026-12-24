@@ -26,6 +26,7 @@ qda_open <- function(path, auto_snapshot = 25) {
   if (missing(path)) {
     stop("qda_open(path): path to a .jellyqda project file is required.", call. = FALSE)
   }
+  .check_path(path)   # before the open project is closed
   path <- normalizePath(as.character(path), mustWork = FALSE)
   if (!grepl("\\.jellyqda$", path, ignore.case = TRUE)) path <- paste0(path, ".jellyqda")
   if (qda_is_open()) qda_close()
@@ -124,6 +125,17 @@ qda_open <- function(path, auto_snapshot = 25) {
   originals[is.na(old_sums) | is.na(new_sums) | old_sums != new_sums]
 }
 
+#' Original files in another folder that have the name of one of ours, but another
+#' content: they belong to another project, and our backups would take them for
+#' ours (ST-44). In: `from`, `to` (project folders). Out: relative paths.
+#' @noRd
+.foreign_originals <- function(from, to) {
+  originals <- .original_paths(.jellyqda_env$con)
+  old_sums <- unname(tools::md5sum(file.path(from, originals)))   # NA: no such file
+  new_sums <- unname(tools::md5sum(file.path(to, originals)))
+  originals[!is.na(old_sums) & !is.na(new_sums) & old_sums != new_sums]
+}
+
 #' Rescue the open project into a new file
 #'
 #' Writes the open project, with everything in it (documents, codes,
@@ -134,7 +146,9 @@ qda_open <- function(path, auto_snapshot = 25) {
 #' connection can still read the whole project. A file that replaced it is
 #' left as it is. Works as "save as" too, when the file is still there. In
 #' another folder, the original files of the documents are copied along; a
-#' warning names those that could not be copied.
+#' warning names those that could not be copied. If the folder holds another
+#' file with the name of one of them, from another project, jellyqda stops
+#' before writing anything: later backups would take that file for yours.
 #'
 #' @param path Path of the new file. Default: next to the old file, named
 #'   `"<name> (gerettet).jellyqda"` (English session: `"(rescued)"`); if
@@ -166,12 +180,7 @@ qda_rescue <- function(path = NULL) {
   if (is.null(path)) {
     path <- default_path_in(if (dir.exists(dirname(old_path))) dirname(old_path) else path.expand("~"))
   } else {
-    # stress test ST-21: NA, "", 123 or several paths used to create odd
-    # files ("NA.jellyqda") or fail with R's own messages
-    if (!is.character(path) || length(path) != 1L || is.na(path) || !nzchar(trimws(path))) {
-      stop("`path` must be a single file path (text, not NA, not empty, not several).",
-           call. = FALSE)
-    }
+    .check_path(path)
     path <- .full_path(path)
     if (dir.exists(path)) {
       path <- default_path_in(path)          # a folder: the default name inside it
@@ -181,6 +190,11 @@ qda_rescue <- function(path = NULL) {
   }
   if (file.exists(path)) stop(sprintf("'%s' exists already; choose another path.", path), call. = FALSE)
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+  foreign <- .foreign_originals(dirname(old_path), dirname(path))
+  if (length(foreign)) {
+    stop(sprintf(.t("In diesem Ordner liegen schon andere Originale mit denselben Namen: %s. Sie k\u00e4men in die Backups deines Projekts. W\u00e4hle einen anderen Ordner."),
+                 paste(.mark_utf8(basename(foreign)), collapse = ", ")), call. = FALSE)
+  }
   # the open connection still sees every page, even if the file is gone
   DBI::dbExecute(.jellyqda_env$con, "VACUUM INTO ?", params = list(path))
   auto_snapshot <- .jellyqda_env$auto_snapshot

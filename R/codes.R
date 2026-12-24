@@ -83,17 +83,15 @@ qda_code_add <- function(label, parent = NULL, color = NULL, description = "") {
   con <- qda_con()
   # several names gave "must not be empty", NA as description a SQLite error (ST-15)
   .check_string(label, "label"); .check_string(description, "description")
-  label <- as.character(label)
+  label <- .clean_code_label(label)
   .check_code_label(label)
   parent_id <- if (is.null(parent)) NA_integer_ else .resolve_code(parent)$id
   if (!is.null(color)) .check_color(color)
   # IFNULL on both sides: a top-level code has parent_id NULL, and "x = NULL"
   # is never true in SQL (stress test ST-1)
-  same_label <- DBI::dbGetQuery(
-    con, "SELECT id FROM codes WHERE label = ? AND IFNULL(parent_id, 0) = IFNULL(?, 0)",
-    params = list(label, parent_id)
-  )
-  if (nrow(same_label) > 0) {
+  siblings <- DBI::dbGetQuery(con, "SELECT label FROM codes WHERE IFNULL(parent_id, 0) = IFNULL(?, 0)",
+                              params = list(parent_id))
+  if (any(.is_label(siblings$label, label))) {
     stop(sprintf("A code '%s' already exists under this parent.", label), call. = FALSE)
   }
   if (is.null(color) && !is.na(parent_id)) {
@@ -135,16 +133,16 @@ qda_code_add <- function(label, parent = NULL, color = NULL, description = "") {
 qda_code_rename <- function(code, new_label) {
   con <- qda_con()
   code_row <- .resolve_code(code)
-  new_label <- as.character(new_label)
+  new_label <- .clean_code_label(new_label)
   .check_code_label(new_label)
   if (identical(new_label, code_row$label)) {   # no undo step (ST-6)
     return(invisible(tibble::tibble(id = code_row$id, label = new_label)))
   }
-  same_label <- DBI::dbGetQuery(
-    con, "SELECT id FROM codes WHERE label = ? AND IFNULL(parent_id, 0) = IFNULL(?, 0) AND id != ?",
-    params = list(new_label, code_row$parent_id, code_row$id)
+  siblings <- DBI::dbGetQuery(
+    con, "SELECT label FROM codes WHERE IFNULL(parent_id, 0) = IFNULL(?, 0) AND id != ?",
+    params = list(code_row$parent_id, code_row$id)
   )
-  if (nrow(same_label) > 0) {
+  if (any(.is_label(siblings$label, new_label))) {
     stop(sprintf("A code '%s' already exists under this parent.", new_label), call. = FALSE)
   }
   before <- .snapshot_rows("codes", code_row$id)
@@ -308,6 +306,20 @@ qda_code_set_color <- function(code, color, family = TRUE) {
               desc = sprintf(.t("Farbe von Code '%s' ge\u00e4ndert"), code_row$label))
   })
   invisible(tibble::tibble(id = code_row$id, label = code_row$label, color = color))
+}
+
+#' A new code label as it is stored: NFC, like every text. "\u00fc" as one letter or
+#' as "u" + two dots looks the same, so it must not make two codes (EN-9).
+#' @noRd
+.clean_code_label <- function(label) stringi::stri_trans_nfc(as.character(label))
+
+#' Which `labels` are the code name `label`? First exactly as written: an older
+#' project may hold both forms of one name; otherwise the same letters (EN-9).
+#' Out: TRUE / FALSE for each label.
+#' @noRd
+.is_label <- function(labels, label) {
+  exact <- labels == label
+  if (any(exact)) exact else .clean_code_label(labels) == .clean_code_label(label)
 }
 
 #' Check a new code label: not empty (or only spaces) and without " / ".

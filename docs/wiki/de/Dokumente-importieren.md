@@ -66,7 +66,8 @@ Import. Ist es dieselbe Umfrage, setz den Haken bei **Diese Personen überspring
 (nur neue importieren)** (in R: `skip_known_ids = TRUE`). Texte und Variablen der
 schon vorhandenen Personen bleiben, wie sie sind. Ohne den Haken stehen sie danach
 doppelt im Projekt, und ein Import lässt sich nicht rückgängig machen. Wähle dabei
-dieselbe ID-Spalte wie beim ersten Mal.
+dieselbe ID-Spalte wie beim ersten Mal: Ohne ID-Spalte geht das Überspringen nicht,
+und Personen ohne ID werden immer importiert.
 
 <img src="../../screenshots/de/45-fragebogen-import.png" alt="Dialog: Fragebogen importieren" width="700">
 

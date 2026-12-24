@@ -238,6 +238,8 @@
       shiny::div(class = "cbfields", `data-cbid` = row$id,
         shiny::tags$label(`for` = "cb_comment", .t("Kommentar")),
         shiny::tags$input(type = "text", id = "cb_comment", class = "form-control form-control-sm",
+                          # another text than the saved one: a draft (js/21-drafts.js)
+                          `data-saved` = if (!identical(comment_val, row$memo)) row$memo,
                           value = comment_val, placeholder = .t("Kommentar zum Coding \u2026")),
         shiny::tags$details(class = "cbmayring",
                             open = if (nzchar(row$paraphrase) || nzchar(row$generalization)) NA else NULL,
@@ -264,16 +266,8 @@
     id <- as.integer(fields$id)
     row <- qda_codings(); row <- row[row$id == id, , drop = FALSE]
     if (nrow(row) == 0) return()
-    changed <- FALSE
-    if (!identical(trimws(fields$memo %||% ""), row$memo)) {
-      qda_coding_set_memo(id, trimws(fields$memo %||% "")); changed <- TRUE
-    }
-    paraphrase_text <- trimws(fields$paraphrase %||% "")
-    generalization_text <- trimws(fields$generalization %||% "")
-    if (!identical(paraphrase_text, row$paraphrase) || !identical(generalization_text, row$generalization)) {
-      qda_coding_set_summary(id, paraphrase = paraphrase_text, generalization = generalization_text)
-      changed <- TRUE
-    }
+    changed <- .save_coding_texts(id, trimws(fields$memo %||% ""), trimws(fields$paraphrase %||% ""),
+                                  trimws(fields$generalization %||% ""))
     if (changed) { bump(); notify_undo(.t("Coding gespeichert.")) }
   })
   # passage as anchor example into the coding guideline of the code

@@ -506,3 +506,15 @@ test_that("qda_coding_recode and qda_code_set_color are undoable", {
   expect_equal(tr$label, c("A", "A1"))
   expect_equal(tr$depth, c(1L, 2L))
 })
+
+test_that("the Mayring table for Excel has headings in the language of the app (F-23)", {
+  skip_if_not_installed("shiny")
+  new_project(); on.exit(qda_close(), add = TRUE)
+  qda_import(ext("interview_01.txt")); qda_code_add("A"); qda_code(1, "A", segment = 1)
+  old <- options(jellyqda.lang = "en"); on.exit(options(old), add = TRUE)
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    session$setInputs(may_code = "", may_src = "")
+    heading <- names(readr::read_csv2(output$may_csv, show_col_types = FALSE, progress = FALSE))
+    expect_identical(paste(heading, collapse = ";"), "Case;Coding;Start;End;Passage;Paraphrase;Generalisation;Reduction")
+  })
+})

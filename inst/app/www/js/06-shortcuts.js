@@ -1,4 +1,4 @@
-/* jellyqda app -- browser logic, part 6 of 20: Keyboard shortcuts
+/* jellyqda app -- browser logic, part 6 of 21: Keyboard shortcuts
    All js/*.js files are joined in name order into one
    <script> tag by .jellyqda_assets() (R/app.R). Overview: ../README.md */
 
@@ -6,7 +6,7 @@
    6. Keyboard shortcuts
    Ctrl+1..9 = n-th code of the coding bar (see section 15)
    Ctrl+M    = save memo
-   Ctrl+S    = save
+   Ctrl+S    = save, also the text being typed (section 21)
    Ctrl+Z    = undo
    Ctrl+Y    = redo (also Ctrl+Shift+Z)
    (Cmd instead of Ctrl on the Mac). Disabled in input fields -- there the
@@ -17,7 +17,11 @@ $(document).on('keydown', function(e) {
   if (!(e.ctrlKey || e.metaKey)) return;
   // Ctrl+S = save (also from inside input fields)
   if ((e.key === 's' || e.key === 'S') && !e.shiftKey) {
-    e.preventDefault(); $('#save_btn').click(); return;
+    e.preventDefault();
+    // a real click, not the one of jQuery: section 21 must run before Shiny sends it
+    var saveBtn = document.getElementById('save_btn');
+    if (saveBtn) saveBtn.click();
+    return;
   }
   var t = ((e.target && e.target.tagName) || '').toLowerCase();
   if (t === 'input' || t === 'textarea' || t === 'select') return;

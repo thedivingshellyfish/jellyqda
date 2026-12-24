@@ -347,6 +347,18 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   .check_one(value, argument)
 }
 
+#' A single path, as text: NA, "", 123 or several paths created odd files
+#' ("NA.jellyqda", a hidden ".qdpx") or failed with R's own messages (ST-21, ST-47).
+#' With null_ok, NULL is accepted.
+#' @noRd
+.check_path <- function(path, null_ok = FALSE) {
+  if (null_ok && is.null(path)) return(invisible(path))
+  if (!is.character(path) || length(path) != 1L || is.na(path) || !nzchar(trimws(path))) {
+    stop("`path` must be a single file path (text, not NA, not empty, not several).", call. = FALSE)
+  }
+  invisible(path)
+}
+
 #' A single whole number (not NA). With null_ok, NULL is accepted.
 #' @noRd
 .check_number <- function(value, argument, null_ok = FALSE) {
@@ -455,8 +467,8 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
     row <- DBI::dbGetQuery(con, "SELECT * FROM codes WHERE id = ?",
                           params = list(as.integer(code)))
   } else {
-    row <- DBI::dbGetQuery(con, "SELECT * FROM codes WHERE label = ?",
-                          params = list(as.character(code)))
+    row <- DBI::dbGetQuery(con, "SELECT * FROM codes")
+    row <- row[.is_label(row$label, as.character(code)), , drop = FALSE]   # R/codes.R
   }
   if (nrow(row) == 0) stop(sprintf("No code found for '%s'.", code), call. = FALSE)
   if (nrow(row) > 1) stop(sprintf("'%s' matches several codes; use the id.", code), call. = FALSE)

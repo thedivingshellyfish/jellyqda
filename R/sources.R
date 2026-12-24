@@ -79,23 +79,24 @@ qda_source_vars <- function(source) {
 #' qda_close()
 qda_source_set_var <- function(source, key, value) {
   con <- qda_con()
-  source_row <- .resolve_source(source, with_text = FALSE)   # no need for the text
   .check_string(key, "key"); .check_string(value, "value")
   if (!nzchar(trimws(as.character(key)))) stop("A variable needs a name.", call. = FALSE)
-  meta <- .details_to_change(source_row$meta_json, source_row$name)
-  if (is.null(meta$variables)) meta$variables <- list()
-  # the same value again: nothing changes, no undo step (ST-16)
-  if (identical(as.character(meta$variables[[as.character(key)]] %||% NA), as.character(value))) {
-    return(invisible(qda_source_vars(source_row$id)))
-  }
-  meta$variables[[as.character(key)]] <- as.character(value)
-  before <- .snapshot_rows("sources", source_row$id)
+  # read inside the step: before it, another window can still change a variable,
+  # and writing back what was read would undo that without a word (EN-23)
   .in_one_step({
-    DBI::dbExecute(con, "UPDATE sources SET meta_json = ? WHERE id = ?",
-                   params = list(.to_json(meta), source_row$id))
-    log_event("source_var_set", list(source_id = source_row$id, key = key, value = as.character(value)),
-              changes = list(.change_record("sources", before, .snapshot_rows("sources", source_row$id))),
-              desc = sprintf(.t("Variable gesetzt: %s = '%s' (%s)"), key, value, source_row$name))
+    source_row <- .resolve_source(source, with_text = FALSE)   # no need for the text
+    meta <- .details_to_change(source_row$meta_json, source_row$name)
+    if (is.null(meta$variables)) meta$variables <- list()
+    # the same value again: nothing changes, no undo step (ST-16)
+    if (!identical(as.character(meta$variables[[as.character(key)]] %||% NA), as.character(value))) {
+      meta$variables[[as.character(key)]] <- as.character(value)
+      before <- .snapshot_rows("sources", source_row$id)
+      DBI::dbExecute(con, "UPDATE sources SET meta_json = ? WHERE id = ?",
+                     params = list(.to_json(meta), source_row$id))
+      log_event("source_var_set", list(source_id = source_row$id, key = key, value = as.character(value)),
+                changes = list(.change_record("sources", before, .snapshot_rows("sources", source_row$id))),
+                desc = sprintf(.t("Variable gesetzt: %s = '%s' (%s)"), key, value, source_row$name))
+    }
   })
   invisible(qda_source_vars(source_row$id))
 }
@@ -115,21 +116,20 @@ qda_source_set_var <- function(source, key, value) {
 #' qda_close()
 qda_source_del_var <- function(source, key) {
   con <- qda_con()
-  source_row <- .resolve_source(source, with_text = FALSE)   # no need for the text
   .check_string(key, "key")
-  meta <- .details_to_change(source_row$meta_json, source_row$name)
-  # nothing to delete: no undo step (ST-6)
-  if (is.null(meta$variables) || !as.character(key) %in% names(meta$variables)) {
-    return(invisible(qda_source_vars(source_row$id)))
-  }
-  meta$variables[[as.character(key)]] <- NULL
-  before <- .snapshot_rows("sources", source_row$id)
-  .in_one_step({
-    DBI::dbExecute(con, "UPDATE sources SET meta_json = ? WHERE id = ?",
-                   params = list(.to_json(meta), source_row$id))
-    log_event("source_var_del", list(source_id = source_row$id, key = key),
-              changes = list(.change_record("sources", before, .snapshot_rows("sources", source_row$id))),
-              desc = sprintf(.t("Variable gel\u00f6scht: %s (%s)"), key, source_row$name))
+  .in_one_step({   # read inside the step, see qda_source_set_var() (EN-23)
+    source_row <- .resolve_source(source, with_text = FALSE)   # no need for the text
+    meta <- .details_to_change(source_row$meta_json, source_row$name)
+    # nothing to delete: no undo step (ST-6)
+    if (as.character(key) %in% names(meta$variables)) {
+      meta$variables[[as.character(key)]] <- NULL
+      before <- .snapshot_rows("sources", source_row$id)
+      DBI::dbExecute(con, "UPDATE sources SET meta_json = ? WHERE id = ?",
+                     params = list(.to_json(meta), source_row$id))
+      log_event("source_var_del", list(source_id = source_row$id, key = key),
+                changes = list(.change_record("sources", before, .snapshot_rows("sources", source_row$id))),
+                desc = sprintf(.t("Variable gel\u00f6scht: %s (%s)"), key, source_row$name))
+    }
   })
   invisible(qda_source_vars(source_row$id))
 }

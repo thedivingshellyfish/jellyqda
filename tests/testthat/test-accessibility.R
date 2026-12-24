@@ -54,3 +54,14 @@ test_that("window, text and case fields have names (OT-5)", {
     }
   })
 })
+
+test_that("the two lists in the document panel are plain ones with a name (OT-8)", {
+  page <- xml2::read_html(as.character(jellyqda:::.jellyqda_ui()))
+  for (id in c("import_segrule", "var_doc")) {
+    list <- xml2::xml_find_all(page, sprintf("//select[@id='%s']", id))
+    expect_length(list, 1)
+    expect_no_match(xml2::xml_attr(list, "class"), "selectize|shiny-input-select-hidden")
+    expect_length(xml2::xml_find_all(page, sprintf("//script[@data-for='%s']", id)), 0)   # selectize settings
+    expect_length(xml2::xml_find_all(page, sprintf("//label[@for='%s']", id)), 1)
+  }
+})

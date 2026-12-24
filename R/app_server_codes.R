@@ -138,7 +138,7 @@
       footer = shiny::tagList(shiny::modalButton(.t("Abbrechen")),
                               shiny::tags$button(class = "btn btn-primary", `data-guidesave` = id, .t("Speichern")))))
   })
-  shiny::observeEvent(input$guide_save, {
+  shiny::observeEvent(input$guide_save, priority = 10, {   # before the backup of Ctrl+S
     guide <- input$guide_save
     n_before <- qda_history()$n_undo
     result <- tryCatch(qda_code_guide(as.integer(guide$id), definition = guide$def %||% "",

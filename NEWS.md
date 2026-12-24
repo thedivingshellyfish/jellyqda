@@ -1,5 +1,36 @@
 # jellyqda (development version)
 
+## Typed text stays, nobody new is left out (0.11.0.9029)
+
+  * **Typed text no longer disappears.** After Ctrl+S, a click on a coded passage or any
+    other action, text that was not saved with the button of its field was gone: in the
+    summary grid, while editing a memo and in the fields of a coding. It now stays in
+    the field, and **Save (Ctrl+S) saves it** before it writes the backup: summaries,
+    memos, the fields of a coding, the coding guideline and the Mayring table. The
+    cursor stays where it was. 0.10.0 and 0.11.0 are affected
+    (F-20). After Ctrl+Z the summary grid shows the text that is in the project (F-21).
+  * **Skipping known people of a survey needs an id column**; people without an id are
+    always imported. Before, somebody new could be left out because of the row number
+    (EN-32, ST-43).
+  * `qda_rescue()` stops if the folder already holds another project's original with the
+    same name. Before, later backups contained that file (EN-33, ST-44).
+  * An export or backup in the app that cannot write shows a message; before, the
+    session ended (F-22).
+  * REFI-QDA export: the characters U+FFFE and U+FFFF are left out; one of them made the
+    whole file unreadable for other programs (F-24).
+  * A backslash in a file name (Linux, macOS) no longer prevents every backup and merge;
+    in the ZIP file it becomes `_` (ST-46).
+  * `qda_open()`, `qda_backup()` and `qda_export_qdpx()` check their path before they
+    write; `NA` or `""` created files such as `NA.jellyqda` (ST-47).
+  * Umlauts written as two characters (often from a Mac or a PDF) are found by the
+    search, and two codes can no longer look the same (EN-9).
+  * Variables of documents and cases: what another window changes at the same moment is
+    no longer lost (EN-23).
+  * The code tree shows the old name again if a new one is refused (ST-45). The Mayring
+    table for Excel has English headings in the English app (F-23). Two lists in the
+    document panel work better with screen readers (OT-8).
+  * `citation("jellyqda")` names the year of the installed version (OL-3).
+
 ## Wiki, website and rules brought up to date (0.11.0.9028)
 
   * German wiki: the export page names everything the files and the report hold, in the

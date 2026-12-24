@@ -76,6 +76,7 @@ Notes:
 | `js/18-visuals.js` | Graphics window (since 0.9.0): clicks on heatmap, network, portraits |
 | `js/19-report.js` | Report dialog: progress bar, stall hint; busy hint (since 0.9.1) |
 | `js/20-narrow-view.js` | Narrow windows: view bar, menu, going to the panel that shows the result (since 0.12.0) |
+| `js/21-drafts.js` | Drafts: typed text stays when a panel is drawn again, and Save (Ctrl+S) saves it (since 0.12.0) |
 
 Principle: the browser does almost nothing by itself. Every action is sent
 to the server with

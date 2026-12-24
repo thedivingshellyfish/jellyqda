@@ -326,7 +326,7 @@ jede Karte hat „Hier anfangen“ und „Wo ändere ich was?“:
 | Was | Wo |
 |---|---|
 | Farben, Schriften, Abstände, Dark Mode | `inst/app/www/css/` (Dateien 01–12; Dark-Mode-Farbpalette als CSS-Variablen in `07-dark-mode.css`) |
-| Verhalten im Browser (Markieren, Klicks, Tastenkürzel, Popover, Layout) | `inst/app/www/js/` (Dateien 01–19, Übersicht in `inst/app/www/README.md`) |
+| Verhalten im Browser (Markieren, Klicks, Tastenkürzel, Popover, Layout) | `inst/app/www/js/` (Dateien 01–21, Übersicht in `inst/app/www/README.md`) |
 | Hauptfarbe + Schriftgröße | `bslib::bs_theme(primary = "#2c6fbb", font_scale = 0.82)` in `.jellyqda_ui()` (`R/app_ui.R`) |
 | Beschriftungen | deutsch im Code als `.t("…")` (`R/app_*.R`, `R/export.R`), englisch in `R/i18n_catalog_*.R` (ein Test prüft, dass jede Beschriftung übersetzt ist) |
 | Icons im vom Server erzeugten HTML | `<i class="fa-solid fa-NAME">`, Name in `.jq_icon_names()` eintragen (ein Test prüft das) |
@@ -419,5 +419,5 @@ Wenn du jellyqda in einer wissenschaftlichen Arbeit verwendest, zitiere es bitte
 > https://doi.org/10.5281/zenodo.24657122
 
 Du arbeitest mit der Entwicklungsversion? Dann gib die Version an, die
-`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9028); `citation("jellyqda")`
+`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9029); `citation("jellyqda")`
 macht das automatisch.
