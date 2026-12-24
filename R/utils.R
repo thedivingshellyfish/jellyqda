@@ -349,12 +349,12 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
 
 #' A single path, as text: NA, "", 123 or several paths created odd files
 #' ("NA.jellyqda", a hidden ".qdpx") or failed with R's own messages (ST-21, ST-47).
-#' With null_ok, NULL is accepted.
+#' With null_ok, NULL is accepted; `argument` is its name in the message.
 #' @noRd
-.check_path <- function(path, null_ok = FALSE) {
+.check_path <- function(path, null_ok = FALSE, argument = "path") {
   if (null_ok && is.null(path)) return(invisible(path))
   if (!is.character(path) || length(path) != 1L || is.na(path) || !nzchar(trimws(path))) {
-    stop("`path` must be a single file path (text, not NA, not empty, not several).", call. = FALSE)
+    stop("`", argument, "` must be a single file path (text, not NA, not empty, not several).", call. = FALSE)
   }
   invisible(path)
 }

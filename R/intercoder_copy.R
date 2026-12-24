@@ -36,7 +36,7 @@ qda_intercoder_copy <- function(path, keep_memos = "code", overwrite = FALSE) {
   con <- qda_con()
   keep_memos <- match.arg(keep_memos, c("code", "project", "document", "passage"),
                           several.ok = TRUE)
-  path <- as.character(path)
+  .check_path(path)
   if (!grepl("\\.jellyqda$", path, ignore.case = TRUE)) path <- paste0(path, ".jellyqda")
   path <- .full_path(path)
   if (.is_open_project(path)) {

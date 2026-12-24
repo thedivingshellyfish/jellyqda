@@ -148,6 +148,7 @@
 #' qda_close()
 qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRUE) {
   con <- qda_con()
+  .check_path(other, argument = "other")
   other <- normalizePath(other, mustWork = TRUE)
   if (.is_open_project(other)) stop("That is the open project itself.", call. = FALSE)
   other_con <- DBI::dbConnect(RSQLite::SQLite(), other, flags = RSQLite::SQLITE_RO)

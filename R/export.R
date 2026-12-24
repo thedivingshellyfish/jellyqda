@@ -44,6 +44,7 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
   con <- qda_con()
   what <- match.arg(what, c("all", "segments", "codings", "codebook", "audit", "cases", "report", "qdpx"),
                     several.ok = TRUE)
+  .check_path(path, null_ok = TRUE)
   if ("all" %in% what) {
     what <- c("segments", "codings", "codebook", "audit", "report",
               if (DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM cases")$n > 0) "cases")
