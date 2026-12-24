@@ -62,6 +62,7 @@ Example: 0.12.0.
      Zenodo reads this file from the tagged commit, so it must be right before
      the tag.
    - `README.md` and `README.de.md`: "Which version is which?" and the citation
+     (version and year). `inst/CITATION` takes the year from the built package.
    - `website/data/project.yaml` (`cite.version`), `website/data/home/en.yaml`
      and `de.yaml` (`eyebrow`)
 3. **Pull request**, wait until all checks are green, merge.

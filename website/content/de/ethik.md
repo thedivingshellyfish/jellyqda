@@ -237,7 +237,7 @@ systemli.org
   die ersten Fassungen von Converter, Assistenz und drift & play sowie die
   Arbeit mit Mistral Vibe sind noch nicht einzeln markiert. Ab jetzt wird jeder
   KI-Beitrag genannt.
-- **Prüfen:** Bei jeder Änderung laufen über 160 automatische Tests auf Linux,
+- **Prüfen:** Bei jeder Änderung laufen über 300 automatische Tests auf Linux,
   macOS und Windows, und der REFI-QDA-Export wird gegen das offizielle Schema
   geprüft.
 - **Daten schützen:** keine Netzverbindungen, kein Konto, keine Cloud, keine KI

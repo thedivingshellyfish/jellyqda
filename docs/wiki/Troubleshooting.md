@@ -74,7 +74,8 @@ click **Rescue project** in the dialog, in R run `qda_rescue()`. Both write it
 into a new file next to the old one ("… (rescued).jellyqda") and continue
 there; a file that replaced it is left as it is. If the new file is in another
 folder, jellyqda copies the original files of the documents (`originals/`) along
-and names those it can no longer find. After the rescue the app
+and names those it can no longer find. If that folder already holds an original with
+the same name from another project, jellyqda stops and asks for another folder. After the rescue the app
 shows where the project is now (if the folder was gone: in your home folder).
 Do not close the app or R before that. On Windows this rarely happens: an open file usually cannot be
 deleted or replaced there. *New in 0.11.0.9007; a replaced file is noticed

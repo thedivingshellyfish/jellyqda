@@ -224,7 +224,7 @@ need a free GitHub account. Without one: jellyqda {@} systemli.org
   versions of the converter, the assistant and drift & play, and the work with
   Mistral Vibe are not marked one by one yet. From now on, every AI contribution
   is named.
-- **Checking:** more than 160 automated tests run on Linux, macOS and Windows
+- **Checking:** more than 300 automated tests run on Linux, macOS and Windows
   with every change, and the REFI-QDA export is validated against the official
   schema.
 - **Protecting data:** no network connections, no account, no cloud, no AI while

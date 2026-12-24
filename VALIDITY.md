@@ -73,8 +73,10 @@ earlier decision. It needs a reason, the number of the finding and a test.
 | `qda_matrix()` counts a code's own codings; `subcodes = TRUE` gives the numbers of the app | Existing scripts keep their results | F-1 | [`test-app.R`](tests/testthat/test-app.R) |
 | `qda_case_matrix()` names the column without a value `(ohne)` in every language; only app, report and export translate it | Scripts need a fixed name | F-5, ST-18 | [`test-stresstest-regressions.R`](tests/testthat/test-stresstest-regressions.R) |
 | People whose id is in the project from another survey file are imported all the same, with a warning; only `skip_known_ids = TRUE` or the tick in the dialog leaves them out | Two different surveys can both have the ids 1, 2, 3 | F-18 | [`test-paths-and-names.R`](tests/testthat/test-paths-and-names.R) |
+| Skipping known people of a survey needs an id column; people without an id are always imported | A row number does not say who it is: somebody new was left out | EN-32, ST-43 | [`test-survey-skip-known.R`](tests/testthat/test-survey-skip-known.R) |
 | Project names may hold any character the file system allows; a new project only gets a hint | jellyqda itself writes "(gerettet)", and existing projects must keep opening | EN-30 | same file |
 | `qda_intercoder_adopt()` does not copy the other coder's memos, it says so | They are the other coder's notes | EN-7 | same file |
+| `qda_rescue()` stops if the folder holds another project's original with the same name | Backups would take the other project's interview for ours | EN-33, ST-44 | [`test-rescue-originals.R`](tests/testthat/test-rescue-originals.R) |
 | A name that runs over an empty line is replaced on both sides of it | Keeps the paragraphs apart and leaves no part of the name | F-11, F-14 | [`test-pseudonymise.R`](tests/testthat/test-pseudonymise.R) |
 
 ## Review (VF-5)
@@ -96,9 +98,8 @@ tests yet.
   impossible to match. They are left out and named, never guessed.
 - A survey file in an unusual encoding can be read with wrong characters; unreadable
   ones become "?". Look at the preview.
-- Accessibility: the page has no title and the drag handles do not tell a screen
-  reader their position (axe-core, WCAG 2.0 A/AA, December 2026). Not yet tested with
-  screen reader users.
+- Accessibility: checked with axe-core (WCAG 2.0 A/AA, December 2026), not yet with
+  screen reader users. Marking text still needs a mouse.
 - Speed was measured with up to 150 interviews, for version 0.9.0
   ([results](dev/stress-test-results.md)).
 
@@ -110,4 +111,4 @@ Build, test, release and what happens if maintenance ends:
 ## AI assistants
 
 The rules for AI changes are in [CONTRIBUTING.md](CONTRIBUTING.md#ai-assisted-changes).
-**Open:** a file that assistants read by themselves (`CLAUDE.md` or `AGENTS.md`).
+Assistants read [AGENTS.md](AGENTS.md) by themselves; `CLAUDE.md` points to it.

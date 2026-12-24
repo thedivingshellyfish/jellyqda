@@ -22,7 +22,7 @@ The levels build on each other: Plus includes Maxim, Excellent includes Plus.
   Evidence: [commit history](https://github.com/thedivingshellyfish/jellyqda/commits/main), [NEWS.md](NEWS.md)
   - [x] AI use is disclosed: *that* and *how* AI was used. Evidence: [README › Developed with AI assistance – openly](README.md#developed-with-ai-assistance--openly), [CONTRIBUTING.md](CONTRIBUTING.md)
   - [x] A short ethics reflection on the use of AI. Evidence: [AI & responsibility](https://thedivingshellyfish.github.io/jellyqda/ethics/)
-  - [x] It is stated how the code is checked (community, tests, audits, peer review). Evidence: [README › Developed with AI assistance – openly](README.md#developed-with-ai-assistance--openly): more than 160 automated tests on every change ([`tests/`](tests/), [R-CMD-check](.github/workflows/R-CMD-check.yaml))
+  - [x] It is stated how the code is checked (community, tests, audits, peer review). Evidence: [README › Developed with AI assistance – openly](README.md#developed-with-ai-assistance--openly): more than 300 automated tests on every change ([`tests/`](tests/), [R-CMD-check](.github/workflows/R-CMD-check.yaml))
 - [x] **4. Free licences:** code and content are under a free licence.\
   Evidence: [MIT licence](LICENSE)
 - [x] **5. No paywall, no data trading:** free to use, usage data is not sold or monetised.\

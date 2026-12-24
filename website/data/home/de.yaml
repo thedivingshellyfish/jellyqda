@@ -488,7 +488,7 @@ about:
   - title: 🤖 Mit KI-Unterstützung entwickelt – offen gesagt
     text:
     - jellyqda entsteht mit <b>Claude</b> (Anthropic) und <b>Mistral Vibe</b>. Ideen, Anforderungen und
-      Entscheidungen kommen von mir; ich lese und teste jede Änderung, und jedes Mal laufen über 160 automatische
+      Entscheidungen kommen von mir; ich lese und teste jede Änderung, und jedes Mal laufen über 300 automatische
       Tests. Commits, an denen Claude mitgeschrieben hat, sind in der Historie gekennzeichnet; frühere
       Versionen und die Arbeit mit Vibi sind noch nicht einzeln markiert – ab jetzt wird jeder KI-Beitrag
       genannt. <a href="https://github.com/thedivingshellyfish/jellyqda/blob/main/README.de.md#wie-jellyqda-entstanden-ist">Mehr
