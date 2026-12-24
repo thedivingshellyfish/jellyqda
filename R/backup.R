@@ -18,6 +18,8 @@
 #' short key of its folder and the time, so projects with the same name in
 #' different folders do not delete each other's backups. The backup
 #' [qda_merge()] writes (`..._before-merge.zip`) is kept until you delete it.
+#' A backslash in a file name (possible on Linux and macOS) becomes `_` in the
+#' zip file, which cannot hold it; the file in the project keeps its name.
 #'
 #' An automatic snapshot is also taken after every `auto_snapshot` logged
 #' actions (see [qda_open()]).
@@ -80,11 +82,17 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
   # not the project file itself: another program may be writing to it, and half
   # a change in the zip file cannot be opened (ST-33)
   con <- qda_con()
-  tryCatch(DBI::dbExecute(con, "VACUUM INTO ?", params = list(file.path(work_dir, basename(project_file)))),
+  project_copy <- .name_in_zip(basename(project_file))
+  tryCatch(DBI::dbExecute(con, "VACUUM INTO ?", params = list(file.path(work_dir, project_copy))),
            error = function(error) .stop_cannot_write(error, project_file))   # R/open.R
   unfinished <- file.path(work_dir, "backup.zip")
-  zip::zip(unfinished, files = basename(project_file), root = work_dir)
-  if (length(originals)) zip::zip_append(unfinished, files = originals, root = dirname(project_file))
+  zip::zip(unfinished, files = project_copy, root = work_dir)
+  renamed <- .name_in_zip(originals) != originals
+  if (any(!renamed)) zip::zip_append(unfinished, files = originals[!renamed], root = dirname(project_file))
+  if (any(renamed)) {
+    zip::zip_append(unfinished, root = work_dir,
+                    files = .copy_for_zip(originals[renamed], originals[!renamed], dirname(project_file), work_dir))
+  }
   if (!file.rename(unfinished, zip_file)) stop("The backup could not be written: ", zip_file, call. = FALSE)
   # rotation: delete the oldest
   existing_backups <- .rotated_backups(backup_dir, project_name)
@@ -94,6 +102,30 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
   if (!is.null(action)) log_event(action, list(file = zip_file, keep = keep, n_files = 1L + length(originals)))
   if (!quiet) message("jellyqda backup written: ", zip_file)
   invisible(zip_file)
+}
+
+#' The name of a file inside the zip file. Linux and macOS allow a backslash in a
+#' file name, zip files do not: without this there was no backup at all (ST-46).
+#' The file itself keeps its name. In, out: names or relative paths.
+#' @noRd
+.name_in_zip <- function(name) gsub("\\", "_", name, fixed = TRUE)
+
+#' Copy originals whose name cannot stand in a zip file into the working folder,
+#' under the name they get there; "a_b.txt" next to "a\b.txt" stays apart.
+#' In: `originals` (relative paths to copy), `others` (paths already in the zip
+#' file), `from` (project folder), `work_dir`. Out: the new relative paths.
+#' @noRd
+.copy_for_zip <- function(originals, others, from, work_dir) {
+  dir.create(file.path(work_dir, "originals"))
+  taken <- basename(others)
+  for (original in originals) {
+    name <- .unique_name(.name_in_zip(basename(original)), taken)   # R/import.R
+    if (!file.copy(file.path(from, original), file.path(work_dir, "originals", name))) {
+      stop("The original could not be copied into the backup: ", original, call. = FALSE)
+    }
+    taken <- c(taken, name)
+  }
+  file.path("originals", utils::tail(taken, length(originals)))
 }
 
 #' The names in `dir` that are "<project_name>_<date>-<time><ending>". The project
@@ -150,7 +182,7 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
 #' open file still fills the disk, so nothing more could be saved (EN-24).
 #' @noRd
 .remove_unfinished <- function(work_dir) {
-  for (path in list.files(work_dir, full.names = TRUE)) try(close(file(path, "wb")), silent = TRUE)
+  for (path in list.files(work_dir, full.names = TRUE, recursive = TRUE)) try(close(file(path, "wb")), silent = TRUE)
   unlink(work_dir, recursive = TRUE, expand = FALSE)
 }
 
