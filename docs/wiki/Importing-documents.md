@@ -57,6 +57,15 @@ respondents without any answer are skipped; importing the same file again
 imports nobody twice, as long as the id column is the same. If new documents are
 added after all, jellyqda warns you. The survey file is kept in `originals/`.
 
+**Latecomers: have more people answered since?** The new export holds everybody
+from before once more, and jellyqda does not recognise them by itself: two
+different surveys can both have the ids 1, 2, 3. If an id is in the project already
+from another survey file, the dialog says so **before** the import. If it is the
+same survey, tick **Skip these people (import only new ones)** (in R:
+`skip_known_ids = TRUE`). Texts and variables of the people who are there already
+stay as they are. Without the tick they are in the project twice afterwards, and an
+import cannot be undone. Choose the same id column as the first time.
+
 <img src="../screenshots/45-fragebogen-import.png" alt="Dialog: import a survey" width="700">
 
 Then everything works as with interviews: code the answers, compare groups
@@ -64,9 +73,9 @@ with the case comparison, or ask **Query** for "answers to question 2 that
 mention workload, only from nursing students".
 
 In R: `qda_survey_columns("survey.csv")` and
-`qda_import_survey("survey.csv", code_questions = TRUE)`. Excel files need the
-package `readxl` (`install.packages("readxl")`); CSV works always. A fictional
-example: `system.file("extdata", "survey_demo.csv", package = "jellyqda")`
+`qda_import_survey("survey.csv", code_questions = TRUE)`. CSV and Excel files
+need no further package. A fictional example:
+`system.file("extdata", "survey_demo.csv", package = "jellyqda")`
 (German: `survey_demo_de.csv`; as Excel: `survey_demo.xlsx`).
 
 ### What the survey import recognises

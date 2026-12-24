@@ -451,7 +451,7 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
       .t('<p class="meta">Im Text: Unterstreichung in der Farbe der Code-Familie (gestrichelt mit Etikett = Subcode, '),
       .t('gepunktet = mehrere Codings), davor die Nummer des Codings. Rechts am Rand: Code, Kommentar und Memos '),
       .t('zu den Codings, die in diesem Abschnitt beginnen.</p>'), documents_html, "\n")
-    else sprintf(.t('<p class="meta">\u00dcbersicht ohne die %d Dokumente mit Markierungen. Den vollst\u00e4ndigen Bericht erstellen Sie \u00fcber \u201eBericht\u201c \u2192 \u201eVollst\u00e4ndig\u201c oder qda_export(\"report\").</p>'), n_sources),
+    else sprintf(.t('<p class="meta">\u00dcbersicht ohne die %d Dokumente mit Markierungen. Den vollst\u00e4ndigen Bericht erstellst du \u00fcber \u201eBericht\u201c \u2192 \u201eVollst\u00e4ndig\u201c oder qda_export(\"report\").</p>'), n_sources),
     "</article></body></html>"
   )
 }

@@ -56,11 +56,11 @@ Menü **Export ▾** oben → **Alles exportieren** (oder `qda_export("all")`): 
 
 | Was | Datei(en) | Inhalt |
 |---|---|---|
-| `segments` | CSV + Excel (`.xlsx`) | alle Codings mit Text, Code, Dokument, Kommentar; in Excel endet ein Text nach 32.767 Zeichen mit „[...]“, die CSV enthält ihn ganz |
+| `segments` | CSV + Excel (`.xlsx`) | alle Codings mit Text, Code, Dokument, Kommentar, Paraphrase und Generalisierung; in Excel endet ein Text nach 32.767 Zeichen mit „[...]“, die CSV enthält ihn ganz |
 | `codings` | CSV | Codings-Tabelle (Positionen) |
-| `codebook` | CSV + Word (`.docx`) | das Code-System in Baum-Reihenfolge, mit Ebene, Beschreibung und Code-Memos |
+| `codebook` | CSV + Word (`.docx`) | das Code-System in Baum-Reihenfolge, mit Ebene, Definition, Ankerbeispiel, Kodierregel und Code-Memos |
 | `audit` | CSV | das vollständige Protokoll aller Aktionen |
-| `report` | HTML | Bericht (A4): Häufigkeiten mit Anteil in %, Codebuch, Memos, codierte Textstellen, alle Dokumente mit Markierungen |
+| `report` | HTML | Bericht (A4): Häufigkeiten mit Anteil in %, Fallvergleich, Codebuch, Memos, codierte Textstellen, Mayring-Tabelle, Grafiken, alle Dokumente mit Markierungen und Randspalte |
 
 ```r
 qda_export("all")
@@ -71,7 +71,7 @@ qda_export("audit")      # für den Methodenteil
 ### Bericht (A4, druckfertig)
 
 Button **Bericht** oben öffnet *(seit 0.9.1)* einen kleinen Dialog mit zwei
-Möglichkeiten und der Dauer für Ihr Projekt:
+Möglichkeiten und der Dauer für dein Projekt:
 
 - **Übersicht**: Code-System, Grafiken, Codebuch, Memos, codierte
   Textstellen, Intercoder-Übereinstimmung – ohne die Dokumente. Auch bei
@@ -81,8 +81,8 @@ Möglichkeiten und der Dauer für Ihr Projekt:
 Ab 50 Dokumenten ist die Übersicht vorausgewählt. **Bericht erstellen** zeigt
 einen **Fortschrittsbalken** („Dokument 87 von 150 …“), danach öffnet sich der
 Bericht in einem **neuen Browser-Tab**, in der Sprache der Oberfläche. Bewegt
-sich eine Minute lang nichts, fragt der Dialog, ob Sie **weiter warten** oder
-**zurück** möchten (das Ergebnis wird dann verworfen; R erstellt den Bericht im
+sich eine Minute lang nichts, fragt der Dialog, ob du **weiter warten** oder
+**zurück** möchtest (das Ergebnis wird dann verworfen; R erstellt den Bericht im
 Hintergrund zu Ende, unterbrechen lässt es sich nicht).
 
 <table>
@@ -109,12 +109,16 @@ nie als Hintergrundfläche, deshalb muss beim Drucken die Option
    und **Anteil in Prozent** an allen Codings (mit Balken). Codes zählen ihre
    Subcodes mit; die Codes der obersten Ebene ergeben zusammen 100 %. Bei
    vielen oder langen Dokumentnamen heißen die Spalten D1, D2 … mit Legende.
-2. **Codebuch:** Definitionen (Beschreibung und Code-Memos).
-3. **Memos**, nach Art gruppiert.
-4. **Codierte Textstellen**, nach Codes geordnet.
-5. **Fallvergleich** (wenn Dokument-Variablen gesetzt sind) und
-   **Zusammenfassung nach Mayring** (wenn Paraphrasen eingetragen sind).
-6. **Dokumente mit Markierungen und Randspalte:** Der Text ist schmaler,
+2. **Fallvergleich** (wenn Dokument-Variablen gesetzt sind) und **Fälle** (wenn
+   welche angelegt sind).
+3. **Codebuch (Kodierleitfaden):** Definition, Ankerbeispiele, Kodierregel, Code-Memos.
+4. **Memos**, nach Art gruppiert.
+5. **Codierte Textstellen**, nach Codes geordnet, mit Kommentaren und Paraphrasen.
+6. **Zusammenfassende Inhaltsanalyse (Mayring)** (wenn Paraphrasen eingetragen sind).
+7. **Grafiken:** Code-Überschneidungen (wenn sich Codings überschneiden) und
+   Dokument-Portraits; die Zahlen einer Intercoder-Übereinstimmung, wenn eine
+   berechnet wurde.
+8. **Dokumente mit Markierungen und Randspalte:** Der Text ist schmaler,
    Codings sind unterstrichen in der Farbe der Code-Familie (Subcodes
    gestrichelt mit Etikett, Überlappungen gepunktet) und tragen am Anfang
    eine **Nummer**. Rechts am Rand steht unter derselben Nummer, an einem
@@ -135,7 +139,7 @@ nie als Hintergrundfläche, deshalb muss beim Drucken die Option
 *Neu in Version 0.9.0.* **Export → REFI-QDA-Projekt (.qdpx)** schreibt das ganze
 Projekt in eine `.qdpx`-Datei im offenen Austauschformat der qualitativen
 Datenanalyse. **MAXQDA, ATLAS.ti, NVivo, QualCoder** und andere Programme
-können sie importieren. So können Sie woanders weiterarbeiten, mit Kolleg*innen
+können sie importieren. So kannst du woanders weiterarbeiten, mit Kolleg*innen
 mit anderer Software zusammenarbeiten oder das Projekt in einem offenen
 Format archivieren.
 *Bisher getestet mit QualCoder* (ein Hin-und-zurück-Test in den Tests von

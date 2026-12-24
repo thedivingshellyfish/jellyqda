@@ -40,7 +40,8 @@ the active project: all of B's codings of \code{code} that overlap the unit
 range (the documents are identical). Codings A already has (same code,
 same range) are skipped. The codes must exist in the active project
 (same path). All new codings form one action: Ctrl+Z / \code{\link[=qda_undo]{qda_undo()}}
-removes them again. The other file is not changed.
+removes them again. B's memos on these codings stay in the other file, they are
+B's notes; a message says how many there are. The other file is not changed.
 }
 \examples{
 dir <- tempfile()

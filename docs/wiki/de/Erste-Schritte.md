@@ -57,7 +57,7 @@ erben die Farbe ihres Codes) und lässt sich über den Farbpunkt ändern.
 
 Fertig, die Stelle ist jetzt in der Farbe des Codes hinterlegt. Gespeichert
 wird **sofort** bei jeder Aktion; der Button **Speichern** (Strg+S) legt
-zusätzlich einen Sicherungspunkt an.
+zusätzlich ein Backup an.
 
 ## 5. Und dann?
 

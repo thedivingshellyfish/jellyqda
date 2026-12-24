@@ -183,6 +183,30 @@
   list(body = body, a_start = answer_start, a_end = answer_start + nchar(answers) - 1L)
 }
 
+#' Which people of a survey file are probably in the project already, from another
+#' file: a newer export of the same survey has another checksum, so nobody in it
+#' counts as known, and everybody would be added a second time (F-18). Two
+#' different surveys can both have the ids 1, 2, 3, so this is a guess; the user
+#' decides. Row numbers say even less: there a question must be the same, too.
+#' In: `ids` (as in the file), `shown_ids` (names replaced), `sha256` (of the
+#' file), `questions` (NULL if the ids come from a column). Out: TRUE/FALSE per id.
+#' @noRd
+.survey_known_people <- function(ids, shown_ids, sha256, questions = NULL) {
+  sources <- DBI::dbGetQuery(qda_con(), "SELECT frozen_text, meta_json FROM sources WHERE format = 'survey'")
+  details <- lapply(sources$meta_json, .read_details)
+  from_other_file <- vapply(details, function(detail) {
+    !is.null(detail$respondent) && !identical(detail$survey_sha256, sha256)
+  }, logical(1))
+  if (length(questions)) {
+    question_lines <- paste0(.question_line(questions), "\n")
+    from_other_file <- from_other_file & vapply(.mark_utf8(sources$frozen_text), function(text) {
+      any(vapply(question_lines, grepl, logical(1), x = text, fixed = TRUE))
+    }, logical(1))
+  }
+  known_ids <- vapply(details[from_other_file], function(detail) detail$respondent, character(1))
+  ids %in% known_ids | shown_ids %in% known_ids
+}
+
 #' The code of one survey question: an existing one or a new one. Long
 #' questions have a shortened label, so different questions can share it
 #' (the second one then gets the label "... (2)"). Whether an existing code
@@ -342,10 +366,16 @@ qda_survey_columns <- function(file, sheet = 1, name = NULL, missing = .survey_m
 #'   answers, the questions, the ids, the variables and the file name are
 #'   replaced before the text is frozen; the survey file is then not copied to
 #'   `originals/`.
+#' @param skip_known_ids Logical; leave out people whose id is in the project
+#'   already, from another survey file. For a newer export of the same survey:
+#'   it holds everybody from the first one again, and only the new people are
+#'   added. Texts and variables of the others stay as they are. Leave it `FALSE`
+#'   for a different survey that uses the same ids (e.g. 1, 2, 3).
 #' @return Invisibly, a tibble of the new documents (`id`, `name`, `format`,
 #'   `chars`, `status`), like [qda_import()]. Attribute `"skipped"`: number
 #'   of respondents without answers or already imported. A warning says when
-#'   a survey file that is in the project already adds documents again.
+#'   a survey file that is in the project already adds documents again, or when
+#'   ids are in the project from another survey file.
 #' @seealso [qda_survey_columns()]
 #' @export
 #' @examples
@@ -358,7 +388,7 @@ qda_survey_columns <- function(file, sheet = 1, name = NULL, missing = .survey_m
 #' qda_close()
 qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet = 1,
                               code_questions = FALSE, prefix = NULL, name = NULL, pseudonyms = NULL,
-                              missing = .survey_missing_default) {
+                              missing = .survey_missing_default, skip_known_ids = FALSE) {
   con <- qda_con()
   key <- .import_key(pseudonyms)   # R/pseudonymise.R
   pseudonymise <- function(texts, in_file_name = FALSE) {
@@ -377,8 +407,8 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
   if (length(unknown_columns))
     stop(sprintf("Column(s) not in the survey: %s", paste(unknown_columns, collapse = ", ")), call. = FALSE)
   if (length(text) == 0) stop("No column with open answers: give `text`.", call. = FALSE)
-  respondent_ids <- if (!is.na(id %||% NA) && nzchar(id %||% "")) survey[[id]]
-                    else sprintf("%03d", seq_len(nrow(survey)))
+  has_id_column <- !is.na(id %||% NA) && nzchar(id %||% "")
+  respondent_ids <- if (has_id_column) survey[[id]] else sprintf("%03d", seq_len(nrow(survey)))
   respondent_ids[!nzchar(respondent_ids)] <- sprintf("row%03d", which(!nzchar(respondent_ids)))
   prefix <- prefix %||% sub("\\.[A-Za-z0-9]+$", "", file_name)
   # from here on only the replaced names: file name, questions and variable
@@ -396,6 +426,10 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
                               },
                               character(1))
   file_known <- any(startsWith(known_respondents, paste0(sha256, " ")))
+  # the same people from another file, e.g. an older export (F-18)
+  in_other_survey <- .survey_known_people(respondent_ids, shown_ids, sha256,
+                                          if (!has_id_column) unique(c(text, questions)))
+  repeated <- 0L   # how many of them are added again
   # original survey file, once
   originals_dir <- file.path(project_dir(), "originals")
   dir.create(originals_dir, recursive = TRUE, showWarnings = FALSE)
@@ -414,6 +448,7 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
         skipped <- skipped + 1L; known <- known + 1L
         next
       }
+      if (in_other_survey[row] && isTRUE(skip_known_ids)) { skipped <- skipped + 1L; next }
       answers <- .survey_answers(survey, text, row, missing)
       if (length(key)) {
         pseudonymised <- .pseudo_apply(answers, key)
@@ -421,6 +456,7 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
       }
       answered <- nzchar(answers)
       if (!any(answered)) { skipped <- skipped + 1L; next }
+      repeated <- repeated + in_other_survey[row]
       document <- .survey_doc(questions[answered], answers[answered])
       body <- document$body; answer_start <- document$a_start; answer_end <- document$a_end
       doc_name <- .unique_name(pseudonymise(paste0(prefix, "_", respondent_ids[row]), in_file_name = TRUE), taken_names)
@@ -482,9 +518,10 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
                 desc = sprintf(.t("Antworten nach Frage codiert: %d Stellen"), length(new_ids)))
     }
   }), error = function(error) {
-    if (original_copied) unlink(file.path(originals_dir, original_name))
+    if (original_copied) unlink(file.path(originals_dir, original_name), expand = FALSE)
     stop(error)
   })
+  if (original_copied && nrow(result) == 0) unlink(file.path(originals_dir, original_name), expand = FALSE)
   if (skipped > 0) {
     message(sprintf(.t("%d Zeile(n) \u00fcbersprungen: ohne Antwort oder schon importiert (deren Text bleibt, wie er ist)."),
                     skipped))
@@ -494,9 +531,11 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
   # and now without. They cannot be recognised, so say it (ST-28)
   again <- if (file_known) nrow(result) else 0L
   if (again > 0) warning(.survey_again_text(again), call. = FALSE)
+  if (repeated > 0 && again == 0) warning(.survey_repeated_text(repeated), call. = FALSE)
   attr(result, "skipped") <- skipped
   attr(result, "known") <- known
   attr(result, "again") <- again
+  attr(result, "repeated") <- if (again == 0) repeated else 0L
   invisible(result)
 }
 
@@ -505,5 +544,13 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
 #' @noRd
 .survey_again_text <- function(n) {
   sprintf(.t("Dieser Fragebogen war schon im Projekt, und es sind %d neue Dokument(e) dazugekommen. Bitte pr\u00fcfe, ob Personen jetzt doppelt vorkommen (andere ID-Spalte oder andere Zuordnungsliste als beim ersten Mal). Dokumente lassen sich nicht l\u00f6schen: Hilfe bietet ein Backup oder ein neues Projekt."),
+          n)
+}
+
+#' The message when people were added whose ids are in the project from another
+#' survey file. In: `n` (number of new documents).
+#' @noRd
+.survey_repeated_text <- function(n) {
+  sprintf(.t("%d Person(en) haben eine ID, die es im Projekt schon aus einer anderen Umfrage-Datei gibt. War das ein neuerer Export derselben Umfrage, sind sie jetzt doppelt im Projekt. Dann hilft ein Backup von vorher; importiere danach noch einmal und \u00fcberspringe die schon vorhandenen Personen (in R: skip_known_ids = TRUE)."),
           n)
 }

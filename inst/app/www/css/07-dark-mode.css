@@ -98,6 +98,8 @@
 [data-bs-theme="dark"] .btnsection .jq-disabled { opacity:.6; }
 
 /* Listen: Dokumente, Codes, Segmente, Treffer */
+[data-bs-theme="dark"] .keyrow:focus-visible, [data-bs-theme="dark"] .docrow:has(.keyrow:focus-visible),
+[data-bs-theme="dark"] .coderow:has(.keyrow:focus-visible), [data-bs-theme="dark"] .segrow:has(.keyrow:focus-visible) { outline-color:#fff; }
 [data-bs-theme="dark"] .docrow, [data-bs-theme="dark"] .coderow, [data-bs-theme="dark"] .segrow,
 [data-bs-theme="dark"] .memorow { background:var(--jq-raised); color:var(--jq-text); border-color:var(--jq-border); }
 [data-bs-theme="dark"] .docrow:hover, [data-bs-theme="dark"] .coderow:hover,
@@ -122,6 +124,7 @@
 [data-bs-theme="dark"] .segtext:hover::before { background:#2c6fbb; border-color:#2c6fbb; color:#fff; }
 /* Codings haben helle Code-Farben als Hintergrund -> dunkle Schrift */
 [data-bs-theme="dark"] #doc mark { color:#141414; }
+[data-bs-theme="dark"] #doc mark[data-cid]:not(.sub) { color:var(--t, #141414); }
 [data-bs-theme="dark"] #doc mark.ovl { background-color:#3d4654; color:var(--jq-text); }
 [data-bs-theme="dark"] #doc mark.ovl:hover { background-color:#4a5566; }
 [data-bs-theme="dark"] #doc mark.memomark { color:var(--jq-text); border-bottom-color:var(--jq-gold); }
@@ -134,7 +137,7 @@
 [data-bs-theme="dark"] #memo_only_btn { background:var(--jq-raised); color:var(--jq-gold); border-color:var(--jq-gold); }
 [data-bs-theme="dark"] #memo_only_btn:hover, [data-bs-theme="dark"] .segdefbtn:hover { background:var(--jq-hover); }
 [data-bs-theme="dark"] .segdefbtn { background:var(--jq-raised); border-color:var(--jq-subtle); color:var(--jq-text); }
-[data-bs-theme="dark"] .codebtn { color:#141414; }
+[data-bs-theme="dark"] .codebtn { color:var(--t, #141414); }
 [data-bs-theme="dark"] .segbar { background:var(--jq-raised); border-color:var(--jq-border); }
 [data-bs-theme="dark"] .segbar .seginfo, [data-bs-theme="dark"] .segbar .segclose { color:var(--jq-muted); }
 [data-bs-theme="dark"] .clickedbar { background:var(--jq-raised); border-color:var(--jq-border); color:var(--jq-text); }

@@ -77,7 +77,29 @@
                             selected = columns[roles$role == "variable"], width = "100%"),
       shiny::checkboxInput("survey_code", .t("Antworten nach Frage vorcodieren (ein Code je Frage)"), TRUE),
       shiny::textInput("survey_prefix", .t("Dokumentnamen beginnen mit"), sub("\\.[A-Za-z0-9]+$", "", survey$name)),
+      shiny::uiOutput("survey_known"),
       shiny::uiOutput("survey_preview"))
+  })
+
+  # before the import, because it cannot be undone: people who are in the project
+  # already from another file, e.g. an older export of the same survey (F-18)
+  output$survey_known <- shiny::renderUI({
+    survey <- rv$survey
+    if (is.null(survey) || !is.null(survey$error)) return(NULL)
+    has_id_column <- nzchar(input$survey_id %||% "")
+    ids <- if (has_id_column) survey$df[[input$survey_id]] else sprintf("%03d", seq_len(nrow(survey$df)))
+    replace_names <- function(texts, in_file_name = FALSE) {
+      if (length(rv$pseudo) && length(texts)) .pseudo_apply(texts, rv$pseudo, in_file_name)$text else texts
+    }
+    known <- .survey_known_people(ids, replace_names(ids, in_file_name = TRUE),
+                                  digest::digest(survey$path, algo = "sha256", file = TRUE),
+                                  if (!has_id_column) unique(c(input$survey_text, replace_names(input$survey_text))) else NULL)
+    if (!any(known)) return(NULL)
+    shiny::div(class = "jq-note warn", role = "status",
+      shiny::p(sprintf(.t("%d von %d Personen haben eine ID, die es im Projekt schon aus einer anderen Umfrage-Datei gibt. Ist das ein neuerer Export derselben Umfrage, w\u00fcrden sie doppelt angelegt. Ein Import l\u00e4sst sich nicht r\u00fcckg\u00e4ngig machen."),
+                       sum(known), length(known))),
+      shiny::checkboxInput("survey_skip_known", .t("Diese Personen \u00fcberspringen (nur neue importieren)"), FALSE,
+                           width = "100%"))
   })
 
   output$survey_preview <- shiny::renderUI({
@@ -118,6 +140,7 @@
                             prefix_text <- trimws(input$survey_prefix %||% "")
                             if (nzchar(prefix_text)) prefix_text else NULL
                           },
+                          skip_known_ids = isTRUE(input$survey_skip_known),
                           name = survey$name, pseudonyms = rv$pseudo)),   # R/app_server_pseudonyms.R
       error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
     if (is.null(result)) return()
@@ -126,6 +149,9 @@
                                     nrow(result), attr(result, "skipped") %||% 0L), type = "message")
     if (!is.null(rv$pseudo) && attr(result, "known") > 0) {
       shiny::showNotification(.not_pseudonymised_text(attr(result, "known")), type = "warning", duration = NULL)
+    }
+    if (attr(result, "repeated") > 0) {
+      shiny::showNotification(.survey_repeated_text(attr(result, "repeated")), type = "warning", duration = NULL)
     }
     if (attr(result, "again") > 0) {
       shiny::showNotification(.survey_again_text(attr(result, "again")), type = "warning", duration = NULL)

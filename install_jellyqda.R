@@ -19,7 +19,7 @@
 #        options(jellyqda.install.binaries = FALSE)          # Linux: build from source
 #
 # WHAT IT DOES
-#   1. checks the R version (>= 4.0)
+#   1. checks the R version (>= 4.2)
 #   2. installs missing packages from CRAN (only missing ones); on Ubuntu,
 #      Debian and relatives (Pop!_OS, Mint …) as ready-made Linux packages
 #      from the Posit Public Package Manager, so nothing has to be compiled
@@ -110,8 +110,8 @@ local({
 
   # --- 1. R version ------------------------------------------------------------
   step(1, tx("R-Version pruefen", "Check the R version"))
-  if (getRversion() < "4.0.0") {
-    fail(sprintf(tx("jellyqda braucht R >= 4.0 (installiert: %s). Bitte R aktualisieren: https://cran.r-project.org", "jellyqda needs R >= 4.0 (installed: %s). Please update R: https://cran.r-project.org"),
+  if (getRversion() < "4.2.0") {
+    fail(sprintf(tx("jellyqda braucht R >= 4.2 (installiert: %s). Bitte R aktualisieren: https://cran.r-project.org", "jellyqda needs R >= 4.2 (installed: %s). Please update R: https://cran.r-project.org"),
                  getRversion()))
   }
   ok(sprintf("R %s", getRversion()))

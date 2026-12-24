@@ -178,7 +178,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
   finished <- FALSE
   # stopped by an error, nothing merged: no backup that stays forever (ST-34).
   # Deleted last, when everything is taken back
-  on.exit(if (!finished && !is.null(backup_file)) unlink(backup_file), add = TRUE)
+  on.exit(if (!finished && !is.null(backup_file)) unlink(backup_file, expand = FALSE), add = TRUE)
   .begin_step()
   on.exit(if (!finished) .end_step(save = FALSE), add = TRUE, after = FALSE)
   # rows written on this connection so far; `added` alone misses filled-in
@@ -381,7 +381,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
   }
   .end_step(save = !isTRUE(dry_run))
   finished <- TRUE
-  if (!isTRUE(dry_run) && action == "merge_unchanged" && !is.null(backup_file)) unlink(backup_file)
+  if (!isTRUE(dry_run) && action == "merge_unchanged" && !is.null(backup_file)) unlink(backup_file, expand = FALSE)
   if (!isTRUE(dry_run)) .backup_if_due()   # R/backup.R
   result
 }

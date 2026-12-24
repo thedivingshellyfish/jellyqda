@@ -19,12 +19,14 @@ Please **do not open a public issue or discussion**. Instead:
    (Security tab → "Report a vulnerability"). The report stays private
    until a fix is published.
 2. **E-mail:** jellyqda {@} systemli.org, subject "Security".
-3. CPE: cpe:2.3:a:thedivingshellyfish:jellyqda:*:*:*:*:*:*:*:*
 
 Helpful to include: the version (`packageVersion("jellyqda")`), your
 operating system, what an attacker could do, and steps or a small file to
 reproduce it. **Never send real research data** – a made-up example is
 enough.
+
+For vulnerability databases, the CPE identifier of jellyqda is
+`cpe:2.3:a:thedivingshellyfish:jellyqda:*:*:*:*:*:*:*:*`.
 
 What happens then (jellyqda is maintained by one person, so these are
 aims, not promises):

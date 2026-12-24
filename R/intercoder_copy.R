@@ -38,15 +38,14 @@ qda_intercoder_copy <- function(path, keep_memos = "code", overwrite = FALSE) {
                           several.ok = TRUE)
   path <- as.character(path)
   if (!grepl("\\.jellyqda$", path, ignore.case = TRUE)) path <- paste0(path, ".jellyqda")
-  path <- normalizePath(path, mustWork = FALSE)
+  path <- .full_path(path)
   if (.is_open_project(path)) {
     stop("The copy cannot replace the active project.", call. = FALSE)
   }
   if (file.exists(path)) {
     if (!isTRUE(overwrite)) stop(sprintf("File exists: %s (use overwrite = TRUE).", path), call. = FALSE)
-    unlink(path)
+    unlink(path, expand = FALSE)
   }
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
   DBI::dbExecute(con, "VACUUM INTO ?", params = list(path))
   # copy_con: a second database connection, to the copy
   copy_con <- DBI::dbConnect(RSQLite::SQLite(), path)

@@ -11,8 +11,12 @@ On the Mac use **Cmd** instead of **Ctrl**.
 | **0** | subcodes unfolded | assign only the code itself |
 | **Esc** | subcodes unfolded | fold up |
 | **Enter** | search field of the coding bar | assign the first hit; without a hit: create a new code and assign it |
-| **F2** | code selected in the tree | rename |
-| **Ctrl+S** | everywhere | save + restore point |
+| **Tab** / **Shift+Tab** | everywhere | to the next / previous document, code, hit, memo or button; a frame shows where you are |
+| **Enter** or **space** | document, code, hit or coding with the frame | like a click: open, show the passages, jump there (if text is marked: code it) |
+| **←** / **→** | code with the frame | fold / unfold its subcodes |
+| **↑** / **↓** | handle between two panels | change the height |
+| **F2** | code in the tree with the frame or selected | rename |
+| **Ctrl+S** | everywhere | save + backup |
 | **Ctrl+M** | text marked | passage memo (with text in the field: at once; otherwise the form) |
 | **Ctrl+Z** | everywhere except text fields | undo |
 | **Ctrl+Y** / **Ctrl+Shift+Z** | everywhere except text fields | redo |
@@ -21,6 +25,9 @@ On the Mac use **Cmd** instead of **Ctrl**.
 
 Note: some browsers use Ctrl+1…9 themselves to switch tabs; clicking the
 codes and the search field always work.
+
+Marking text still needs a mouse, and so do moving codes and a click on a cell of
+the code matrix.
 
 ## Mouse
 

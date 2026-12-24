@@ -63,6 +63,8 @@
   if (is.null(json) || is.na(json)) return(list())
   details <- tryCatch(.from_json(json), error = function(error) NULL)
   if (!is.list(details)) return(NULL)
+  # a list of things, e.g. [1, "a"] or [{"a": 1}] (read as a table), holds no details (ST-36)
+  if (is.data.frame(details) || (length(details) && is.null(names(details)))) return(NULL)
   # JSON, but not what jellyqda writes there: damaged too (ST-36, EN-28)
   is_text <- function(value) is.null(value) || (is.character(value) && length(value) == 1L)
   texts <- c("imported_at", "respondent", "survey_sha256")
@@ -193,6 +195,18 @@ project_dir <- function() dirname(.jellyqda_env$path)
   test_file <- tempfile("wtest", dir)
   ok <- tryCatch({ writeLines("x", test_file); unlink(test_file); TRUE }, error = function(error) FALSE)
   ok
+}
+
+#' A full path, also for a file that does not exist yet. normalizePath() leaves a
+#' relative path to a missing file as it is on Linux and macOS (Windows makes it
+#' a full one); after setwd() it means another place. The folder exists, or is
+#' created here, so its own path can always be found.
+#' In: `path` (a file). Out: the full path.
+#' @noRd
+.full_path <- function(path) {
+  path <- path.expand(path)
+  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+  normalizePath(file.path(normalizePath(dirname(path), mustWork = FALSE), basename(path)), mustWork = FALSE)
 }
 
 #' The folder for backups of the open project.
@@ -364,6 +378,27 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   colors <- as.character(colors)
   colors[!grepl("^#[0-9A-Fa-f]{6}$", colors)] <- .PALETTE[1]
   colors
+}
+
+#' Black or white, whichever is easier to read on a colour. One of the two always
+#' has a contrast of at least 4.5 : 1 (WCAG 2.2, 1.4.3).
+#' In: `colors` ("#RRGGBB"). Out: "#000000" or "#ffffff" for each.
+#' @noRd
+.text_on <- function(colors) {
+  channels <- grDevices::col2rgb(.safe_color(colors)) / 255
+  linear <- ifelse(channels <= 0.04045, channels / 12.92, ((channels + 0.055) / 1.055)^2.4)
+  luminance <- colSums(linear * c(0.2126, 0.7152, 0.0722))
+  ifelse((luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05), "#000000", "#ffffff")
+}
+
+#' The colours of a code for style="--c:..." in the app: --c the code's colour,
+#' --t the text on it, --s the background of the counter on it.
+#' In: `color`. Out: "<colour>;--t:<text>;--s:<counter>".
+#' @noRd
+.code_colors <- function(color) {
+  text <- .text_on(color)
+  counter <- ifelse(text == "#000000", "rgba(255,255,255,.35)", "rgba(0,0,0,.25)")
+  sprintf("%s;--t:%s;--s:%s", .safe_color(color), text, counter)
 }
 
 #' A colour as "#RRGGBB" (as the colour picker of the app writes it). The

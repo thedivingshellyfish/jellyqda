@@ -236,7 +236,7 @@
       paste(vapply(seq_len(nrow(cell_codings)), function(i) {
         snippet <- if (nchar(cell_codings$text[i]) > 70) paste0(substr(cell_codings$text[i], 1, 70), "...")
                    else cell_codings$text[i]
-        sprintf('<div class="segrow" data-goto="%d"><span class="snippet">#%d (%d-%d) %s</span></div>',
+        sprintf('<div class="segrow" data-goto="%d"><span class="snippet keyrow" role="button" tabindex="0">#%d (%d-%d) %s</span></div>',
                 cell_codings$id[i], cell_codings$id[i], cell_codings$start[i], cell_codings$end[i], esc(snippet))
       }, character(1)), collapse = "")
     }

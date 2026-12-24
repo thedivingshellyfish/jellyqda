@@ -19,10 +19,10 @@
   shiny::tabPanel(.t("Intercoder"), value = "intercoder",
     shiny::div(class = "icsteps",
       step_box("1", .t("Blind-Kopie weitergeben"),
-        shiny::p(class = "jq-sub", .t("Gleiche Dokumente, Segmente und Code-System mit Kodierleitfaden \u2013 aber ohne Ihre Codings.")),
+        shiny::p(class = "jq-sub", .t("Gleiche Dokumente, Segmente und Code-System mit Kodierleitfaden \u2013 aber ohne deine Codings.")),
         shiny::downloadButton("ic_copy", .t("Blind-Kopie herunterladen"), class = "btn-sm btn-outline-secondary")),
       step_box("2", .t("Unabh\u00e4ngig kodieren"),
-        shiny::p(class = "jq-sub", .t("Die zweite Person \u00f6ffnet die Kopie in jellyqda (qda_open(), qda_app()) und kodiert, ohne Ihre Codings zu sehen."))),
+        shiny::p(class = "jq-sub", .t("Die zweite Person \u00f6ffnet die Kopie in jellyqda (qda_open(), qda_app()) und kodiert, ohne deine Codings zu sehen."))),
       step_box("3", .t("Vergleichen"),
         shiny::p(class = "jq-sub", .t("Projektdatei der zweiten Person w\u00e4hlen. Sie wird nur gelesen, nie ver\u00e4ndert.")),
         shiny::fileInput("ic_file", NULL, accept = ".jellyqda", buttonLabel = .t("Datei w\u00e4hlen\u2026"),
@@ -99,6 +99,9 @@
     if (is.null(result)) return()
     shiny::showNotification(sprintf(.t("%d Coding(s) \u00fcbernommen (Strg+Z macht es r\u00fcckg\u00e4ngig)."), nrow(result)),
                             type = "message")
+    if (!is.null(attr(result, "memos_note"))) {
+      shiny::showNotification(attr(result, "memos_note"), type = "message", duration = 10)
+    }
     new_result <- compute_result(log = FALSE); if (!is.null(new_result)) new_result$consensus <- TRUE
     rv$ic_res <- new_result; bump()
   })
@@ -106,7 +109,7 @@
   output$ic_result <- shiny::renderUI({
     result <- rv$ic_res
     if (is.null(result)) return(shiny::div(class = "jq-hint",
-      .t("Noch kein Vergleich. W\u00e4hlen Sie in Schritt 3 die Projektdatei der zweiten Person.")))
+      .t("Noch kein Vergleich. W\u00e4hle in Schritt 3 die Projektdatei der zweiten Person.")))
     if (!is.null(result$error)) return(shiny::div(class = "jq-hint ic-error", result$error))
     ic_stats <- result$stats; info <- attr(ic_stats, "info"); overall <- ic_stats[ic_stats$scope == "overall", ]
     per_code <- ic_stats[ic_stats$scope == "code", ]

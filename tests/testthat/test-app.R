@@ -411,8 +411,8 @@ test_that("code tree, coding bar, recode and report link (codes + subcodes)", {
     # tree: nested list, family colour as --c, subcode rows, Sigma with subcodes
     ct <- as_html(output$code_tree)
     expect_true(grepl('class="ctree"', ct, fixed = TRUE))
-    expect_true(grepl('class="cnode lvl1" data-cnode="1" style="--c:#E69F00"', ct, fixed = TRUE))
-    expect_true(grepl('class="cnode lvl2" data-cnode="2" style="--c:#E69F00"', ct, fixed = TRUE))
+    expect_true(grepl('class="cnode lvl1" data-cnode="1" style="--c:#E69F00;--t:#000000;', ct, fixed = TRUE))
+    expect_true(grepl('class="cnode lvl2" data-cnode="2" style="--c:#E69F00;--t:#000000;', ct, fixed = TRUE))
     expect_true(grepl('class="cnode lvl3" data-cnode="3"', ct, fixed = TRUE))
     expect_true(grepl("Σ 2", ct, fixed = TRUE))            # Berufsweg: 1 own + 1 KMU
     expect_true(grepl('data-addsub="1"', ct, fixed = TRUE))      # "+ Subcode"

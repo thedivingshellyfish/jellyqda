@@ -24,7 +24,9 @@ continues there. Meant for the case that the project file was deleted,
 moved or replaced by another file while jellyqda had it open (file
 manager, cloud sync): jellyqda then stops saving and says so, but the open
 connection can still read the whole project. A file that replaced it is
-left as it is. Works as "save as" too, when the file is still there.
+left as it is. Works as "save as" too, when the file is still there. In
+another folder, the original files of the documents are copied along; a
+warning names those that could not be copied.
 }
 \examples{
 qda_open(file.path(tempfile(), "example.jellyqda"))

@@ -14,10 +14,10 @@ Server oder ein Konto.
 
 ## Die Idee
 
-Jede Person kodiert in **ihrer eigenen Projektdatei**. Sie (Person A) geben
+Jede Person kodiert in **ihrer eigenen Projektdatei**. Du (Person A) gibst
 der zweiten Person (B) eine **Blind-Kopie**: dieselben Dokumente, Segmente und
-dasselbe Code-System mit Kodierleitfaden, aber **ohne Ihre Codings**. B kodiert
-unabhängig. Danach laden Sie die Datei von B in Ihr Projekt, und jellyqda
+dasselbe Code-System mit Kodierleitfaden, aber **ohne deine Codings**. B kodiert
+unabhängig. Danach lädst du die Datei von B in dein Projekt, und jellyqda
 vergleicht. Die Datei von B wird dabei **nur gelesen, nie verändert**.
 
 ## Schritt für Schritt
@@ -28,7 +28,7 @@ vergleicht. Die Datei von B wird dabei **nur gelesen, nie verändert**.
    die Datei speichern, z. B. als `ben.jellyqda`. Weitergeben (USB-Stick,
    verschlüsselte Mail …).
    *Tipp:* Die Kopie anlegen, wenn Code-System und Kodierleitfaden stehen, und
-   **bevor** Sie kodieren – oder zumindest ohne über Ihre Codings zu sprechen.
+   **bevor** du kodierst – oder zumindest ohne über deine Codings zu sprechen.
 2. **Unabhängig kodieren.** B installiert jellyqda und öffnet die Kopie:
    ```r
    library(jellyqda)
@@ -37,7 +37,7 @@ vergleicht. Die Datei von B wird dabei **nur gelesen, nie verändert**.
    ```
    B kodiert wie gewohnt. Der Kodierleitfaden (Buch-Symbol am Code) zeigt
    Definitionen, Ankerbeispiele und Kodierregeln.
-3. **Vergleichen.** Zurück in Ihrem Projekt: **Analyse → Intercoder → Datei
+3. **Vergleichen.** Zurück in deinem Projekt: **Analyse → Intercoder → Datei
    wählen…** und die Datei von B auswählen. jellyqda zeigt sofort:
    - fünf Kacheln: **Cohens Kappa** mit Bewertung, **prozentuale
      Übereinstimmung**, **Krippendorffs Alpha** (grün ab 0,80, orange ab 0,67,
@@ -47,12 +47,13 @@ vergleicht. Die Datei von B wird dabei **nur gelesen, nie verändert**.
      Übereinstimmung, Kappa (mit Balken: grün ab 0,61, orange 0,41–0,60, rot
      darunter), Alpha und Bewertung,
    - die Liste der **Abweichungen**.
-4. **Konsens.** Gehen Sie die Abweichungen gemeinsam durch:
+4. **Konsens.** Geht die Abweichungen gemeinsam durch:
    - **Zeigen** springt zur Stelle im Dokument-Browser.
-   - **Übernehmen** kopiert das Coding von B in Ihr Projekt (rückgängig mit
-     **Strg+Z**, wie alles).
-   - Codings, die nur Sie vergeben haben: im Text anklicken und löschen oder
-     umkodieren, wenn Sie sich darauf einigen.
+   - **Übernehmen** kopiert das Coding von B in dein Projekt (rückgängig mit
+     **Strg+Z**). Hat B dazu ein Memo geschrieben, bleibt es in der Datei von B;
+     jellyqda sagt das dazu.
+   - Codings, die nur du vergeben hast: im Text anklicken und löschen oder
+     umkodieren, wenn ihr euch darauf einigt.
 
 <img src="../../screenshots/de/35-intercoder-abweichungen.png" alt="Liste der Abweichungen mit Zeigen und Übernehmen" width="900">
 
@@ -131,7 +132,7 @@ Kodierenden: [`demo/jellyqda-intercoder-demo.R`](../../../demo/jellyqda-intercod
   neu importiert) werden nicht verglichen und aufgelistet.
 - Codes werden über ihren **Pfad** zugeordnet („Berufsweg / KMU“). Codes, die
   nur B angelegt hat, werden eigens aufgeführt; um solche Codings zu
-  übernehmen, legen Sie den Code zuerst in Ihrem Projekt an.
+  übernehmen, leg den Code zuerst in deinem Projekt an.
 - Verglichen werden **zwei** Personen. Bei drei oder mehr Kodierenden
   paarweise vergleichen (A–B, A–C, B–C).
 

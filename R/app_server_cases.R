@@ -45,8 +45,10 @@
     if (!is.null(rv$case_sel) && !rv$case_sel %in% cases$id) rv$case_sel <- NULL
     selected_case <- rv$case_sel %||% (if (nrow(cases)) cases$id[1] else NULL)
     has_doc <- !is.null(rv$src)
+    # a label for screen readers; people who see the field know it from its place
+    hidden_label <- function(text) shiny::span(class = "visually-hidden", text)
     new_row <- shiny::div(class = "csrow",
-      shiny::textInput("case_new", NULL, placeholder = .t("Name des neuen Falls (z. B. Person A)")),
+      shiny::textInput("case_new", hidden_label(.t("Name des neuen Falls")), placeholder = .t("Name des neuen Falls (z. B. Person A)")),
       shiny::checkboxInput("case_new_doc", .t("mit dem offenen Dokument"), has_doc),
       shiny::actionButton("case_add_btn", .t("Fall anlegen"), icon = .jq_ico("plus"), class = "btn-sm btn-primary"))
     build_row <- shiny::div(class = "csrow",
@@ -54,7 +56,7 @@
                           class = "btn-sm btn-outline-secondary",
                           title = .t("F\u00fcr Gruppeninterviews: alle Beitr\u00e4ge einer Person werden ein Fall (Segmente nach Sprecherwechsel)")),
       if (length(vars)) shiny::tagList(
-        shiny::selectInput("case_var_key", NULL, vars, selectize = FALSE),
+        shiny::selectInput("case_var_key", hidden_label(.t("Dokument-Variable")), vars, selectize = FALSE),
         shiny::actionButton("case_fromvar_btn", .t("Ein Fall je Wert"), icon = .jq_ico("layer-group"), class = "btn-sm btn-outline-secondary",
                             title = .t("F\u00fcr mehrere Dokumente je Fall: Dokumente mit demselben Wert werden ein Fall")))
       else shiny::span(class = "jq-sub", .t("Tipp: Mit einer Dokument-Variable (z. B. Person = P07) wird aus mehreren Interviews ein Fall.")))
@@ -87,7 +89,7 @@
         shiny::div(
           shiny::selectInput("case_sel", .t("Fall bearbeiten"), stats::setNames(cases$id, cases$name), selected = selected_case, selectize = FALSE),
           shiny::div(class = "csrow",
-            shiny::textInput("case_rename", NULL, value = case_row$name),
+            shiny::textInput("case_rename", hidden_label(.t("Neuer Name des Falls")), value = case_row$name),
             shiny::actionButton("case_rename_btn", .t("Umbenennen"), class = "btn-sm btn-outline-secondary"),
             shiny::actionButton("case_delete_btn", .t("Fall l\u00f6schen"), icon = .jq_ico("trash"), class = "btn-sm btn-outline-danger")),
           shiny::h6(.t("Geh\u00f6rt zum Fall")), members_ui,

@@ -1,5 +1,70 @@
 # jellyqda (development version)
 
+## Wiki, website and rules brought up to date (0.11.0.9028)
+
+  * German wiki: the export page names everything the files and the report hold, in the
+    order of the report (C-8); the undo page lists all actions that can be undone
+    (C-13); all pages say "du" (C-9). Both languages: the report has a chapter with
+    graphics.
+  * App and wiki say "backup" throughout, no longer "Sicherungspunkt" or "restore
+    point" (part of EN-10). Four texts of the app say "du" like all others.
+  * The start page no longer promises undo "for everything" (C-10) or that the release
+    ZIP installs offline in any case: the other R packages must be there (C-11).
+  * New: `AGENTS.md`, the rules of the code for AI assistants and a short overview for
+    people (EN-13). `READABILITY.md` lists all 16 long functions (OQ-3), the README
+    names Codex (OT-1), `SECURITY.md` keeps ways to report and the CPE apart (OS-6).
+
+## Usable without a mouse, easier to read (0.11.0.9027)
+
+  * **Documents, codes, codings, search hits and memos can be reached with the
+    keyboard.** Tab goes from one to the next, a frame shows where you are, Enter or
+    space works like a click; on a code, the arrow keys fold its subcodes and F2
+    renames it. Screen readers call them buttons and say which one is chosen. Marking
+    text still needs a mouse (OT-7).
+  * **Text on a code's colour is black or white, whichever reads better.** On blue it
+    was hard to read, in the code tree, the coding bar and in coded passages. Every
+    colour now reaches the contrast of 4.5 : 1 that the wiki promises, your own
+    colours too (OT-5).
+  * The browser window has a title: the project, then "jellyqda". The handle between
+    two panels says its position, three fields in "Cases" have a name, and the text
+    can be scrolled with the keyboard (OT-5).
+  * Website: the DOI in the footer is recognisable as a link, and the install lines
+    and the example script can be scrolled with the keyboard. On a phone the copy
+    buttons have a name for screen readers again (OT-6).
+
+## Files where they belong, surveys without doubles (0.11.0.9026)
+
+  * **A newer export of a survey no longer adds everybody twice without a word.**
+    jellyqda knows a survey by its file; a newer export is another file, so all
+    people in it counted as new. Now the dialog says before the import how many ids
+    are in the project already, and can skip these people; in R:
+    `qda_import_survey(skip_known_ids = TRUE)`, and a warning otherwise. They are not
+    skipped without asking, because two surveys can both have the ids 1, 2, 3
+    (F-18).
+  * **`qda_export_qdpx("x.qdpx")` writes the file.** With a path relative to the
+    working directory it reported success, but the file was gone. 0.11.0 and earlier
+    are affected (ST-38).
+  * A new project opened with a relative path no longer counts as deleted after
+    `setwd()` (ST-39), and `qda_backup("backups")` works (ST-40, EN-31).
+  * **A new backup is never deleted at once.** Since 0.11.0.9025 this happened when a
+    script made more backups than `keep` within a second or so (ST-37, EN-29, F-19).
+  * Backups of projects with brackets, `+` or similar in the name are rotated too;
+    before, they piled up, and a name with `{` stopped the backup (EN-30). A new
+    project says which characters of its name can cause problems on other computers;
+    letters, digits, `-` and `_` are safest.
+  * `qda_backup(keep = 0)` stops with a message; before, it deleted all backups
+    (ST-41). What an interrupted backup left behind is removed after a day (ST-42).
+  * `qda_rescue()` into another folder takes the original files along and names those
+    it cannot copy; before, later backups lacked them (EN-6).
+  * `qda_intercoder_adopt()` says when the other coder's codings have memos: they are
+    not taken over (EN-7).
+  * The warning about a PDF without text no longer says "kept in originals/" when
+    names were replaced and nothing was copied (EN-8).
+  * **R 4.2 or newer is needed.** jellyqda promised R 4.0, but `readxl` 1.6.0 needs
+    4.2, so a new installation on Ubuntu 22.04 failed (OC-6). GitHub now tests with
+    R 4.2 as well (OC-7). jellyqda also names the oldest version of shiny it works
+    with (1.9.0), so that an older one is updated with it.
+
 ## Backups that hold what they promise (0.11.0.9025)
 
   * **No backup replaces or deletes another one.** The file name holds the time in

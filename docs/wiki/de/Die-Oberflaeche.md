@@ -34,7 +34,7 @@
 <img src="../../screenshots/de/23-symbolleiste-export.png" alt="Symbolleiste mit Export-Menü" width="920">
 
 - **Speichern** (Strg+S): jede Aktion ist ohnehin sofort gespeichert; der
-  Button schreibt die Datei zusätzlich fest und legt einen Sicherungspunkt
+  Button schreibt die Datei zusätzlich fest und legt ein Backup
   (Backup) an.
 - **Bericht**: öffnet den Bericht in einem neuen Browser-Tab, druckbar auf A4.
 - **Export ▾**: alles exportieren, Codebuch (Word + CSV), Bericht als

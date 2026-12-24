@@ -56,7 +56,7 @@
   code_tree <- .code_tree(codes)
   code_tree$path <- .code_paths(code_tree)
   code_tree$root_path <- code_tree$path[match(code_tree$root_id, code_tree$id)]
-  codings <- DBI::dbGetQuery(con, "SELECT id, source_id, code_id, start, end FROM codings ORDER BY id")
+  codings <- DBI::dbGetQuery(con, "SELECT id, source_id, code_id, start, end, memo FROM codings ORDER BY id")
   list(sources = sources, codes = code_tree, codings = codings)
 }
 

@@ -21,7 +21,7 @@
             <p class="toolnote">{{ . | safeHTML }}</p>
 {{- end }}
 {{- with .install }}
-            <div class="install mini"><pre id="ruline" aria-label="{{ .label }}">{{ site.Data.install.r_universe }}</pre><button class="copy" type="button" data-target="ruline" data-copy="{{ T "copy" }}" data-copied="{{ T "copied" }}">{{ partial "icon.html" "copy" }}<span>{{ T "copy" }}</span></button></div>
+            <div class="install mini"><pre id="ruline" tabindex="0" role="region" aria-label="{{ .label }}">{{ site.Data.install.r_universe }}</pre><button class="copy" type="button" data-target="ruline" data-copy="{{ T "copy" }}" data-copied="{{ T "copied" }}">{{ partial "icon.html" "copy" }}<span>{{ T "copy" }}</span></button></div>
 {{- end }}
           </div>
         </article>

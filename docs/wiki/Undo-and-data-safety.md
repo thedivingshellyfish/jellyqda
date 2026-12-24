@@ -36,7 +36,7 @@ qda_history()      # what would be undone / redone next?
 
 **Every action is written to the project file immediately**; the top bar
 shows "All saved · time". The **Save** button (Ctrl+S) additionally writes the
-file to disk and creates a restore point (backup), e.g. before closing your
+file to disk and creates a backup, e.g. before closing your
 laptop.
 
 ## Backups

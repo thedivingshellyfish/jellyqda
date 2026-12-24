@@ -107,9 +107,11 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
     }
     has_warning <- isTRUE(extracted$warn)
     if (has_warning && file_format == "pdf") {   # a damaged .docx has already warned (.read_docx_file)
+      # nothing is copied for a pseudonymised document (EN-8)
+      kept <- if (isTRUE(copy_originals)) " Original kept in originals/;" else " The original is not copied to originals/;"
       warning(sprintf(
-        "'%s': PDF has no usable text layer (only %d chars extracted). Original kept in originals/; consider manual OCR (tesseract) and re-import.",
-        display_name, nchar(text, type = "chars")), call. = FALSE)
+        "'%s': PDF has no usable text layer (only %d chars extracted).%s consider manual OCR (tesseract) and re-import.",
+        display_name, nchar(text, type = "chars"), kept), call. = FALSE)
     }
     # a different file with the same name (e.g. a/interview.txt and
     # b/interview.txt) gets a unique name "interview (2).txt": otherwise its
@@ -146,7 +148,7 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
       ))
     }), error = function(error) {
       # not in the project: no original left behind either
-      if (!is.na(original_path)) unlink(file.path(project_dir(), original_path))
+      if (!is.na(original_path)) unlink(file.path(project_dir(), original_path), expand = FALSE)
       stop(error)
     })
     rows[[length(rows) + 1]] <- tibble::tibble(

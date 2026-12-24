@@ -60,7 +60,7 @@ everything goes into the folder `exports/` next to the project file.
 | `codings` | CSV | codings table (positions) |
 | `codebook` | CSV + Word (`.docx`) | the code system in tree order with level, definition, anchor example, coding rule and code memos |
 | `audit` | CSV | the complete log of all actions |
-| `report` | HTML | report (A4): frequencies with share in %, case comparison, codebook, memos, coded passages, Mayring table, all documents with marks and margin column |
+| `report` | HTML | report (A4): frequencies with share in %, case comparison, codebook, memos, coded passages, Mayring table, graphics, all documents with marks and margin column |
 
 ```r
 qda_export("all")
@@ -110,12 +110,15 @@ need to be switched on.
    and **share in percent** of all codings (with bars). Codes include their
    subcodes; the top-level codes add up to 100 %. With many or long document
    names the columns are called D1, D2 … with a legend.
-2. **Case comparison** (when document variables are set).
+2. **Case comparison** (when document variables are set) and **cases** (when there are
+   any).
 3. **Codebook (coding guideline):** definition, anchor examples, coding rule, code memos.
 4. **Memos**, grouped by kind.
 5. **Coded passages**, ordered by code, with comments and paraphrases.
 6. **Summarising content analysis (Mayring)** (when paraphrases exist).
-7. **Documents with marks and margin column:** the text is narrower, codings
+7. **Graphics:** co-occurrence of codes (when codings overlap) and document
+   portraits; the figures of an intercoder agreement, if one was calculated.
+8. **Documents with marks and margin column:** the text is narrower, codings
    are underlined in the colour of the code family (subcodes dashed with a
    label, overlaps dotted) and carry a **number** at the start. In the margin
    on the right, under the same number on a coloured thread: code path,

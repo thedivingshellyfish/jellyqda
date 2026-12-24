@@ -67,11 +67,11 @@
       if (root$has_children) {
         sprintf(.t('<button class="rootchip%s" data-openroot="%d" data-def="%s" style="--c:%s" title="%s (Subcodes zeigen)">%s <span class="k">%d\u25be</span>%s</button>'),
                 if (!is.na(open_root) && open_root == root$id) " open" else "", root$id,
-                esc(definitions[[as.character(root$id)]], attribute = TRUE), esc(root$color),
+                esc(definitions[[as.character(root$id)]], attribute = TRUE), .code_colors(root$color),
                 esc(chip_title(root$id)), esc(root$label), root$n_children, key)
       } else {
         sprintf('<button class="codebtn rootchip" data-codeid="%d" data-def="%s" style="--c:%s" title="%s">%s%s</button>',
-                root$id, esc(definitions[[as.character(root$id)]], attribute = TRUE), esc(root$color),
+                root$id, esc(definitions[[as.character(root$id)]], attribute = TRUE), .code_colors(root$color),
                 esc(chip_title(root$id)), esc(root$label), if (nzchar(key)) paste0(" ", key) else "")
       }
     }, character(1)), collapse = "")
@@ -85,7 +85,7 @@
                 esc(family$label[j]), if (j <= 9) sprintf(' <span class="k">%d</span>', j) else "")
       }, character(1))
       sprintf('<div class="subline" data-subfor="%d" style="--c:%s"%s><span class="thread"></span><div class="chips">%s%s</div></div>',
-              root$id, esc(root$color), if (!is.na(open_root) && open_root == root$id) "" else " hidden",
+              root$id, .code_colors(root$color), if (!is.na(open_root) && open_root == root$id) "" else " hidden",
               sprintf(.t('<button class="codebtn self" data-codeid="%d" data-def="%s" title="Nur den Code \u201e%s\u201c vergeben">%s (nur Code) <span class="k">0</span></button>'),
                       root$id, esc(definitions[[as.character(root$id)]], attribute = TRUE),
                       esc(root$label), esc(root$label)),
@@ -96,7 +96,7 @@
       sprintf('<button class="codebtn%s" data-codeid="%d" data-path="%s" data-def="%s" style="--c:%s" title="%s" hidden>%s</button>',
               if (code_tree$depth[i] > 1L) " sub" else "", code_tree$id[i],
               esc(tolower(code_tree$path[i]), attribute = TRUE),
-              esc(definitions[[as.character(code_tree$id[i])]], attribute = TRUE), esc(code_tree$root_color[i]),
+              esc(definitions[[as.character(code_tree$id[i])]], attribute = TRUE), .code_colors(code_tree$root_color[i]),
               esc(chip_title(code_tree$id[i])), esc(path_label(code_tree$id[i])))
     }, character(1)), collapse = "")
     recent_ids <- rv$recent[rv$recent %in% code_tree$id]
@@ -105,7 +105,7 @@
       sprintf('<button class="codebtn%s small" data-codeid="%d" data-def="%s" style="--c:%s" title="%s">%s</button>',
               if (code_tree$depth[code_index] > 1L) " sub" else "", code_id,
               esc(definitions[[as.character(code_id)]], attribute = TRUE),
-              esc(code_tree$root_color[code_index]), esc(chip_title(code_id)), esc(path_label(code_id)))
+              .code_colors(code_tree$root_color[code_index]), esc(chip_title(code_id)), esc(path_label(code_id)))
     }, character(1)), collapse = "")) else ""
     shiny::div(class = "actionbar",
       shiny::div(class = "pk-top",
@@ -219,7 +219,7 @@
     chips <- paste(vapply(seq_len(nrow(family)), function(j) {
       sprintf('<button class="recodebtn%s%s" data-recode="%d" style="--c:%s" title="%s">%s%s%s</button>',
               if (family$depth[j] > 1L) " sub" else "", if (family$id[j] == row$code_id) " cur" else "",
-              family$id[j], esc(family$root_color[j]), esc(family$path[j]),
+              family$id[j], .code_colors(family$root_color[j]), esc(family$path[j]),
               strrep("\u21b3 ", max(0L, family$depth[j] - 2L)), esc(family$label[j]),
               if (family$depth[j] == 1L && nrow(family) > 1) .t(" (nur Code)") else "")
     }, character(1)), collapse = "")

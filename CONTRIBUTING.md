@@ -22,7 +22,7 @@ participants – not in issues, not in Discussions, not in screenshots.
 | **ask, answer, chat** (community) | [Discussions](https://github.com/thedivingshellyfish/jellyqda/discussions) – questions in English or German are welcome |
 | **keep things friendly** (moderation) | Say hello in Discussions or write to jellyqda {@} systemli.org; moderators help welcome people, sort issues and keep the [code of conduct](CODE_OF_CONDUCT.md) |
 | **find words** (translation) | [Translating](#translating) below, or the [translation form](https://github.com/thedivingshellyfish/jellyqda/issues/new?template=4-translation.yml) |
-| **write code** | [How to work on it](#how-to-work-on-it) below; issues labelled `good first issue` are a gentle start |
+| **write code** | [How to work on it](#how-to-work-on-it) below; for a gentle start, ask in [Discussions](https://github.com/thedivingshellyfish/jellyqda/discussions) which small task fits |
 | **tell others** (promotion) | Share jellyqda – ready-made texts and hashtags on the [join page](https://thedivingshellyfish.github.io/jellyqda/join/#share); talk about it in your seminar or research group |
 | **make it look good** (design) | Screenshots, icons, the website, the badges – share sketches as an [idea](https://github.com/thedivingshellyfish/jellyqda/issues/new?template=3-idea.yml) |
 | **report a bug or wish for something** | [Bug form](https://github.com/thedivingshellyfish/jellyqda/issues/new?template=1-bug.yml) · [feature form](https://github.com/thedivingshellyfish/jellyqda/issues/new?template=2-feature.yml) |
@@ -59,6 +59,10 @@ R CMD build . && R CMD check --as-cran jellyqda_*.tar.gz   # package check
   way around first, see the
   [code maps](https://thedivingshellyfish.github.io/jellyqda/maps/): one per
   project (R package, website, assistant, converter, drift & play, demo).
+- In the app, everything a mouse can click needs a way with the keyboard and a name
+  for screen readers: a button, or a row with `class="keyrow" role="button"
+  tabindex="0"` (`inst/app/www/js/04-list-clicks.js`). Text on a code's colour takes
+  its own colour from `.text_on()`.
 - Examples must run in a temporary folder (`file.path(tempfile(), "x.jellyqda")`)
   so that `R CMD check --as-cran` stays clean.
 
@@ -69,6 +73,9 @@ README). Every commit with AI contributions names it: `Co-Authored-By:` with the
 tool (e.g. `Claude <noreply@anthropic.com>`, `Mistral Vibe`), or the tool as
 author. Changes are read, tested (`testthat::test_local(".")`) and decided by a
 human before they are merged.
+
+AI assistants find the rules of the code in [AGENTS.md](AGENTS.md); they are a good
+short overview for people as well.
 
 Before an audit, a review or an AI assistant reports or "fixes" behaviour, read
 [Settled decisions](VALIDITY.md#settled-decisions): what is listed there is meant

@@ -59,7 +59,7 @@
         '<div class="coderow" draggable="true" data-selcode="%d" data-codeid="%d" data-depth="%d" ',
         .t('data-nsub="%d" data-ncod="%d" data-label="%s" data-path="%s" title="%s \u2013 Klick: codierte Stellen zeigen (mit markiertem Text: codieren), Doppelklick: umbenennen">'),
         .t('<button class="cchev%s" data-codetoggle="%d" title="Ein-/ausklappen" tabindex="-1"><i class="fa-solid fa-chevron-down"></i></button>'),
-        '%s<span class="codelabel">%s</span>%s',
+        '%s<span class="codelabel keyrow" role="button" tabindex="0">%s</span>%s',
         .t('<span class="cacts">%s<button class="mini" data-renamecode="%d" title="Umbenennen (Doppelklick, F2)"><i class="fa-solid fa-pen"></i></button>'),
         .t('<button class="mini" data-guidecode="%d" title="Kodierleitfaden: Definition, Ankerbeispiel, Kodierregel"><i class="fa-solid fa-book-open"></i></button>'),
         .t('<button class="mini" data-mergecode="%d" title="Mit einem anderen Code zusammenf\u00fchren"><i class="fa-solid fa-code-merge"></i></button>'),
@@ -78,7 +78,7 @@
                      code_tree$n_codings[code_index],
                      if (length(children)) sprintf(.t('<span class="agg" title="mit allen Subcodes">\u03a3 %d</span>'), as.integer(codings_with_subcodes[[as.character(id)]])) else "")
       sprintf('<li class="cnode lvl%d" data-cnode="%d" style="--c:%s">%s%s</li>',
-              min(depth, 3L), id, esc(code_tree$root_color[code_index]), row,
+              min(depth, 3L), id, .code_colors(code_tree$root_color[code_index]), row,
               if (length(children))
                 paste0('<ul class="cchildren">', paste(vapply(children, node_html, character(1)), collapse = ""), "</ul>")
               else "")
@@ -238,7 +238,7 @@
     snippet <- ifelse(nchar(codings$text) > 80, paste0(substr(codings$text, 1, 80), "..."), codings$text)
     memo <- ifelse(nzchar(codings$memo), sprintf(.t('<span class="memo">Memo: %s</span>'), esc(codings$memo)), "")
     rows <- sprintf(.t('<div class="segrow" data-goto="%d" title="Im Dokument-Browser zeigen">
-               <span class="snippet">#%d <b>%s</b> &rarr; <b>%s</b> (%d-%d) %s%s</span>
+               <span class="snippet keyrow" role="button" tabindex="0">#%d <b>%s</b> &rarr; <b>%s</b> (%d-%d) %s%s</span>
                <button class="mini" data-delcoding="%d" title="Coding l\u00f6schen (Strg+Z macht es r\u00fcckg\u00e4ngig)"><i class="fa-solid fa-trash"></i> L\u00f6schen</button></div>'),
                     codings$id, codings$id, esc(codings$source), esc(codings$code), codings$start, codings$end,
                     esc(snippet), memo, codings$id)

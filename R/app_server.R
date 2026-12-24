@@ -159,13 +159,16 @@
     }
   })
   shiny::observeEvent(input$rescue_btn, {
-    result <- tryCatch(suppressMessages(qda_rescue()), error = function(e) e)
+    warnings <- character()   # originals that could not be copied (EN-6)
+    result <- withCallingHandlers(
+      tryCatch(suppressMessages(qda_rescue()), error = function(e) e),
+      warning = function(w) { warnings <<- c(warnings, conditionMessage(w)); invokeRestart("muffleWarning") })
     if (inherits(result, "error")) {
       output$rescue_msg <- shiny::renderUI(shiny::p(class = "text-danger", conditionMessage(result)))
     } else {
       gone_shown(FALSE)
       shiny::removeModal()
-      .jellyqda_env$rescue_note <- sprintf(.t("Projekt gerettet: %s"), result)
+      .jellyqda_env$rescue_note <- paste(c(sprintf(.t("Projekt gerettet: %s"), result), warnings), collapse = " ")
       session$reload()
     }
   })

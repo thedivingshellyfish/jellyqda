@@ -58,7 +58,7 @@ Browser.
 > Fallvariablen, Fälle vergleichen), **Projekte zusammenführen** für die
 > Teamarbeit und **Pseudonymisieren beim Import**. Alle früheren Versionen: [NEWS.md](NEWS.md).
 
-> 📦 Welche Version ist welche? (Stand: 23. Dezember 2026)
+> 📦 Welche Version ist welche? (Stand: 24. Dezember 2026)
 > 0.11.0 ist das neueste Release vom 04.12.2026: auf GitHub veröffentlicht und seit dem 30. November 2026 bei CRAN zur Prüfung.
 > Die Entwicklungsversion 0.11.0.90xx von main installierst du über r-universe oder das Installationsskript. Sie enthält alle Korrekturen seit 0.11.0;
 > Sobald CRAN über 0.11.0 entschieden hat, erscheinen sie als 0.12.0 auf GitHub und CRAN als neues Release (0.12.0, nicht 0.11.1: Neben Korrekturen bringt die Entwicklungsversion neue Funktionen wie `qda_rescue()`). r-universe liefert weiterhin die neueste Entwicklungsversion von main.
@@ -76,7 +76,7 @@ Browser.
 
 ## Installation (einmalig, ca. 5 Minuten)
 
-**Voraussetzung:** [R](https://cran.r-project.org) ab Version 4.0, am besten
+**Voraussetzung:** [R](https://cran.r-project.org) ab Version 4.2, am besten
 mit [RStudio](https://docs.posit.co/ide/user/download.html). Beides ist kostenlos.
 **Schritt für Schritt für dein System** (Debian, Ubuntu, Pop!_OS, openSUSE,
 Fedora, Arch, NixOS, macOS, Windows, FreeBSD) mit allen Befehlen:
@@ -190,7 +190,7 @@ Mehr: [Erste Schritte](docs/wiki/de/Erste-Schritte.md) ·
 | **Strg+1 … 9** | Text markiert: 1.–9. Code der Kodier-Leiste (kodiert oder klappt die Subcodes aus) |
 | **1 … 9 / 0** | danach: Subcode wählen / nur den Code vergeben (**Esc** klappt zu) |
 | **Doppelklick / F2** | Code im Codebaum umbenennen |
-| **Strg+S** | Speichern + Sicherungspunkt |
+| **Strg+S** | Speichern + Backup |
 | **Strg+M** | Textstellen-Memo zur Markierung |
 | **Strg+Z / Strg+Y** | Rückgängig / Wiederholen |
 | **Strg+Enter** | Memo speichern (im Memo-Feld) |
@@ -205,7 +205,7 @@ Auf dem Mac jeweils **Cmd** statt Strg.
 - Ein Projekt ist **eine Datei** (`meine-arbeit.jellyqda`, SQLite). Daneben
   liegen `originals/` (unveränderte Originaldateien) und `exports/`.
 - **Gespeichert wird sofort** bei jeder Aktion. **Speichern** (Strg+S) schreibt
-  die Datei zusätzlich fest und legt einen Sicherungspunkt an.
+  die Datei zusätzlich fest und legt ein Backup an.
 - **Backups:** Button „Speichern“, „Backup anlegen“ im Export-Menü bzw. `qda_backup()`, außerdem automatisch alle
   25 Aktionen, als ZIP in `jellyqda-backups/` *außerhalb* des Projektordners.
   Die letzten 10 werden behalten.
@@ -380,13 +380,13 @@ Was mir dabei wichtig ist:
 jellyqda entsteht mit KI-Unterstützung: mit **Claude** (Anthropic) und
 **Mistral Vibe**. Ideen, Anforderungen aus der Forschungspraxis und die
 Entscheidungen kommen von mir; ich lese und teste die Änderungen, bevor ich sie
-übernehme, und bei jeder Änderung laufen über 160 automatische Tests.
+übernehme, und bei jeder Änderung laufen über 300 automatische Tests.
 
 **Nachvollziehbar in den Commits:** Commits, an denen Claude mitgeschrieben hat,
 tragen „Claude“ als Autor oder eine `Co-Authored-By`-Zeile. Das ist bisher nicht
 lückenlos: Frühere Versionen (bis 0.9.2), die ersten Fassungen von Converter,
 Assistenz und drift & play sowie die Arbeit mit Mistral Vibe sind nicht einzeln
-gekennzeichnet. Ab jetzt wird jeder KI-Beitrag im Commit genannt
+gekennzeichnet. Ein Commit der Demo stammt von **Codex** (OpenAI) und sagt das auch. Ab jetzt wird jeder KI-Beitrag im Commit genannt
 (siehe [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ### Danke
@@ -419,5 +419,5 @@ Wenn du jellyqda in einer wissenschaftlichen Arbeit verwendest, zitiere es bitte
 > https://doi.org/10.5281/zenodo.24657122
 
 Du arbeitest mit der Entwicklungsversion? Dann gib die Version an, die
-`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9025); `citation("jellyqda")`
+`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9028); `citation("jellyqda")`
 macht das automatisch.

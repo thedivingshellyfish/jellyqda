@@ -186,7 +186,7 @@
       focus <- if (identical(rv$memo_focus, entry_key)) " focus" else ""
       header_html <- sprintf('<div class="mc-head"><span class="mc-kind"><i class="fa-solid fa-%s"></i> %s</span><span class="mc-date">%s</span></div>',
                       kind_icon[[kind]], kind_label[[kind]], esc(fmt_date(entries$updated[i])))
-      ref <- sprintf(.t('<div class="mc-ref" data-memojump="%s" title="Hinspringen">%s</div>'), entry_key, esc(entries$ref[i]))
+      ref <- sprintf(.t('<div class="mc-ref keyrow" role="button" tabindex="0" data-memojump="%s" title="Hinspringen">%s</div>'), entry_key, esc(entries$ref[i]))
       if (identical(rv$edit_entry, entry_key)) {
         title_input <- if (kind == "comment") "" else
           sprintf(.t('<input type="text" class="form-control mc-titlein" id="memo_title_%s" value="%s" placeholder="Titel (optional)">'),

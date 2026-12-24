@@ -6,7 +6,7 @@ Du brauchst das nur **einmal** zu machen. Danach läuft jellyqda ohne Internet.
 
 ## 1. R und RStudio installieren (falls noch nicht vorhanden)
 
-- **R** (ab Version 4.0): <https://cran.r-project.org>
+- **R** (ab Version 4.2): <https://cran.r-project.org>
 - **RStudio** (empfohlen, aber nicht nötig): <https://docs.posit.co/ide/user/download.html>
 
 Beides ist kostenlos und läuft unter Windows, macOS und Linux.
@@ -55,7 +55,8 @@ statt alles zu kompilieren (Minuten statt einer halben Stunde).
 Optionen, vor `source(...)` setzen:
 
 ```r
-# aus einer heruntergeladenen ZIP-Datei (Rechner ohne Internet, siehe Releases):
+# aus einer heruntergeladenen ZIP-Datei (siehe Releases; ohne Internet geht es nur,
+# wenn die anderen Pakete schon installiert sind):
 options(jellyqda.install.path = "~/Downloads/jellyqda.zip")
 
 # einen bestimmten Branch oder Tag installieren:

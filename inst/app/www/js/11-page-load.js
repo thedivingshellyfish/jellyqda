@@ -230,9 +230,23 @@ $(function() {
         h.setAttribute('aria-label', h.title);
         h.jqA = open[i]; h.jqB = open[i + 1];     // the panels above / below
         open[i].after(h);
+        announceHeight(h);
       }
     });
   }
+  // for screen readers: the height of the upper panel, in percent of both
+  function announceHeight(h) {
+    var s = pairStart(h), min = s.tot ? Math.round(100 * lowest(s) / s.tot) : 0;
+    h.setAttribute('aria-valuemin', min);
+    h.setAttribute('aria-valuemax', 100 - min);
+    h.setAttribute('aria-valuenow', s.tot ? Math.round(100 * s.hA / s.tot) : 50);
+  }
+  // the window may have changed since the handle was made
+  document.addEventListener('focusin', function(e) {
+    if (e.target.classList && e.target.classList.contains('rowhandle')) announceHeight(e.target);
+  });
+  // least height of a panel: header + a little content
+  function lowest(start) { return Math.min(80, start.tot / 2); }
   // share of a panel: set by a handle, else its CSS default (1; code system 1.7, browser 2)
   function getGrow(el) {
     return parseFloat(el.style.getPropertyValue('--jqgrow')) || parseFloat(getComputedStyle(el).flexGrow) || 1;
@@ -241,10 +255,11 @@ $(function() {
   // give panel A the height hA (px), panel B the rest; the sum of both
   // shares stays the same, so the other panels of the column keep their size
   function resizePair(h, hA, start) {
-    var MIN = Math.min(80, start.tot / 2);       // header + a little content
+    var MIN = lowest(start);
     hA = Math.max(MIN, Math.min(start.tot - MIN, hA));
     setGrow(h.jqA, start.sum * hA / start.tot);
     setGrow(h.jqB, start.sum * (start.tot - hA) / start.tot);
+    announceHeight(h);
   }
   function pairStart(h) {
     var hA = h.jqA.getBoundingClientRect().height, hB = h.jqB.getBoundingClientRect().height;

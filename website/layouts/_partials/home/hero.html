@@ -6,7 +6,7 @@
         <h1>{{ $h.title | safeHTML }}</h1>
         <p class="lede">{{ $h.lede | safeHTML }}</p>
         <div class="install">
-          <pre id="installline"><span class="p">&gt; </span>{{ site.Data.install.r_universe }}</pre>
+          <pre id="installline" tabindex="0" role="region" aria-label="{{ T "install_line" }}"><span class="p">&gt; </span>{{ site.Data.install.r_universe }}</pre>
           <button class="copy" id="copyBtn" type="button" data-target="installline" data-copy="{{ T "copy" }}" data-copied="{{ T "copied" }}">{{ partial "icon.html" "copy" }}<span>{{ T "copy" }}</span></button>
         </div>
         <p class="small">{{ $h.note | safeHTML }}</p>

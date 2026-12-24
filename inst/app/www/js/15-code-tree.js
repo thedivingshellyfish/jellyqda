@@ -25,9 +25,16 @@ function jqSetCollapsed(list) {
 var jqSelCode = null;
 function jqMarkSelCode(id) {
   jqSelCode = id;
-  document.querySelectorAll('.ctree .coderow.sel').forEach(function(r) { r.classList.remove('sel'); });
+  document.querySelectorAll('.ctree .coderow.sel').forEach(function(r) {
+    r.classList.remove('sel');
+    var label = r.querySelector('.codelabel');
+    if (label) label.removeAttribute('aria-current');
+  });
   var r = document.querySelector('.ctree .coderow[data-selcode="' + id + '"]');
-  if (r) r.classList.add('sel');
+  if (!r) return;
+  r.classList.add('sel');
+  var l = r.querySelector('.codelabel');   // missing while it is being renamed
+  if (l) l.setAttribute('aria-current', 'true');
 }
 // apply the state again after every re-rendering of tree/matrix
 function jqApplyTree() {
@@ -67,6 +74,14 @@ $(document).on('click', '[data-codeall]', function(e) {
     });
   }
   jqSetCollapsed(ids); jqApplyTree();
+});
+// keyboard: on a code, the arrow keys left / right fold and unfold its subcodes
+$(document).on('keydown', '.ctree .codelabel', function(e) {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  var li = this.closest('.cnode'), arrow = li.querySelector(':scope > .coderow .cchev:not(.none)');
+  if (!arrow) return;
+  e.preventDefault();
+  if (li.classList.contains('collapsed') === (e.key === 'ArrowRight')) arrow.click();
 });
 // click on the Sigma of a code in the matrix = expand/collapse its subcodes
 $(document).on('click', '.mx tr[data-mxrow] .jq-sub', function(e) {
@@ -156,8 +171,8 @@ function jqRename(row) {
   }
   inp.addEventListener('keydown', function(e) {
     e.stopPropagation();
-    if (e.key === 'Enter') { e.preventDefault(); finish(true); }
-    else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+    if (e.key === 'Enter') { e.preventDefault(); finish(true); span.focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); finish(false); span.focus(); }
   });
   inp.addEventListener('blur', function() { finish(true); });
   inp.addEventListener('click', function(e) { e.stopPropagation(); });
@@ -177,7 +192,8 @@ $(document).on('keydown', function(e) {
   if (e.key !== 'F2') return;
   var t = ((e.target && e.target.tagName) || '').toLowerCase();
   if (t === 'input' || t === 'textarea') return;
-  var row = document.querySelector('.ctree .coderow.sel');
+  // the code with the focus, else the chosen one
+  var row = (e.target.closest && e.target.closest('.ctree .coderow')) || document.querySelector('.ctree .coderow.sel');
   if (row) { e.preventDefault(); jqRename(row); }
 });
 
@@ -200,7 +216,7 @@ $(document).on('click', '[data-delcode]', function(e) {
     nsub ? jqF(nsub === 1 ? ' mit {0} Subcode' : ' mit {0} Subcodes', [nsub]) : '',
     jqF(ncod === 1 ? '{0} Coding' : '{0} Codings', [ncod])]);
   row.insertAdjacentElement('afterend', box);
-  box.querySelector('[data-cno]').addEventListener('click', function(ev) { ev.stopPropagation(); box.remove(); });
+  box.querySelector('[data-cno]').addEventListener('click', function(ev) { ev.stopPropagation(); box.remove(); row.querySelector('.codelabel').focus(); });
   box.querySelector('[data-cyes]').addEventListener('click', function(ev) {
     ev.stopPropagation(); box.remove();
     Shiny.setInputValue('del_code_id', id, {priority: 'event'});

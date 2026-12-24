@@ -56,7 +56,7 @@ and can be changed with the colour dot.
 
 Done, the passage now has the colour of the code. Every action is saved
 **immediately**; the **Save** button (Ctrl+S) additionally creates a
-restore point.
+backup.
 
 ## 5. What next?
 
