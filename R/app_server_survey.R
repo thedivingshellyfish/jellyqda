@@ -98,8 +98,12 @@
     shiny::div(class = "jq-note warn", role = "status",
       shiny::p(sprintf(.t("%d von %d Personen haben eine ID, die es im Projekt schon aus einer anderen Umfrage-Datei gibt. Ist das ein neuerer Export derselben Umfrage, w\u00fcrden sie doppelt angelegt. Ein Import l\u00e4sst sich nicht r\u00fcckg\u00e4ngig machen."),
                        sum(known), length(known))),
-      shiny::checkboxInput("survey_skip_known", .t("Diese Personen \u00fcberspringen (nur neue importieren)"), FALSE,
-                           width = "100%"))
+      if (has_id_column) {
+        shiny::checkboxInput("survey_skip_known", .t("Diese Personen \u00fcberspringen (nur neue importieren)"), FALSE,
+                             width = "100%")
+      } else {
+        shiny::p(.t("Zum \u00dcberspringen bitte oben eine ID-Spalte w\u00e4hlen. Gez\u00e4hlt sind hier nur gleiche Zeilennummern."))
+      })
   })
 
   output$survey_preview <- shiny::renderUI({
@@ -140,7 +144,7 @@
                             prefix_text <- trimws(input$survey_prefix %||% "")
                             if (nzchar(prefix_text)) prefix_text else NULL
                           },
-                          skip_known_ids = isTRUE(input$survey_skip_known),
+                          skip_known_ids = isTRUE(input$survey_skip_known) && nzchar(input$survey_id %||% ""),
                           name = survey$name, pseudonyms = rv$pseudo)),   # R/app_server_pseudonyms.R
       error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
     if (is.null(result)) return()
