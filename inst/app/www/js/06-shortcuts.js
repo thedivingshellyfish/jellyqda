@@ -1,4 +1,4 @@
-/* jellyqda app -- browser logic, part 6 of 20: Keyboard shortcuts
+/* jellyqda app -- browser logic, part 6 of 21: Keyboard shortcuts
    All js/*.js files are joined in name order into one
    <script> tag by .jellyqda_assets() (R/app.R). Overview: ../README.md */
 

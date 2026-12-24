@@ -211,10 +211,6 @@
   })
   shiny::observeEvent(input$sum_cell, {
     rv$sum_cell <- list(code = input$sum_cell$code, source = input$sum_cell$source)
-    saved_summaries <- qda_summaries()
-    row <- saved_summaries[saved_summaries$code_id == rv$sum_cell$code &
-                             saved_summaries$source_id == rv$sum_cell$source, , drop = FALSE]
-    rv$sum_text_val <- if (nrow(row)) row$text_[1] else ""
   })
   output$sum_detail <- shiny::renderUI({
     rv$tick
@@ -229,6 +225,8 @@
     if (length(code_label) != 1 || length(source_label) != 1) {
       return(shiny::tags$div(class = "jq-hint", .t("Eine Zelle im Summary-Grid anklicken \u2026")))
     }
+    # from the project, not from the last click: Ctrl+Z may have changed it (F-21)
+    saved_text <- qda_summaries(cell$code, cell$source)$text_
     cell_codings <- qda_codings()
     cell_codings <- cell_codings[cell_codings$code_id == cell$code & cell_codings$source_id == cell$source, ,
                                  drop = FALSE]
@@ -240,10 +238,11 @@
                 cell_codings$id[i], cell_codings$id[i], cell_codings$start[i], cell_codings$end[i], esc(snippet))
       }, character(1)), collapse = "")
     }
-    shiny::div(
+    # data-sumkey: which cell a draft belongs to (js/21-drafts.js)
+    shiny::div(`data-sumkey` = paste(cell$code, cell$source, sep = "_"),
       shiny::tags$b(sprintf(.t("Zelle: %s \u00d7 %s \u00b7 codierte Stellen: %d"), code_label, source_label, nrow(cell_codings))),
       shiny::div(class = "sumdetail-segs", shiny::HTML(seg_rows)),
-      shiny::textAreaInput("sum_text", .t("Zusammenfassung (wird gespeichert)"), rows = 3, value = rv$sum_text_val %||% ""),
+      shiny::textAreaInput("sum_text", .t("Zusammenfassung (wird gespeichert)"), rows = 3, value = if (length(saved_text)) saved_text[1] else ""),
       shiny::actionButton("sum_save_btn", .t("Zusammenfassung speichern"), icon = .jq_ico("floppy-disk"), class = "btn-sm btn-primary")
     )
   })
@@ -256,7 +255,6 @@
     saved <- tryCatch({ qda_summary_set(rv$sum_cell$code, rv$sum_cell$source, summary_input); TRUE },
                    error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); FALSE })
     if (!saved) { rv$sum_cell <- NULL; bump(); return() }
-    rv$sum_text_val <- summary_input
     bump()
     # unchanged text is no step any more (ST-16): then no "saved" hint, as for memos (ST-6)
     if (qda_history()$n_undo > n_before) {

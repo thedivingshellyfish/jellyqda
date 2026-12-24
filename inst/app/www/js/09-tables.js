@@ -1,4 +1,4 @@
-/* jellyqda app -- browser logic, part 9 of 20: Tables: click a cell -> show segments for (code x document)
+/* jellyqda app -- browser logic, part 9 of 21: Tables: click a cell -> show segments for (code x document)
    All js/*.js files are joined in name order into one
    <script> tag by .jellyqda_assets() (R/app.R). Overview: ../README.md */
 

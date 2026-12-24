@@ -327,7 +327,7 @@ each map has "Start here" and "Where do I change what?":
 | What | Where |
 |---|---|
 | colours, fonts, spacing, dark mode | `inst/app/www/css/` (files 01–12; dark mode palette as CSS variables in `07-dark-mode.css`) |
-| behaviour in the browser (marking, clicks, shortcuts, popover, layout) | `inst/app/www/js/` (files 01–19, overview in `inst/app/www/README.md`) |
+| behaviour in the browser (marking, clicks, shortcuts, popover, layout) | `inst/app/www/js/` (files 01–21, overview in `inst/app/www/README.md`) |
 | main colour + font size | `bslib::bs_theme(primary = "#2c6fbb", font_scale = 0.82)` in `.jellyqda_ui()` (`R/app_ui.R`) |
 | labels | German in the code as `.t("…")` (`R/app_*.R`, `R/export.R`), English in `R/i18n_catalog_*.R`; a test checks that every label is translated |
 | icons in server-generated HTML | `<i class="fa-solid fa-NAME">`, add the name to `.jq_icon_names()` (a test checks this) |
