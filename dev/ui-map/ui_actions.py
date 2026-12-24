@@ -112,7 +112,9 @@ def traits(body, fns, depth=3, seen=None):
     """(writes, undo, logs) for a piece of code, following calls depth levels."""
     seen = seen or set()
     # VACUUM INTO only copies the project into another file (backup, rescue)
-    body = code_only(re.sub(r'dbExecute\([^,"]+, "VACUUM INTO', '("', body))
+    body = re.sub(r'dbExecute\([^,"]+, "VACUUM INTO', '("', body)
+    # copy_con: that copy inside a backup (.rename_originals(), R/backup.R), not the project
+    body = code_only(re.sub(r"dbExecute\(copy_con,", "(", body))
     writes = bool(WRITE.search(body))
     undo = ".change_record(" in body or bool(re.search(r"changes\s*=\s*(list|c)\(", body))   # the undo record (R/history.R)
     logs = "log_event(" in body

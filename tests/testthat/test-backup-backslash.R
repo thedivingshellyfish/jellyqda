@@ -27,3 +27,19 @@ test_that("a project name with a backslash: the backup opens (ST-46)", {
   qda_open(file.path(dir, "a_b.jellyqda"))
   expect_identical(qda_codes()$label, "Motivation")
 })
+
+test_that("a backup of an opened backup still holds the originals with a backslash (EN-38)", {
+  skip_on_os("windows")
+  new_project(); on.exit(qda_close(), add = TRUE)
+  for (name in c("a\\b.txt", "a_b.txt")) import_named(name)
+  before <- DBI::dbGetQuery(qda_con(), "SELECT meta_json FROM sources")
+  dir <- unpacked(qda_backup(quiet = TRUE))
+  expect_identical(DBI::dbGetQuery(qda_con(), "SELECT meta_json FROM sources"), before)   # only the copy changes
+  qda_close()
+  qda_open(list.files(dir, "\\.jellyqda$", full.names = TRUE))
+  second <- unpacked(qda_backup(quiet = TRUE))
+  expect_setequal(list.files(file.path(second, "originals")), c("a_b.txt", "a_b (2).txt"))
+  original <- function(id) jsonlite::parse_json(DBI::dbGetQuery(qda_con(), "SELECT meta_json FROM sources WHERE id = ?", params = list(id))$meta_json)$original
+  expect_identical(readLines(file.path(second, original(1))), "a\\b.txt")
+  expect_identical(readLines(file.path(second, original(2))), "a_b.txt")
+})

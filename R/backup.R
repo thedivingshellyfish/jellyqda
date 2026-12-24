@@ -87,13 +87,14 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
   tryCatch(DBI::dbExecute(con, "VACUUM INTO ?", params = list(file.path(work_dir, project_copy))),
            error = function(error) .stop_cannot_write(error, project_file))   # R/open.R
   unfinished <- file.path(work_dir, "backup.zip")
-  zip::zip(unfinished, files = project_copy, root = work_dir)
   renamed <- .name_in_zip(originals) != originals
-  if (any(!renamed)) zip::zip_append(unfinished, files = originals[!renamed], root = dirname(project_file))
+  copies <- character()
   if (any(renamed)) {
-    zip::zip_append(unfinished, root = work_dir,
-                    files = .copy_for_zip(originals[renamed], originals[!renamed], dirname(project_file), work_dir))
+    copies <- .copy_for_zip(originals[renamed], originals[!renamed], dirname(project_file), work_dir)
+    .rename_originals(file.path(work_dir, project_copy), originals[renamed], copies)
   }
+  zip::zip(unfinished, files = c(project_copy, copies), root = work_dir)
+  if (any(!renamed)) zip::zip_append(unfinished, files = originals[!renamed], root = dirname(project_file))
   if (!file.rename(unfinished, zip_file)) stop("The backup could not be written: ", zip_file, call. = FALSE)
   # rotation: delete the oldest
   existing_backups <- .rotated_backups(backup_dir, project_name)
@@ -127,6 +128,28 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
     taken <- c(taken, name)
   }
   file.path("originals", utils::tail(taken, length(originals)))
+}
+
+#' Write the new names of originals into the copy of the project that goes into
+#' the backup: opened later, it must find them, or its own backups would lack
+#' them without a word (EN-38). The open project is not touched.
+#' In: `project_copy` (path), `old`, `new` (relative paths, same order).
+#' Out: invisible NULL.
+#' @noRd
+.rename_originals <- function(project_copy, old, new) {
+  copy_con <- DBI::dbConnect(RSQLite::SQLite(), project_copy)
+  on.exit(DBI::dbDisconnect(copy_con), add = TRUE)
+  sources <- DBI::dbGetQuery(copy_con, "SELECT id, meta_json FROM sources")
+  for (row in seq_len(nrow(sources))) {
+    details <- as.list(.read_details(sources$meta_json[row]))   # damaged: empty, no original
+    if (length(details$original) != 1) next
+    position <- match(basename(as.character(details$original)), basename(old))
+    if (is.na(position)) next
+    details$original <- new[position]
+    DBI::dbExecute(copy_con, "UPDATE sources SET meta_json = ? WHERE id = ?",
+                   params = list(as.character(.to_json(details)), sources$id[row]))
+  }
+  invisible(NULL)
 }
 
 #' The names in `dir` that are "<project_name>_<date>-<time><ending>". The project
