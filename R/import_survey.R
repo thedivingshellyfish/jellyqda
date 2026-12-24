@@ -218,7 +218,7 @@
   siblings <- DBI::dbGetQuery(qda_con(), "SELECT id, label FROM codes WHERE parent_id = ?",
                               params = list(parent_id))
   siblings$label <- .mark_utf8(siblings$label)
-  candidate <- label; counter <- 1L
+  candidate <- label <- .clean_code_label(label); counter <- 1L   # as qda_code_add() stores it
   while (candidate %in% siblings$label) {
     code_id <- siblings$id[siblings$label == candidate]
     if (!code_id %in% used_ids && .code_has_question(code_id, question)) return(code_id)

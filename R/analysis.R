@@ -216,6 +216,9 @@ qda_code_merge <- function(from, into) {
 #' @noRd
 .find_all <- function(text, pattern, ignore_case = TRUE, whole_word = FALSE) {
   if (!nzchar(pattern) || !nzchar(text)) return(matrix(integer(), ncol = 2))
+  # texts are NFC since the import; a term copied from a Mac file name or a PDF
+  # may hold "u" + two dots instead of one letter and then found nothing (EN-9)
+  pattern <- stringi::stri_trans_nfc(pattern)
   if (isTRUE(whole_word)) {
     # a whole word: no letter, digit or _ directly before or after the term.
     # The term's special characters are escaped so that it is matched as plain text.

@@ -467,8 +467,8 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
     row <- DBI::dbGetQuery(con, "SELECT * FROM codes WHERE id = ?",
                           params = list(as.integer(code)))
   } else {
-    row <- DBI::dbGetQuery(con, "SELECT * FROM codes WHERE label = ?",
-                          params = list(as.character(code)))
+    row <- DBI::dbGetQuery(con, "SELECT * FROM codes")
+    row <- row[.is_label(row$label, as.character(code)), , drop = FALSE]   # R/codes.R
   }
   if (nrow(row) == 0) stop(sprintf("No code found for '%s'.", code), call. = FALSE)
   if (nrow(row) > 1) stop(sprintf("'%s' matches several codes; use the id.", code), call. = FALSE)
