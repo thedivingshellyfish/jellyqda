@@ -30,9 +30,9 @@
                 sources$id[i])
       } else ""
       sprintf(.t('<div class="%s" data-src="%d"><i class="fa-solid fa-file-lines"></i>
-               <span>%s</span>%s<span class="fmt">%s - %d Seg.</span>
+               <span class="keyrow" role="button" tabindex="0"%s>%s</span>%s<span class="fmt">%s - %d Seg.</span>
                <span class="pbar" title="%.1f %% codiert"><span style="width:%.1f%%"></span></span></div>'),
-              row_class, sources$id[i], esc(sources$name[i]), memo_icon, esc(sources$format[i]), sources$segments[i],
+              row_class, sources$id[i], if (row_class == "docrow sel") ' aria-current="true"' else "", esc(sources$name[i]), memo_icon, esc(sources$format[i]), sources$segments[i],
               pct_coded, pct_coded)
     }, character(1))
     shiny::HTML(paste(rows, collapse = ""))
@@ -95,7 +95,7 @@
     shown$name <- sources$name[match(shown$src, sources$id)]
     shown$snippet <- .passages(shown$src, pmax(1L, shown$pos - 40L), shown$pos + nchar(rv$search_q) + 40L)
     rows <- sprintf(.t('<div class="segrow" data-gotopos data-src="%d" data-pos="%d" title="Im Dokument-Browser springen">
-               <span class="snippet"><b>%s</b> (Pos %d): ...%s...</span></div>'),
+               <span class="snippet keyrow" role="button" tabindex="0"><b>%s</b> (Pos %d): ...%s...</span></div>'),
                     shown$src, shown$pos, esc(shown$name), shown$pos, esc(shown$snippet))
     # code all hits at once (qda_autocode, one undo step)
     code_tree <- .code_tree(qda_codes())

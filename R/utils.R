@@ -380,6 +380,27 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   colors
 }
 
+#' Black or white, whichever is easier to read on a colour. One of the two always
+#' has a contrast of at least 4.5 : 1 (WCAG 2.2, 1.4.3).
+#' In: `colors` ("#RRGGBB"). Out: "#000000" or "#ffffff" for each.
+#' @noRd
+.text_on <- function(colors) {
+  channels <- grDevices::col2rgb(.safe_color(colors)) / 255
+  linear <- ifelse(channels <= 0.04045, channels / 12.92, ((channels + 0.055) / 1.055)^2.4)
+  luminance <- colSums(linear * c(0.2126, 0.7152, 0.0722))
+  ifelse((luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05), "#000000", "#ffffff")
+}
+
+#' The colours of a code for style="--c:..." in the app: --c the code's colour,
+#' --t the text on it, --s the background of the counter on it.
+#' In: `color`. Out: "<colour>;--t:<text>;--s:<counter>".
+#' @noRd
+.code_colors <- function(color) {
+  text <- .text_on(color)
+  counter <- ifelse(text == "#000000", "rgba(255,255,255,.35)", "rgba(0,0,0,.25)")
+  sprintf("%s;--t:%s;--s:%s", .safe_color(color), text, counter)
+}
+
 #' A colour as "#RRGGBB" (as the colour picker of the app writes it). The
 #' graphics, the report and the app rely on this form (ST-4).
 #' Out: the colour as text; stops with a message otherwise.

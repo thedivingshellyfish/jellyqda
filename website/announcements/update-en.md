@@ -20,7 +20,7 @@ Example to copy below this comment (only the text between the lines):
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**New development version 0.11.0.9026 (24 December 2026). Please update, also from
+**New development version 0.11.0.9027 (24 December 2026). Please update, also from
 0.11.0.** The most important fixes since 0.11.0:
 
 - **Surveys:** jellyqda says before the import when a newer export would add people
@@ -32,6 +32,8 @@ What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 - **Pseudonymising:** names that run over a line break or stand in the file name no
   longer remain. If you replaced names at import, please search existing projects
   for parts of names (only "Schmidt").
+- **Without a mouse:** documents, codes and hits can be opened with the keyboard, and
+  text on coloured codes is easier to read.
 
 New: jellyqda now needs R 4.2 or newer.
 0.11.0 is under review at CRAN. To update, restart R
@@ -40,7 +42,7 @@ New: jellyqda now needs R 4.2 or newer.
     install.packages("jellyqda",
       repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 
-Afterwards `packageVersion("jellyqda")` shows 0.11.0.9026 or higher. If it still
+Afterwards `packageVersion("jellyqda")` shows 0.11.0.9027 or higher. If it still
 shows an older number, try again a few hours later.
 
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).

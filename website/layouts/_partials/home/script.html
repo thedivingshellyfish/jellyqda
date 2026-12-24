@@ -8,6 +8,6 @@
         <p>{{ $s.text | safeHTML }}</p>
         <p><a href="{{ "dev/reference/" | relURL }}">{{ $s.link | safeHTML }}</a></p>
       </div>
-      <pre class="code">{{ $s.code | safeHTML }}</pre>
+      <pre class="code" tabindex="0" role="region" aria-label="{{ $s.title | plainify }}">{{ $s.code | safeHTML }}</pre>
     </div>
   </section>

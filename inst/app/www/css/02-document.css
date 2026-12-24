@@ -49,7 +49,7 @@
 .pbar > span { display:block; height:100%; background:#2c6fbb; }
 
 /* document variables as "chips" above the text */
-.docvars { font-size:.7rem; color:#6b7683; margin:.1rem 0 .3rem 0; }
+.docvars { font-size:.7rem; color:#5a6773; margin:.1rem 0 .3rem 0; }
 .docvars .chip { background:#eef1f4; border:1px solid #d4dae0; border-radius:.6rem;
                  padding:.05rem .45rem; margin-right:.25rem; white-space:nowrap; }
 
@@ -68,6 +68,9 @@
 
 /* Overlap (2+ codings): light grey, at the bottom a 3px stripe in the colours
    of the codes involved (linear-gradient inline from R), number at the start. */
+/* text on the colour of the code: black or white, whichever reads better (R/utils.R, .text_on()) */
+#doc mark[data-cid]:not(.sub) { color:var(--t, #1d2630); }
+#doc mark[data-cid] mark.memomark { color:inherit; }
 #doc mark.ovl { background-color:#dde1e6; background-size:100% 3px;
                 background-position:left bottom; background-repeat:no-repeat; }
 #doc mark.ovl:hover { background-color:#cfd5dc; }

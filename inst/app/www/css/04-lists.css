@@ -11,6 +11,11 @@
   background:#fff; border:1px solid #e3e8ee; border-radius:.45rem; padding:.35rem .55rem; margin-bottom:.35rem; }
 .coderow, .docrow, .segrow { cursor:pointer; }
 .coderow:hover, .docrow:hover, .segrow:hover { background:#eef4fb; }
+/* chosen with the keyboard: the frame is around the whole row (js/04-list-clicks.js) */
+.keyrow:focus-visible { outline:2px solid #1d2630; outline-offset:1px; border-radius:.2rem; }
+.docrow .keyrow:focus-visible, .coderow .keyrow:focus-visible, .segrow .keyrow:focus-visible { outline:none; }
+.docrow:has(.keyrow:focus-visible), .coderow:has(.keyrow:focus-visible), .segrow:has(.keyrow:focus-visible) {
+  outline:3px solid #1d2630; outline-offset:1px; }
 .coderow.sel { border-color:#2c6fbb; background:#eef4fb; }
 
 /* colour swatch + label in the code tree */

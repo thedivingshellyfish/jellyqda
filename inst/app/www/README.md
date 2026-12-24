@@ -59,7 +59,7 @@ Notes:
 | `js/01-helpers.js` | Helper functions |
 | `js/02-text-selection.js` | Text selection in the document -> character offsets |
 | `js/03-document-clicks.js` | Clicks in the document |
-| `js/04-list-clicks.js` | Clicks in lists (documents, codes, codings, variables, search) |
+| `js/04-list-clicks.js` | Clicks in lists (documents, codes, codings, variables, search), the same with the keyboard |
 | `js/05-memos.js` | Memos (basic functions; the memo panel itself: section 13) |
 | `js/06-shortcuts.js` | Keyboard shortcuts |
 | `js/07-drag-drop-codes.js` | Drag & drop: move codes in the code tree (new parent) |

@@ -16,7 +16,10 @@
   if (!is.null(requested_lang)) .jq_i18n$lang <- requested_lang
   lang <- .lang()
   fa <- fontawesome::fa
+  # title of the browser window: which project, then the app
+  project <- if (qda_is_open()) sub("\\.jellyqda$", "", basename(project_path()), ignore.case = TRUE)
   bslib::page_fluid(
+    title = paste(c(project, "jellyqda"), collapse = " \u2013 "),
     lang = lang,
     theme = bslib::bs_theme(version = 5, primary = "#2c6fbb", font_scale = 0.82),
     shiny::tags$head(
@@ -212,7 +215,9 @@ shiny::div(class = "panelhead", draggable = "true", fa("tags"), shiny::span(clas
             shiny::uiOutput("actionbar"),
             shiny::uiOutput("segbar"),
             shiny::uiOutput("doc_vars"),
-            shiny::div(class = "docarea", shiny::uiOutput("doc_view"))
+            # tabindex: scroll the text with the keyboard
+            shiny::div(class = "docarea", tabindex = "0", role = "region", `aria-label` = .t("Dokument-Browser"),
+                       shiny::uiOutput("doc_view"))
           )
         ),
         shiny::div(class = "panel segs collapsed", id = "panel-segs",

@@ -19,7 +19,7 @@ R neu starten (RStudio: *Session → Restart R*) und dann
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**Neue Entwicklungsversion 0.11.0.9026 (24. Dezember 2026). Bitte aktualisieren,
+**Neue Entwicklungsversion 0.11.0.9027 (24. Dezember 2026). Bitte aktualisieren,
 auch von 0.11.0.** Die wichtigsten Korrekturen seit 0.11.0:
 
 - **Umfragen:** jellyqda sagt vor dem Import, wenn ein neuerer Export Personen
@@ -31,6 +31,8 @@ auch von 0.11.0.** Die wichtigsten Korrekturen seit 0.11.0:
 - **Pseudonymisieren:** Namen, die über einen Zeilenumbruch laufen oder im
   Dateinamen stehen, bleiben nicht mehr stehen. Wer Namen beim Import ersetzt hat,
   sucht in vorhandenen Projekten bitte nach Namensteilen (nur „Schmidt“).
+- **Ohne Maus:** Dokumente, Codes und Treffer lassen sich mit der Tastatur öffnen,
+  und Text auf farbigen Codes ist besser lesbar.
 
 Neu: jellyqda braucht jetzt R 4.2 oder neuer.
 0.11.0 liegt bei CRAN zur Prüfung. So geht das Update:
@@ -39,7 +41,7 @@ R neu starten (RStudio: *Session → Restart R*) und dann
     install.packages("jellyqda",
       repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 
-Danach zeigt `packageVersion("jellyqda")` 0.11.0.9026 oder höher. Steht dort noch
+Danach zeigt `packageVersion("jellyqda")` 0.11.0.9027 oder höher. Steht dort noch
 eine ältere Nummer, versuch es ein paar Stunden später noch einmal.
 
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).

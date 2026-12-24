@@ -106,7 +106,7 @@
     style <- if (codings$sub[row]) {
       sprintf("background-color:%s;border-bottom-color:%s;--c:%s",
               .hex_to_rgba(codings$color[row], 0.30), codings$color[row], codings$color[row])
-    } else sprintf("background-color:%s;--c:%s", codings$color[row], codings$color[row])
+    } else sprintf("background-color:%s;--c:%s", codings$color[row], .code_colors(codings$color[row]))
     sprintf('<mark class="%s" data-cid="%d"%s style="%s" title="%s">',
             paste(classes, collapse = " "), codings$id[row],
             if (codings$sub[row]) sprintf(' data-tag="%s"', escape(codings$label[row], attribute = TRUE)) else "",

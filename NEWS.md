@@ -1,5 +1,23 @@
 # jellyqda (development version)
 
+## Usable without a mouse, easier to read (0.11.0.9027)
+
+  * **Documents, codes, codings, search hits and memos can be reached with the
+    keyboard.** Tab goes from one to the next, a frame shows where you are, Enter or
+    space works like a click; on a code, the arrow keys fold its subcodes and F2
+    renames it. Screen readers call them buttons and say which one is chosen. Marking
+    text still needs a mouse (OT-7).
+  * **Text on a code's colour is black or white, whichever reads better.** On blue it
+    was hard to read, in the code tree, the coding bar and in coded passages. Every
+    colour now reaches the contrast of 4.5 : 1 that the wiki promises, your own
+    colours too (OT-5).
+  * The browser window has a title: the project, then "jellyqda". The handle between
+    two panels says its position, three fields in "Cases" have a name, and the text
+    can be scrolled with the keyboard (OT-5).
+  * Website: the DOI in the footer is recognisable as a link, and the install lines
+    and the example script can be scrolled with the keyboard. On a phone the copy
+    buttons have a name for screen readers again (OT-6).
+
 ## Files where they belong, surveys without doubles (0.11.0.9026)
 
   * **A newer export of a survey no longer adds everybody twice without a word.**

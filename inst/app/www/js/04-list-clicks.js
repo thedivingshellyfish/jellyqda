@@ -52,3 +52,34 @@ $(document).on('click', '[data-gotopos]', function(e) {
     pos: parseInt($(this).attr('data-pos'), 10)
   }, {priority: 'event'});
 });
+
+// ---- The same with the keyboard --------------------------------------------
+// The text of a row (.keyrow) is what Tab reaches; Enter and space are a click
+// on the row. Buttons inside the row stay buttons of their own.
+$(document).on('keydown', '.keyrow', function(e) {
+  if (e.target !== this || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault();
+  this.click();
+});
+// Opening a document or coding draws the lists anew: then the row that had the
+// focus is another element. Remember which one it was and give it the focus back.
+var jqFocusRow = null;   // attribute selector of the row, null if the focus is elsewhere
+function jqRowSelector(el) {
+  var row = el.closest('.keyrow') && el.closest('#doc_tree [data-src], #code_tree [data-selcode]');
+  if (!row) return null;
+  var key = row.hasAttribute('data-selcode') ? 'data-selcode' : 'data-src';
+  return (key === 'data-src' ? '#doc_tree' : '#code_tree') + ' [' + key + '="' + row.getAttribute(key) + '"] .keyrow';
+}
+$(document).on('focusin', function(e) { jqFocusRow = jqRowSelector(e.target); });
+$(document).on('pointerdown', function(e) { jqFocusRow = null; });
+$(function() {
+  var lists = new MutationObserver(function() {
+    if (!jqFocusRow || document.activeElement !== document.body) return;
+    var row = document.querySelector(jqFocusRow);
+    if (row) row.focus({preventScroll: true});
+  });
+  ['doc_tree', 'code_tree'].forEach(function(id) {
+    var list = document.getElementById(id);
+    if (list) lists.observe(list, {childList: true, subtree: true});
+  });
+});
