@@ -143,7 +143,8 @@ shiny::div(class = "panelhead", draggable = "true", fa("folder-tree"), shiny::sp
             shiny::hr(),
             # segmentation for newly imported documents (can be changed later)
             shiny::selectInput("import_segrule", .t("Segmente beim Import"),
-                               choices = .segment_rule_choices(), selected = "blankline"),
+                               choices = .segment_rule_choices(), selected = "blankline",
+                               selectize = FALSE),   # a plain list: readable for screen readers (OT-8)
             shiny::fileInput("import_files", NULL, multiple = TRUE,
                              accept = c(".txt", ".md", ".docx", ".pdf"), buttonLabel = .t("Dateien...")),
             shiny::p(class = "jq-hint", style = "padding:.2rem;margin:.2rem 0",
@@ -160,7 +161,7 @@ shiny::div(class = "panelhead", draggable = "true", fa("folder-tree"), shiny::sp
                                 class = "btn-sm btn-outline-secondary", style = "margin-top:.35rem",
                                 title = .t("Personen, Teams, Organisationen \u2013 unabh\u00e4ngig von den Dokumenten")),
             shiny::hr(),
-            shiny::selectInput("var_doc", .t("Variablen f\u00fcr Dokument"), choices = character()),
+            shiny::selectInput("var_doc", .t("Variablen f\u00fcr Dokument"), choices = character(), selectize = FALSE),
             shiny::div(style = "display:flex; gap:.3rem;",
               shiny::textInput("var_key", NULL, placeholder = .t("Variable (z.B. Alter)")),
               shiny::textInput("var_val", NULL, placeholder = .t("Wert"))),
