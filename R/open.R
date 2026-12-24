@@ -120,20 +120,53 @@ qda_open <- function(path, auto_snapshot = 25) {
   if (!length(originals) || same_folder) return(character())
   dir.create(file.path(to, "originals"), showWarnings = FALSE)
   suppressWarnings(file.copy(file.path(from, originals), file.path(to, originals), overwrite = FALSE))
-  old_sums <- unname(tools::md5sum(file.path(from, originals)))   # NA: no such file
-  new_sums <- unname(tools::md5sum(file.path(to, originals)))
-  originals[is.na(old_sums) | is.na(new_sums) | old_sums != new_sums]
+  originals[!file.exists(file.path(to, originals)) | originals %in% .foreign_originals(from, to)]
 }
 
 #' Original files in another folder that have the name of one of ours, but another
 #' content: they belong to another project, and our backups would take them for
-#' ours (ST-44). In: `from`, `to` (project folders). Out: relative paths.
+#' ours (ST-44). Compared with our file; if that is gone (the folder was deleted),
+#' with the checksum from the import (EN-36). Without one it counts as foreign.
+#' In: `from`, `to` (project folders). Out: relative paths.
 #' @noRd
 .foreign_originals <- function(from, to) {
   originals <- .original_paths(.jellyqda_env$con)
+  originals <- originals[file.exists(file.path(to, originals))]
+  if (!length(originals)) return(character())
   old_sums <- unname(tools::md5sum(file.path(from, originals)))   # NA: no such file
   new_sums <- unname(tools::md5sum(file.path(to, originals)))
-  originals[!is.na(old_sums) & !is.na(new_sums) & old_sums != new_sums]
+  ours <- !is.na(old_sums) & !is.na(new_sums) & old_sums == new_sums
+  gone <- is.na(old_sums)
+  if (any(gone)) {
+    recorded <- .recorded_checksums(.jellyqda_env$con)
+    ours[gone] <- vapply(originals[gone], function(original) {
+      digest::digest(file.path(to, original), algo = "sha256", file = TRUE) %in% recorded[[basename(original)]]
+    }, logical(1))
+  }
+  originals[!ours]
+}
+
+#' The checksums (SHA-256) of the originals, written down at the import.
+#' In: `con` (as for .original_paths()). Out: a list, name of the file -> checksum(s).
+#' @noRd
+.recorded_checksums <- function(con) {
+  details <- lapply(DBI::dbGetQuery(con, "SELECT meta_json FROM sources")$meta_json, .read_details)
+  details <- Filter(function(detail) length(as.list(detail)$original) == 1, details)
+  sums <- lapply(details, function(detail) as.character(c(detail$sha256, detail$survey_sha256)))
+  split(unlist(sums), rep(vapply(details, function(detail) basename(as.character(detail$original)), character(1)),
+                          lengths(sums)))
+}
+
+#' Stop before a project is written into a folder with other originals of the same
+#' name (ST-44, ST-50). In: `from`, `to` (project folders). Out: invisible NULL.
+#' @noRd
+.stop_if_foreign_originals <- function(from, to) {
+  foreign <- .foreign_originals(from, to)
+  if (length(foreign)) {
+    stop(sprintf(.t("In diesem Ordner liegen schon andere Originale mit denselben Namen: %s. Sie k\u00e4men in die Backups deines Projekts. W\u00e4hle einen anderen Ordner."),
+                 paste(.mark_utf8(basename(foreign)), collapse = ", ")), call. = FALSE)
+  }
+  invisible(NULL)
 }
 
 #' Rescue the open project into a new file
@@ -152,7 +185,8 @@ qda_open <- function(path, auto_snapshot = 25) {
 #'
 #' @param path Path of the new file. Default: next to the old file, named
 #'   `"<name> (gerettet).jellyqda"` (English session: `"(rescued)"`); if
-#'   that folder is gone too, in the home folder. An existing folder: that
+#'   that folder is gone too, in the home folder (in a new folder there if it
+#'   holds originals of another project). An existing folder: that
 #'   name inside it. A file path must not exist yet; `.jellyqda` is added
 #'   if missing.
 #' @return Invisibly, the path of the new file, which is now the open
@@ -178,7 +212,14 @@ qda_rescue <- function(path = NULL) {
                                 list.files(dir)))
   }
   if (is.null(path)) {
-    path <- default_path_in(if (dir.exists(dirname(old_path))) dirname(old_path) else path.expand("~"))
+    folder <- if (dir.exists(dirname(old_path))) dirname(old_path) else path.expand("~")
+    # the app cannot ask for another folder: a new one in it if originals of
+    # another project are there (EN-36)
+    if (length(.foreign_originals(dirname(old_path), folder))) {
+      folder <- file.path(folder, sub("\\.jellyqda$", "", basename(default_path_in(folder))))
+      folder <- file.path(dirname(folder), .unique_name(basename(folder), list.files(dirname(folder))))
+    }
+    path <- default_path_in(folder)
   } else {
     .check_path(path)
     path <- .full_path(path)
@@ -190,11 +231,7 @@ qda_rescue <- function(path = NULL) {
   }
   if (file.exists(path)) stop(sprintf("'%s' exists already; choose another path.", path), call. = FALSE)
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  foreign <- .foreign_originals(dirname(old_path), dirname(path))
-  if (length(foreign)) {
-    stop(sprintf(.t("In diesem Ordner liegen schon andere Originale mit denselben Namen: %s. Sie k\u00e4men in die Backups deines Projekts. W\u00e4hle einen anderen Ordner."),
-                 paste(.mark_utf8(basename(foreign)), collapse = ", ")), call. = FALSE)
-  }
+  .stop_if_foreign_originals(dirname(old_path), dirname(path))
   # the open connection still sees every page, even if the file is gone
   DBI::dbExecute(.jellyqda_env$con, "VACUUM INTO ?", params = list(path))
   auto_snapshot <- .jellyqda_env$auto_snapshot

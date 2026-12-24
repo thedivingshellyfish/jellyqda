@@ -75,3 +75,34 @@ test_that("Ctrl+S clicks the button for real, so typed texts go out before the b
   expect_false(grepl("$('#save_btn').click()", js, fixed = TRUE))
   expect_match(js, "saveBtn.click()", fixed = TRUE)
 })
+
+test_that("Save: the field knows its saved text before it is drawn again, so typing on is safe (ST-48)", {
+  js <- paste(readLines(system.file("app/www/js/21-drafts.js", package = "jellyqda"), encoding = "UTF-8"), collapse = "\n")
+  answer <- sub(".*'jellyqdaDraftsSaved'", "", js)
+  expect_match(answer, "this.defaultValue = item.text", fixed = TRUE)
+  expect_match(answer, "this.setAttribute('data-saved', item.text)", fixed = TRUE)
+})
+
+test_that("Save: an old draft does not replace a text that was saved later (EN-35)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  qda_import(ext("interview_01.txt")); qda_code_add("A"); qda_code(1, "A", segment = 1)
+  qda_coding_set_memo(1, "alt"); qda_summary_set("A", 1, "Zeile 1\r\nZeile 2")
+  draft <- function(field, owner, text, base) c(typed(field, owner, text), base = base)
+  qda_coding_set_memo(1, "neu")
+  result <- jellyqda:::.save_typed_texts(list(draft("cb_comment", "1", "alter Entwurf", "alt"),
+                                              draft("sum_text", "1_1", "weiter", "Zeile 1\nZeile 2")))
+  expect_equal(qda_codings()$memo, "neu")
+  expect_equal(result$failed, list("cb_comment|1"))
+  expect_match(result$problems, "alter Entwurf", fixed = TRUE)
+  expect_equal(qda_summaries()$text_, "weiter")      # only the line breaks differ: saved
+  # the coding is gone: the message says that, not that another text is there
+  qda_coding_delete(1)
+  result <- jellyqda:::.save_typed_texts(list(draft("cb_comment", "1", "alter Entwurf", "neu")))
+  expect_match(result$problems, "#1 .*alter Entwurf")
+  expect_no_match(result$problems, "inzwischen|by now")
+})
+
+test_that("Save: the browser sends the text the draft began with (EN-35)", {
+  js <- paste(readLines(system.file("app/www/js/21-drafts.js", package = "jellyqda"), encoding = "UTF-8"), collapse = "\n")
+  expect_match(js, "base: jqDrafts[key].base", fixed = TRUE)
+})

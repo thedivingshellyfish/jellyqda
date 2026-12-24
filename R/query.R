@@ -21,7 +21,7 @@
 #' @noRd
 .query_ids <- function(term, code_tree, subcodes) {
   term <- as.character(term)
-  code_id <- code_tree$id[code_tree$path == term]
+  code_id <- code_tree$id[.is_label(code_tree$path, term)]
   if (length(code_id) == 0) code_id <- code_tree$id[.is_label(code_tree$label, term)]
   if (length(code_id) == 0) stop(sprintf("No code found for '%s'.", term), call. = FALSE)
   if (length(code_id) > 1) stop(sprintf("'%s' matches several codes; use the path.", term), call. = FALSE)
@@ -160,7 +160,7 @@ qda_query_to_code <- function(hits, code, parent = NULL) {
   con <- qda_con()
   code <- as.character(code)
   code_tree <- .code_categories()
-  code_id <- code_tree$id[code_tree$path == code]
+  code_id <- code_tree$id[.is_label(code_tree$path, code)]
   if (length(code_id) == 0) code_id <- code_tree$id[.is_label(code_tree$label, code)]
   if (length(code_id) > 1) stop(sprintf("'%s' matches several codes; use the path.", code), call. = FALSE)
   # no hits: return before a new code would be created (an empty code is clutter)
@@ -176,7 +176,7 @@ qda_query_to_code <- function(hits, code, parent = NULL) {
         # top-level code with " / " in its label (qda_code_add() refuses that)
         parts <- strsplit(code, " / ", fixed = TRUE)[[1]]
         parent_path <- paste(parts[-length(parts)], collapse = " / ")
-        parent <- code_tree$id[code_tree$path == parent_path]
+        parent <- code_tree$id[.is_label(code_tree$path, parent_path)]
         if (length(parent) != 1) stop(sprintf("Parent code '%s' not found.", parent_path), call. = FALSE)
         label <- parts[length(parts)]
       }

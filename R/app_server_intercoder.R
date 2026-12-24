@@ -118,7 +118,7 @@
     code_tree <- .code_tree(qda_codes()); code_tree$path <- .code_paths(code_tree)
     # in: code paths; out: the colour of their code family (grey if unknown here)
     col_of <- function(code_path) {
-      path_index <- match(code_path, code_tree$path)
+      path_index <- .match_paths(code_path, code_tree$path)   # R/codes.R
       ifelse(is.na(path_index), "#999999", code_tree$root_color[path_index])
     }
     # in: code paths; out: the paths with " \u203a " between the levels

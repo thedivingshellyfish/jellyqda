@@ -148,6 +148,7 @@
 #' qda_close()
 qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRUE) {
   con <- qda_con()
+  .check_path(other, argument = "other")
   other <- normalizePath(other, mustWork = TRUE)
   if (.is_open_project(other)) stop("That is the open project itself.", call. = FALSE)
   other_con <- DBI::dbConnect(RSQLite::SQLite(), other, flags = RSQLite::SQLITE_RO)
@@ -211,7 +212,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
       meta <- .read_details(their_source$meta_json) %||% list()
       meta$merged_from <- basename(other); meta$original <- NULL     # the original file is not copied along
       DBI::dbExecute(con, "INSERT INTO sources (name, format, frozen_text, meta_json) VALUES (?, ?, ?, ?)",
-                     params = list(.unique_name(their_source$name, .mark_utf8(taken_names)), their_source$format,
+                     params = list(.unique_name(.clean_code_label(their_source$name), .mark_utf8(taken_names)), their_source$format,
                                    their_source$frozen_text, .to_json(meta)))
       new_source_id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
       source_map[[as.character(their_source$id)]] <- new_source_id
@@ -234,7 +235,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
     their_row <- their$codes[their$codes$id == their_code_id, ]
     our_codes <- DBI::dbGetQuery(con, "SELECT id, label, parent_id, description, anchor, coding_rule FROM codes")
     our_paths <- stats::setNames(.code_paths(our_codes), our_codes$id)
-    match_row <- match(their_paths[[as.character(their_code_id)]], our_paths)
+    match_row <- .match_paths(their_paths[[as.character(their_code_id)]], our_paths)   # R/codes.R
     if (!is.na(match_row)) {
       code_map[[as.character(their_code_id)]] <- our_codes$id[match_row]
       their_fields <- c(description = their_row$description, anchor = their_row$anchor,
@@ -251,7 +252,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
     } else {
       parent_id <- if (is.na(their_row$parent_id)) NA_integer_ else code_map[[as.character(their_row$parent_id)]]
       DBI::dbExecute(con, "INSERT INTO codes (label, parent_id, color, description, anchor, coding_rule) VALUES (?, ?, ?, ?, ?, ?)",
-                     params = list(their_row$label, parent_id, their_row$color,
+                     params = list(.clean_code_label(their_row$label), parent_id, their_row$color,
                                    .or(their_row$description, ""), .or(their_row$anchor, ""),
                                    .or(their_row$coding_rule, "")))
       code_map[[as.character(their_code_id)]] <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
@@ -322,8 +323,8 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
   # --- cases -----------------------------------------------------------------------------
   for (row in seq_len(nrow(their$cases))) {
     their_row <- their$cases[row, ]
-    existing_case <- DBI::dbGetQuery(con, "SELECT id, description, meta_json FROM cases WHERE name = ?",
-                                     params = list(their_row$name))
+    existing_case <- DBI::dbGetQuery(con, "SELECT id, name, description, meta_json FROM cases")
+    existing_case <- utils::head(existing_case[.is_label(existing_case$name, their_row$name), , drop = FALSE], 1)
     if (nrow(existing_case)) {
       case_id <- existing_case$id
       our_description <- .mark_utf8(.text_or_empty(existing_case$description))
@@ -339,7 +340,7 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
       count("variables", added = filled$added, conflicts = filled$conflicts)
     } else {
       DBI::dbExecute(con, "INSERT INTO cases (name, description, meta_json) VALUES (?, ?, ?)",
-                     params = list(their_row$name, .or(their_row$description, ""), .or(their_row$meta_json, "{}")))
+                     params = list(.clean_code_label(their_row$name), .or(their_row$description, ""), .or(their_row$meta_json, "{}")))
       case_id <- DBI::dbGetQuery(con, "SELECT last_insert_rowid() AS id")$id
       count("cases", added = 1L)
     }

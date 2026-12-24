@@ -349,12 +349,12 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
 
 #' A single path, as text: NA, "", 123 or several paths created odd files
 #' ("NA.jellyqda", a hidden ".qdpx") or failed with R's own messages (ST-21, ST-47).
-#' With null_ok, NULL is accepted.
+#' With null_ok, NULL is accepted; `argument` is its name in the message.
 #' @noRd
-.check_path <- function(path, null_ok = FALSE) {
+.check_path <- function(path, null_ok = FALSE, argument = "path") {
   if (null_ok && is.null(path)) return(invisible(path))
   if (!is.character(path) || length(path) != 1L || is.na(path) || !nzchar(trimws(path))) {
-    stop("`path` must be a single file path (text, not NA, not empty, not several).", call. = FALSE)
+    stop("`", argument, "` must be a single file path (text, not NA, not empty, not several).", call. = FALSE)
   }
   invisible(path)
 }
@@ -447,8 +447,8 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
     row <- DBI::dbGetQuery(con, "SELECT id, name, format, meta_json FROM sources WHERE id = ?",
                           params = list(as.integer(source)))
   } else {
-    row <- DBI::dbGetQuery(con, "SELECT id, name, format, meta_json FROM sources WHERE name = ?",
-                          params = list(as.character(source)))
+    row <- DBI::dbGetQuery(con, "SELECT id, name, format, meta_json FROM sources")
+    row <- row[.is_label(row$name, as.character(source)), , drop = FALSE]   # R/codes.R
   }
   if (nrow(row) == 0) stop(sprintf("No source found for '%s'.", source), call. = FALSE)
   if (nrow(row) > 1) stop(sprintf("'%s' matches several sources; use the id.", source), call. = FALSE)

@@ -184,9 +184,9 @@ qda_code_merge <- function(from, into) {
                                  .join_texts(into_row$coding_rule, from_row$coding_rule), into_id))
     subcodes <- DBI::dbGetQuery(con, "SELECT id, label FROM codes WHERE parent_id = ?", params = list(from_id))
     for (k in seq_len(nrow(subcodes))) {
-      same_label <- DBI::dbGetQuery(con, "SELECT id FROM codes WHERE parent_id = ? AND label = ?",
-                                    params = list(into_id, subcodes$label[k]))
-      if (nrow(same_label)) merge_code_into(subcodes$id[k], same_label$id[1])
+      siblings <- DBI::dbGetQuery(con, "SELECT id, label FROM codes WHERE parent_id = ?", params = list(into_id))
+      same_label <- siblings$id[.is_label(siblings$label, subcodes$label[k])]
+      if (length(same_label)) merge_code_into(subcodes$id[k], same_label[1])
       else DBI::dbExecute(con, "UPDATE codes SET parent_id = ? WHERE id = ?", params = list(into_id, subcodes$id[k]))
     }
     DBI::dbExecute(con, "DELETE FROM codes WHERE id = ?", params = list(from_id))

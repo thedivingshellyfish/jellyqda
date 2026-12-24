@@ -29,8 +29,8 @@
     DBI::dbGetQuery(con, "SELECT id, name, description, meta_json FROM cases WHERE id = ?",
                     params = list(as.integer(case)))
   } else {
-    DBI::dbGetQuery(con, "SELECT id, name, description, meta_json FROM cases WHERE name = ?",
-                    params = list(as.character(case)))
+    rows <- DBI::dbGetQuery(con, "SELECT id, name, description, meta_json FROM cases")
+    rows[.is_label(rows$name, as.character(case)), , drop = FALSE]   # R/codes.R
   }
   if (nrow(case_row) == 0) stop(sprintf("No case found for '%s'.", case), call. = FALSE)
   case_row$name <- .mark_utf8(case_row$name); case_row$description <- .mark_utf8(case_row$description %||% "")
@@ -104,9 +104,9 @@ qda_cases <- function() {
 qda_case_add <- function(name, sources = NULL, description = "") {
   con <- qda_con()
   .check_string(name, "name")
-  name <- trimws(as.character(name))
+  name <- .clean_code_label(trimws(name))   # R/codes.R
   if (!nzchar(name)) stop("A case needs a name.", call. = FALSE)
-  if (nrow(DBI::dbGetQuery(con, "SELECT id FROM cases WHERE name = ?", params = list(name)))) {
+  if (any(.is_label(DBI::dbGetQuery(con, "SELECT name FROM cases")$name, name))) {
     stop(sprintf("A case named '%s' already exists.", name), call. = FALSE)
   }
   source_ids <- vapply(sources %||% integer(), function(source) as.integer(.resolve_source(source)$id), integer(1))
@@ -144,10 +144,10 @@ qda_case_add <- function(name, sources = NULL, description = "") {
 qda_case_update <- function(case, name = NULL, description = NULL) {
   con <- qda_con()
   case_row <- .resolve_case(case)
-  new_name <- if (is.null(name)) case_row$name else trimws(as.character(name))
+  new_name <- if (is.null(name)) case_row$name else .clean_code_label(trimws(as.character(name)))
   if (!nzchar(new_name)) stop("A case needs a name.", call. = FALSE)
-  if (new_name != case_row$name && nrow(DBI::dbGetQuery(con, "SELECT id FROM cases WHERE name = ?",
-                                                        params = list(new_name)))) {
+  other_names <- DBI::dbGetQuery(con, "SELECT name FROM cases WHERE id != ?", params = list(case_row$id))$name
+  if (new_name != case_row$name && any(.is_label(other_names, new_name))) {
     stop(sprintf("A case named '%s' already exists.", new_name), call. = FALSE)
   }
   before <- .snapshot_rows("cases", case_row$id)

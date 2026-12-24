@@ -171,3 +171,15 @@ test_that("a path is checked before anything is written or closed (ST-47)", {
   expect_length(list.files(folder, all.files = TRUE, no.. = TRUE), 0)
   expect_identical(basename(qda_project()$project), basename(project))   # still open
 })
+
+test_that("blind copy, merge and export check their path (ST-52)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  folder <- tempfile(); dir.create(folder)
+  old_folder <- setwd(folder); on.exit(setwd(old_folder), add = TRUE)
+  for (path in list(NA, NA_character_, "", character(0), c("a", "b"), 5)) {
+    expect_error(qda_intercoder_copy(path), "single file path")
+    expect_error(qda_merge(path), "`other` must be a single file path")
+    expect_error(qda_export("codebook", path = path), "single file path")
+  }
+  expect_length(list.files(folder, all.files = TRUE, no.. = TRUE), 0)
+})

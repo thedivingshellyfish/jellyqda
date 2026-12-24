@@ -168,7 +168,7 @@
         shiny::tags$li(shiny::strong(.t("Suche")), .t(" - \u201eAlle Treffer codieren\u201c codiert jede Fundstelle (oder ihr Segment) in einem Schritt")),
         shiny::tags$li(shiny::strong(.t("Code-Matrix: Spalten")), .t(" - Fallvergleich nach einer Dokument-Variable")),
         shiny::tags$li(shiny::strong(.t("Analyse")), .t(" - Worth\u00e4ufigkeiten, Stichwort im Kontext, Zusammenfassung nach Mayring, Intercoder-\u00dcbereinstimmung (Kappa)")),
-        shiny::tags$li(shiny::strong(.t("Strg+S")), .t(" - Speichern + Backup, auch f\u00fcr Text, der gerade in einem Feld steht (jede andere Aktion ist ohnehin sofort gespeichert)")),
+        shiny::tags$li(shiny::strong(.t("Strg+S")), .t(" - Speichern + Backup, auch f\u00fcr Text, der gerade in einem Feld steht (jede andere Aktion ist ohnehin sofort gespeichert). Das Memo-Feld der Kodier-Leiste beh\u00e4lt seinen Text; gespeichert wird er erst mit dem Code oder \u201eMemo speichern\u201c")),
         shiny::tags$li(shiny::strong(.t("Bericht")), .t(" - \u00f6ffnet den Bericht in einem neuen Tab, druckbar auf A4 (Strg+P)")),
         shiny::tags$li(shiny::strong(.t("Strg+M")), .t(" - Textstellen-Memo zur Markierung (mit Text im Memo-Feld: sofort, sonst Formular im Memo-Panel)")),
         shiny::tags$li(shiny::strong("Memos"), .t(" - vier Arten: Textstelle (unterstrichen), Dokument, Code (z.B. Definition, Kodierregel), Projekt; dazu Kommentare an Codings. Panel rechts: + Neues Memo, Filter, Suche; Bezug anklicken = hinspringen; Strg+Enter speichert")),

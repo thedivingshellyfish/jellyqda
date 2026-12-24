@@ -9,7 +9,7 @@ box.innerHTML=`<details class="dm-sec" id="dmPkgs"><summary>${esc(T.h)}</summary
 <div class="dm-pk">${imp.map(n=>`<button type="button" data-go="${esc(n.id)}" class="${n.dim?'dim':''}" style="--w:${Math.max(3,100*(n.n||0)/mx).toFixed(1)}%">${esc(n.label)} <em>${fmt(n.n||0)}</em></button>`).join('')}</div>
 <p class="none">${esc(T.legend)}</p>
 <h3 class="th">${esc(T.tree_h)}</h3><p class="sub">${esc(T.tree_sub)}</p>
-${HAS?`<div class="dm-scroll"><div class="dm-fig" id="dmTreeFig" style="min-width:880px"><svg id="dmTree" role="img" aria-label="${esc(T.tree_aria)}"></svg></div></div>`:`<p class="none">${esc(T.tree_none)}</p>`}</details>`;
+${HAS?`<div class="dm-scroll"><div class="dm-fig" id="dmTreeFig" style="min-width:880px"><svg id="dmTree" role="group" aria-label="${esc(T.tree_aria)}"></svg></div></div>`:`<p class="none">${esc(T.tree_none)}</p>`}</details>`;
 if(HAS){
  const down=new Map(),up=new Map(),TD=new Map();
  for(const p in TP){down.set(p,TP[p].d);up.set(p,[])}

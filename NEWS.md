@@ -1,5 +1,32 @@
 # jellyqda (development version)
 
+## Typing on after Ctrl+S, the same letters are the same name (0.11.0.9030)
+
+  * **Text typed right after Ctrl+S is no longer lost.** In 0.11.0.9029, words in the
+    middle of the text were missing if you went on writing at once (ST-48).
+  * **An old draft no longer replaces a newer text.** Save (Ctrl+S) leaves a text alone
+    that was changed after the draft was typed, and shows the draft instead (EN-35).
+  * The memo field of the coding bar keeps its text after Ctrl+S; it is saved with the
+    code or with "Save memo" (ST-49, F-25). Names typed in the cases window stay as well
+    (F-26).
+  * `qda_intercoder_copy()` stops if the folder already holds another project's original
+    with the same name; before, backups of the copy contained that file (ST-50).
+    `qda_rescue()` now notices this too if the old folder was deleted (EN-36).
+  * **Codes that look the same are one code** for the intercoder comparison, for merging
+    projects and for moving codes. An umlaut can be stored as one character or as two
+    (often from a Mac or a PDF); if the two projects differed in that, kappa was wrong
+    and the code was there twice (ST-51, A-17). The same holds for names of cases and
+    documents (EN-37). If you compared projects in which a code is listed twice, please
+    compare them again.
+  * A newer export of a survey can be imported again if a question holds such an umlaut
+    and the first import was made before 0.11.0.9029 (A-16).
+  * A backup of a project with a backslash in the name of an original (Linux, macOS)
+    finds that original again after it was unpacked (EN-38).
+  * `qda_intercoder_copy()`, `qda_merge()` and `qda_export()` check their path before
+    they write (ST-52).
+  * Code maps on the website: screen readers no longer skip the buttons in the graphic
+    (OT-10).
+
 ## Typed text stays, nobody new is left out (0.11.0.9029)
 
   * **Typed text no longer disappears.** After Ctrl+S, a click on a coded passage or any

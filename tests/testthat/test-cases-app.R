@@ -94,3 +94,24 @@ test_that("pseudonymisation dialog: key list, preview, import with pseudonyms", 
     expect_null(rv$pseudo)
   })
 })
+
+test_that("cases dialog: only the fields an action has used are emptied (F-26)", {
+  skip_if_not_installed("shiny")
+  new_project(); on.exit(qda_close(), add = TRUE)
+  qda_import(ext("interview_01.txt")); qda_case_add("Person A")
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    emptied <- list()
+    session$sendCustomMessage <- function(type, message) {
+      if (type == "jellyqdaCaseSaved") emptied[[length(emptied) + 1]] <<- unlist(message)
+    }
+    session$setInputs(cases_btn = 1, save_btn = 1)
+    session$setInputs(case_new = "Person A", case_new_doc = FALSE, case_add_btn = 1)   # refused: the name exists
+    expect_length(emptied, 0)
+    session$setInputs(case_new = "Person B", case_add_btn = 2)
+    session$setInputs(case_rename = "P-B", case_rename_btn = 1)
+    session$setInputs(case_var_k = "role", case_var_v = "nurse", case_var_set = 1)
+    expect_equal(emptied, list("case_new", "case_rename", c("case_var_k", "case_var_v")))
+  })
+  js <- paste(readLines(system.file("app/www/js/21-drafts.js", package = "jellyqda"), encoding = "UTF-8"), collapse = "\n")
+  expect_match(js, "'jellyqdaCaseSaved'", fixed = TRUE)
+})

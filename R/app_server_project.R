@@ -56,8 +56,10 @@
 #' Save the texts that were typed in the app but not saved with their button.
 #' Texts of the same memo or coding are saved together; an error with one of
 #' them does not stop the others.
-#' In: `typed`, a list of list(key, field, owner, text): `field` is the id of
-#' the input, `owner` the grid cell ("code_document") or the coding it belongs to.
+#' In: `typed`, a list of list(key, field, owner, text, base): `field` is the id
+#' of the input, `owner` the grid cell ("code_document") or the coding it belongs
+#' to, `base` the text in the project when the writing began. If another text is
+#' in the project now, the typed one is older: it is shown, not saved (EN-35).
 #' Out: list(saved = list of list(key, sent, text) with the text as it is in
 #' the project now, failed = list of keys, problems = error messages with the text).
 #' @noRd
@@ -77,7 +79,18 @@
   # saved one after the other, and Ctrl+Z brings back the first
   groups <- vapply(seq_along(targets), function(i)
     paste(targets[[i]][1], targets[[i]][2], startsWith(typed[[i]]$field, "memo_")), character(1))
+  # compared before anything is saved: two open places of one comment both stay
+  outdated <- vapply(seq_along(typed), function(i) {
+    if (is.null(typed[[i]]$base)) return(FALSE)
+    now <- .project_text(targets[[i]])
+    !is.null(now) && !.same_text(now, typed[[i]]$base)   # NULL: gone, saving it says so
+  }, logical(1))
   saved <- list(); failed <- list(); problems <- character()
+  for (item in typed[outdated]) {
+    failed <- c(failed, list(item$key))
+    problems <- c(problems, sprintf(.t("Im Projekt steht inzwischen ein anderer Text. Dein Entwurf war: \u201e%s\u201c"), item$text))
+  }
+  typed <- typed[!outdated]; targets <- targets[!outdated]; groups <- groups[!outdated]
   for (group in unique(groups)) {
     items <- typed[groups == group]; parts <- vapply(targets[groups == group], `[`, character(1), 3)
     texts <- stats::setNames(lapply(items, function(item) as.character(item$text)), parts)
@@ -102,6 +115,36 @@
     }
   }
   list(saved = saved, failed = failed, problems = problems)
+}
+
+#' The text a draft belongs to, as it is in the project now.
+#' In: `target`, c(kind, ids, part) from .save_typed_texts(). Out: a text, "" if
+#' none is written yet, NULL if its memo, coding, code or document is gone.
+#' @noRd
+.project_text <- function(target) {
+  ids <- as.integer(strsplit(target[2], "_", fixed = TRUE)[[1]])
+  text <- if (target[1] == "sum") {
+    if (!ids[1] %in% qda_codes()$id || !ids[2] %in% qda_sources()$id) return(NULL)
+    qda_summaries(ids[1], ids[2])$text_
+  } else if (target[1] == "memo") {
+    memos <- qda_memos()
+    if (!ids[1] %in% memos$id) return(NULL)
+    memos[[if (target[3] == "title") "title" else "text_"]][memos$id == ids[1]]
+  } else {
+    codings <- qda_codings()
+    if (!ids[1] %in% codings$id) return(NULL)
+    column <- c(cb_comment = "memo", cb_para = "paraphrase", cb_gen = "generalization")[[target[3]]]
+    codings[[column]][codings$id == ids[1]]
+  }
+  if (length(text) && !is.na(text[1])) text[1] else ""
+}
+
+#' The same text, apart from line breaks and spaces at the edges, which a field
+#' in the browser changes by itself?
+#' @noRd
+.same_text <- function(a, b) {
+  plain <- function(text) trimws(gsub("[\r\n]+", " ", as.character(text)))
+  identical(plain(a), plain(b))
 }
 
 #' Comment, paraphrase and generalisation of a coding: save what has changed.

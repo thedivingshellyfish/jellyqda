@@ -41,7 +41,12 @@ laptop.
 
 Text you are typing in a summary, a memo, the fields of a coding, the coding
 guideline or the Mayring table is saved with the button of the field or with **Save**
-(Ctrl+S).
+(Ctrl+S). If the project holds a newer text by then, that one stays, and a message
+shows you your draft.
+
+The memo field of the coding bar keeps its text after Ctrl+S; it is saved with the code
+or with **Save memo**. Names typed in the **Cases** window stay as well, until you click
+the button next to them.
 
 ## Backups
 

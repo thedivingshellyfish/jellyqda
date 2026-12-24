@@ -50,7 +50,7 @@ function jqRestoreDrafts(panel) {
 // The cursor goes back into the field that was drawn again, so that writing can
 // go on after Ctrl+S. Not if the field was left on purpose before.
 var jqTypingIn = null;
-$(document).on('focusin', function(e) { jqTypingIn = $(e.target).closest(jqDraftPanels).length ? e.target : null; });
+$(document).on('focusin', function(e) { jqTypingIn = $(e.target).closest(jqDraftPanels + ', #memo_field, #cases_body').length ? e.target : null; });
 $(document).on('focusout', function(e) {
   var left = e.target;
   setTimeout(function() {
@@ -73,6 +73,51 @@ $(function() {
   });
 });
 
+// The memo field of the coding bar belongs to the marked passage, not to a memo
+// or coding yet: Save does not save it, but it must stay when the bar is drawn
+// again (ST-49). It ends when the bar closes or another passage is marked.
+var jqBarMemo = null;
+function jqBarPassage() { return $('#actionbar .selinfo').text(); }
+$(document).on('input', '#memo_field', function() { jqBarMemo = {passage: jqBarPassage(), text: this.value}; });
+$(document).on('click', '#memo_only_btn', function() { jqBarMemo = null; });
+$(function() {
+  var bar = document.getElementById('actionbar');
+  if (!bar) return;
+  new MutationObserver(function() {
+    var field = document.getElementById('memo_field');
+    if (!field || !jqBarMemo || jqBarMemo.passage !== jqBarPassage()) { jqBarMemo = null; return; }
+    if (field.value !== jqBarMemo.text) $(field).val(jqBarMemo.text).trigger('change');
+    jqRestoreCursor(bar);
+  }).observe(bar, {childList: true, subtree: true});
+});
+
+// The text fields of the cases dialog have buttons of their own: Save does not
+// save them, but they stay when the dialog is drawn again (F-26). The name of a
+// new case belongs to no case, the other fields to the chosen one. A text ends
+// when its button has worked (-> jellyqdaCaseSaved) or the dialog is opened anew.
+var jqCaseTexts = {};
+function jqCaseOwner(field) { return field.id === 'case_new' ? '' : String($('#case_sel').val()); }
+$(document).on('input', '#cases_body input[type=text]', function() {
+  jqCaseTexts[this.id] = {owner: jqCaseOwner(this), text: this.value};
+});
+$(document).on('click', '#cases_btn', function() { jqCaseTexts = {}; });
+Shiny.addCustomMessageHandler('jellyqdaCaseSaved', function(ids) {
+  [].concat(ids).forEach(function(id) { delete jqCaseTexts[id]; });
+});
+$(document).on('shiny:bound', function(e) {
+  if (e.target.id !== 'cases_body') return;
+  var body = e.target;
+  new MutationObserver(function() {
+    $(body).find('input[type=text]').each(function() {
+      var typed = jqCaseTexts[this.id];
+      if (!typed) return;
+      if (typed.owner !== jqCaseOwner(this)) delete jqCaseTexts[this.id];
+      else if (this.value !== typed.text) $(this).val(typed.text).trigger('change');
+    });
+    jqRestoreCursor(body);
+  }).observe(body, {childList: true, subtree: true});
+});
+
 // Save. Capture phase: this runs before Shiny sends the click on the button,
 // so the texts are saved first and the backup holds them.
 document.addEventListener('click', function(e) {
@@ -86,6 +131,10 @@ document.addEventListener('click', function(e) {
   }
   if (filled(['memo_new_text', 'memo_new_title'], false)) $('[data-memonew="save"]').trigger('click');
   if (filled(['guide_def', 'guide_anchor', 'guide_rule'], true)) $('[data-guidesave]').trigger('click');
+  // memo field of the coding bar: Shiny sends typed text with a delay, the server
+  // needs it now to put it back when it draws the bar again
+  var memoField = document.getElementById('memo_field');
+  if (memoField) Shiny.setInputValue('memo_field', memoField.value);
   // Mayring table: a field is saved when it is left
   var active = document.activeElement;
   if (active && active.matches('textarea[data-mayid]')) { active.blur(); active.focus(); }
@@ -94,7 +143,8 @@ document.addEventListener('click', function(e) {
     return jqDrafts[key].text !== jqDrafts[key].base;
   }).map(function(key) {
     var cut = key.indexOf('|');
-    return {key: key, field: key.slice(0, cut), owner: key.slice(cut + 1), text: jqDrafts[key].text};
+    return {key: key, field: key.slice(0, cut), owner: key.slice(cut + 1),
+            text: jqDrafts[key].text, base: jqDrafts[key].base};
   });
   // {items: ...}: Shiny flattens a bare array into one vector of texts
   if (typed.length) Shiny.setInputValue('typed_texts', {items: typed}, {priority: 'event'});
@@ -102,6 +152,13 @@ document.addEventListener('click', function(e) {
 
 Shiny.addCustomMessageHandler('jellyqdaDraftsSaved', function(msg) {
   msg.saved.forEach(function(item) {
+    // the field stays on the page until the backup is written: its saved text
+    // is the new one from now on, or what is typed meanwhile is lost (ST-48)
+    $(jqDraftPanels).find('input, textarea').each(function() {
+      if (jqDraftKey(this) !== item.key) return;
+      if (this.hasAttribute('data-saved')) this.setAttribute('data-saved', item.text);
+      else this.defaultValue = item.text;
+    });
     var draft = jqDrafts[item.key];
     if (!draft) return;
     // written further in the meantime: the rest is still a draft

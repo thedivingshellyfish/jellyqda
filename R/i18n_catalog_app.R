@@ -441,6 +441,8 @@
     "Saved, but without a backup: %s",
   "Nicht gespeichert:",
     "Not saved:",
+  "Im Projekt steht inzwischen ein anderer Text. Dein Entwurf war: \u201e%s\u201c",
+    "The project holds another text by now. Your draft was: \u201c%s\u201d",
   "Coding #%d gibt es nicht mehr.",
     "Coding #%d does not exist any more.",
   "Gespeichert \u00b7 Backup:",

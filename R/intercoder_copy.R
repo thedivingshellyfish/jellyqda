@@ -11,6 +11,8 @@
 #' summaries, no summary grid and no audit trail, so the second person codes
 #' "blind". Code memos (definitions, coding rules) are kept by default; other
 #' memos only if requested in `keep_memos`. The active project is not changed.
+#' If the folder holds an original of another project with the name of one of
+#' yours, jellyqda stops: backups of the copy would take that file for yours.
 #'
 #' @param path File for the copy (the `.jellyqda` extension is added if
 #'   missing). Must not exist yet unless `overwrite = TRUE`.
@@ -36,12 +38,13 @@ qda_intercoder_copy <- function(path, keep_memos = "code", overwrite = FALSE) {
   con <- qda_con()
   keep_memos <- match.arg(keep_memos, c("code", "project", "document", "passage"),
                           several.ok = TRUE)
-  path <- as.character(path)
+  .check_path(path)
   if (!grepl("\\.jellyqda$", path, ignore.case = TRUE)) path <- paste0(path, ".jellyqda")
   path <- .full_path(path)
   if (.is_open_project(path)) {
     stop("The copy cannot replace the active project.", call. = FALSE)
   }
+  .stop_if_foreign_originals(dirname(project_path()), dirname(path))   # R/open.R
   if (file.exists(path)) {
     if (!isTRUE(overwrite)) stop(sprintf("File exists: %s (use overwrite = TRUE).", path), call. = FALSE)
     unlink(path, expand = FALSE)
