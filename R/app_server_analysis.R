@@ -185,12 +185,22 @@
       easyClose = TRUE, footer = shiny::modalButton(.t("Schliessen"))
     ))
   })
+  # an error while writing (full disk, folder read-only) must not end the session:
+  # show it (F-22). In: an expression; out: its value, NULL after an error
+  try_write <- function(expr) {
+    tryCatch(expr, error = function(e) {
+      shiny::showNotification(conditionMessage(e), type = "error", duration = NULL)
+      NULL
+    })
+  }
   shiny::observeEvent(input$backup_btn, {
-    backup_file <- qda_backup(quiet = TRUE)
+    backup_file <- try_write(qda_backup(quiet = TRUE))
+    if (is.null(backup_file)) return()
     bump(); shiny::showNotification(paste(.t("Backup:"), backup_file), type = "message")
   })
   shiny::observeEvent(input$export_codebook_btn, {
-    exported <- qda_export("codebook")
+    exported <- try_write(qda_export("codebook"))
+    if (is.null(exported)) return()
     bump(); shiny::showNotification(paste(.t("Codebuch exportiert:"), paste(basename(exported$file), collapse = ", ")), type = "message")
   })
   shiny::observeEvent(input$export_qdpx_btn, {   # R/export_qdpx.R
@@ -212,11 +222,13 @@
     })
   }
   shiny::observeEvent(input$export_report_btn, {
-    exported <- with_report_progress(qda_export("report"))
+    exported <- try_write(with_report_progress(qda_export("report")))
+    if (is.null(exported)) return()
     bump(); shiny::showNotification(paste(.t("Bericht gespeichert:"), basename(exported$file)), type = "message")
   })
   shiny::observeEvent(input$export_btn, {
-    exported <- with_report_progress(qda_export("all"))
+    exported <- try_write(with_report_progress(qda_export("all")))
+    if (is.null(exported)) return()
     bump(); shiny::showNotification(paste(.t("Exportiert:"), nrow(exported), .t("Dateien nach exports/")), type = "message")
   })
 }
