@@ -26,7 +26,9 @@ manager, cloud sync): jellyqda then stops saving and says so, but the open
 connection can still read the whole project. A file that replaced it is
 left as it is. Works as "save as" too, when the file is still there. In
 another folder, the original files of the documents are copied along; a
-warning names those that could not be copied.
+warning names those that could not be copied. If the folder holds another
+file with the name of one of them, from another project, jellyqda stops
+before writing anything: later backups would take that file for yours.
 }
 \examples{
 qda_open(file.path(tempfile(), "example.jellyqda"))

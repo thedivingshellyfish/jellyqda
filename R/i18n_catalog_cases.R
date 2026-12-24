@@ -174,6 +174,8 @@
     "Note: The project name holds special characters: %s  On other computers or in a cloud they can cause problems. Letters, digits, - and _ are safest.",
   "Diese Originale fehlen im neuen Ordner und damit in k\u00fcnftigen Backups: %s. Die Texte im Projekt sind vollst\u00e4ndig. Kopiere die Dateien selbst nach %s.",
     "These original files are missing in the new folder and so in future backups: %s. The texts in the project are complete. Copy the files yourself to %s.",
+  "In diesem Ordner liegen schon andere Originale mit denselben Namen: %s. Sie k\u00e4men in die Backups deines Projekts. W\u00e4hle einen anderen Ordner.",
+    "This folder already holds other original files with the same names: %s. They would get into the backups of your project. Choose another folder.",
   "Das automatische Backup ist fehlgeschlagen: %s. Dein Projekt ist gespeichert, aber ohne neues Backup. Ist die Festplatte voll?",
     "The automatic backup failed: %s. Your project is saved, but without a new backup. Is the disk full?",
   "Die Angaben zu '%s' sind besch\u00e4digt. Damit nichts verloren geht, werden sie nicht ge\u00e4ndert.",
