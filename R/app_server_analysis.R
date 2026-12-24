@@ -146,11 +146,12 @@
     filename = function() paste0("mayring_", format(Sys.time(), "%Y%m%d-%H%M"), ".csv"),
     content = function(file) {
       codings <- may_rows()
-      readr::write_excel_csv2(data.frame(Fall = codings$source, Coding = codings$id,
-                                         Start = codings$start, Ende = codings$end,
-                                         Textstelle = codings$text, Paraphrase = codings$paraphrase,
-                                         Generalisierung = codings$generalization, Reduktion = codings$path,
-                                         check.names = FALSE), file)
+      table <- data.frame(codings$source, codings$id, codings$start, codings$end, codings$text,
+                          codings$paraphrase, codings$generalization, codings$path)
+      # headings in the language of the app, like the table on the screen (F-23)
+      names(table) <- c(.t("Fall"), "Coding", "Start", .t("Ende"), .t("Textstelle"), "Paraphrase",
+                        .t("Generalisierung"), .t("Reduktion"))
+      readr::write_excel_csv2(table, file)
     })
 
   # help modal: legend of icons + shortcuts
