@@ -25,6 +25,8 @@ including the coding guideline -- but \strong{no codings}, no Mayring
 summaries, no summary grid and no audit trail, so the second person codes
 "blind". Code memos (definitions, coding rules) are kept by default; other
 memos only if requested in \code{keep_memos}. The active project is not changed.
+If the folder holds an original of another project with the name of one of
+yours, jellyqda stops: backups of the copy would take that file for yours.
 }
 \examples{
 dir <- tempfile()

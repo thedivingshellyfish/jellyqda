@@ -11,6 +11,8 @@
 #' summaries, no summary grid and no audit trail, so the second person codes
 #' "blind". Code memos (definitions, coding rules) are kept by default; other
 #' memos only if requested in `keep_memos`. The active project is not changed.
+#' If the folder holds an original of another project with the name of one of
+#' yours, jellyqda stops: backups of the copy would take that file for yours.
 #'
 #' @param path File for the copy (the `.jellyqda` extension is added if
 #'   missing). Must not exist yet unless `overwrite = TRUE`.

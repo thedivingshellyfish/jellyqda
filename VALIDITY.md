@@ -76,7 +76,9 @@ earlier decision. It needs a reason, the number of the finding and a test.
 | Skipping known people of a survey needs an id column; people without an id are always imported | A row number does not say who it is: somebody new was left out | EN-32, ST-43 | [`test-survey-skip-known.R`](tests/testthat/test-survey-skip-known.R) |
 | Project names may hold any character the file system allows; a new project only gets a hint | jellyqda itself writes "(gerettet)", and existing projects must keep opening | EN-30 | same file |
 | `qda_intercoder_adopt()` does not copy the other coder's memos, it says so | They are the other coder's notes | EN-7 | same file |
-| `qda_rescue()` stops if the folder holds another project's original with the same name | Backups would take the other project's interview for ours | EN-33, ST-44 | [`test-rescue-originals.R`](tests/testthat/test-rescue-originals.R) |
+| `qda_rescue()` and `qda_intercoder_copy()` stop if the folder holds another project's original with the same name; if ours is gone, the checksum from the import decides. Without a path, `qda_rescue()` takes a new folder instead | Backups would take the other project's interview for ours | EN-33, ST-44, ST-50, EN-36 | [`test-rescue-originals.R`](tests/testthat/test-rescue-originals.R) |
+| Save (Ctrl+S) does not save a draft if the project holds a newer text; the message shows the draft | An old draft that nobody sees any more replaced the newer text | EN-35 | [`test-drafts.R`](tests/testthat/test-drafts.R) |
+| Save (Ctrl+S) keeps the text in the memo field of the coding bar, but does not save it | It can become a memo or a comment on the next coding | ST-49, F-25 | [`test-typed-memo.R`](tests/testthat/test-typed-memo.R) |
 | A name that runs over an empty line is replaced on both sides of it | Keeps the paragraphs apart and leaves no part of the name | F-11, F-14 | [`test-pseudonymise.R`](tests/testthat/test-pseudonymise.R) |
 
 ## Review (VF-5)
