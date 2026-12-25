@@ -25,8 +25,19 @@ function jqSavedText(field) {
 }
 $(document).on('input', jqDraftPanels, function(e) {
   var f = e.target;
-  if (f.id && f.defaultValue !== undefined) jqDrafts[jqDraftKey(f)] = {base: jqSavedText(f), text: f.value};
+  if (!f.id || f.defaultValue === undefined) return;
+  var key = jqDraftKey(f), before = jqDrafts[key];
+  jqDrafts[key] = {base: jqSavedText(f), text: f.value, sent: before && before.sent};
 });
+// The button of a field (or Enter) sends the text and the field stays: what is
+// typed before it is drawn again goes on from the text just sent (ST-56).
+function jqMarkSent(panel) {
+  $(panel).find('input[type=text], textarea').each(function() {
+    var draft = jqDrafts[jqDraftKey(this)];
+    if (draft) draft.sent = this.value;
+  });
+}
+$(document).on('click', '#sum_save_btn', function() { jqMarkSent('#sum_detail'); });
 // Saving or cancelling a memo closes its form. Forget the drafts of this form
 // only: a summary that is being written elsewhere must stay. Without this, a
 // saved memo came back as a draft after Ctrl+Z.
@@ -43,7 +54,11 @@ function jqRestoreDrafts(panel) {
     }
     if (!draft) return;
     // the saved text is another one now (saved, Ctrl+Z): the draft is done
-    if (draft.base !== jqSavedText(this)) { delete jqDrafts[key]; return; }
+    if (draft.base !== jqSavedText(this)) {
+      var wasSent = draft.sent !== undefined && draft.sent.trim() === jqSavedText(this).trim();
+      if (!wasSent || draft.text === draft.sent) { delete jqDrafts[key]; return; }
+      draft.base = jqSavedText(this); draft.sent = undefined;
+    }
     if (this.value !== draft.text) $(this).val(draft.text).trigger('change');
   });
 }
@@ -66,10 +81,25 @@ function jqRestoreCursor(panel) {
   field.focus({preventScroll: true});
   field.setSelectionRange(start, end);
 }
+// A new memo saved with Ctrl+S goes on as this memo being edited. What was typed
+// in its form until then is a draft of it (ST-53).
+var jqNewMemo = null;   // {text, title: the fields, sent: {text, title}, saved: message of the server}
+Shiny.addCustomMessageHandler('jellyqdaNewMemoSaved', function(msg) { if (jqNewMemo) jqNewMemo.saved = msg; });
+function jqTakeOverNewMemo() {
+  if (!jqNewMemo || !jqNewMemo.saved || !document.getElementById('memo_edit_' + jqNewMemo.saved.key)) return;
+  var memo = jqNewMemo; jqNewMemo = null;
+  ['text', 'title'].forEach(function(part) {
+    var field = memo[part], id = (part === 'text' ? 'memo_edit_' : 'memo_title_') + memo.saved.key;
+    if (!field) return;
+    if (field.value !== memo.sent[part]) jqDrafts[id + '|'] = {base: memo.saved[part], text: field.value};
+    // the cursor moves on with the text
+    if (memo.active === field) { field.id = id; jqTypingIn = field; $(field).closest('.memocard').remove(); }
+  });
+}
 $(function() {
   $(jqDraftPanels).each(function() {
     var panel = this;
-    new MutationObserver(function() { jqRestoreDrafts(panel); jqRestoreCursor(panel); }).observe(panel, {childList: true, subtree: true});
+    new MutationObserver(function() { jqTakeOverNewMemo(); jqRestoreDrafts(panel); jqRestoreCursor(panel); }).observe(panel, {childList: true, subtree: true});
   });
 });
 
@@ -129,8 +159,9 @@ document.addEventListener('click', function(e) {
       return f && (changed ? f.value !== f.defaultValue : f.value.trim() !== '');
     });
   }
-  if (filled(['memo_new_text', 'memo_new_title'], false)) $('[data-memonew="save"]').trigger('click');
-  if (filled(['guide_def', 'guide_anchor', 'guide_rule'], true)) $('[data-guidesave]').trigger('click');
+  // keep: writing goes on after Ctrl+S (ST-53)
+  if (filled(['memo_new_text', 'memo_new_title'], false)) $('[data-memonew="save"]').trigger('click', [{keep: true}]);
+  if (filled(['guide_def', 'guide_anchor', 'guide_rule'], true)) $('[data-guidesave]').trigger('click', [{keep: true}]);
   // memo field of the coding bar: Shiny sends typed text with a delay, the server
   // needs it now to put it back when it draws the bar again
   var memoField = document.getElementById('memo_field');

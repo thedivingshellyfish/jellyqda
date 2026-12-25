@@ -142,9 +142,10 @@ qda_con <- function() {
   # by another file while open (file manager, cloud sync). SQLite would go
   # on reading and then fail with "attempt to write a readonly database";
   # say what happened instead. The open connection still reads everything:
-  # qda_rescue() saves it.
+  # qda_rescue() saves it. "shiny.silent.error": in the app this stops only the
+  # action, not the whole session; the app shows its own dialog (ST-54).
   if (.project_gone()) {
-    stop(structure(class = c("jellyqda_project_gone", "error", "condition"),
+    stop(structure(class = c("jellyqda_project_gone", "shiny.silent.error", "error", "condition"),
                    list(message = sprintf(.t("Die Projektdatei wurde gel\u00f6scht, verschoben oder durch eine andere Datei ersetzt: %s. \u00c4nderungen werden nicht mehr gespeichert. qda_rescue() sichert das offene Projekt in eine neue Datei."),
                                           .jellyqda_env$path),
                         call = NULL)))

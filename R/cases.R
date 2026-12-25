@@ -144,6 +144,7 @@ qda_case_add <- function(name, sources = NULL, description = "") {
 qda_case_update <- function(case, name = NULL, description = NULL) {
   con <- qda_con()
   case_row <- .resolve_case(case)
+  .check_string(name, "name", null_ok = TRUE); .check_string(description, "description", null_ok = TRUE)
   new_name <- if (is.null(name)) case_row$name else .clean_code_label(trimws(as.character(name)))
   if (!nzchar(new_name)) stop("A case needs a name.", call. = FALSE)
   other_names <- DBI::dbGetQuery(con, "SELECT name FROM cases WHERE id != ?", params = list(case_row$id))$name

@@ -130,9 +130,15 @@
       code = qda_memo_add(memo_text, code = new_memo$code, title = memo_title),
       project = qda_memo_add(memo_text, title = memo_title)),
       error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
-    if (is.null(result)) { rv$memo_new <- NULL; bump(); return() }
+    if (is.null(result)) return()   # the form stays open with its text (ST-54)
     rv$memo_new <- NULL
     rv$memo_focus <- paste0("memo_", result$id)
+    # Ctrl+S: writing goes on in the memo that is there now (ST-53, js/21-drafts.js)
+    if (isTRUE(input$memo_new_save$keep)) {
+      memo_row <- qda_memos(); memo_row <- memo_row[memo_row$id == result$id, ]
+      session$sendCustomMessage("jellyqdaNewMemoSaved", list(key = rv$memo_focus, text = memo_row$text_, title = memo_row$title))
+      rv$edit_entry <- rv$memo_focus
+    }
     if (new_memo$kind == "passage") rv$sel_memo <- result$id
     bump()
     session$sendCustomMessage("jellyqdaMemoFocus", list(key = rv$memo_focus))
@@ -234,8 +240,9 @@
       }
       TRUE
     }, error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); FALSE })
+    # not saved: the form stays open with its text (ST-54)
+    if (!succeeded) { session$sendCustomMessage("jellyqdaMemoNotSaved", list(key = key)); return() }
     rv$edit_entry <- NULL
-    if (!succeeded) { bump(); return() }
     rv$memo_focus <- key
     bump()
     # an unchanged memo is not an undo step any more: then no "Ctrl+Z" hint

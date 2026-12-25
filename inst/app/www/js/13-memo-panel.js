@@ -17,14 +17,17 @@ $(document).on('click', '[data-newmemo]', function(e) {
   if (this.disabled) return;
   Shiny.setInputValue('new_memo', {kind: this.getAttribute('data-newmemo'), t: Date.now()}, {priority: 'event'});
 });
-$(document).on('click', '[data-memonew]', function(e) {
+$(document).on('click', '[data-memonew]', function(e, option) {
   e.stopPropagation();
   if (this.getAttribute('data-memonew') === 'cancel') {
     Shiny.setInputValue('memo_new_cancel', Date.now(), {priority: 'event'});
     return;
   }
   var t = document.getElementById('memo_new_text'), h = document.getElementById('memo_new_title');
-  Shiny.setInputValue('memo_new_save', {text: t ? t.value : '', title: h ? h.value : '', t: Date.now()},
+  var keep = !!(option && option.keep);   // Ctrl+S: goes on as a memo being edited (section 21)
+  jqNewMemo = keep ? {text: t, title: h, active: document.activeElement,
+                      sent: {text: t ? t.value : '', title: h ? h.value : ''}} : null;
+  Shiny.setInputValue('memo_new_save', {text: t ? t.value : '', title: h ? h.value : '', keep: keep, t: Date.now()},
                       {priority: 'event'});
 });
 // Ctrl+Enter in the memo field = save
@@ -51,6 +54,10 @@ $(document).on('click', '[data-codememo]', function(e) {
 $(document).on('click', '[data-docmemo]', function(e) {
   e.stopPropagation();   // do not open the document as well
   Shiny.setInputValue('doc_memo', parseInt(this.getAttribute('data-docmemo'), 10), {priority: 'event'});
+});
+// not saved (e.g. another program writes to the file): the form stays, its text is a draft again
+Shiny.addCustomMessageHandler('jellyqdaMemoNotSaved', function(msg) {
+  ['memo_edit_', 'memo_title_'].forEach(function(id) { $(document.getElementById(id + msg.key)).trigger('input'); });
 });
 Shiny.addCustomMessageHandler('jellyqdaMemoFocus', function(msg) {
   jqOpenPanel('panel-memos');   // js/08-display.js (saves the layout)

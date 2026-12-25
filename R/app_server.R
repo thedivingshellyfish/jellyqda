@@ -54,6 +54,12 @@
                               search = NULL, var_filter = "",
                               memo_filter = "all", memo_new = NULL, memo_focus = NULL)
   bump <- function() {
+    # the project file is gone: drawing again would read it, and an error in an
+    # observer ends the session. Explain it now and stop the action (ST-54)
+    if (.project_gone()) {
+      show_gone()
+      shiny::req(FALSE)
+    }
     .drop_stale_refs(rv)
     rv$tick <- shiny::isolate(rv$tick) + 1
     rv$last_saved <- format(Sys.time(), "%H:%M:%S")
@@ -98,10 +104,10 @@
   # by the segment click before (see BUGFIX in js/03-document-clicks.js).
   assign_sel <- function(code_id) {
     selection <- rv$sel
-    text_length <- nchar(.resolve_source(rv$src)$frozen_text, type = "chars")
+    text_length <- nchar(.or_message(.resolve_source(rv$src))$frozen_text, type = "chars")
     memo <- trimws(shiny::isolate(input$memo_field) %||% "")
-    result <- suppressMessages(qda_code(rv$src, as.integer(code_id), start = selection$start,
-                                        end = min(selection$end, text_length), memo = memo))
+    result <- .or_message(suppressMessages(qda_code(rv$src, as.integer(code_id), start = selection$start,
+                                                    end = min(selection$end, text_length), memo = memo)))
     rv$recent <- utils::head(unique(c(as.integer(code_id), rv$recent)), 3)
     rv$sel <- NULL
     bump()
@@ -133,6 +139,17 @@
   # closed explains it and offers to rescue the project into a new file
   # (qda_rescue(): the open connection still holds everything).
   gone_shown <- shiny::reactiveVal(FALSE)
+  show_gone <- function() {   # once, until the project is rescued
+    if (shiny::isolate(gone_shown())) return()
+    gone_shown(TRUE)
+    shiny::showModal(shiny::modalDialog(
+      title = .t("Projektdatei verschwunden oder ersetzt"), easyClose = FALSE,
+      shiny::p(sprintf(.t("Die Datei %s wurde gel\u00f6scht, verschoben oder durch eine andere Datei ersetzt, w\u00e4hrend jellyqda sie offen hatte (z. B. vom Dateimanager oder einer Cloud-Synchronisation, die eine neuere Fassung ablegt). Ab jetzt wird nichts mehr gespeichert."),
+                       basename(.jellyqda_env$path %||% ""))),
+      shiny::p(.t("jellyqda kann das offene Projekt aber noch vollst\u00e4ndig lesen. \u201eProjekt retten\u201c schreibt es in eine neue Datei neben der alten und arbeitet dort weiter. Eine Datei, die es ersetzt hat, bleibt, wie sie ist.")),
+      shiny::uiOutput("rescue_msg"),
+      footer = shiny::actionButton("rescue_btn", .t("Projekt retten"), class = "btn-primary")))
+  }
   # stress test ST-22: after a rescue the page reloads; the note with the
   # new path is kept in .jellyqda_env and shown here, after the reload,
   # until it is closed
@@ -152,16 +169,7 @@
       backup_problem_shown(TRUE)
       shiny::showNotification(.jellyqda_env$backup_problem, type = "warning", duration = NULL)
     }
-    if (!shiny::isolate(gone_shown()) && .project_gone()) {
-      gone_shown(TRUE)
-      shiny::showModal(shiny::modalDialog(
-        title = .t("Projektdatei verschwunden oder ersetzt"), easyClose = FALSE,
-        shiny::p(sprintf(.t("Die Datei %s wurde gel\u00f6scht, verschoben oder durch eine andere Datei ersetzt, w\u00e4hrend jellyqda sie offen hatte (z. B. vom Dateimanager oder einer Cloud-Synchronisation, die eine neuere Fassung ablegt). Ab jetzt wird nichts mehr gespeichert."),
-                         basename(.jellyqda_env$path %||% ""))),
-        shiny::p(.t("jellyqda kann das offene Projekt aber noch vollst\u00e4ndig lesen. \u201eProjekt retten\u201c schreibt es in eine neue Datei neben der alten und arbeitet dort weiter. Eine Datei, die es ersetzt hat, bleibt, wie sie ist.")),
-        shiny::uiOutput("rescue_msg"),
-        footer = shiny::actionButton("rescue_btn", .t("Projekt retten"), class = "btn-primary")))
-    }
+    if (.project_gone()) show_gone()
   })
   shiny::observeEvent(input$rescue_btn, {
     warnings <- character()   # originals that could not be copied (EN-6)
@@ -242,4 +250,16 @@
     }
   }), error = function(e) NULL)
   invisible()
+}
+
+#' Run an action of the app that writes to the project. If it cannot (another
+#' program writes, the file was moved, the disk is full), show the message and stop
+#' the observer: an error in an observer would end the whole session (ST-54).
+#' In: `expr`, e.g. a call of qda_code(). Out: its value.
+#' @noRd
+.or_message <- function(expr) {
+  tryCatch(expr, error = function(error) {
+    shiny::showNotification(conditionMessage(error), type = "error", duration = NULL)
+    shiny::req(FALSE)
+  })
 }

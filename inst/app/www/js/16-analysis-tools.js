@@ -8,6 +8,7 @@
 
 // --- 16a. Coding bar: save comment, paraphrase, generalisation ------------
 function jqSaveCodingFields(id) {
+  jqMarkSent('#clicked_bar');   // section 21
   function v(i) { var el = document.getElementById(i); return el ? el.value : ''; }
   Shiny.setInputValue('save_coding_fields',
     {id: id, memo: v('cb_comment'), paraphrase: v('cb_para'), generalization: v('cb_gen'), t: Date.now()},
@@ -47,11 +48,22 @@ $(document).on('click', '[data-guidecode]', function(e) {
   e.stopPropagation();
   Shiny.setInputValue('guide_code', parseInt($(this).attr('data-guidecode'), 10), {priority: 'event'});
 });
-$(document).on('click', '[data-guidesave]', function(e) {
+$(document).on('click', '[data-guidesave]', function(e, option) {
   e.preventDefault();
   function v(i) { var el = document.getElementById(i); return el ? el.value : ''; }
   Shiny.setInputValue('guide_save', {id: parseInt($(this).attr('data-guidesave'), 10),
-    def: v('guide_def'), anchor: v('guide_anchor'), rule: v('guide_rule'), t: Date.now()}, {priority: 'event'});
+    def: v('guide_def'), anchor: v('guide_anchor'), rule: v('guide_rule'),
+    keep: !!(option && option.keep), t: Date.now()}, {priority: 'event'});
+});
+// saved with Ctrl+S: the dialog stays open, the sent texts are the saved ones now
+Shiny.addCustomMessageHandler('jellyqdaGuideSaved', function(msg) {
+  if (String($('[data-guidesave]').attr('data-guidesave')) !== String(msg.id)) return;
+  [['guide_def', msg.def], ['guide_anchor', msg.anchor], ['guide_rule', msg.rule]].forEach(function(pair) {
+    var field = document.getElementById(pair[0]);
+    if (!field) return;
+    var typed = field.value;   // a textarea that was never touched would change with it
+    field.defaultValue = pair[1]; field.value = typed;
+  });
 });
 
 // --- 16e. Merge codes: selection directly below the row ---------------------

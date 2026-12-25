@@ -72,6 +72,7 @@ qda_query <- function(all = NULL, any = NULL, none = NULL, vars = NULL,
                       source = NULL, min_overlap = 1L, case = NULL) {
   unit <- match.arg(unit)
   all <- unique(as.character(all)); any <- unique(as.character(any)); none <- unique(as.character(none))
+  if (anyNA(c(all, any, none))) stop("`all`, `any` and `none` must be codes (not NA).", call. = FALSE)
   if (length(all) == 0 && length(any) == 0) stop("Give at least one code in `all` or `any`.", call. = FALSE)
   # without names the filter would be ignored, and the result looks filtered (A-15)
   if (length(vars) && (is.null(names(vars)) || !all(nzchar(names(vars))))) {
@@ -159,6 +160,7 @@ qda_query <- function(all = NULL, any = NULL, none = NULL, vars = NULL,
 #' qda_close()
 qda_query_to_code <- function(hits, code, parent = NULL) {
   con <- qda_con()
+  .check_string(code, "code")
   code <- as.character(code)
   code_tree <- .code_categories()
   code_id <- code_tree$id[.is_label(code_tree$path, code)]
