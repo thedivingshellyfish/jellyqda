@@ -157,6 +157,11 @@ local({
   }
   have <- rownames(utils::installed.packages())
   missing <- setdiff(needed, have)
+  # too old for jellyqda, or with a known security problem: update as well (OS-9, OC-8)
+  oldest <- c(shiny = "1.16.1")
+  for (pkg in intersect(names(oldest), have)) {
+    if (utils::packageVersion(pkg) < oldest[[pkg]]) missing <- c(missing, pkg)
+  }
   if (length(missing) == 0) {
     ok(tx("alle Pakete vorhanden", "all packages available"))
   } else {

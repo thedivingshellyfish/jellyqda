@@ -30,6 +30,11 @@
 #' @param input,output,session as given by Shiny
 #' @noRd
 .jellyqda_server <- function(input, output, session) {
+  # a page of another website must not reach the project (OS-9)
+  if (.from_other_site(session)) {
+    session$close()
+    return(invisible(NULL))
+  }
   # language of this session (same rule as the page: ?lang=xx, else current)
   query_lang <- .lang_from_query(shiny::isolate(session$clientData$url_search))
   if (!is.null(query_lang)) .jq_i18n$lang <- query_lang

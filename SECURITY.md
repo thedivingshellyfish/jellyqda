@@ -61,6 +61,7 @@ are, for example:
   the HTML report or the exports (cross-site scripting);
 - the app being reachable from other computers without the user choosing so
   (`qda_app(host = ...)`);
+- a page of another website that connects to the running app;
 - pseudonymisation that leaves the original names somewhere they should
   not be (export, report, backup, undo history);
 - the install script (`install_jellyqda.R`) or the website and the web

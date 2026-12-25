@@ -121,7 +121,8 @@
   * **R 4.2 or newer is needed.** jellyqda promised R 4.0, but `readxl` 1.6.0 needs
     4.2, so a new installation on Ubuntu 22.04 failed (OC-6). GitHub now tests with
     R 4.2 as well (OC-7). jellyqda also names the oldest version of shiny it works
-    with (1.9.0), so that an older one is updated with it.
+    with (1.9.0), so that an older one is updated with it (the install script does
+    that only since 0.11.0.9031, OC-8).
 
 ## Backups that hold what they promise (0.11.0.9025)
 

@@ -85,6 +85,7 @@ qda_app <- function(host = "127.0.0.1", port = NULL, open = TRUE, new_window = T
     stop("No jellyqda project is open. Call qda_open(path) first.", call. = FALSE)
   }
   if (!is.null(lang)) qda_language(lang)
+  .hint_old_shiny()
   # ui as a function: evaluated per page request, so "?lang=en" / "?lang=de"
   # in the address (EN/DE button) switches the language
   app <- shiny::shinyApp(ui = function(req) .jellyqda_ui(req), server = .jellyqda_server)
@@ -158,4 +159,29 @@ qda_app <- function(host = "127.0.0.1", port = NULL, open = TRUE, new_window = T
   contents <- vapply(files, function(file)
     paste(readLines(file, encoding = "UTF-8", warn = FALSE), collapse = "\n"), character(1))
   paste(contents, collapse = "\n\n")
+}
+
+#' Says at the start of the app that shiny is older than 1.16.0: jellyqda refuses
+#' other websites itself then (.from_other_site()), but not in RStudio Server.
+#' In: the installed version. Out: nothing, a message.
+#' @noRd
+.hint_old_shiny <- function(shiny_version = utils::packageVersion("shiny")) {
+  if (shiny_version >= "1.16.0") return(invisible(NULL))
+  message(sprintf(.t("Bitte shiny aktualisieren: Version %s hat eine Sicherheitsl\u00fccke (CVE-2026-123725). R neu starten, dann install.packages(\"shiny\"). Bleibt die Version danach alt, hilft ein neueres R."),
+                  shiny_version))
+}
+
+#' Does this connection come from a page of another website? shiny refuses that
+#' itself since 1.16.0 (CVE-2026-123725); this is for older versions, which R does
+#' not update by itself. RStudio Server hides the address of the app: nothing to
+#' compare there. In: `session` (Shiny). Out: TRUE or FALSE.
+#' @noRd
+.from_other_site <- function(session, shiny_version = utils::packageVersion("shiny")) {
+  if (shiny_version >= "1.16.0") return(FALSE)
+  if (Sys.getenv("RSTUDIO_PROGRAM_MODE") == "server" || nzchar(Sys.getenv("RS_SERVER_URL"))) return(FALSE)
+  request <- session$request
+  origin <- request$HTTP_ORIGIN
+  if (is.null(origin) || !nzchar(origin)) return(FALSE)   # not a browser
+  own <- c(request$HTTP_HOST, trimws(sub(",.*", "", request$HTTP_X_FORWARDED_HOST %||% "")))
+  !tolower(sub("^[a-z]+://", "", origin, ignore.case = TRUE)) %in% tolower(own)
 }
