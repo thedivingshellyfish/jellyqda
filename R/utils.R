@@ -70,7 +70,31 @@
   texts <- c("imported_at", "respondent", "survey_sha256")
   variables <- details$variables
   if (all(vapply(details[intersect(texts, names(details))], is_text, logical(1))) &&
-        (is.null(variables) || is.list(variables))) details
+        (is.null(variables) || is.list(variables))) {
+    if (!is.null(names(variables))) details$variables <- .clean_variables(variables)
+    details
+  }
+}
+
+#' Names and values of variables as NFC, like texts and names: a survey from a Mac
+#' can hold "\u00fc" as "u" and two dots, and the same value counted as two (EN-40).
+#' Two names that would become one stay as they are, so that no value is lost.
+#' In, out: a named list.
+#' @noRd
+.clean_variables <- function(variables) {
+  variables[] <- lapply(variables, function(value) if (is.character(value)) .clean_code_label(value) else value)
+  clean_names <- .clean_code_label(names(variables))   # R/codes.R
+  if (!anyDuplicated(clean_names)) names(variables) <- clean_names
+  variables
+}
+
+#' The name under which a variable stands in `variables`: exactly as given if it is
+#' there (an old project can hold both spellings), otherwise as NFC (EN-40).
+#' In: `key`, `variables` (from .read_details()). Out: the name.
+#' @noRd
+.variable_key <- function(key, variables) {
+  key <- as.character(key)
+  if (key %in% names(variables)) key else .clean_code_label(key)
 }
 
 #' The same before a change: stops if the details are damaged, because saving

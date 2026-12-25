@@ -87,6 +87,7 @@ qda_query <- function(all = NULL, any = NULL, none = NULL, vars = NULL,
   # variable filter: every given variable must have one of the given values
   if (length(vars)) {
     source_vars <- .all_source_vars()
+    vars <- stats::setNames(lapply(vars, .clean_code_label), .clean_code_label(names(vars)))   # EN-40
     keep <- vapply(as.character(sources$id), function(source_key) {
       doc_vars <- source_vars[[source_key]]
       all(vapply(names(vars), function(key) !is.na(doc_vars[key]) && doc_vars[[key]] %in% as.character(vars[[key]]),

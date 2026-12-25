@@ -119,7 +119,8 @@
         # sources are never created or deleted by undo; only update variables
         sql <- "UPDATE sources SET meta_json = ? WHERE id = ?"
         for (row in seq_len(nrow(target_rows))) {
-          DBI::dbExecute(con, sql, params = list(target_rows$meta_json[row], target_rows$id[row]))
+          meta_json <- .keep_original_name(target_rows$meta_json[row], target_rows$id[row])
+          DBI::dbExecute(con, sql, params = list(meta_json, target_rows$id[row]))
         }
         next
       }
@@ -139,6 +140,20 @@
     }
   })
   invisible(NULL)
+}
+
+#' The details of a document from a snapshot, with the file name of its original
+#' as it is now. No step changes that name, but a backup does ("a\\b.txt" is
+#' "a_b.txt" in it, EN-38): undo would bring back a name that is not there (EN-39).
+#' In: `meta_json` (from the snapshot), `source_id`. Out: `meta_json` to write.
+#' @noRd
+.keep_original_name <- function(meta_json, source_id) {
+  now <- DBI::dbGetQuery(qda_con(), "SELECT meta_json FROM sources WHERE id = ?", params = list(source_id))$meta_json
+  original <- as.list(if (length(now)) .read_details(now))$original
+  details <- .read_details(meta_json)
+  if (length(original) != 1 || is.null(details) || identical(details$original, original)) return(meta_json)
+  details$original <- original
+  as.character(.to_json(details))
 }
 
 # History state -----------------------------------------------------------------

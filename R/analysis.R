@@ -557,6 +557,7 @@ qda_case_matrix <- function(by = NULL, percent = FALSE, unit = c("document", "ca
   unit <- match.arg(unit)
   code_tree <- .code_tree(qda_codes())
   codings <- qda_codings()
+  if (!is.null(by)) by <- .clean_code_label(by)   # EN-40
   if (unit == "document") {
     if (is.null(by)) stop("Give `by` (a document variable) or use unit = \"case\".", call. = FALSE)
     sources <- qda_sources()
