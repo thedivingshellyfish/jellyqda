@@ -58,10 +58,10 @@ browser, with an **English and a German** user interface.
 > **pseudonymising while importing**. All earlier versions: [NEWS.md](https://github.com/thedivingshellyfish/jellyqda/blob/main/NEWS.md).
 
 
-> 📦 Which version is which? (As of December 24, 2026)
+> 📦 Which version is which? (As of December 25, 2026)
 > 0.11.0 is the latest release on 04.12.2026: published on GitHub and under review on CRAN since November 30, 2026.
-> You can install the development version 0.11.0.90xx of the “main” branch via r-universe or the installation script. It includes all fixes since 0.11.0;
-> Once CRAN has decided on 0.11.0, they will appear as version 0.12.0 on GitHub and CRAN as a new release (0.12.0, not 0.11.1: besides fixes the development version has new functions such as `qda_rescue()`). r-universe will continue to provide the latest development version of the “main” branch.
+> You can install the development version 0.11.0.90xx of the “main” branch via r-universe or the installation script. It includes all fixes since 0.11.0.
+> They will be released as version 0.12.0, planned for early January 2027 on GitHub; this does not wait for CRAN's decision on 0.11.0 (0.12.0, not 0.11.1: besides fixes the development version has new functions such as `qda_rescue()`). r-universe will continue to provide the latest development version of the “main” branch.
 >
 > ⚠️ **Pseudonymising in 0.10.0 and 0.11.0:** names that run over a line break (often in PDFs) or stand in the file name are not replaced. Please use the development version from 0.11.0.9019 on and search existing projects for parts of names. What to do then: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 >
@@ -147,7 +147,7 @@ qda_app()
    **"+ Code"** (and subcodes with **"+ Subcode"**), mark text and click a
    code.
 
-Quit: red **X** at the top right (saves an export + backup) or `Esc` in the
+Quit: red **X** at the end of the toolbar (saves an export + backup) or `Esc` in the
 R console. Every action is saved **immediately** anyway.
 
 > 💡 **Try it without your own data:**
@@ -411,7 +411,8 @@ repository itself notes "License stub is invalid DCF": expected, not a fault.)
 If you use jellyqda in academic work, please cite it:
 `citation("jellyqda")` (see [CITATION](https://github.com/thedivingshellyfish/jellyqda/blob/main/inst/CITATION)), or use the DOI
 [10.5281/zenodo.24657122](https://doi.org/10.5281/zenodo.24657122), which always
-points to the latest version (each version also has its own DOI on Zenodo).
+points to the latest version (each release since 0.10.0 also has its own DOI on
+Zenodo; for a development version, name this DOI and the version number).
 GitHub shows a ready-made reference under "Cite this repository" (from
 [CITATION.cff](https://github.com/thedivingshellyfish/jellyqda/blob/main/CITATION.cff)).
 
@@ -420,5 +421,5 @@ GitHub shows a ready-made reference under "Cite this repository" (from
 > https://doi.org/10.5281/zenodo.24657122
 
 Working with the development version? Then give the version that
-`packageVersion("jellyqda")` shows (e.g. 0.11.0.9030); `citation("jellyqda")`
+`packageVersion("jellyqda")` shows (e.g. 0.11.0.9031); `citation("jellyqda")`
 does this for you.

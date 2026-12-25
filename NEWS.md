@@ -1,5 +1,72 @@
 # jellyqda (development version)
 
+## In short
+
+The most important changes since 0.11.0. **Please update**, also from 0.10.0.
+
+  * **Security:** a prepared project file could run code in the app and the report, or
+    make jellyqda open a web address. With shiny before 1.16.0, a page of another
+    website could read the running app. All three are fixed.
+  * **Pseudonymising:** names that run over a line break or stand in the file name are
+    replaced, too. If you replaced names at import, please search existing projects for
+    parts of names.
+  * **Typed text stays:** summaries, memos, comments and the coding guideline are no
+    longer lost by the next action; Save (Ctrl+S) saves them.
+  * **Backups:** projects with the same file name in neighbouring folders no longer
+    delete each other's backups, and an unfinished or failed backup replaces no good one.
+  * **A change and its entry in the audit trail** are saved together or not at all.
+  * **Umlauts:** codes, cases, documents and variables that look the same count as one.
+    Kappa and case comparisons could be wrong; if a name is listed twice in one of
+    yours, please run it again.
+  * **Surveys:** jellyqda says before the import that a newer export would add people
+    twice, and can skip them.
+  * The code matrix, the summary grid and "All codings" are filled when you open them.
+  * Exports: a REFI-QDA file with a relative path is really written, and very long
+    codings no longer stop the Excel export.
+  * If jellyqda cannot write, it says so and the app goes on. If the project file
+    disappears, the app offers to rescue the project (`qda_rescue()`).
+  * New: the app fits narrow windows, and documents, codes and hits can be used with the
+    keyboard.
+  * **R 4.2 or newer is needed**, and shiny 1.9.0 or newer (better 1.16.1).
+
+## Other websites stay out, typing goes on (0.11.0.9031)
+
+  * **Security: the running app refuses pages of other websites.** With shiny before
+    1.16.0 (CVE-2026-123725), a page open in another tab could read the project while the
+    app was running, and import text files whose place it knew. jellyqda now refuses such
+    connections itself and says at the start that shiny is too old. In RStudio Server it
+    cannot check this: there, please update shiny to 1.16.1 or newer. 0.10.0 and 0.11.0 are
+    affected (OS-9).
+  * The install script updates shiny if it is older than 1.16.1; before, it only added
+    missing packages (OC-8).
+  * **Writing goes on after Ctrl+S in a new memo and in the coding guideline.** Both
+    closed after the backup, and what was typed until then was lost (ST-53). Text typed
+    right after Enter in a comment or after "Save summary" stays as well (ST-56).
+  * A second Ctrl+S while the first one is still working saves the newer text; before, a
+    message said that the project held another text (ST-55).
+  * **If jellyqda cannot write to the project file**, the app says so and goes on; before,
+    the session ended when coding or deleting, and the text of a memo was lost. If the
+    file was moved or deleted, every action leads to "Rescue project" (ST-54).
+  * **Variables that look the same are one.** An umlaut can be stored as one character or
+    as two (often from a Mac): the case comparison then showed the same value twice, and
+    a query left out documents without a word. Old projects are read correctly as well.
+    If a value is listed twice in one of your comparisons, please run it again (EN-40,
+    ST-57).
+  * Undo in a project from an unpacked backup no longer loses the original of a document
+    with a backslash in its file name (Linux, macOS; EN-39).
+  * Ctrl+M saves the memo also while the cursor is in the memo field of the coding bar
+    (ST-59).
+  * `qda_query()`, `qda_query_to_code()`, `qda_case_update()` and `qda_intercoder_diff()`
+    give a clear message for `NA` or several values (ST-58, A-18).
+  * The package description no longer says that every action can be undone: an import and
+    a merge cannot (B-17).
+  * Wiki, README and website: where the red X is, a picture that shows the import, which
+    versions have a DOI, and Codex among the AI tools (C-15 to C-18).
+  * 0.12.0 is planned for early January 2027 and does not wait for CRAN. Its release notes
+    are the part "In short" above (OF-3).
+  * CI: only the last step of the website workflow may publish (OC-3). Tests for undoing
+    actions of older versions (OF-1).
+
 ## Typing on after Ctrl+S, the same letters are the same name (0.11.0.9030)
 
   * **Text typed right after Ctrl+S is no longer lost.** In 0.11.0.9029, words in the
@@ -335,6 +402,9 @@ still hold the names: delete them when you no longer need them.
 
 ## CI and supply chain (0.11.0.9017)
 
+  * App: ids of codes and codings are escaped in the merge dialog and in the list of
+    overlapping codings, as a precaution against prepared projects (found by code
+    scanning; whether it could be exploited was not tested, OS-4).
   * Workflows: lintr, testthat and CodeQL fixed; all actions pinned to
     commit SHAs; least-privilege tokens; OpenSSF Scorecard badge.
   * README (installed version example), CITATION.cff (status of main) and

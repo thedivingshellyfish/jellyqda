@@ -17,7 +17,7 @@ On the Mac use **Cmd** instead of **Ctrl**.
 | **↑** / **↓** | handle between two panels | change the height |
 | **F2** | code in the tree with the frame or selected | rename |
 | **Ctrl+S** | everywhere | save + backup, also the text you are typing in a summary, a memo or a coding |
-| **Ctrl+M** | text marked | passage memo (with text in the field: at once; otherwise the form) |
+| **Ctrl+M** | text marked, also in the memo field of the coding bar | passage memo (with text in the field: at once; otherwise the form) |
 | **Ctrl+Z** | everywhere except text fields | undo |
 | **Ctrl+Y** / **Ctrl+Shift+Z** | everywhere except text fields | redo |
 | **Ctrl+Enter** | in the memo field | save memo |
