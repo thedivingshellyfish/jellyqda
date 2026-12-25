@@ -6,6 +6,10 @@ tarball (`dev/cran-build.sh`), runs `R CMD check --as-cran`, signs the tarball
 with Sigstore (no secret key to look after) and publishes the GitHub release.
 Development versions (`X.Y.Z.9000` and up) are refused.
 
+The release notes are the part `## In short` of the version in `NEWS.md`, with a link
+to the whole file. Without that part the whole section is taken; if it is longer than
+120,000 characters, the run stops (GitHub takes about 125,000).
+
 When to release and what to change before: [MAINTAINING.md](../../MAINTAINING.md).
 Do not publish the release by hand, push the tag:
 

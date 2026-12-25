@@ -36,8 +36,8 @@ The second command builds the package file for CRAN. Do not use a plain
 
 ## Which versions there are
 
-This rhythm starts with **0.12.0**. That release itself comes once CRAN has decided on
-0.11.0; until then, fixes are in the development version.
+This rhythm starts with **0.12.0**, planned for early January 2027. That release does
+not wait for CRAN's decision on 0.11.0; until then, fixes are in the development version.
 
 | Kind | Number | When | Tag and release |
 |---|---|---|---|
@@ -56,8 +56,9 @@ Example: 0.12.0.
 1. **Branch** `release/0.12.0` from `main`.
 2. **Enter the version:**
    - `DESCRIPTION`: `Version: 0.12.0`
-   - `NEWS.md`: the top heading becomes `# jellyqda 0.12.0`; below it a few
-     sentences on what is new. The workflow takes the release notes from here.
+   - `NEWS.md`: the top heading becomes `# jellyqda 0.12.0`; the part `## In short`
+     right below it is brought up to date (at most 15 points). The workflow takes the
+     release notes from this part.
    - `CITATION.cff`: `version`, `date-released` and the status in the comment.
      Zenodo reads this file from the tagged commit, so it must be right before
      the tag.
