@@ -123,14 +123,10 @@
       shiny::showNotification(.t("Bitte Titel oder Text eingeben."), type = "warning"); return()
     }
     # the code or document may be gone meanwhile (Ctrl+Z): message, no crash (ST-11)
-    result <- tryCatch(switch(new_memo$kind,
-      passage = qda_memo_add(memo_text, source = new_memo$source, start = new_memo$start, end = new_memo$end,
-                             title = memo_title),
-      document = qda_memo_add(memo_text, source = new_memo$source, title = memo_title),
-      code = qda_memo_add(memo_text, code = new_memo$code, title = memo_title),
-      project = qda_memo_add(memo_text, title = memo_title)),
+    result <- tryCatch(.add_new_memo(new_memo, memo_text, memo_title),
       error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
-    if (is.null(result)) return()   # the form stays open with its text (ST-54)
+    # not saved: the form stays open with its text (ST-54)
+    if (is.null(result)) { session$sendCustomMessage("jellyqdaMemoNotSaved", list(key = "new")); return() }
     rv$memo_new <- NULL
     rv$memo_focus <- paste0("memo_", result$id)
     # Ctrl+S: writing goes on in the memo that is there now (ST-53, js/21-drafts.js)
@@ -171,15 +167,17 @@
         .t("Noch keine Memos. Oben eine Art w\u00e4hlen (+ Textstelle, + Dokument, + Code, + Projekt) "),
         .t("oder Text markieren und in der Aktionsleiste 'Memo speichern'.")))
     }
+    # the memo being written stays, whatever the filters say (ST-61)
+    in_edit <- function() entries$key %in% rv$edit_entry
     kind_filter <- rv$memo_filter %||% "all"
-    if (kind_filter != "all") entries <- entries[entries$kind == kind_filter, , drop = FALSE]
+    if (kind_filter != "all") entries <- entries[entries$kind == kind_filter | in_edit(), , drop = FALSE]
     if (isTRUE(input$memo_only_doc)) {
-      entries <- entries[!is.na(entries$source_id) & !is.null(rv$src) & entries$source_id %in% rv$src, , drop = FALSE]
+      entries <- entries[(!is.na(entries$source_id) & !is.null(rv$src) & entries$source_id %in% rv$src) | in_edit(), , drop = FALSE]
     }
     search_text <- trimws(memo_search())
     if (nzchar(search_text)) {
       haystack <- tolower(paste(entries$title, entries$text, entries$ref))
-      entries <- entries[grepl(tolower(search_text), haystack, fixed = TRUE), , drop = FALSE]
+      entries <- entries[grepl(tolower(search_text), haystack, fixed = TRUE) | in_edit(), , drop = FALSE]
     }
     if (nrow(entries) == 0) return(shiny::tags$div(class = "jq-hint", .t("Keine passenden Memos.")))
     # order: most recently changed first; comments/passages of a document in
@@ -260,7 +258,7 @@
     shiny::showNotification(paste0(qda_history()$undo, .t(" (Strg+Z macht es r\u00fcckg\u00e4ngig)")), type = "message")
   })
   shiny::observeEvent(input$del_comment, {
-    qda_coding_set_memo(input$del_comment, "")
+    .or_message(qda_coding_set_memo(input$del_comment, ""))   # ST-62
     bump()
     shiny::showNotification(.t("Kommentar entfernt (Strg+Z macht es r\u00fcckg\u00e4ngig)."), type = "message")
   })
@@ -316,4 +314,16 @@
     bump()
     session$sendCustomMessage("jellyqdaMemoFocus", list(key = rv$memo_focus))
   })
+}
+
+#' Save the form of a new memo.
+#' In: `new_memo` (rv$memo_new: list(kind, source, start, end, code), what is
+#' missing for this kind is NULL); text and title. Out: as qda_memo_add().
+#' @noRd
+.add_new_memo <- function(new_memo, text, title) {
+  switch(new_memo$kind,
+    passage = qda_memo_add(text, source = new_memo$source, start = new_memo$start, end = new_memo$end, title = title),
+    document = qda_memo_add(text, source = new_memo$source, title = title),
+    code = qda_memo_add(text, code = new_memo$code, title = title),
+    project = qda_memo_add(text, title = title))
 }

@@ -42,5 +42,10 @@ Useful links:
 \author{
 \strong{Maintainer}: Shelly Pröhl \email{jellyqda@systemli.org} (\href{https://orcid.org/0009-0007-8371-9465}{ORCID})
 
+Other contributors:
+\itemize{
+  \item Rotterdam Exchange Format Initiative (REFI) (REFI-QDA schema (tests/testthat/refi-qda-project.xsd), MIT licence) [copyright holder]
+}
+
 }
 \keyword{internal}

@@ -157,6 +157,8 @@
     "Rescue project",
   "Projekt gerettet: %s",
     "Project rescued: %s",
+  "Was du gerade geschrieben hast, ist darin gespeichert.",
+    "What you were just writing is saved in it.",
   "Diese Stelle hat den Code schon: %s",
     "This passage already has the code: %s",
   "Diese Stelle hat den Code schon: %s. Das Memo ist noch nicht gespeichert: unten als Kommentar zum Coding speichern.",

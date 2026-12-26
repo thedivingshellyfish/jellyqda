@@ -64,6 +64,8 @@ Shiny.addCustomMessageHandler('jellyqdaGuideSaved', function(msg) {
     var typed = field.value;   // a textarea that was never touched would change with it
     field.defaultValue = pair[1]; field.value = typed;
   });
+  // nothing typed since then: nothing to rescue (section 21)
+  if (jqGuideTexts && ['def', 'anchor', 'rule'].every(function(part) { return jqGuideTexts[part] === msg[part]; })) jqGuideTexts = null;
 });
 
 // --- 16e. Merge codes: selection directly below the row ---------------------

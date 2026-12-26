@@ -76,7 +76,8 @@ Dokumente (`originals/`) mit und nennt die, die es nicht mehr findet.
 Liegt dort schon ein gleichnamiges Original aus einem anderen Projekt, bricht jellyqda
 ab und bittet um einen anderen Ordner.
 Nach dem Retten zeigt die App, wo das Projekt jetzt liegt (war der Ordner weg:
-im Home-Ordner). Vorher die App bzw. R nicht schließen. Unter Windows kommt das selten vor: Dort
+im Home-Ordner). Was du gerade geschrieben hast, z. B. ein Memo, ist darin gespeichert;
+was sich nicht speichern lässt, steht in der Meldung (*neu in 0.11.0.9032*). Vorher die App bzw. R nicht schließen. Unter Windows kommt das selten vor: Dort
 lässt sich eine offene Datei meist gar nicht löschen oder ersetzen. *Neu in
 0.11.0.9007; eine ersetzte Datei wird seit 0.11.0.9008 erkannt.*
 
