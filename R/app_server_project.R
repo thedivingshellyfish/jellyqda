@@ -129,7 +129,8 @@
 #' project (ST-65). The page is loaded again afterwards, its fields are empty then.
 #' In: `typed` (input$rescue_texts, js/21-drafts.js): `items` and `mayring` as for
 #' .save_typed_texts(), `guide` list(id, def, anchor, rule), `memo` list(text,
-#' title), `loose` texts that belong to nothing yet; `new_memo` (rv$memo_new).
+#' title), `memo_id` (the memo it was just saved as, may be missing), `loose` texts
+#' that belong to nothing yet; `new_memo` (rv$memo_new).
 #' `saved_text`: the sentence if something was saved.
 #' Out: sentences for the message, with every text that could not be saved.
 #' @noRd
@@ -155,7 +156,9 @@
   }
   loose <- filled(typed$loose)
   if (length(filled(typed$memo))) {
-    if (is.null(new_memo)) loose <- c(filled(typed$memo), loose)
+    if (is.null(new_memo) && !is.null(typed$memo_id)) {
+      save_or_tell(qda_memo_update(typed$memo_id, text_ = typed$memo$text, title = typed$memo$title), typed$memo)
+    } else if (is.null(new_memo)) loose <- c(filled(typed$memo), loose)
     else save_or_tell(.add_new_memo(new_memo, typed$memo$text, typed$memo$title), typed$memo)
   }
   c(if (saved) saved_text,
@@ -163,24 +166,63 @@
       paste(c(.t("Nicht gespeichert:"), unique(problems), if (length(loose)) sprintf("\u201e%s\u201c", loose)), collapse = " "))
 }
 
+#' A new memo was just saved (Ctrl+S or the button) and its form is still on the page:
+#' what stands in it belongs to this memo (ST-76, ST-78).
+#' In: `typed` (input$rescue_texts), `rv`. Out: `typed`, with `memo_id` if that is so.
+#' @noRd
+.with_saved_memo <- function(typed, rv) {
+  if (is.null(rv$memo_new)) typed$memo_id <- rv$memo_just_saved
+  typed
+}
+
 #' The app is about to load the page again ("Rescue project", "Reset layout", other
 #' language): all fields and `rv` are empty then. Save what is being typed (ST-65),
 #' and keep the message about it and the active list of pseudonyms for the next
 #' page. Without the list the next import would freeze the real names (ST-69). It
-#' stays in memory, never in the project or the browser.
-#' In: `typed` (input$rescue_texts), `rv`, `before` and `after` (more sentences for
-#' the message; with `before`, the texts went into a rescued project).
+#' stays in memory, never in the project or the browser. Two windows can load again at
+#' the same time: each keeps its own under the ticket of its page (ST-77).
+#' In: `typed` (input$rescue_texts, with `ticket`), `rv`, `before` and `after` (more
+#' sentences for the message; with `before`, the texts went into a rescued project).
 #' Out: invisible NULL.
 #' @noRd
 .keep_for_reload <- function(typed, rv, before = NULL, after = NULL) {
+  # the second click of a double click: everything is kept already, a new memo
+  # would be saved twice (EN-48)
+  if (isTRUE(shiny::isolate(rv$reloading))) return(invisible(NULL))
+  rv$reloading <- TRUE
   saved_text <- if (is.null(before)) .t("Was du gerade geschrieben hast, ist gespeichert.")
                 else .t("Was du gerade geschrieben hast, ist darin gespeichert.")
-  note <- c(before, .save_rescued_texts(typed, rv$memo_new, saved_text), after,
+  note <- c(before, .save_rescued_texts(.with_saved_memo(typed, rv), rv$memo_new, saved_text), after,
             if (!is.null(before) && length(rv$pseudo)) sprintf(.t("Pseudonymisierung aktiv: %d Name(n)."), length(rv$pseudo)))
-  .jellyqda_env$rescue_note <- if (length(note)) paste(note, collapse = " ")
-  .jellyqda_env$kept_pseudonyms <- if (length(rv$pseudo)) list(key_list = rv$pseudo, lines = rv$pseudo_lines)
+  kept <- list(rescue_note = if (length(note)) paste(note, collapse = " "),
+               kept_pseudonyms = if (length(rv$pseudo)) list(key_list = rv$pseudo, lines = rv$pseudo_lines))
+  if (.is_ticket(typed$ticket)) {
+    .jellyqda_env$kept_pages[[typed$ticket]] <- kept
+  } else {   # a browser that keeps nothing: the next page takes it
+    .jellyqda_env$rescue_note <- kept$rescue_note
+    .jellyqda_env$kept_pseudonyms <- kept$kept_pseudonyms
+  }
   invisible(NULL)
 }
+
+#' What .keep_for_reload() has kept for this page. It is handed out once.
+#' In: `ticket` (input$page_ticket, js/21-drafts.js), NULL or "" if the page has none.
+#' Out: list(rescue_note, kept_pseudonyms), either can be NULL.
+#' @noRd
+.take_kept <- function(ticket) {
+  if (.is_ticket(ticket)) {
+    kept <- .jellyqda_env$kept_pages[[ticket]]
+    .jellyqda_env$kept_pages[[ticket]] <- NULL
+    return(kept)
+  }
+  kept <- list(rescue_note = .jellyqda_env$rescue_note, kept_pseudonyms = .jellyqda_env$kept_pseudonyms)
+  .jellyqda_env$rescue_note <- NULL; .jellyqda_env$kept_pseudonyms <- NULL
+  kept
+}
+
+#' A ticket is one text that is not empty (it comes from the browser).
+#' @noRd
+.is_ticket <- function(ticket) is.character(ticket) && length(ticket) == 1 && !is.na(ticket) && nzchar(ticket)
 
 #' The text a draft belongs to, as it is in the project now.
 #' In: `target`, c(kind, ids, part) from .save_typed_texts(). Out: a text, "" if
@@ -333,7 +375,25 @@
   # close app: save work (backup, then export), then stop ------------------------
   # An error in one step must neither stop the other one nor closing (EN-15):
   # every action is in the project file already. R shows what is missing.
+  # What is being typed is saved first (input$rescue_texts, js/21-drafts.js). A
+  # text that cannot be saved is shown and the app stays open; the next click
+  # closes it all the same (EN-50).
+  shown <- NULL
   shiny::observeEvent(input$close_app, {
+    # nothing here may keep the app from closing, not even a file that cannot be read
+    memo_ids <- function() tryCatch(qda_memos()$id, error = function(e) integer())
+    ids_before <- memo_ids()
+    unsaved <- tryCatch(.save_rescued_texts(.with_saved_memo(input$rescue_texts, rv), rv$memo_new, saved_text = NULL),
+                        error = function(e) conditionMessage(e))
+    if (length(unsaved) && !identical(unsaved, shown)) {
+      shown <<- unsaved
+      new_id <- setdiff(memo_ids(), ids_before)
+      if (length(new_id)) { rv$memo_new <- NULL; rv$memo_just_saved <- new_id[1] }   # its form is done
+      shiny::showNotification(paste(unsaved, .t("Zum Beenden noch einmal auf das rote X klicken.")),
+                              type = "warning", duration = NULL)
+      shared$bump()
+      return()
+    }
     try_step <- function(step, action) tryCatch(action(), error = function(e) {
       message(sprintf(.t("Beim Beenden hat nicht geklappt: %s (%s). Das Projekt selbst ist gespeichert."),
                       step, conditionMessage(e)))

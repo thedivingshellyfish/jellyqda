@@ -18,7 +18,7 @@
 .srv_pseudonyms <- function(input, output, session, rv, shared) {
   esc <- shared$esc
   # list(key_list, lines) from .keep_for_reload(), for one page only (ST-69)
-  kept <- .jellyqda_env$kept_pseudonyms; .jellyqda_env$kept_pseudonyms <- NULL
+  kept <- shared$kept$kept_pseudonyms
   rv$pseudo <- kept$key_list              # active key list (qda_pseudonyms()) or NULL
   rv$pseudo_lines <- kept$lines %||% ""   # its text, to show it again in the dialog
   rv$pseudo_note <- NULL     # message about the loaded list: list(kind = "warn" / "error", text)
@@ -32,6 +32,9 @@
 
   shiny::observeEvent(input$pseudo_btn, {
     rv$pseudo_note <- NULL; rv$pseudo_tried <- FALSE
+    # the ticks of the active list, like its lines: with the default ones, "Apply"
+    # would leave names in the next import that were replaced before (EN-47)
+    active <- rv$pseudo
     shiny::showModal(shiny::modalDialog(
       title = .t("Pseudonymisieren beim Import"), size = "l", easyClose = FALSE,
       shiny::p(class = "jq-sub", .t("Namen von Personen, Orten, Firmen \u2026 werden ersetzt, bevor der Text eingefroren wird \u2013 im Text und im Dokumentnamen. Die Liste bleibt nur in dieser Sitzung und wird nicht im Projekt gespeichert; die Originaldateien werden nicht nach originals/ kopiert. Bewahre deine Zuordnungsliste getrennt und sicher auf.")),
@@ -41,8 +44,8 @@
                        buttonLabel = .t("Datei w\u00e4hlen\u2026"), placeholder = .t("keine Datei gew\u00e4hlt")),
       shiny::uiOutput("pseudo_note"),
       shiny::div(class = "csrow",
-        shiny::checkboxInput("pseudo_word", .t("nur ganze W\u00f6rter (\u201eIna\u201c trifft nicht \u201eMartina\u201c)"), TRUE),
-        shiny::checkboxInput("pseudo_case", .t("Gro\u00df-/Kleinschreibung ignorieren"), FALSE)),
+        shiny::checkboxInput("pseudo_word", .t("nur ganze W\u00f6rter (\u201eIna\u201c trifft nicht \u201eMartina\u201c)"), !isFALSE(attr(active, "whole_word"))),
+        shiny::checkboxInput("pseudo_case", .t("Gro\u00df-/Kleinschreibung ignorieren"), isTRUE(attr(active, "ignore_case")))),
       shiny::uiOutput("pseudo_preview"),
       footer = shiny::tagList(shiny::actionButton("pseudo_off", .t("Ausschalten"), class = "btn-outline-secondary"),
                               shiny::modalButton(.t("Abbrechen")),

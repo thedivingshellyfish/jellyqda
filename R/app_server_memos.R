@@ -91,6 +91,7 @@
       project = list(kind = kind))
     if (!is.null(rv$memo_new)) session$sendCustomMessage("jellyqdaMemoFocus", list(key = "new"))
   })
+  shiny::observeEvent(rv$memo_new, { rv$memo_just_saved <- NULL })   # another new memo has begun
   output$memo_new_form <- shiny::renderUI({
     new_memo <- rv$memo_new
     if (is.null(new_memo)) return(NULL)
@@ -128,6 +129,7 @@
     # not saved: the form stays open with its text (ST-54)
     if (is.null(result)) { session$sendCustomMessage("jellyqdaMemoNotSaved", list(key = "new")); return() }
     rv$memo_new <- NULL
+    rv$memo_just_saved <- result$id   # for .with_saved_memo(): after Ctrl+S (ST-76) and the button (ST-78)
     rv$memo_focus <- paste0("memo_", result$id)
     # Ctrl+S: writing goes on in the memo that is there now (ST-53, js/21-drafts.js)
     if (isTRUE(input$memo_new_save$keep)) {
@@ -140,7 +142,7 @@
     session$sendCustomMessage("jellyqdaMemoFocus", list(key = rv$memo_focus))
     shiny::showNotification(paste0(qda_history()$undo, .t(" (Strg+Z macht es r\u00fcckg\u00e4ngig)")), type = "message")
   })
-  shiny::observeEvent(input$memo_new_cancel, { rv$memo_new <- NULL })
+  shiny::observeEvent(input$memo_new_cancel, { rv$memo_new <- NULL; rv$memo_just_saved <- NULL })
 
   # filter bar with the number per kind
   shiny::observeEvent(input$memo_filter, { rv$memo_filter <- input$memo_filter })

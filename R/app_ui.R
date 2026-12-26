@@ -132,6 +132,8 @@
         shiny::tags$button(class = "symbtn closeapp", `data-closeapp` = "1", title = .t("App beenden (speichert + stoppt)"), fa("xmark"))
       )
     ),
+    # ticket for what the page before this one has left (js/21-drafts.js, ST-77)
+    shiny::div(style = "display:none", shiny::textInput("page_ticket", NULL)),
     shiny::div(class = "appgrid",
       .jq_viewbar(),   # narrow windows only: which panel is in view
       # left column: document tree (top) + code system (bottom)
