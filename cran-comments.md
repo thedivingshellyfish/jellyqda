@@ -1,6 +1,20 @@
-## Submission
+## Resubmission
 
-First submission of jellyqda (version 0.11.0) to CRAN.
+This is a resubmission as version 0.12.0; the first submission was version 0.11.0. Thank you for the
+review. What was changed:
+
+* References in `Description` have the form authors (year) <doi:...>.
+* Only names of packages and software are in single quotes.
+* `R/addins.R` no longer uses `print()`; the statistics are a `message()`. The remaining
+  `print(docx, target = )` in `R/export.R` writes a Word file ('officer'), not to the console.
+* No function has a default path for writing: `path` of `qda_export()`,
+  `qda_export_qdpx()`, `qda_backup()` and `qda_rescue()` must be given, automatic backups
+  need `qda_open(backup_dir = )`. Only the interactive app `qda_app()` writes next to the
+  project file the user opened, when the user saves, exports or works in it.
+  `qda_import()` keeps a copy of the imported file in the folder of the project file the
+  user named (`copy_originals = FALSE` switches this off). Examples, vignette and tests
+  write to `tempdir()` only.
+* The licence file has only the lines YEAR and COPYRIGHT HOLDER and names the author.
 
 ## Licence file
 
@@ -24,10 +38,11 @@ source folder.
 
 0 errors | 0 warnings | 1 note
 
-* This is a new submission.
+* This is a new submission (resubmission).
 * Possibly misspelled words in DESCRIPTION: names and technical terms
-  (Mayring, Krippendorff, Krippendorff's, Landis, Prediger, Prediger's, Intercoder,
-  pseudonymised, subcodes, scriptable, tibbles) -- all spelled correctly:
+  (Mayring, Krippendorff, Krippendorff's, Landis, Prediger, Intercoder, QDA, REFI, SVG,
+  CSV, codings, heatmap, pseudonymised, subcodes, tibbles) -- all spelled correctly:
+  QDA stands for qualitative data analysis, REFI-QDA is the name of an exchange format,
   Mayring, Krippendorff, Landis and Prediger are authors of the cited methods,
   "intercoder" and "subcodes" are standard terms in qualitative research,
   "pseudonymised" is the British spelling of "pseudonymized".
