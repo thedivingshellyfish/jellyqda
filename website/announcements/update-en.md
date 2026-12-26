@@ -20,7 +20,7 @@ Example to copy below this comment (only the text between the lines):
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**New development version 0.11.0.9034 (26 December 2026). Please update, also from
+**New development version 0.11.0.9035 (26 December 2026). Please update, also from
 0.11.0 and 0.10.0.** The most important fixes since 0.11.0:
 
 - **Other websites:** with shiny before 1.16.0, a page in another tab could read the
@@ -40,16 +40,22 @@ What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
   guideline is no longer lost. Ctrl+S saves it, and now the red X does, too.
 - **Backups:** projects with the same file name in neighbouring folders no longer
   delete each other's backups, and no unfinished one replaces a good one.
+- **R scripts, please adjust them:** `qda_export()`, `qda_export_qdpx()`, `qda_backup()`
+  and `qda_rescue()` now need to be told where to write, e.g. `qda_export("all", "exports")`.
+  Automatic backups in scripts, and those before `qda_merge()`, need a folder:
+  `qda_open("study.jellyqda", backup_dir = "../backups")`. CRAN requires this. The app
+  works as before.
 - **Umlauts:** codes, cases and variables that look the same count as one. If a name
   is listed twice in yours, please run kappa and case comparisons again.
 
-jellyqda now needs R 4.2 or newer. 0.11.0 is under review at CRAN.
+jellyqda now needs R 4.2 or newer. CRAN asked for changes to 0.11.0;
+they are in this version and go to CRAN with 0.12.0.
 To update, restart R (RStudio: *Session → Restart R*) and run
 
     install.packages(c("shiny", "jellyqda"),
       repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 
-Afterwards `packageVersion("jellyqda")` shows 0.11.0.9034 or higher. If it still
+Afterwards `packageVersion("jellyqda")` shows 0.11.0.9035 or higher. If it still
 shows an older number, try again a few hours later.
 
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).

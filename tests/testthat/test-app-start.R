@@ -38,7 +38,7 @@ test_that("the RStudio addins make a backup and print the numbers, or say that n
   new_project(); on.exit(qda_close(), add = TRUE)
   qda_import(ext("interview_01.txt"))
   expect_true(file.exists(suppressMessages(jellyqda:::qda_addin_backup())))
-  expect_output(jellyqda:::qda_addin_stats(), "n_sources")
+  expect_message(jellyqda:::qda_addin_stats(), "n_sources")
   # the menu entries point at functions that exist
   entries <- read.dcf(system.file("rstudio", "addins.dcf", package = "jellyqda"), fields = "Binding")
   for (entry in entries[, "Binding"]) expect_true(is.function(get(entry, asNamespace("jellyqda"))))

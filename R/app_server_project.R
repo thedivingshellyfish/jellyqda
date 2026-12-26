@@ -44,7 +44,7 @@
   shiny::observeEvent(input$save_btn, {
     tryCatch(DBI::dbGetQuery(qda_con(), "PRAGMA wal_checkpoint(TRUNCATE)"), error = function(e) NULL)
     problem <- NULL
-    backup_file <- tryCatch(qda_backup(quiet = TRUE), error = function(e) { problem <<- conditionMessage(e); NULL })
+    backup_file <- tryCatch(qda_backup(.app_backup_dir(), quiet = TRUE), error = function(e) { problem <<- conditionMessage(e); NULL })
     bump()
     if (is.null(problem)) {
       shiny::showNotification(paste(.t("Gespeichert \u00b7 Backup:"), basename(backup_file)), type = "message")
@@ -400,8 +400,8 @@
                       step, conditionMessage(e)))
       NULL
     })
-    backup_file <- try_step("Backup", function() qda_backup(quiet = TRUE))
-    export <- try_step("Export", function() qda_export("all"))
+    backup_file <- try_step("Backup", function() qda_backup(.app_backup_dir(), quiet = TRUE))
+    export <- try_step("Export", function() qda_export("all", .export_dir()))
     if (!is.null(backup_file) && !is.null(export)) shiny::showNotification(paste(.t("Gespeichert. Export + Backup:"), backup_file), type = "message", duration = 10)
     shiny::stopApp()
   })

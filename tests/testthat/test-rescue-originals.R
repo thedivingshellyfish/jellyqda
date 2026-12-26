@@ -45,7 +45,7 @@ test_that("rescue without a path works even if the home folder holds other origi
   path <- new_project(); on.exit(qda_close(), add = TRUE, after = FALSE)
   qda_import(import_file("my interview")); unlink(dirname(path), recursive = TRUE)
   Sys.setenv(HOME = home)
-  rescued <- suppressWarnings(suppressMessages(qda_rescue()))
+  rescued <- suppressWarnings(suppressMessages(qda_rescue(.default_rescue_path())))
   expect_false(dirname(rescued) == normalizePath(home))
   expect_true(startsWith(rescued, normalizePath(home)))
 })

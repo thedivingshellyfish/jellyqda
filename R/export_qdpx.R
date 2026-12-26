@@ -95,8 +95,8 @@
 #' added to the comment of their coding. Positions follow the standard
 #' (characters counted from 0, end exclusive).
 #'
-#' @param path File to write. Default: `exports/<project>_<time>.qdpx`
-#'   next to the project file.
+#' @param path File to write (`.qdpx` is added if missing). There is no default;
+#'   the app writes `exports/<project>_<time>.qdpx` next to the project file.
 #' @param user Name of the user shown in the other program.
 #' @return Invisibly, the path of the written file.
 #' @references REFI-QDA Standard, project exchange (QDA-XML project 1.0,
@@ -110,15 +110,11 @@
 #' f <- qda_export_qdpx(file.path(tempdir(), "example.qdpx"))
 #' zip::zip_list(f)$filename
 #' qda_close()
-qda_export_qdpx <- function(path = NULL, user = NULL) {
+qda_export_qdpx <- function(path, user = NULL) {
+  .need_path(missing(path), 'qda_export_qdpx("project.qdpx")')
   con <- qda_con()
-  .check_path(path, null_ok = TRUE)
+  .check_path(path)
   project_name <- sub("\\.jellyqda$", "", basename(project_path()), ignore.case = TRUE)
-  if (is.null(path)) {
-    export_dir <- file.path(project_dir(), "exports")
-    dir.create(export_dir, showWarnings = FALSE, recursive = TRUE)
-    path <- file.path(export_dir, sprintf("%s_%s.qdpx", project_name, format(Sys.time(), "%Y%m%d-%H%M%S")))
-  }
   if (!grepl("\\.qdpx$", path, ignore.case = TRUE)) path <- paste0(path, ".qdpx")
   # guid(): the GUID of an element of this project, e.g. guid("code", 3)
   guid <- function(...) .qdpx_guid(project_name, ...)

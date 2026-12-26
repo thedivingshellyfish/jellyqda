@@ -13,7 +13,7 @@ test_that("a coding longer than an Excel cell does not stop the export (EN-15)",
   new_project(); on.exit(qda_close(), add = TRUE)
   file <- tempfile(fileext = ".txt"); writeLines(strrep("a", 40000), file)
   qda_import(file); qda_code_add("Theme"); qda_code(1, "Theme", segment = 1)
-  written <- qda_export("segments")$file
+  written <- qda_export("segments", .export_dir())$file
   csv <- readr::read_csv(written[grepl("csv$", written)], show_col_types = FALSE)
   xlsx <- readxl::read_excel(written[grepl("xlsx$", written)])
   expect_equal(nchar(csv$text), 40000)
@@ -25,11 +25,11 @@ test_that("a coding longer than an Excel cell does not stop the export (EN-15)",
 
 test_that("the backup before a merge is never deleted by the rotation (EN-3)", {
   other <- two_projects(function() NULL, function() qda_code_add("New")); on.exit(qda_close(), add = TRUE)
-  qda_merge(other)
+  qda_merge(other, backup_dir = default_backup_dir())
   before_merge <- function() list.files(default_backup_dir(), pattern = "_before-merge\\.zip$", full.names = TRUE)
   expect_length(before_merge(), 1)
   expect_true("ours.jellyqda" %in% zip::zip_list(before_merge())$filename)
-  qda_backup(keep = 1, quiet = TRUE); Sys.sleep(1.1); qda_backup(keep = 1, quiet = TRUE)
+  qda_backup(default_backup_dir(), keep = 1, quiet = TRUE); Sys.sleep(1.1); qda_backup(default_backup_dir(), keep = 1, quiet = TRUE)
   expect_length(before_merge(), 1)
   expect_length(list.files(default_backup_dir(), pattern = "ours.*\\.zip$"), 2)
 })
@@ -42,7 +42,7 @@ test_that("a merge names codes and cases that are described differently (EN-4)",
     qda_case_add("Q", description = if (case == "ours") "" else case)
   }
   other <- two_projects(guide("only facts", "ours"), guide("only feelings", "theirs")); on.exit(qda_close(), add = TRUE)
-  result <- qda_merge(other)
+  result <- qda_merge(other, backup_dir = default_backup_dir())
   expect_equal(result$conflicts[result$what == "codes"], 1L)
   expect_equal(result$conflicts[result$what == "cases"], 1L)
   expect_equal(attr(result, "different_codes"), "Other")

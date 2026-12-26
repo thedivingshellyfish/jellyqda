@@ -4,17 +4,15 @@
 \alias{qda_backup}
 \title{Create a timestamped zip backup of the project}
 \usage{
-qda_backup(path = NULL, keep = 10, quiet = FALSE, auto = FALSE)
+qda_backup(path, keep = 10, quiet = FALSE)
 }
 \arguments{
-\item{path}{Backup directory. Defaults to \verb{jellyqda-backups/} next to the
-project folder (in the folder that contains it).}
+\item{path}{Backup directory. May be left out only if \code{\link[=qda_open]{qda_open()}} was called
+with \code{backup_dir}; there is no other default.}
 
 \item{keep}{How many snapshots to keep (rotation), at least 1; \code{Inf} keeps all.}
 
 \item{quiet}{Suppress the message.}
-
-\item{auto}{Internal: called by the auto-snapshot mechanism.}
 }
 \value{
 Invisibly, the path of the written zip file.
@@ -22,11 +20,9 @@ Invisibly, the path of the written zip file.
 \description{
 Zips the \code{.jellyqda} project file and the original files of its documents
 (from \verb{originals/}) into a timestamped \code{.zip}. Files of other projects in
-the same folder are left out. The default backup directory is
-\verb{jellyqda-backups/} \strong{outside} the project folder, so a backup survives a
-broken project directory (a project lying directly in R's temporary folder,
-as in the examples, keeps them inside its folder instead, so nothing is left
-behind there). Old backups are rotated: only the newest \code{keep}
+the same folder are left out. Best choose a folder \strong{outside} the project
+folder, so that a backup survives a broken project directory. The app takes
+\verb{jellyqda-backups/} next to the project folder. Old backups are rotated: only the newest \code{keep}
 snapshots of this project are kept. The file name holds the project name, a
 short key of its folder and the time, so projects with the same name in
 different folders do not delete each other's backups. The backup
@@ -35,15 +31,13 @@ A backslash in a file name (possible on Linux and macOS) becomes \verb{_} in the
 zip file, which cannot hold it; the file in the project keeps its name.
 }
 \details{
-An automatic snapshot is also taken after every \code{auto_snapshot} logged
-actions (see \code{\link[=qda_open]{qda_open()}}).
+With a \code{backup_dir} in \code{\link[=qda_open]{qda_open()}}, and always in the app, a snapshot is also
+taken after every \code{auto_snapshot} logged actions.
 }
 \examples{
 qda_open(file.path(tempfile(), "example.jellyqda"))
 qda_import(system.file("extdata", "interview_01.txt", package = "jellyqda"))
-zip_file <- qda_backup(quiet = TRUE)
+zip_file <- qda_backup(file.path(tempdir(), "my-backups"), keep = 20, quiet = TRUE)
 basename(zip_file)
-# own backup folder and number of backups to keep:
-qda_backup(path = file.path(tempfile(), "my-backups"), keep = 20, quiet = TRUE)
 qda_close()
 }

@@ -140,14 +140,14 @@ basename(qda_export_qdpx(tempfile(fileext = ".qdpx")))
 ## Export, report and backup
 
 `qda_export()` writes CSV, Excel and Word files and a standalone HTML report
-into `exports/` next to the project. The report is made for printing on A4:
+into the folder you name. The report is made for printing on A4:
 colours only appear as lines and borders, and a margin column next to each
 interview shows which codings, comments and memos are at which place.
 
 ```{r}
-out <- qda_export(c("codebook", "report"))
+out <- qda_export(c("codebook", "report"), file.path(dirname(project), "exports"))
 basename(out$file)
-basename(qda_backup(quiet = TRUE))
+basename(qda_backup(file.path(dirname(project), "backups"), quiet = TRUE))
 ```
 
 ## The app

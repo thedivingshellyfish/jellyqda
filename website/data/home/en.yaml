@@ -1,5 +1,5 @@
 hero:
-  eyebrow: R package · free · MIT licence · v0.11.0 · 0.11.0 in CRAN review
+  eyebrow: R package · free · MIT licence · v0.11.0 · CRAN planned (0.12.0)
   title: Code your <span class="cm" data-code="Interviews" style="--c:var(--c5)">interviews</span> in
     R. <span class="cm" data-code="Privacy" style="--c:var(--c3)">Fully offline</span>, every step <span
     class="cm" data-code="Audit trail" style="--c:var(--c1)">on record</span>.
@@ -222,9 +222,9 @@ script:
 
     <span class="f">qda_stats</span>()$overall       <span class="c"># share of material coded</span>
     <span class="f">qda_case_matrix</span>(by = <span class="s">"group"</span>)
-    <span class="f">qda_export</span>(<span class="s">"report"</span>)       <span class="c"># A4 HTML report</span>
+    <span class="f">qda_export</span>(<span class="s">"report"</span>, path = <span class="s">"exports"</span>) <span class="c"># A4 HTML report</span>
     <span class="f">qda_intercoder</span>(<span class="s">"coder_b.jellyqda"</span>) <span class="c"># kappa, alpha per code</span>
-    <span class="f">qda_export_qdpx</span>()              <span class="c"># for MAXQDA, ATLAS.ti, NVivo</span>
+    <span class="f">qda_export_qdpx</span>(<span class="s">"study.qdpx"</span>) <span class="c"># for MAXQDA, ATLAS.ti, NVivo</span>
 tools:
   title: Try, plan, convert, learn
   text: Four free companions to jellyqda. All of them run in your browser – no account, no upload.

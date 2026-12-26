@@ -117,11 +117,11 @@ for (n in sizes) {
   rep_html <- NULL
   note(n, "report (HTML)", timeit(rep_html <- jellyqda:::.report_html(), n = 1),
        sprintf("%.1f MB", nchar(rep_html, type = "bytes") / 1024^2))
-  note(n, "qda_export('all')", timeit(qda_export("all"), n = 1))
+  note(n, "qda_export('all')", timeit(qda_export("all", path = tempfile("exports")), n = 1))
   qd <- NULL
-  note(n, "qda_export_qdpx()", timeit(qd <- qda_export_qdpx(), n = 1), mb(qd))
+  note(n, "qda_export_qdpx()", timeit(qd <- qda_export_qdpx(tempfile(fileext = ".qdpx")), n = 1), mb(qd))
   bk <- NULL
-  note(n, "qda_backup() (as every 25 actions)", timeit(bk <- qda_backup(quiet = TRUE), n = 1), mb(bk))
+  note(n, "qda_backup() (as every 25 actions)", timeit(bk <- qda_backup(tempfile("backups"), quiet = TRUE), n = 1), mb(bk))
   b <- file.path(dir, "coder_b.jellyqda")
   note(n, "qda_intercoder_copy()", timeit(qda_intercoder_copy(b, overwrite = TRUE), n = 1))
   note(n, "qda_intercoder() (vs. empty copy)", timeit(qda_intercoder(b, log = FALSE)))

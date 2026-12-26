@@ -25,8 +25,8 @@
 #' qda_code(source = 1, segment = 3, code = "Beruflicher Werdegang", memo = "5 Jahre KMU")
 #' qda_segments("Beruflicher Werdegang")           # all segments coded with this code
 #' qda_stats()                                     # progress: % of material coded
-#' qda_export("all")                               # segments/codebook/audit as files
-#' qda_backup()                                    # timestamped zip snapshot
+#' qda_export("all", "exports")                    # segments/codebook/audit as files
+#' qda_backup("backups")                           # timestamped zip snapshot
 #' ```
 #'
 #' Everything returns tibbles, nothing leaves the laptop, and every action is

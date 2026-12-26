@@ -75,7 +75,7 @@ test_that("the coding guideline does not close by Esc or a click beside it (ST-7
 test_that("'Rescue project' in a second window joins the rescued project (ST-71, EN-46)", {
   skip_on_os("windows")
   path <- new_project(); on.exit({ qda_close(); forget_kept() }, add = TRUE)
-  file.remove(path); rescued <- suppressMessages(qda_rescue())   # the first window
+  file.remove(path); rescued <- suppressMessages(qda_rescue(.default_rescue_path()))   # the first window
   shiny::testServer(server, {
     session$setInputs(new_memo = list(kind = "project"))
     session$setInputs(rescue_texts = list(memo = list(text = "im zweiten Fenster", title = "")))
@@ -94,7 +94,7 @@ test_that("qda_rescue() takes the home folder if the folder cannot be written to
   old_home <- Sys.getenv("HOME"); Sys.setenv(HOME = home); on.exit(Sys.setenv(HOME = old_home), add = TRUE)
   skip_if_not(identical(normalizePath(path.expand("~")), normalizePath(home)), "path.expand() does not follow HOME")
   local_mocked_bindings(.can_write_to = function(folder) FALSE, .package = "jellyqda")
-  rescued <- suppressMessages(qda_rescue())
+  rescued <- suppressMessages(qda_rescue(.default_rescue_path()))
   expect_equal(normalizePath(dirname(rescued)), normalizePath(home))
   expect_equal(qda_codes()$label, "A")
 })

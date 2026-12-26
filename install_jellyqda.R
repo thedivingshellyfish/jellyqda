@@ -295,7 +295,7 @@ local({
    qda_app()                          # App im Browser starten (Esc beendet)
    qda_app(lang = "en")               # englische Oberflaeche
 
-   Bestehende Projekte: vorher ein Backup anlegen -- qda_backup()
+   Bestehende Projekte: vorher ein Backup anlegen -- qda_backup("backups")
    Hilfe: ?qda_app, ?qda_memo_add, ?qda_segments_set
 \n', '
    library(jellyqda)
@@ -303,7 +303,7 @@ local({
    qda_app()                          # start the app in the browser (Esc stops it)
    qda_app(lang = "de")               # German user interface
 
-   Existing projects: create a backup first -- qda_backup()
+   Existing projects: create a backup first -- qda_backup("backups")
    Help: ?qda_app, ?qda_memo_add, ?qda_segments_set
 \n'))
   if ("rstudioapi" %in% rownames(utils::installed.packages()) && rstudioapi::isAvailable()) {

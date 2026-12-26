@@ -31,7 +31,42 @@ The most important changes since 0.11.0. **Please update**, also from 0.10.0.
     what you were just writing.
   * New: the app fits narrow windows, and documents, codes and hits can be used with the
     keyboard.
+  * **Scripts: please say where to write.** `qda_export()`, `qda_export_qdpx()`, `qda_backup()`
+    and `qda_rescue()` need a `path`, and automatic backups in R need
+    `qda_open(..., backup_dir = )`. The app works as before.
   * **R 4.2 or newer is needed**, and shiny 1.9.0 or newer (better 1.16.1).
+
+## What CRAN asked for: you say where files go (0.11.0.9035)
+
+CRAN did not accept 0.11.0 and asked for five changes. All are in this version; 0.12.0 will
+be submitted again.
+
+  * **Please adjust your scripts: functions that write files have no default place any
+    more.** `qda_export("all", "exports")`, `qda_export_qdpx("project.qdpx")`,
+    `qda_backup("backups")` and `qda_rescue("new.jellyqda")` need a path. Without it they
+    stop, write nothing and show an example. Before, they wrote next to the project, and
+    `qda_backup()` even outside its folder (EN-51, B-18, ST-80, OF-5).
+  * **Automatic backups in R scripts are written only with a folder:**
+    `qda_open("a.jellyqda", backup_dir = "../backups")`. `qda_merge()` takes this folder
+    for its backup, or its own `backup_dir`, and stops before it changes anything if there
+    is none. **If your scripts relied on the automatic backups, please add the folder.**
+    jellyqda reminds you once per opened project (EN-51, ST-85).
+  * **The app works as before** and writes to the same places.
+  * Opening a project in R no longer creates the empty folder `jellyqda-backups` outside the
+    project folder. `qda_project()$backup_dir` is `NA` if no folder was given (EN-52).
+  * The message about a project file that is gone and the overview report name calls that
+    work: `qda_rescue("new.jellyqda")`, `qda_export("report", "exports")` (T-161).
+  * The argument `auto` of `qda_backup()`, meant for internal use, is gone.
+  * The RStudio menu entry "Show coding stats" writes a message that can be suppressed
+    (EN-53, B-19, ST-79).
+  * `DESCRIPTION` gives references as CRAN wants them and quotes only names of software;
+    the licence file of the CRAN package names the author (EN-54, EN-55, B-20 to B-22,
+    ST-81 to ST-83).
+  * The tests no longer leave a cache of 'bslib' in the home folder (EN-56, OF-6, ST-84), and
+    new ones check what CRAN reads by hand (OF-7).
+  * README, website, `CITATION.cff` and `MAINTAINING.md` no longer say that 0.11.0 is under
+    review at CRAN (B-23, EN-57). The help of `qda_app()` no longer calls shiny, bslib and
+    fontawesome suggested packages: they come with jellyqda (B-24).
 
 ## Cases stay apart, pseudonyms keep their ticks, quitting saves (0.11.0.9034)
 

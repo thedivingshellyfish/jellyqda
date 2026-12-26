@@ -43,8 +43,9 @@ node dev/browser-test/typing.js
 
 ## Which versions there are
 
-This rhythm starts with **0.12.0**, planned for early January 2027. That release does
-not wait for CRAN's decision on 0.11.0; until then, fixes are in the development version.
+This rhythm starts with **0.12.0**, planned for early January 2027. CRAN asked for
+changes to 0.11.0 in December 2026; 0.12.0 has them and is submitted again. Until then,
+fixes are in the development version.
 
 | Kind | Number | When | Tag and release |
 |---|---|---|---|
@@ -93,7 +94,9 @@ Example: 0.12.0.
    heading `# jellyqda (development version)` in `NEWS.md`, the new DOI in
    `CITATION.cff` (`identifiers`) and `GLASSBOX.md`.
 6. **CRAN**, if it is its turn: update `cran-comments.md`, submit exactly the
-   `.tar.gz` of the release. If CRAN wants a change, it goes into the next number
+   `.tar.gz` of the release (made with `dev/cran-build.sh`; a plain `R CMD build` holds
+   the wrong licence file). `test-cran-review.R` and `test-cran-rules.R` check what CRAN
+   reads by hand and `R CMD check` does not report. If CRAN wants a change, it goes into the next number
    (`0.12.1`): a published version is never changed.
 
 Tags are `vX.Y.Z` since v0.9.1. The older tags `jellyqda-v010`, `jellyqda-v042`

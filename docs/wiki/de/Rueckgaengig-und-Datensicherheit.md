@@ -60,12 +60,16 @@ dem Link **Rückgängig**.
 
 ## Backups
 
-- Button **Speichern**, **Export ▾ → Backup anlegen** oder `qda_backup()`: ZIP mit der Projektdatei und den Originalen ihrer Dokumente (nicht denen anderer Projekte im selben Ordner).
-- **Automatisch** nach je 25 Aktionen (einstellbar: `qda_open(..., auto_snapshot = 50)`).
+- Button **Speichern**, **Export ▾ → Backup anlegen** oder `qda_backup("../backups")`: ZIP mit der Projektdatei und den Originalen ihrer Dokumente (nicht denen anderer Projekte im selben Ordner).
+- **Automatisch** in der App nach je 25 Aktionen (einstellbar: `qda_open(..., auto_snapshot = 50)`).
+- **In R-Skripten** schreibt jellyqda nur dann ein Backup, wenn du einen Ordner nennst:
+  `qda_open("meine-arbeit.jellyqda", backup_dir = "../backups")` schaltet die automatischen
+  Backups ein, `qda_backup("../backups")` legt sofort eins an (*neu in 0.11.0.9035*).
+  Vorher wählte jellyqda selbst einen Ordner.
 - Beim Beenden über das rote **X** wird ebenfalls ein Backup angelegt. Was du gerade
   schreibst, wird vorher gespeichert; gehört etwas noch zu nichts, zeigt es eine Meldung,
   und erst der nächste Klick beendet die App (*neu in 0.11.0.9034*).
-- Ablage: `jellyqda-backups/` **außerhalb** des Projektordners (falls dort
+- Ablage in der App: `jellyqda-backups/` **außerhalb** des Projektordners (falls dort
   nicht beschreibbar: im Projektordner). Die letzten 10 je Projekt
   bleiben erhalten. Der Dateiname enthält das Projekt, ein kurzes Kennzeichen
   seines Ordners und die Zeit. Backups von vor dem Zusammenführen
@@ -84,7 +88,7 @@ gespeichert oder gar nicht. Für den Methodenteil deiner Arbeit:
 
 ```r
 qda_events()             # in R ansehen
-qda_export("audit")      # als CSV exportieren
+qda_export("audit", "exports")      # als CSV exportieren
 ```
 
 Die Beschreibungen stehen in der Sprache, in der die Oberfläche bei der Aktion war.

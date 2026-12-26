@@ -59,8 +59,8 @@
 #' any Shiny app. Open the printed URL in additional browser windows/tabs for
 #' a multi-window setup -- all windows share the same session and project.
 #'
-#' Requires the suggested packages `shiny`, `bslib` and
-#' `fontawesome` (install once; runtime needs no internet).
+#' The packages it needs (`shiny`, `bslib`, `fontawesome`) are installed together
+#' with jellyqda; the app itself needs no internet.
 #'
 #' @param host Host to bind; loopback only, default `"127.0.0.1"`.
 #' @param port Port; `NULL` picks a random free port.
@@ -101,6 +101,9 @@ qda_app <- function(host = "127.0.0.1", port = NULL, open = TRUE, new_window = T
       }
     }
   }
+  # the app makes its backups itself, next to the project folder (R/utils.R)
+  .jellyqda_env$in_app <- TRUE
+  on.exit(.jellyqda_env$in_app <- FALSE, add = TRUE)
   shiny::runApp(app, host = host, port = port,
                 launch.browser = if (isTRUE(open)) launcher else FALSE)
   invisible(NULL)

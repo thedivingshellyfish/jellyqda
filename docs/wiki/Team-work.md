@@ -66,6 +66,6 @@ afterwards, unless the merge brought nothing new.
 
 ```r
 qda_merge("anna.jellyqda", dry_run = TRUE)   # preview: what would be added?
-qda_merge("anna.jellyqda")                   # merge (writes a backup first)
-qda_merge("ben.jellyqda", add_documents = FALSE)
+qda_merge("anna.jellyqda", backup_dir = "backups")   # merge (writes a backup first)
+qda_merge("ben.jellyqda", add_documents = FALSE, backup_dir = "backups")
 ```

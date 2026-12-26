@@ -74,7 +74,7 @@ test_that("damaged details of one document or case do not block the project (EN-
   expect_equal(is.na(unname(qda_sources()$imported_at)), c(TRUE, FALSE))
   expect_equal(qda_source_vars(1), character()); expect_equal(qda_source_vars(2), c(x = "1"))
   suppressMessages(qda_import(files[3])); expect_equal(nrow(qda_sources()), 3L)
-  report <- suppressWarnings(qda_export("report"))
+  report <- suppressWarnings(qda_export("report", .export_dir()))
   expect_true(all(file.exists(report$file)))
   # nothing may write over what is left
   expect_error(qda_source_set_var(1, "x", "1"), "'a.txt' sind besch")
@@ -155,7 +155,7 @@ test_that("backup and export say in plain words that another program is writing 
   other <- DBI::dbConnect(RSQLite::SQLite(), p); on.exit(DBI::dbDisconnect(other), add = TRUE, after = FALSE)
   DBI::dbExecute(qda_con(), "PRAGMA busy_timeout = 100"); DBI::dbExecute(other, "BEGIN IMMEDIATE")
   expect_error(qda_backup(quiet = TRUE), "Ein anderes Programm schreibt gerade")
-  expect_error(suppressMessages(qda_export("codebook")), "Ein anderes Programm schreibt gerade")
+  expect_error(suppressMessages(qda_export("codebook", .export_dir())), "Ein anderes Programm schreibt gerade")
   DBI::dbExecute(other, "ROLLBACK")
 })
 

@@ -4,13 +4,13 @@
 \alias{qda_export}
 \title{Export segments, codebook, codings or the audit trail}
 \usage{
-qda_export(what = "all", path = NULL, report_documents = TRUE)
+qda_export(what = "all", path, report_documents = TRUE)
 }
 \arguments{
 \item{what}{One or more of \code{"all"}, \code{"segments"}, \code{"codings"}, \code{"codebook"},
 \code{"audit"}, \code{"cases"}, \code{"report"}, \code{"qdpx"}.}
 
-\item{path}{Output directory (created if missing).}
+\item{path}{Output directory (created if missing). There is no default.}
 
 \item{report_documents}{Logical; include every document with its marks in
 the report (\code{TRUE}, default). \code{FALSE} writes the overview only, which is
@@ -20,7 +20,8 @@ much faster and smaller for large projects.}
 Invisibly, a tibble of written files: \code{file}, \code{what}, \code{rows}.
 }
 \description{
-Writes files into \code{path} (default: \verb{exports/} next to the project file).
+Writes files into the folder \code{path}. The app writes into \verb{exports/} next to
+the project file.
 }
 \details{
 \itemize{
@@ -45,8 +46,9 @@ qda_import(system.file("extdata", "interview_01.txt", package = "jellyqda"))
 qda_code_add("Career path")
 qda_code_add("SME", parent = "Career path")
 qda_code(1, "SME", segment = 2)
-out <- qda_export("all")
+folder <- file.path(tempdir(), "exports")
+out <- qda_export("all", folder)
 basename(out$file)
-qda_export("audit")   # for the methods section
+qda_export("audit", folder)   # for the methods section
 qda_close()
 }

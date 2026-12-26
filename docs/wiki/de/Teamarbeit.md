@@ -71,6 +71,6 @@ das Zusammenführen hat nichts Neues gebracht.
 
 ```r
 qda_merge("anna.jellyqda", dry_run = TRUE)   # Vorschau: was käme dazu?
-qda_merge("anna.jellyqda")                   # zusammenführen (vorher Backup)
-qda_merge("ben.jellyqda", add_documents = FALSE)
+qda_merge("anna.jellyqda", backup_dir = "backups")   # zusammenführen (vorher Backup)
+qda_merge("ben.jellyqda", add_documents = FALSE, backup_dir = "backups")
 ```

@@ -5,7 +5,7 @@ test_that("the newest backup is never the one the rotation deletes (ST-37, EN-29
   new_project(); on.exit(qda_close(), add = TRUE)
   for (keep in c(1, 3)) {
     files <- vapply(1:8, function(i) {
-      file <- qda_backup(keep = keep, quiet = TRUE)
+      file <- qda_backup(default_backup_dir(), keep = keep, quiet = TRUE)
       expect_true(file.exists(file))
       basename(file)
     }, character(1))
@@ -18,7 +18,7 @@ test_that("the newest backup is never the one the rotation deletes (ST-37, EN-29
 test_that("backups rotate whatever characters the project name holds (EN-30)", {
   for (name in c("Studie (2026)", "a+b", "x[1]", "a{b", "100% $^.x", "Gr\u00f6\u00dfe")) {
     dir <- tempfile(); suppressMessages(qda_open(file.path(dir, paste0(name, ".jellyqda"))))
-    for (i in 1:4) last <- qda_backup(keep = 2, quiet = TRUE)
+    for (i in 1:4) last <- qda_backup(default_backup_dir(), keep = 2, quiet = TRUE)
     backups <- list.files(default_backup_dir(), pattern = "zip$")
     expect_length(backups, 2); expect_true(basename(last) %in% backups)
     qda_close()
@@ -48,13 +48,13 @@ test_that("relative paths lead to where the user is (ST-38, ST-39, ST-40, EN-31)
 test_that("keep is checked before anything is written (ST-41)", {
   new_project(); on.exit(qda_close(), add = TRUE)
   before <- list.files(default_backup_dir())
-  for (keep in list(0, -1, NA, "x", c(1, 2), NULL)) expect_error(qda_backup(keep = keep, quiet = TRUE), "keep")
+  for (keep in list(0, -1, NA, "x", c(1, 2), NULL)) expect_error(qda_backup(default_backup_dir(), keep = keep, quiet = TRUE), "keep")
   expect_equal(list.files(default_backup_dir()), before)
 })
 
 test_that("old leftovers of an interrupted backup go, young and foreign ones stay (ST-42)", {
   new_project(); on.exit(qda_close(), add = TRUE)
-  done <- qda_backup(quiet = TRUE)
+  done <- qda_backup(default_backup_dir(), quiet = TRUE)
   leftover <- function(name, days) {
     folder <- file.path(dirname(done), name); dir.create(folder)
     if (!Sys.setFileTime(folder, Sys.time() - days * 86400)) skip("the age of a folder cannot be set here")
@@ -65,7 +65,7 @@ test_that("old leftovers of an interrupted backup go, young and foreign ones sta
   old_merge <- leftover(paste0(stem, "_20260101-000001_before-merge.zip.part"), 2)
   young <- leftover(paste0(stem, "_20260101-000002.zip.part"), 0)
   foreign <- leftover("other_20260101-000000.zip.part", 2)
-  qda_backup(quiet = TRUE)
+  qda_backup(default_backup_dir(), quiet = TRUE)
   expect_equal(dir.exists(c(old, old_merge, young, foreign)), c(FALSE, FALSE, TRUE, TRUE))
 })
 
@@ -74,7 +74,7 @@ test_that("a rescued project takes its originals along or names what is missing 
   qda_import(ext("interview_01.txt"))
   new <- suppressMessages(expect_no_warning(qda_rescue(tempfile("rescued"))))
   expect_true(file.exists(file.path(dirname(new), "originals", "interview_01.txt")))
-  expect_true("originals/interview_01.txt" %in% zip::zip_list(qda_backup(quiet = TRUE))$filename)
+  expect_true("originals/interview_01.txt" %in% zip::zip_list(qda_backup(default_backup_dir(), quiet = TRUE))$filename)
   unlink(file.path(project_dir(), "originals"), recursive = TRUE); unlink(new)
   skip_on_os("windows")                                            # an open file cannot be deleted there
   target <- file.path(tempfile(), "again")

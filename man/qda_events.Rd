@@ -12,7 +12,7 @@ A tibble: \code{id}, \code{action}, \code{details} (JSON), \code{created_at}.
 \description{
 Every action in a jellyqda project (import, code_add, coding_add, export,
 backup, ...) is logged here with a UTC timestamp -- the evidence for the
-methods section. Export it as CSV with \code{qda_export("audit")}.
+methods section. Export it as CSV with \code{qda_export("audit", "exports")}.
 }
 \examples{
 qda_open(file.path(tempfile(), "example.jellyqda"))

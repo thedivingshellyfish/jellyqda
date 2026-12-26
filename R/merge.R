@@ -111,7 +111,7 @@
 #' out with its codings and counted as a conflict, too.
 #'
 #' Run it with `dry_run = TRUE` first to see what would be added. A real
-#' merge writes a backup of the open project first ([qda_backup()]); it is
+#' merge writes a backup of the open project first (into `backup_dir`); it is
 #' not undone with [qda_undo()] but by restoring that backup, and steps from
 #' before the merge can no longer be undone (unless the merge changed
 #' nothing). The other file is only read.
@@ -121,6 +121,8 @@
 #'   other project (default `TRUE`). With `FALSE` their codings are skipped.
 #' @param dry_run Logical; only report what would be merged.
 #' @param backup Logical; write a backup before merging (default `TRUE`).
+#' @param backup_dir Folder for this backup. May be left out if [qda_open()] was
+#'   called with `backup_dir`, and in the app; otherwise jellyqda asks for it.
 #' @return A tibble with one row per kind of data: `what`, `added`,
 #'   `already` (already there, skipped) and `conflicts`. Attributes `"file"`,
 #'   `"dry_run"`, `"different_codes"` (paths of the codes with another
@@ -143,10 +145,10 @@
 #' qda_close()
 #' qda_open(file.path(dir, "team.jellyqda"))
 #' qda_merge(copy, dry_run = TRUE)                                  # what would happen?
-#' qda_merge(copy)
+#' qda_merge(copy, backup_dir = file.path(dir, "backups"))
 #' qda_codings()[, c("source", "code")]
 #' qda_close()
-qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRUE) {
+qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRUE, backup_dir = NULL) {
   con <- qda_con()
   .check_path(other, argument = "other")
   other <- normalizePath(other, mustWork = TRUE)
@@ -168,13 +170,17 @@ qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRU
     segments = .merge_read(other_con, "segments", c("id", "source_id", "start", "end")),
     cases = .merge_read(other_con, "cases", c("id", "name", "description", "meta_json")),
     members = .merge_read(other_con, "case_members", c("id", "case_id", "source_id", "start", "end")))
+  if (!dry_run && isTRUE(backup)) {
+    backup_dir <- backup_dir %||% .backup_folder()
+    .need_path(is.null(backup_dir), 'qda_merge(other, backup_dir = "my-backups")')
+  }
   counts <- list()
   count <- function(what, added = 0L, already = 0L, conflicts = 0L) {
     so_far <- counts[[what]] %||% c(0L, 0L, 0L)
     counts[[what]] <<- so_far + c(added, already, conflicts)
   }
   # the only way back after a merge, so the rotation must not delete it (EN-3)
-  backup_file <- if (!dry_run && isTRUE(backup)) .write_backup(quiet = TRUE, action = NULL, label = "_before-merge")
+  backup_file <- if (!dry_run && isTRUE(backup)) .write_backup(backup_dir, quiet = TRUE, action = NULL, label = "_before-merge")
   # one step (R/steps.R); a dry run does everything and takes it back at the end
   finished <- FALSE
   # stopped by an error, nothing merged: no backup that stays forever (ST-34).

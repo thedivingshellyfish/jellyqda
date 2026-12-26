@@ -87,13 +87,14 @@ qda_memos()
 qda_stats()     # overall: wie viel % des Materials ist bereits codiert?
 qda_matrix()    # Kreuztabelle Code x Dokument (Anzahl Codings)
 
-qda_export("all")    # segments_*.csv/xlsx, codings_*.csv, codebook_*.csv/docx,
-                     # audit_*.csv -- alles landet in exports/ neben dem Projekt
-qda_export("audit")  # nur der Audit-Trail -> Beleg fürs Methodenkapitel
+# Du sagst, wohin geschrieben wird. "exports" ist ein Ordner im Arbeitsordner von R (siehe getwd()).
+qda_export("all", "exports")    # segments_*.csv/xlsx, codings_*.csv, codebook_*.csv/docx,
+                                # audit_*.csv, report_*.html
+qda_export("audit", "exports")  # nur der Audit-Trail -> Beleg fürs Methodenkapitel
 
-qda_backup()         # timestamped zip in jellyqda-backups/ (AUSSERHALB des
-                     # Projektordners); alte Backups rotieren automatisch
-# qda_backup(path = "D:/usb-stick/backups", keep = 20)   # eigener Backup-Pfad
+qda_backup("../backups")        # ZIP mit Zeitstempel, am besten in einem Ordner AUSSERHALB
+                                # des Projektordners; alte Backups rotieren automatisch
+# qda_backup("D:/usb-stick/backups", keep = 20)   # anderer Ordner, 20 Backups behalten
 
 qda_events()         # kompletter Audit-Trail als Tabelle (jede Aktion + Zeitstempel)
 

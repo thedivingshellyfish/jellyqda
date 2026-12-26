@@ -76,6 +76,7 @@ ist), dann dieselbe `install.packages(...)`-Zeile wie oben noch einmal
 ausführen.
 
 > ⚠️ Vor dem ersten Öffnen eines bestehenden Projekts mit einer neuen Version:
-> `qda_backup()` (mit der alten Version) anlegen.
+> mit der alten Version ein Backup anlegen, in der App über **Export ▾ → Backup
+> anlegen** oder mit `qda_backup("backups")`.
 
 Weiter mit: **[Erste Schritte](Erste-Schritte.md)**

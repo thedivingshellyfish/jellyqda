@@ -11,7 +11,7 @@ jeder Funktion: `?qda_code` usw. Eine kommentierte Vorlage liegt in
 
 | Funktion | Zweck |
 |---|---|
-| `qda_open(path, auto_snapshot = 25)` | Projekt öffnen oder anlegen |
+| `qda_open(path, auto_snapshot = 25, backup_dir)` | Projekt öffnen oder anlegen |
 | `qda_close()` | Projekt schließen |
 | `qda_rescue(path)` | offenes Projekt in eine neue Datei sichern und dort weiterarbeiten (z. B. wenn die Datei im offenen Zustand gelöscht oder ersetzt wurde) |
 | `qda_project()` | Überblick: Datei, Größe, Anzahl Einträge |
@@ -123,7 +123,7 @@ qda_segments("KMU")
 
 library(dplyr)
 qda_codings() |> count(code, source)      # Häufigkeiten
-qda_export("all"); qda_backup()
+qda_export("all", "exports"); qda_backup("backups")
 ```
 
 ## RStudio-Addins

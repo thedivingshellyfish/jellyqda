@@ -4,13 +4,18 @@
 \alias{qda_open}
 \title{Open (or create) a jellyqda project file}
 \usage{
-qda_open(path, auto_snapshot = 25)
+qda_open(path, auto_snapshot = 25, backup_dir = NULL)
 }
 \arguments{
 \item{path}{Path to the project file, e.g. \code{"meinarbeit.jellyqda"}.}
 
 \item{auto_snapshot}{Integer. After this many logged actions an automatic
-backup snapshot is written (see \code{\link[=qda_backup]{qda_backup()}}). Set to \code{Inf} to disable.}
+backup snapshot is written (see \code{\link[=qda_backup]{qda_backup()}}): always in the app, in R only
+with a \code{backup_dir}. Set to \code{Inf} to disable.}
+
+\item{backup_dir}{Folder for the automatic backups and those before a merge,
+best outside the project folder. \code{NULL} (default): none in R; the app uses
+\verb{jellyqda-backups/} next to the project folder.}
 }
 \value{
 Invisibly, a one-row tibble with project information

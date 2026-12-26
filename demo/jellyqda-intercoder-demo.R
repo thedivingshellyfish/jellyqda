@@ -135,7 +135,7 @@ new <- qda_intercoder_adopt(pb, d$source_id[i], d$start[i], d$end[i], d$code[i])
 cat("taken over:", nrow(new), "coding(s); undo:", qda_history()$undo, "\n")
 
 step("6. report with the intercoder section")
-ex <- qda_export("report")
+ex <- qda_export("report", file.path(workdir, "exports"))
 cat("report:", ex$file, "\n")
 cat("\nProject files in", workdir, "\n")
 

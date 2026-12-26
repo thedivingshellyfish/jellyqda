@@ -52,9 +52,9 @@ test_that("undo in an unpacked backup keeps the original (EN-39)", {
   file <- file.path(tempfile(), "a\\b.txt"); dir.create(dirname(file)); writeLines("Text", file)
   qda_import(file); qda_source_set_var(1, "Ort", "X")
   unpacked <- function(zip_file) { dir <- tempfile(); zip::unzip(zip_file, exdir = dir); dir }
-  dir <- unpacked(qda_backup(quiet = TRUE)); qda_close()
+  dir <- unpacked(qda_backup(default_backup_dir(), quiet = TRUE)); qda_close()
   qda_open(list.files(dir, "\\.jellyqda$", full.names = TRUE))
   qda_undo()
   expect_length(qda_source_vars(1), 0)
-  expect_equal(list.files(file.path(unpacked(qda_backup(quiet = TRUE)), "originals")), "a_b.txt")
+  expect_equal(list.files(file.path(unpacked(qda_backup(default_backup_dir(), quiet = TRUE)), "originals")), "a_b.txt")
 })

@@ -4,7 +4,13 @@
 \alias{qda_merge}
 \title{Merge another project file into the open project}
 \usage{
-qda_merge(other, add_documents = TRUE, dry_run = FALSE, backup = TRUE)
+qda_merge(
+  other,
+  add_documents = TRUE,
+  dry_run = FALSE,
+  backup = TRUE,
+  backup_dir = NULL
+)
 }
 \arguments{
 \item{other}{Path to the other \code{.jellyqda} file.}
@@ -15,6 +21,9 @@ other project (default \code{TRUE}). With \code{FALSE} their codings are skipped
 \item{dry_run}{Logical; only report what would be merged.}
 
 \item{backup}{Logical; write a backup before merging (default \code{TRUE}).}
+
+\item{backup_dir}{Folder for this backup. May be left out if \code{\link[=qda_open]{qda_open()}} was
+called with \code{backup_dir}, and in the app; otherwise jellyqda asks for it.}
 }
 \value{
 A tibble with one row per kind of data: \code{what}, \code{added},
@@ -37,7 +46,7 @@ out with its codings and counted as a conflict, too.
 }
 \details{
 Run it with \code{dry_run = TRUE} first to see what would be added. A real
-merge writes a backup of the open project first (\code{\link[=qda_backup]{qda_backup()}}); it is
+merge writes a backup of the open project first (into \code{backup_dir}); it is
 not undone with \code{\link[=qda_undo]{qda_undo()}} but by restoring that backup, and steps from
 before the merge can no longer be undone (unless the merge changed
 nothing). The other file is only read.
@@ -56,7 +65,7 @@ qda_code(2, "Motivation", segment = 4)
 qda_close()
 qda_open(file.path(dir, "team.jellyqda"))
 qda_merge(copy, dry_run = TRUE)                                  # what would happen?
-qda_merge(copy)
+qda_merge(copy, backup_dir = file.path(dir, "backups"))
 qda_codings()[, c("source", "code")]
 qda_close()
 }
