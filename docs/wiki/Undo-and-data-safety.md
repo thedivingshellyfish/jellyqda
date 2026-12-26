@@ -59,7 +59,9 @@ the button next to them.
 - **In R scripts** jellyqda writes a backup only if you name a folder:
   `qda_open("my-thesis.jellyqda", backup_dir = "../backups")` switches the automatic
   backups on, `qda_backup("../backups")` writes one now (*new in 0.11.0.9035*).
-  Before, jellyqda chose a folder itself.
+  Before, jellyqda chose a folder itself. If your folder cannot be written to,
+  `qda_backup()` and `qda_merge()` stop, and a failed automatic backup gives one
+  warning (*new in 0.11.0.9036*).
 - Quitting with the red **X** also creates a backup. What you are just writing is saved
   first; if something belongs to nothing yet, a message shows it, and the next click
   quits (*new in 0.11.0.9034*).

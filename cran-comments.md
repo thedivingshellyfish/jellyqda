@@ -9,9 +9,14 @@ review. What was changed:
   `print(docx, target = )` in `R/export.R` writes a Word file ('officer'), not to the console.
 * No function has a default path for writing: `path` of `qda_export()`,
   `qda_export_qdpx()`, `qda_backup()` and `qda_rescue()` must be given, automatic backups
-  need `qda_open(backup_dir = )`. Only the interactive app `qda_app()` writes next to the
-  project file the user opened, when the user saves, exports or works in it.
-  `qda_import()` keeps a copy of the imported file in the folder of the project file the
+  need `qda_open(backup_dir = )`. A folder that cannot be written to is an error; no other
+  one is used instead. The 'RStudio' addin for backups asks for the folder.
+* Only the interactive app `qda_app()`, started by the user, chooses folders itself:
+  exports go to `exports/` next to the project file, backups to `jellyqda-backups/`
+  beside the project folder, unless the user named a `backup_dir` (inside the project
+  folder if that place cannot be written to). If the project file is gone and its folder cannot be used,
+  "Rescue project" writes to the home folder after a click by the user.
+* `qda_import()` keeps a copy of the imported file in the folder of the project file the
   user named (`copy_originals = FALSE` switches this off). Examples, vignette and tests
   write to `tempdir()` only.
 * The licence file has only the lines YEAR and COPYRIGHT HOLDER and names the author.

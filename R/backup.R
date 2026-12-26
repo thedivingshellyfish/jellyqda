@@ -24,7 +24,8 @@
 #' taken after every `auto_snapshot` logged actions.
 #'
 #' @param path Backup directory. May be left out only if [qda_open()] was called
-#'   with `backup_dir`; there is no other default.
+#'   with `backup_dir`; there is no other default. If it cannot be written to, the
+#'   function stops.
 #' @param keep How many snapshots to keep (rotation), at least 1; `Inf` keeps all.
 #' @param quiet Suppress the message.
 #' @return Invisibly, the path of the written zip file.
@@ -60,6 +61,8 @@ qda_backup <- function(path, keep = 10, quiet = FALSE) {
   project_file <- project_path()
   backup_dir <- path
   if (!.writable_dir(backup_dir)) {
+    # only the app may take another folder than the one it was given (EN-58)
+    if (!isTRUE(.jellyqda_env$in_app)) stop(sprintf(.t("Backup-Pfad nicht beschreibbar: %s"), backup_dir), call. = FALSE)
     backup_dir <- file.path(dirname(project_file), "jellyqda-backups")
     .writable_dir(backup_dir)
     warning(sprintf(.t("Backup-Pfad nicht beschreibbar - fallback: %s"), backup_dir), call. = FALSE)

@@ -181,6 +181,8 @@
     "Coded automatically: %d places with '%s' (search '%s', %s)",
   "Paraphrase/Generalisierung von Coding #%d ge\u00e4ndert",
     "Paraphrase/generalisation of coding #%d changed",
+  "Backup-Pfad nicht beschreibbar: %s",
+    "Backup path not writable: %s",
   "Backup-Pfad nicht beschreibbar - fallback: %s",
     "Backup path not writable - fallback: %s",
   "%d Memo-Markierungen in Textstellen-Memos umgewandelt",

@@ -129,4 +129,5 @@ qda_export("all", "exports"); qda_backup("backups")
 ## RStudio-Addins
 
 Im RStudio-Menü **Addins** gibt es zwei Einträge für das geöffnete Projekt:
-*jellyqda: Backup project* und *jellyqda: Show coding stats*.
+*jellyqda: Backup project* und *jellyqda: Show coding stats*. Der erste fragt nach dem
+Ordner, außer du hast ihn mit `qda_open(..., backup_dir = )` genannt.

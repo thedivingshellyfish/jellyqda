@@ -71,12 +71,14 @@ test_that("backup falls back to a project-local dir when the parent is not writa
   expect_true(file.exists(z))
   expect_equal(basename(dirname(z)), "jellyqda-backups")
   expect_equal(basename(dirname(dirname(z))), "projekt")
-  # explicit non-writable path also falls back with a warning
-  expect_warning(
-    z2 <- qda_backup(path = lock, quiet = TRUE),
-    "nicht beschreibbar"
-  )
-  expect_true(file.exists(z2))
+  # a folder named in R that cannot be written to: stop, take no other one (EN-58)
+  before <- list.files(outer, recursive = TRUE)
+  expect_error(qda_backup(path = lock, quiet = TRUE), "nicht beschreibbar")
+  expect_equal(list.files(outer, recursive = TRUE), before)
+  # the app takes the project folder and says so
+  .jellyqda_env$in_app <- TRUE
+  on.exit(.jellyqda_env$in_app <- FALSE, add = TRUE)
+  expect_warning(z2 <- qda_backup(path = lock, quiet = TRUE), "nicht beschreibbar")
   expect_equal(basename(dirname(dirname(z2))), "projekt")
 })
 

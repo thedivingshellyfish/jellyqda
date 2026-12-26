@@ -65,7 +65,9 @@ dem Link **Rückgängig**.
 - **In R-Skripten** schreibt jellyqda nur dann ein Backup, wenn du einen Ordner nennst:
   `qda_open("meine-arbeit.jellyqda", backup_dir = "../backups")` schaltet die automatischen
   Backups ein, `qda_backup("../backups")` legt sofort eins an (*neu in 0.11.0.9035*).
-  Vorher wählte jellyqda selbst einen Ordner.
+  Vorher wählte jellyqda selbst einen Ordner. Lässt sich dein Ordner nicht beschreiben,
+  brechen `qda_backup()` und `qda_merge()` ab, und ein gescheitertes automatisches Backup
+  gibt eine Warnung (*neu in 0.11.0.9036*).
 - Beim Beenden über das rote **X** wird ebenfalls ein Backup angelegt. Was du gerade
   schreibst, wird vorher gespeichert; gehört etwas noch zu nichts, zeigt es eine Meldung,
   und erst der nächste Klick beendet die App (*neu in 0.11.0.9034*).
