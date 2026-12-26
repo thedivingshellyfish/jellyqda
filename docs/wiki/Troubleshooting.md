@@ -76,7 +76,9 @@ there; a file that replaced it is left as it is. If the new file is in another
 folder, jellyqda copies the original files of the documents (`originals/`) along
 and names those it can no longer find. If that folder already holds an original with
 the same name from another project, jellyqda stops and asks for another folder. After the rescue the app
-shows where the project is now (if the folder was gone: in your home folder).
+shows where the project is now (if the folder was gone: in your home folder). What you
+were just writing, e.g. a memo, is saved in it; what cannot be saved is shown in the
+message (*new in 0.11.0.9032*).
 Do not close the app or R before that. On Windows this rarely happens: an open file usually cannot be
 deleted or replaced there. *New in 0.11.0.9007; a replaced file is noticed
 since 0.11.0.9008.*

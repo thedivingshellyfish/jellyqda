@@ -24,10 +24,41 @@ The most important changes since 0.11.0. **Please update**, also from 0.10.0.
   * Exports: a REFI-QDA file with a relative path is really written, and very long
     codings no longer stop the Excel export.
   * If jellyqda cannot write, it says so and the app goes on. If the project file
-    disappears, the app offers to rescue the project (`qda_rescue()`).
+    disappears, the app offers to rescue the project (`qda_rescue()`), together with
+    what you were just writing.
   * New: the app fits narrow windows, and documents, codes and hits can be used with the
     keyboard.
   * **R 4.2 or newer is needed**, and shiny 1.9.0 or newer (better 1.16.1).
+
+## No typed text gets lost, second round (0.11.0.9032)
+
+  * **Ctrl+S twice in a new memo no longer loses text.** What was typed between two quick
+    Ctrl+S was gone, although the app said "Saved". The same happened with Ctrl+S and
+    then "Save" (ST-60, EN-41).
+  * **A memo stays visible while you write it**, even if the filter, the search or "only
+    this document" would hide it. Before, it vanished after Ctrl+S, and what was typed
+    next was not saved (ST-61, EN-42).
+  * **A new memo you have started keeps its text if you choose another kind**, e.g.
+    "+ Code"; before, the form was empty (ST-63).
+  * **"Rescue project" also saves what you were just writing**: summaries, memos,
+    comments, the coding guideline and the Mayring table. Before, the page was loaded
+    again and that text was gone. What belongs to nothing in the project yet, e.g. the
+    memo field of the coding bar, is shown in the message (ST-65).
+  * Ctrl+S right after Enter in a comment or after "Save summary" saves the newer text;
+    before, a message said that the project held another text (EN-43). Text typed after
+    pressing Enter twice stays as well (ST-64).
+  * Removing a comment while another program writes to the project shows a message;
+    before, the session ended (ST-62, EN-44).
+  * If a document has a variable in both spellings of an umlaut, both values can be found
+    again: queries, the case comparison and `qda_cases_from_variable()` look for the exact
+    spelling first (ST-66).
+  * `qda_case_matrix()` and `qda_cases_from_variable()` give a clear message for `NA` or
+    several names (ST-67).
+  * The German app no longer says "No file selected" next to "Dateien..." (F-27).
+  * The package names REFI as copyright holder of the REFI-QDA schema that comes with the
+    tests (OL-4).
+  * For developers: `node dev/browser-test/typing.js` types in a real browser and then
+    reads the project file (part of EN-11).
 
 ## Other websites stay out, typing goes on (0.11.0.9031)
 
