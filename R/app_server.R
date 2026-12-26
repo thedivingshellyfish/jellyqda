@@ -131,7 +131,9 @@
 
   # helpers shared by the server parts (R/app_server_*.R)
   shared <- list(bump = bump, esc = esc, notify_undo = notify_undo,
-                 code_defs = code_defs, code_agg = code_agg, assign_sel = assign_sel)
+                 code_defs = code_defs, code_agg = code_agg, assign_sel = assign_sel,
+                 # what the page before this one has left (R/app_server_project.R)
+                 kept = .take_kept(shiny::isolate(input$page_ticket)))
 
   # stress test ST-20 / audit F-6: the project file was deleted, moved or
   # replaced by another file while open. Every 2 s check that it is still
@@ -151,10 +153,9 @@
       footer = shiny::actionButton("rescue_btn", .t("Projekt retten"), class = "btn-primary")))
   }
   # stress test ST-22: after a rescue the page reloads; the note with the
-  # new path (.keep_for_reload()) is kept in .jellyqda_env and shown here, after the reload,
+  # new path (.keep_for_reload()) is kept in memory and shown here, after the reload,
   # until it is closed
-  if (!is.null(note <- .jellyqda_env$rescue_note)) {
-    .jellyqda_env$rescue_note <- NULL
+  if (!is.null(note <- shared$kept$rescue_note)) {
     shiny::showNotification(note, type = "message", duration = NULL)
   }
   # damaged details of documents or cases (utils.R), said once per page

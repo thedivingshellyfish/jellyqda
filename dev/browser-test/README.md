@@ -3,10 +3,10 @@
 `typing.js` starts the app on a small invented project, types in a real browser
 (Playwright, Chromium), saves, goes on typing and then reads the project file.
 testthat has no browser, and several bugs that lost text happened between browser and
-server only (F-20, ST-53 to ST-72).
+server only (F-20, ST-53 to ST-78, EN-47 to EN-50).
 
-Run it after every change to `inst/app/www/js/13-memo-panel.js`, `17-language.js`,
-`21-drafts.js` or the places in `R/app_server_*.R` that save texts or open a dialog. It needs R with the package's
+Run it after every change to `inst/app/www/js/08-display.js`, `13-memo-panel.js`,
+`17-language.js`, `21-drafts.js` or the places in `R/app_server_*.R` that save texts or open a dialog. It needs R with the package's
 dependencies, `pkgload`, python3, Node.js and Playwright with Chromium. About two and a half minutes:
 
 ```sh

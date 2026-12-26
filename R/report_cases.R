@@ -15,7 +15,8 @@
 .report_cases_html <- function(codes, esc) {
   cases <- qda_cases()
   if (nrow(cases) == 0) return("")
-  var_names <- setdiff(names(cases), c("id", "name", "description", "documents", "passages", "sources"))
+  variables <- attr(cases, "variables")   # column name -> variable (A-19)
+  var_names <- unname(variables)
   members_text <- ifelse(cases$passages > 0,
                          sprintf(.t("%d Stelle(n) in %s"), cases$passages, esc(cases$sources)),
                          esc(cases$sources))
@@ -25,7 +26,7 @@
            if (nzchar(cases$description[row] %||% ""))
              paste0("<br><span class=\"meta\">", esc(cases$description[row]), "</span>") else "",
            '</td><td style="text-align:left">', members_text[row], "</td>",
-           paste0("<td>", vapply(var_names, function(var_name) esc(cases[[var_name]][row] %||% "") %||% "",
+           paste0("<td>", vapply(names(variables), function(column) esc(cases[[column]][row] %||% "") %||% "",
                                  character(1)), "</td>", collapse = ""), "</tr>")
   }, character(1))
   html <- paste0("<table><thead><tr>", header, "</tr></thead><tbody>", paste(body_rows, collapse = ""),

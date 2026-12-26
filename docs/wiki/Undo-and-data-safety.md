@@ -56,7 +56,9 @@ the button next to them.
 
 - **Save** button, **Export ▾ → Create backup** or `qda_backup()`: ZIP with the project file and the originals of its documents (not those of other projects in the same folder).
 - **Automatically** after every 25 actions (adjustable: `qda_open(..., auto_snapshot = 50)`).
-- Quitting with the red **X** also creates a backup.
+- Quitting with the red **X** also creates a backup. What you are just writing is saved
+  first; if something belongs to nothing yet, a message shows it, and the next click
+  quits (*new in 0.11.0.9034*).
 - Location: `jellyqda-backups/` **outside** the project folder (if that is not
   writable: inside the project folder). The last 10 of each project are
   kept. The file name holds the project, a short key of its folder and the time.

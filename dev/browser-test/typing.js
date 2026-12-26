@@ -292,12 +292,102 @@ const CHECKS = [
     }
     equal('language', new URL(page.url()).search, '?lang=de');
   }, 1],
+  ['EN-50 writing goes on after the red X has only shown a text', async ({ page, db }, equal) => {
+    page.on('dialog', (d) => d.accept());
+    await markPassage(page); await type(page, 'in der Leiste');
+    await page.click('#doc mark, #doc .coded'); await page.waitForSelector('#cb_comment'); await page.click('#cb_comment');
+    await newMemo(page); await type(page, 'Memo'); await page.click('#cb_comment'); await type(page, 'eins');
+    // the memo field of the bar is gone with the click: the name of a new case is a loose text, too
+    await page.evaluate(() => { jqCaseTexts.case_new = { owner: '', text: 'Fall Neu' }; });
+    await page.evaluate(() => document.querySelector('[data-closeapp]').click());
+    await page.click('#cb_comment'); await type(page, ' zwei', 60); await wait(2500);
+    equal('shown', (await notes(page)).includes('Fall Neu'), true);
+    equal('saved so far', read(db, 'SELECT memo FROM codings WHERE id = 1').startsWith('eins'), true);
+    equal('field', await page.$eval('#cb_comment', (f) => f.value), 'eins zwei');
+    await save(page); await wait(2500);
+    equal('project', read(db, 'SELECT memo FROM codings WHERE id = 1'), 'eins zwei');
+    equal('false alarm', /anderer Text/.test(await notes(page)), false);
+    equal('memos', read(db, "SELECT group_concat(text_) FROM memos"), 'alt,Memo');
+  }, 1],
+  ['ST-77 two windows change the language at the same time', async ({ page, db }, equal) => {
+    const second = await page.context().browser().newPage({ viewport: { width: 1600, height: 1000 } });
+    await second.goto(page.url()); await second.waitForSelector('[data-newmemo="project"]'); await wait(1500);
+    await applyPseudonyms(page, 'Anna = [A]');
+    await newMemo(second); await type(second, 'im zweiten'); await markPassage(second); await type(second, 'Leiste zwei');
+    const loads = [page, second].map((p) => p.waitForEvent('load'));
+    await Promise.all([page, second].map((p) => p.evaluate(() => { document.querySelector('[data-setlang]').click(); })));
+    await Promise.all(loads); await wait(3000);
+    equal('list, first window', await page.$('.pseudo-on') !== null, true);
+    equal('list, second window', await second.$('.pseudo-on') !== null, false);
+    equal('message, first window', (await notes(page)).includes('Leiste zwei'), false);
+    equal('message, second window', (await notes(second)).includes('Leiste zwei'), true);
+    equal('memos', read(db, "SELECT group_concat(text_) FROM memos"), 'alt,im zweiten');
+    equal('project', (await importName(page, db))(db), 'P: Ich bin [A].');
+    equal('left in the browser', await page.evaluate(() => sessionStorage.length + JSON.stringify({ ...localStorage }).includes('Anna')), 0);
+    await second.close();
+  }, 1],
+  ['ST-76 Ctrl+S in a new memo, typing on, other language', async ({ page, db }, equal) => {
+    await newMemo(page); await type(page, 'eins'); await save(page); await type(page, ' zwei', 5);
+    await page.click('[data-setlang]'); await wait(6000);
+    equal('memos', read(db, "SELECT group_concat(text_) FROM memos"), 'alt,eins zwei');
+  }, 60],
+  ['ST-76 Ctrl+S in a new memo, typing on, red X', async ({ page, db }, equal) => {
+    page.on('dialog', (d) => d.accept());
+    await newMemo(page); await type(page, 'eins'); await save(page); await type(page, ' zwei', 5);
+    await page.click('[data-closeapp]'); await wait(8000);
+    equal('closed', await page.evaluate(() => Shiny.shinyapp.isConnected()), false);
+    equal('memos', read(db, "SELECT group_concat(text_) FROM memos"), 'alt,eins zwei');
+  }, 60],
+  ['ST-78 a new memo saved with the button is not reported as not saved', async ({ page, db }, equal) => {
+    await newMemo(page); await type(page, 'eins'); await page.click('[data-memonew="save"]');
+    await Promise.all([page.waitForEvent('load'), page.click('[data-setlang]')]); await wait(2500);
+    equal('message', /Not saved/.test(await notes(page)), false);
+    equal('memos', read(db, "SELECT group_concat(text_) FROM memos"), 'alt,eins');
+  }, 1],
   ['Mayring: the table shows the saved text again', async ({ page, db }, equal) => {
     await openMayring(page); await type(page, 'Paraphrase');
     await page.keyboard.press('Escape'); await wait(1500);
     equal('saved by Esc', read(db, 'SELECT paraphrase FROM codings WHERE id = 1'), 'Paraphrase');
     await openMayring(page); await wait(800);
     equal('shown', await page.$eval('textarea[data-mayfield="paraphrase"]', (f) => f.value), 'Paraphrase');
+  }, 1],
+  ['EN-47 the pseudonym dialog opens with the ticks of the active list', async ({ page, db }, equal) => {
+    await page.click('#pseudo_btn'); await page.waitForSelector('#pseudo_text'); await wait(600);
+    await page.fill('#pseudo_text', 'anna = [A]'); await page.check('#pseudo_case'); await wait(600);
+    await page.click('#pseudo_ok'); await page.waitForSelector('.pseudo-on'); await wait(600);
+    await applyPseudonyms(page, 'anna = [A]\nHamburg = [Stadt]');
+    equal('project', (await importName(page, db))(db), 'P: Ich bin [A].');
+  }, 1],
+  ['EN-48 a double click on the other language saves a new memo once', async ({ page, db }, equal) => {
+    await newMemo(page); await type(page, 'Memo');
+    await page.dblclick('[data-setlang]', { delay: 20 }); await wait(4000);
+    equal('memos', read(db, "SELECT count(*) FROM memos WHERE text_ = 'Memo'"), 1);
+  }, 1],
+  ['EN-49 a space at the end is no unsaved text after Ctrl+Z', async ({ page, db }, equal) => {
+    await openComment(page); await type(page, 'eins '); await save(page); await wait(2500);
+    await page.click('#undo_btn'); await wait(1500); await save(page); await wait(2500);
+    equal('project', read(db, 'SELECT memo FROM codings WHERE id = 1'), '');
+    equal('message', /Nicht gespeichert/.test(await notes(page)), false);
+  }, 1],
+  ['EN-50 the red X saves what is being typed', async ({ page, db }, equal) => {
+    page.on('dialog', (d) => d.accept());
+    await openComment(page); await type(page, 'Kommentar');
+    await newMemo(page); await type(page, 'neues Memo');
+    await markPassage(page); await type(page, 'in der Leiste');
+    await page.click('[data-closeapp]'); await wait(2500);
+    equal('shown', (await notes(page)).includes('in der Leiste'), true);
+    equal('still open', await page.evaluate(() => Shiny.shinyapp.isConnected()), true);
+    await page.click('[data-closeapp]').catch(() => null); await wait(5000);
+    equal('closed', await page.evaluate(() => Shiny.shinyapp.isConnected()), false);
+    equal('comment', read(db, 'SELECT memo FROM codings WHERE id = 1'), 'Kommentar');
+    equal('memos', read(db, "SELECT group_concat(text_) FROM (SELECT text_ FROM memos ORDER BY id)"), 'alt,neues Memo');
+  }, 1],
+  ['EN-50 the red X quits at once if everything could be saved', async ({ page, db }, equal) => {
+    page.on('dialog', (d) => d.accept());
+    await openComment(page); await type(page, 'Kommentar');
+    await page.click('[data-closeapp]'); await wait(5000);
+    equal('closed', await page.evaluate(() => Shiny.shinyapp.isConnected()), false);
+    equal('comment', read(db, 'SELECT memo FROM codings WHERE id = 1'), 'Kommentar');
   }, 1],
 ];
 

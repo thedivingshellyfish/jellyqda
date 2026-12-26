@@ -49,7 +49,8 @@
 #'   `documents` (number of documents with at least a part in the case),
 #'   `passages` (number of passages, i.e. parts of documents), `sources`
 #'   (names of the documents, comma-separated) and one column per case
-#'   variable.
+#'   variable. A variable that is itself called like one of these columns
+#'   gets a column of its own (`"id 1"`).
 #' @seealso [qda_case_add()], [qda_case_vars()], [qda_case_matrix()]
 #' @export
 #' @examples
@@ -73,10 +74,14 @@ qda_cases <- function() {
     sources = vapply(cases$id, function(case_id) paste(unique(members$source[members$case_id == case_id]),
                                                        collapse = ", "), character(1)))
   case_vars <- .all_case_vars()
-  var_names <- sort(unique(unlist(lapply(case_vars, names))))
-  for (var_name in var_names) result[[var_name]] <- vapply(
-    as.character(result$id), function(case_id) unname(case_vars[[case_id]][var_name] %||% NA_character_),
+  var_names <- sort(unique(as.character(unlist(lapply(case_vars, names)))))
+  # a variable called "id", "name" ... must not overwrite the column of that
+  # name: it gets the column "id 1" (A-19, as in the case comparison, A-10)
+  column_names <- .group_column_names(names(result), var_names)
+  for (k in seq_along(var_names)) result[[column_names[k]]] <- vapply(
+    as.character(cases$id), function(case_id) unname(case_vars[[case_id]][var_names[k]] %||% NA_character_),
     character(1), USE.NAMES = FALSE)
+  attr(result, "variables") <- stats::setNames(var_names, column_names)
   result
 }
 

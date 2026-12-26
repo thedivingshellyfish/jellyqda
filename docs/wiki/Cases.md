@@ -88,5 +88,10 @@ qda_case_matrix("site", unit = "case")            # codes x values of a case var
 qda_query(all = c("Workload", "Leadership"), case = "Person A")
 ```
 
+A case variable called like a column of `qda_cases()` (`id`, `name`, `description`,
+`documents`, `passages`, `sources`) has the column `id 1` there; in `qda_case_matrix()` it
+keeps its name. Up to 0.11.0.9033 such a variable mixed up cases: please make comparisons,
+reports and QDPX exports from then again (*new in 0.11.0.9034*).
+
 Further: `qda_case_update()` (rename, description), `qda_case_unassign()`,
 `qda_case_del_var()`, `qda_case_delete()`.

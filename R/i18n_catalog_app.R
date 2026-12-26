@@ -161,6 +161,8 @@
     "What you were just writing is saved in it.",
   "Was du gerade geschrieben hast, ist gespeichert.",
     "What you were just writing is saved.",
+  "Zum Beenden noch einmal auf das rote X klicken.",
+    "To quit, click the red X again.",
   "Kommentar und Mayring-Felder von Coding #%d ge\u00e4ndert",
     "Comment and Mayring fields of coding #%d changed",
   "Hochladen wird abgeschlossen",

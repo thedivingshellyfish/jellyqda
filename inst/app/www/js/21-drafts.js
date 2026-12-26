@@ -62,6 +62,7 @@ function jqRestoreDrafts(panel) {
       var space = draft.text !== saved && jqTypingIn && jqTypingIn.id === this.id;
       if (at < 0 || (draft.text.trim() === saved.trim() && !space)) { delete jqDrafts[key]; return; }
       draft.base = saved; draft.sent = sent.slice(at + 1);
+      draft.onlySpace = draft.text.trim() === saved.trim();
     }
     if (this.value !== draft.text) $(this).val(draft.text).trigger('change');
   });
@@ -200,7 +201,9 @@ $(document).on('hidden.bs.modal', '#shiny-modal', function() {
 // drafts that differ from the project, as .save_typed_texts() takes them
 function jqUnsavedDrafts() {
   return Object.keys(jqDrafts).filter(function(key) {
-    return jqDrafts[key].text !== jqDrafts[key].base;
+    // a space left at the end is no unsaved text: after Ctrl+Z it was reported as
+    // a draft that could not be saved (EN-49)
+    return jqDrafts[key].text !== jqDrafts[key].base && !jqDrafts[key].onlySpace;
   }).map(function(key) {
     var cut = key.indexOf('|');
     return {key: key, field: key.slice(0, cut), owner: key.slice(cut + 1),
@@ -211,7 +214,7 @@ function jqUnsavedDrafts() {
 
 // "Rescue project", "Reset layout" and the other language (section 17) load the page
 // again: everything typed goes to the server first and is saved (ST-65,
-// .keep_for_reload() in R/app_server_project.R).
+// .keep_for_reload() in R/app_server_project.R). The red X (section 8), too (EN-50).
 function jqSendTypedTexts() {
   function text(id) { var field = document.getElementById(id); return field ? field.value : ''; }
   // these belong to nothing in the project yet: they are shown after the rescue
@@ -220,9 +223,31 @@ function jqSendTypedTexts() {
     items: jqUnsavedDrafts(), guide: jqGuideTexts,
     mayring: Object.keys(jqMayringTexts).map(function(key) { return jqMayringTexts[key]; }),
     memo: {text: text('memo_new_text'), title: text('memo_new_title')},
-    loose: [text('memo_field')].concat(loose)
+    loose: [text('memo_field')].concat(loose), ticket: jqTicket()
   }, {priority: 'event'});
+  // the red X can leave the app open: what is typed after this goes on from the
+  // text just sent (EN-50, as after Enter: ST-56)
+  $(jqDraftPanels).each(function() { jqMarkSent(this); });
 }
+// The page is loaded again: the server keeps the message and the list of pseudonyms
+// for the next page of this window. The page only takes a random ticket along to ask
+// for them, no text and no name. Two windows have two tickets (ST-77).
+// Out: the ticket of this page, '' if the browser keeps nothing.
+var jqOwnTicket = '';
+function jqTicket() {
+  try {
+    if (!jqOwnTicket) jqOwnTicket = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+    sessionStorage.setItem('jellyqda_ticket', jqOwnTicket);
+    return jqOwnTicket;
+  } catch (e) { return ''; }
+}
+// The next page hands it over with its first message to the server, once.
+$(function() {
+  try { document.getElementById('page_ticket').value = sessionStorage.getItem('jellyqda_ticket') || ''; } catch (e) {}
+});
+$(document).on('shiny:sessioninitialized', function() {
+  try { if (!jqOwnTicket) sessionStorage.removeItem('jellyqda_ticket'); } catch (e) {}
+});
 // Capture phase: before Shiny sends the click.
 document.addEventListener('click', function(e) {
   if (e.target.closest && e.target.closest('#rescue_btn, #layout_reset')) jqSendTypedTexts();
@@ -269,7 +294,8 @@ Shiny.addCustomMessageHandler('jellyqdaDraftsSaved', function(msg) {
     // written further in the meantime: the rest is still a draft
     // saved without the space or line break at its end: the field keeps it, or two
     // words grow together when the writing goes on (ST-72)
-    if (draft.text === item.sent && item.text === item.sent) delete jqDrafts[item.key]; else draft.base = item.text;
+    if (draft.text === item.sent && item.text === item.sent) delete jqDrafts[item.key];
+    else { draft.base = item.text; draft.onlySpace = draft.text === item.sent; }
   });
   // the field is gone (e.g. its code was deleted): the message has shown the
   // text, do not try again with every Ctrl+S

@@ -19,7 +19,7 @@ R neu starten (RStudio: *Session → Restart R*) und dann
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**Neue Entwicklungsversion 0.11.0.9033 (26. Dezember 2026). Bitte aktualisieren,
+**Neue Entwicklungsversion 0.11.0.9034 (26. Dezember 2026). Bitte aktualisieren,
 auch von 0.11.0 und 0.10.0.** Die wichtigsten Korrekturen seit 0.11.0:
 
 - **Andere Webseiten:** Mit einem Shiny vor 1.16.0 konnte eine Webseite in einem
@@ -27,12 +27,17 @@ auch von 0.11.0 und 0.10.0.** Die wichtigsten Korrekturen seit 0.11.0:
   RStudio Server hilft nur Shiny ab 1.16.1.
 - **Dateien von anderen:** Eine präparierte Projektdatei kann keinen Code mehr
   ausführen und keine Webadresse mehr aufrufen.
-- **Speichern:** Angefangener Text in Zusammenfassungen, Memos, Kommentaren und im
-  Kodierleitfaden geht nicht mehr verloren. Strg+S speichert ihn mit.
+- **Fälle:** Hieß eine Fallvariable `id`, zählte jellyqda Codings beim falschen Fall.
+  Hast du so eine (auch `name`, `description`, `documents`, `passages` oder
+  `sources`), erstelle Fallvergleiche, Berichte und QDPX-Exporte bitte neu.
 - **Pseudonymisieren:** Namen, die über einen Zeilenumbruch laufen oder im
-  Dateinamen stehen, bleiben nicht mehr stehen. Wer Namen beim Import ersetzt hat,
-  sucht in vorhandenen Projekten bitte nach Namensteilen (nur „Schmidt“). Neu: Die
-  Liste bleibt auch nach „Projekt retten“ aktiv.
+  Dateinamen stehen, bleiben nicht mehr stehen. Die Liste schaltet sich bei EN/DE und
+  „Layout zurücksetzen“ nicht mehr aus, und der Dialog behält beim nächsten Öffnen
+  seine Häkchen. Wer Namen beim Import ersetzt hat, sucht in vorhandenen Projekten
+  und im Ordner `originals/` bitte nach Namen und Namensteilen (nur „Schmidt“).
+- **Speichern:** Angefangener Text in Zusammenfassungen, Memos, Kommentaren und im
+  Kodierleitfaden geht nicht mehr verloren. Strg+S speichert ihn mit, das rote X
+  jetzt auch.
 - **Backups:** Projekte mit gleichem Dateinamen in Nachbarordnern löschen sich nicht
   mehr gegenseitig die Backups, und kein unfertiges ersetzt ein gutes.
 - **Umlaute:** Gleich aussehende Codes, Fälle und Variablen zählen als eins. Steht
@@ -44,7 +49,7 @@ So geht das Update: R neu starten (RStudio: *Session → Restart R*) und dann
     install.packages(c("shiny", "jellyqda"),
       repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 
-Danach zeigt `packageVersion("jellyqda")` 0.11.0.9033 oder höher. Steht dort noch
+Danach zeigt `packageVersion("jellyqda")` 0.11.0.9034 oder höher. Steht dort noch
 eine ältere Nummer, versuch es ein paar Stunden später noch einmal.
 
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).

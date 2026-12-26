@@ -62,7 +62,9 @@ dem Link **Rückgängig**.
 
 - Button **Speichern**, **Export ▾ → Backup anlegen** oder `qda_backup()`: ZIP mit der Projektdatei und den Originalen ihrer Dokumente (nicht denen anderer Projekte im selben Ordner).
 - **Automatisch** nach je 25 Aktionen (einstellbar: `qda_open(..., auto_snapshot = 50)`).
-- Beim Beenden über das rote **X** wird ebenfalls ein Backup angelegt.
+- Beim Beenden über das rote **X** wird ebenfalls ein Backup angelegt. Was du gerade
+  schreibst, wird vorher gespeichert; gehört etwas noch zu nichts, zeigt es eine Meldung,
+  und erst der nächste Klick beendet die App (*neu in 0.11.0.9034*).
 - Ablage: `jellyqda-backups/` **außerhalb** des Projektordners (falls dort
   nicht beschreibbar: im Projektordner). Die letzten 10 je Projekt
   bleiben erhalten. Der Dateiname enthält das Projekt, ein kurzes Kennzeichen

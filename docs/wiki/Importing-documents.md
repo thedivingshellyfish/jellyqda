@@ -124,7 +124,8 @@ Windows-1252; jellyqda then asks you to check the special letters.
 Click **Apply**: as long as the green note *Pseudonymisation on* is shown,
 **Import** (and the survey import) replace the names in the text **and in the
 document name**. Options: whole words only (default: "Ina" does not hit
-"Martina"), ignore upper/lower case. **Switch off** (in the same dialog) ends
+"Martina"), ignore upper/lower case. If you open the dialog again, e.g. to add a name, the
+list and both ticks are as you left them (*new in 0.11.0.9034*). **Switch off** (in the same dialog) ends
 it: the next imports keep the names. Documents already imported stay
 pseudonymised. After **Rescue project**, **Reset layout** and **DE / EN** the list stays
 active (*new in 0.11.0.9033*). If you reload the page yourself in the browser, it is off:

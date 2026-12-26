@@ -128,7 +128,9 @@ werden als Windows-1252 gelesen; jellyqda bittet dich dann, die Umlaute zu prüf
 Klick **Übernehmen**: Solange der grüne Hinweis *Pseudonymisierung aktiv* zu
 sehen ist, ersetzen **Importieren** (und der Fragebogen-Import) die Namen im
 Text **und im Dokumentnamen**. Optionen: nur ganze Wörter (Standard: „Ina“
-trifft nicht „Martina“), Groß-/Kleinschreibung ignorieren. **Ausschalten** (im
+trifft nicht „Martina“), Groß-/Kleinschreibung ignorieren. Öffnest du den Dialog noch
+einmal, z. B. für einen weiteren Namen, sind Liste und Häkchen so, wie du sie verlassen
+hast (*neu in 0.11.0.9034*). **Ausschalten** (im
 selben Dialog) beendet sie: Die nächsten Importe behalten die Namen. Schon
 importierte Dokumente bleiben pseudonymisiert. Nach **Projekt retten**, **Layout
 zurücksetzen** und **DE / EN** bleibt die Liste aktiv (*neu in 0.11.0.9033*). Lädst du die

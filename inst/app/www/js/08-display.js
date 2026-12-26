@@ -100,6 +100,7 @@ $(document).on('click', '[data-help]', function(e) {
 // quit the app (the server exports, makes a backup and stops)
 $(document).on('click', '[data-closeapp]', function(e) {
   if (confirm(jqT('jellyqda beenden? Arbeit wird gespeichert (Export + Backup).'))) {
+    jqSendTypedTexts();   // section 21: the server saves what is being typed first (EN-50)
     Shiny.setInputValue('close_app', Date.now(), {priority: 'event'});
   }
 });

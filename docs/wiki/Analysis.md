@@ -93,7 +93,8 @@ without numbers, time stamps, stop and filler words (uh, well, yes …). You
 can restrict it to one document or to the text inside the codings of a code,
 e.g. "Which words do the interviewees use when it is about motivation?"
 Subcodes are included; a passage coded several times (e.g. by two subcodes)
-counts once.
+counts once. "don't" with a straight or a curved apostrophe (as Word writes it) is the same
+word (*new in 0.11.0.9034*).
 
 <img src="../screenshots/30-worthaeufigkeiten.png" alt="Word frequencies" width="900">
 

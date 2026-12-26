@@ -19,3 +19,4 @@ original <- list.files(file.path(folder, "originals"), full.names = TRUE)[1]
 writeBin(as.raw(sample(0:255, as.numeric(a[3]) * 1e6, replace = TRUE)), original)
 cat("DB", file.path(folder, "test.jellyqda"), "\n")
 qda_app(port = as.integer(a[1]), open = FALSE, lang = "de")
+Sys.sleep(60)   # after quitting: the project goes with R, typing.js reads it first

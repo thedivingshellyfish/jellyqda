@@ -5,6 +5,10 @@
 > [„Report a vulnerability“](https://github.com/thedivingshellyfish/jellyqda/security/advisories/new)
 > oder per Mail an jellyqda {@} systemli.org. Meldungen auf Deutsch sind
 > willkommen. Du bekommst innerhalb einer Woche eine Antwort.
+>
+> **Bis 0.12.0 da ist, nimm bitte die Entwicklungsversion (ab 0.11.0.9034).** 0.10.0 und
+> 0.11.0 haben bekannte Sicherheitsprobleme, die auf `main` behoben sind
+> ([NEWS](NEWS.md#in-short)).
 
 jellyqda is used for research data: interview transcripts, field notes and
 names of participants. A bug that could expose such data, or let a file run
@@ -46,6 +50,12 @@ aims, not promises):
 | development version on `main` (r-universe, install script) | ✅ |
 | latest release (CRAN / GitHub release) | ✅ |
 | older versions | ❌ – please update |
+
+**Until 0.12.0 is out, please use the development version (0.11.0.9034 or newer).**
+0.10.0 and 0.11.0 have known security problems: prepared project files, other websites
+with an old shiny, and real names left by pseudonymising. They are fixed on `main`; the
+list is in [NEWS, "In short"](NEWS.md#in-short), published advisories are under
+[Security](https://github.com/thedivingshellyfish/jellyqda/security/advisories).
 
 ## What counts
 
