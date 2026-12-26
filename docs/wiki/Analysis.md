@@ -32,6 +32,9 @@ columns of a coding guideline:
 **"As anchor example for …"** in the coding bar. The passage is appended to
 the anchor examples with document and segment.
 
+The dialog closes only with **Save** or **Cancel**, not with Esc or a click beside it, so
+that no text you have started gets lost (*new in 0.11.0.9033*).
+
 Definition and coding rule appear while coding when the mouse is over a code
 in the coding bar. The [report](Evaluation-and-export.md) and the Word
 codebook contain the complete guideline.

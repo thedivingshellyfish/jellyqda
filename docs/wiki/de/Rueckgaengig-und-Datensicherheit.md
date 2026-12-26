@@ -47,7 +47,9 @@ oder mit **Speichern** (Strg+S) gespeichert. Steht im Projekt inzwischen ein neu
 Text, bleibt der stehen, und eine Meldung zeigt dir deinen Entwurf. Nach Strg+S kannst du sofort weiterschreiben: Ein
 neues Memo und der Kodierleitfaden bleiben offen. Kann jellyqda gerade nicht in die
 Projektdatei schreiben (z. B. weil ein anderes Programm sie benutzt), kommt eine Meldung,
-und dein Text bleibt im Feld stehen.
+und dein Text bleibt im Feld stehen. **Layout zurücksetzen** und **DE / EN** laden die
+Seite neu: Was du gerade schreibst, wird vorher gespeichert, und was sich nicht zuordnen
+lässt, steht danach in einer Meldung (*neu in 0.11.0.9033*).
 
 Das Memo-Feld der Kodier-Leiste behält bei Strg+S seinen Text; gespeichert wird er erst
 mit dem Code oder mit **Memo speichern**. Auch getippte Namen im Fenster **Fälle**

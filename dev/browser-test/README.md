@@ -7,7 +7,7 @@ server only (F-20, ST-53 to ST-72).
 
 Run it after every change to `inst/app/www/js/13-memo-panel.js`, `17-language.js`,
 `21-drafts.js` or the places in `R/app_server_*.R` that save texts or open a dialog. It needs R with the package's
-dependencies, `pkgload`, python3, Node.js and Playwright with Chromium. About 80 seconds:
+dependencies, `pkgload`, python3, Node.js and Playwright with Chromium. About two and a half minutes:
 
 ```sh
 node dev/browser-test/typing.js

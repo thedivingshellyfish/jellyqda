@@ -126,7 +126,9 @@ Click **Apply**: as long as the green note *Pseudonymisation on* is shown,
 document name**. Options: whole words only (default: "Ina" does not hit
 "Martina"), ignore upper/lower case. **Switch off** (in the same dialog) ends
 it: the next imports keep the names. Documents already imported stay
-pseudonymised.
+pseudonymised. After **Rescue project**, **Reset layout** and **DE / EN** the list stays
+active (*new in 0.11.0.9033*). If you reload the page yourself in the browser, it is off:
+enter it again before the next import.
 
 What jellyqda does **not** keep: the key list (only for this app session),
 the original files (they are not copied to `originals/`) and the original

@@ -1,7 +1,7 @@
 Package: jellyqda
 Type: Package
 Title: 'RStudio'-Native, Fully Offline Coding of Interview Transcripts
-Version: 0.11.0.9032
+Version: 0.11.0.9033
 Authors@R: c(
     person("Shelly", "Pr\u00f6hl", email = "jellyqda@systemli.org", role = c("aut", "cre"),
            comment = c(ORCID = "0009-0007-8371-9465")),

@@ -34,6 +34,13 @@ R CMD check --as-cran jellyqda_*.tar.gz
 The second command builds the package file for CRAN. Do not use a plain
 `R CMD build` for that (why: [CONTRIBUTING.md](CONTRIBUTING.md#licence)).
 
+After changes to how the app saves text, and before every release, also run the
+[browser test](dev/browser-test/README.md). GitHub does not run it:
+
+```bash
+node dev/browser-test/typing.js
+```
+
 ## Which versions there are
 
 This rhythm starts with **0.12.0**, planned for early January 2027. That release does
@@ -66,7 +73,8 @@ Example: 0.12.0.
      (version and year). `inst/CITATION` takes the year from the built package.
    - `website/data/project.yaml` (`cite.version`), `website/data/home/en.yaml`
      and `de.yaml` (`eyebrow`)
-3. **Pull request**, wait until all checks are green, merge.
+3. **Browser test** on the release branch: `node dev/browser-test/typing.js`.
+   **Pull request**, wait until all checks are green, merge.
 4. **Tag the merged commit on `main`** and push the tag:
 
    ```bash

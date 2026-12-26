@@ -44,7 +44,9 @@ guideline or the Mayring table is saved with the button of the field or with **S
 (Ctrl+S). If the project holds a newer text by then, that one stays, and a message
 shows you your draft. After Ctrl+S you can go on writing at once: a new memo and the
 coding guideline stay open. If jellyqda cannot write to the project file right now (e.g.
-another program is using it), a message says so and your text stays in its field.
+another program is using it), a message says so and your text stays in its field. **Reset layout** and **DE / EN** load
+the page again: what you are just writing is saved first, and what belongs to nothing yet
+is shown in a message afterwards (*new in 0.11.0.9033*).
 
 The memo field of the coding bar keeps its text after Ctrl+S; it is saved with the code
 or with **Save memo**. Names typed in the **Cases** window stay as well, until you click

@@ -76,9 +76,11 @@ there; a file that replaced it is left as it is. If the new file is in another
 folder, jellyqda copies the original files of the documents (`originals/`) along
 and names those it can no longer find. If that folder already holds an original with
 the same name from another project, jellyqda stops and asks for another folder. After the rescue the app
-shows where the project is now (if the folder was gone: in your home folder). What you
-were just writing, e.g. a memo, is saved in it; what cannot be saved is shown in the
-message (*new in 0.11.0.9032*).
+shows where the project is now (if the folder was gone or write-protected: in your home
+folder). What you were just writing, e.g. a memo, is saved in it; what cannot be saved is
+shown in the message (*new in 0.11.0.9032*). An active list of pseudonyms stays active
+(*new in 0.11.0.9033*; if you rescued a project with an older version while a list
+was active and imported documents afterwards, please search them for names).
 Do not close the app or R before that. On Windows this rarely happens: an open file usually cannot be
 deleted or replaced there. *New in 0.11.0.9007; a replaced file is noticed
 since 0.11.0.9008.*
@@ -93,7 +95,8 @@ shows which one you have.
 
 ### The layout is messed up
 
-At the top **Export ▾ → Reset layout**.
+At the top **Export ▾ → Reset layout**. What you are just writing is saved first
+(*new in 0.11.0.9033*).
 
 ### "Invalid icon" when starting the app
 
