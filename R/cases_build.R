@@ -161,9 +161,11 @@ qda_cases_from_speakers <- function(source,
 #' qda_cases()
 #' qda_close()
 qda_cases_from_variable <- function(key) {
-  key <- .clean_code_label(key)   # EN-40
+  .check_string(key, "key")
   source_vars <- .all_source_vars()
-  values <- vapply(source_vars, function(value) unname(value[key] %||% NA_character_), character(1))
+  values <- vapply(source_vars, function(value) {
+    unname(value[.variable_key(key, as.list(value))] %||% NA_character_)   # EN-40, ST-66
+  }, character(1))
   values <- values[!.no_value(values)]
   if (length(values) == 0) stop(sprintf("No document has the variable '%s'.", key), call. = FALSE)
   plan <- data.frame(case = unname(values), source_id = as.integer(names(values)),

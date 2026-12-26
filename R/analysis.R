@@ -557,7 +557,7 @@ qda_case_matrix <- function(by = NULL, percent = FALSE, unit = c("document", "ca
   unit <- match.arg(unit)
   code_tree <- .code_tree(qda_codes())
   codings <- qda_codings()
-  if (!is.null(by)) by <- .clean_code_label(by)   # EN-40
+  .check_string(by, "by", null_ok = TRUE)
   if (unit == "document") {
     if (is.null(by)) stop("Give `by` (a document variable) or use unit = \"case\".", call. = FALSE)
     sources <- qda_sources()
@@ -565,7 +565,8 @@ qda_case_matrix <- function(by = NULL, percent = FALSE, unit = c("document", "ca
     # real value "(ohne)" (or "(none)") stays a group of its own
     # unit_values: the value of `by` for each document (NA = no value)
     unit_values <- vapply(sources$id, function(source_id) {
-      value <- qda_source_vars(source_id)[by]
+      value <- qda_source_vars(source_id)
+      value <- value[.variable_key(by, as.list(value))]   # EN-40, ST-66
       if (.no_value(value)) NA_character_ else unname(value)
     }, character(1))
     # coding_groups: one row per coding (i = row in `codings`) and the group it counts for
@@ -579,6 +580,7 @@ qda_case_matrix <- function(by = NULL, percent = FALSE, unit = c("document", "ca
     }
     # unit_values: the name of each case, or its value of `by` (NA = no value)
     unit_values <- if (is.null(by)) cases$name else {
+      by <- .variable_key(by, cases)   # EN-40, ST-66
       value <- if (by %in% names(cases)) cases[[by]] else rep(NA_character_, nrow(cases))
       ifelse(.no_value(value), NA_character_, as.character(value))
     }
