@@ -33,8 +33,35 @@ The most important changes since 0.11.0. **Please update**, also from 0.10.0.
     keyboard.
   * **Scripts: please say where to write.** `qda_export()`, `qda_export_qdpx()`, `qda_backup()`
     and `qda_rescue()` need a `path`, and automatic backups in R need
-    `qda_open(..., backup_dir = )`. The app works as before.
+    `qda_open(..., backup_dir = )`. If that folder cannot be written to, they stop. The
+    app works as before.
   * **R 4.2 or newer is needed**, and shiny 1.9.0 or newer (better 1.16.1).
+
+## Backups only where you said, and clearer words (0.11.0.9036)
+
+  * **Backups in R go only into the folder you name.** If it cannot be written to,
+    `qda_backup()` and `qda_merge()` stop. Before, they took a folder in the project folder
+    and only warned. If an automatic backup fails, jellyqda warns once per opened project.
+    The app still takes the other folder, so that no backup is lost (EN-58, B-25, ST-88,
+    OF-8).
+  * The RStudio menu entry "Backup project" asks for the folder, unless you gave one with
+    `qda_open(..., backup_dir = )`. Before, it chose `jellyqda-backups/` itself (EN-59,
+    B-26, ST-89, OF-9).
+  * `qda_plot_portrait()`, `qda_plot_network()` and `qda_plot_cooccurrence()` say what is
+    wrong with `file` or `x`. Before, you got an R error such as "argument is of length
+    zero" (ST-86).
+  * **One word for one thing.** What you write on a coding is a comment everywhere, also in
+    "Undo" and when you compare two people's codings; a memo is a text of its own. In the
+    German app a survey is an "Umfrage" everywhere (before also "Fragebogen"). The tables
+    of the summary after Mayring (analysis, CSV and report) have a column "Document"
+    instead of "Case", because that is what it lists. Functions and their columns keep
+    their names (EN-10).
+  * Links in `README.md` that led to files not in the CRAN package are full addresses (EN-60,
+    B-27, ST-90).
+  * For contributors: GitHub runs the test in a real browser when the app changes, with new
+    checks for narrow windows, dragging, the report and drafts; tests that only searched
+    the source for a wording are gone (EN-11). `MAINTAINING.md` says that there is no
+    deputy at the moment (OG-2) and to check who a commit names before merging (OT-4).
 
 ## What CRAN asked for: you say where files go (0.11.0.9035)
 

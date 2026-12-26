@@ -19,7 +19,7 @@ R neu starten (RStudio: *Session → Restart R*) und dann
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**Neue Entwicklungsversion 0.11.0.9035 (26. Dezember 2026). Bitte aktualisieren,
+**Neue Entwicklungsversion 0.11.0.9036 (26. Dezember 2026). Bitte aktualisieren,
 auch von 0.11.0 und 0.10.0.** Die wichtigsten Korrekturen seit 0.11.0:
 
 - **Andere Webseiten:** Mit einem Shiny vor 1.16.0 konnte eine Webseite in einem
@@ -44,7 +44,10 @@ auch von 0.11.0 und 0.10.0.** Die wichtigsten Korrekturen seit 0.11.0:
   `qda_rescue()` wollen jetzt wissen, wohin sie schreiben sollen, z. B.
   `qda_export("all", "exports")`. Automatische Backups in Skripten und die vor
   `qda_merge()` brauchen einen Ordner: `qda_open("studie.jellyqda", backup_dir = "../backups")`.
-  Das verlangt CRAN. Die App arbeitet wie bisher.
+  Das verlangt CRAN. Neu: Lässt sich dieser Ordner nicht beschreiben, bricht jellyqda ab,
+  statt still einen anderen zu nehmen. Die App sichert wie bisher.
+- **Gleiche Wörter:** Was an einem Coding steht, heißt überall Kommentar, und der Knopf
+  „Fragebogen importieren“ heißt jetzt „Umfrage importieren“.
 - **Umlaute:** Gleich aussehende Codes, Fälle und Variablen zählen als eins. Steht
   bei dir ein Name doppelt, rechne Kappa und Fallvergleiche bitte neu.
 
@@ -55,7 +58,7 @@ So geht das Update: R neu starten (RStudio: *Session → Restart R*) und dann
     install.packages(c("shiny", "jellyqda"),
       repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 
-Danach zeigt `packageVersion("jellyqda")` 0.11.0.9035 oder höher. Steht dort noch
+Danach zeigt `packageVersion("jellyqda")` 0.11.0.9036 oder höher. Steht dort noch
 eine ältere Nummer, versuch es ein paar Stunden später noch einmal.
 
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
