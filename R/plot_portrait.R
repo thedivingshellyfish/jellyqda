@@ -33,7 +33,12 @@
 #' svg <- qda_plot_portrait()
 #' qda_close()
 qda_plot_portrait <- function(x = NULL, width = 760, interactive = TRUE, file = NULL, ...) {
+  .check_path(file, null_ok = TRUE, argument = "file")
   if (is.null(x)) x <- qda_portrait(...)
+  needed <- c("source_id", "source", "segment", "code", "color", "pos", "width", "start")
+  if (!is.data.frame(x) || !all(needed %in% names(x))) {
+    stop("`x` must be the result of qda_portrait(); for one document: qda_plot_portrait(source = 1).", call. = FALSE)
+  }
   title <- .t("Dokument-Portraits")
   if (nrow(x) == 0) {
     return(.svg_out(.svg_doc(420, 40, sprintf('<text x="0" y="24" class="muted">%s</text>',
