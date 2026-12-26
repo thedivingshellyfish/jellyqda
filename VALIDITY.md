@@ -22,6 +22,9 @@ still open.
   [R-CMD-check](.github/workflows/R-CMD-check.yaml) (Linux, macOS, Windows) and
   [testthat](.github/workflows/testthat.yaml). Changes only to the website, the wiki
   or the developer tools skip the package check.
+- When the app changes, a real browser types and clicks in it:
+  [browser test](.github/workflows/browser-test.yml), about 40 checks
+  ([dev/browser-test](dev/browser-test/README.md)).
 - Every night, random and damaged input: [dev/fuzz](dev/fuzz/README.md).
 
 What would hurt most if it were wrong, and where it is tested:
@@ -101,8 +104,9 @@ tests yet.
 
 ## Known limits (VF-6)
 
-- The tests check the app mostly without a real browser. Clicking through it in a
-  browser is done by hand or with scripts, not on every change.
+- Most tests check the app without a real browser. The browser test covers typing and
+  saving, narrow windows, dragging and the report dialog; the rest is clicked by hand or
+  with scripts, not on every change.
 - Exports to MAXQDA, ATLAS.ti and NVivo are not yet tested with real files.
 - Pseudonymising replaces the names in your list, nothing else: "Annas" or a
   misspelling needs a line of its own. Read the result.

@@ -121,17 +121,6 @@ test_that("German UI texts use real umlauts, not ae/oe/ue spellings", {
   expect_equal(bad, character(0))
 })
 
-test_that("browser code counts characters like R (code points, not UTF-16)", {
-  # an emoji is 1 character in R but 2 UTF-16 code units in JavaScript; the
-  # offsets sent by the browser must use jqCpLen() (inst/app/www/js/01-helpers.js)
-  expect_equal(nchar("Hallo \U0001F600 Welt", type = "chars"), 12L)
-  js <- paste(readLines(system.file("app", "www", "js", "01-helpers.js", package = "jellyqda"),
-                        encoding = "UTF-8", warn = FALSE), collapse = "\n")
-  expect_true(grepl("return jqCpLen(r.toString());", js, fixed = TRUE))
-  expect_false(grepl("return r.toString().length;", js, fixed = TRUE))
-  expect_true(grepl("jqCpLen(node.nodeValue)", js, fixed = TRUE))
-})
-
 test_that("documents with emoji: rendered text and offsets stay exact", {
   new_project()
   on.exit(qda_close(), add = TRUE)

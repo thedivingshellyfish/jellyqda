@@ -1,6 +1,6 @@
 # Narrow windows (since 0.12.0): view bar, menu button and the hooks that lead
-# to the panel in view. The layout itself needs a browser; here: everything
-# js/20-narrow-view.js and css/13-narrow-view.css rely on is in the page.
+# to the panel in view. What comes into view needs a browser (dev/browser-test/typing.js);
+# here: everything js/20-narrow-view.js and css/13-narrow-view.css rely on is in the page.
 
 test_that("the view bar has one button per panel, with symbol and text", {
   skip_if_not_installed("shiny")
@@ -25,22 +25,6 @@ test_that("menu button: closed at first, with a name for screen readers", {
   button <- regmatches(html, regexpr('<button class="topmenu"[^>]*>', html))
   expect_match(button, 'aria-expanded="false"', fixed = TRUE)
   expect_match(button, 'aria-label="[^"]+"')
-})
-
-test_that("opening a panel and jumping to a passage go through the view", {
-  read_part <- function(...) {
-    paste(readLines(system.file("app", "www", ..., package = "jellyqda"), encoding = "UTF-8"), collapse = "\n")
-  }
-  display <- read_part("js", "08-display.js")
-  expect_equal(lengths(regmatches(display, gregexpr("if (jqShowView(id)) return;", display, fixed = TRUE))), 2L)
-  expect_match(read_part("js", "10-server-messages.js"), "jqNarrowGo('panel-browser')", fixed = TRUE)
-  # both files use the same class names
-  script <- read_part("js", "20-narrow-view.js")
-  style <- read_part("css", "13-narrow-view.css")
-  for (name in c("jq-compact", "jq-middle", "jq-narrow", "jq-noside", "jq-menuopen", "jq-pkopen", "inview")) {
-    expect_match(script, name, fixed = TRUE)
-    expect_match(style, paste0(".", name), fixed = TRUE)
-  }
 })
 
 test_that("the wide window is untouched: every layout rule names a narrow step", {

@@ -35,7 +35,8 @@ The second command builds the package file for CRAN. Do not use a plain
 `R CMD build` for that (why: [CONTRIBUTING.md](CONTRIBUTING.md#licence)).
 
 After changes to how the app saves text, and before every release, also run the
-[browser test](dev/browser-test/README.md). GitHub does not run it:
+[browser test](dev/browser-test/README.md). GitHub runs it on pull requests that change
+the app:
 
 ```bash
 node dev/browser-test/typing.js
@@ -105,7 +106,7 @@ and `jellyqda-v070` stay as they are: renaming them would break links.
 ## Regular work
 
 - **Every week:** Dependabot suggests new versions of the GitHub Actions
-  (once a month also of fast-check for the fuzzing).
+  (once a month also of fast-check for the fuzzing and Playwright for the browser test).
 - **Once a month** the workflow `coverage` measures which lines the tests run; the numbers
   are on the page of the run. There is no limit to reach.
 - **After a red night run** of `fuzz`: [dev/fuzz](dev/fuzz/README.md).
