@@ -63,13 +63,15 @@
 #' @noRd
 .cases_table <- function() {
   cases <- qda_cases()
-  var_names <- setdiff(names(cases), c("id", "name", "description", "documents", "passages", "sources"))
+  variables <- attr(cases, "variables")   # column name -> variable
+  # a variable called "case" or "source" gets a column of its own, too (A-19)
+  column_names <- .group_column_names(c("case", "description", "source", "start", "end"), variables)
   rows <- lapply(seq_len(nrow(cases)), function(row) {
     members <- qda_case_members(cases$id[row])
     if (nrow(members) == 0) members <- tibble::tibble(source = NA_character_, start = NA_integer_, end = NA_integer_)
     case_rows <- tibble::tibble(case = cases$name[row], description = cases$description[row], source = members$source,
                                 start = members$start, end = members$end)
-    for (var_name in var_names) case_rows[[var_name]] <- cases[[var_name]][row]
+    for (k in seq_along(variables)) case_rows[[column_names[k]]] <- cases[[names(variables)[k]]][row]
     case_rows
   })
   if (length(rows)) do.call(rbind, rows) else tibble::tibble(case = character(), description = character(),

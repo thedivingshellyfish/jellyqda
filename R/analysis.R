@@ -208,6 +208,11 @@ qda_code_merge <- function(from, into) {
 
 # Coding automatically ---------------------------------------------------------
 
+#' Word writes "don\u2019t" with a curved apostrophe. Out: `texts` with straight ones,
+#' as long as before.
+#' @noRd
+.straight_apostrophes <- function(texts) gsub("\u2019", "'", texts, fixed = TRUE)
+
 #' All places of a search term in a text.
 #' In: `text` and `pattern` (one string each, plain text, not a regular
 #' expression); `ignore_case`, `whole_word` (TRUE / FALSE).
@@ -219,6 +224,9 @@ qda_code_merge <- function(from, into) {
   # texts are NFC since the import; a term copied from a Mac file name or a PDF
   # may hold "u" + two dots instead of one letter and then found nothing (EN-9)
   pattern <- stringi::stri_trans_nfc(pattern)
+  # a curved and a straight apostrophe are the same one: qda_words() counts them
+  # together, and a click on the word must find both (A-20). Positions stay.
+  text <- .straight_apostrophes(text); pattern <- .straight_apostrophes(pattern)
   if (isTRUE(whole_word)) {
     # a whole word: no letter, digit or _ directly before or after the term.
     # The term's special characters are escaped so that it is matched as plain text.
@@ -430,6 +438,8 @@ qda_words <- function(source = NULL, code = NULL, n = 50, min_chars = 3, stopwor
   }
   empty <- tibble::tibble(word = character(), n = integer(), sources = integer())
   if (length(texts) == 0) return(empty)
+  # Word writes "don\u2019t" with a curved apostrophe: the same word as "don't" (A-20)
+  texts <- .straight_apostrophes(texts)
   # a word: letters, inside also - and ' (e.g. "e-mail", "don't"); digits are no words
   words_per_text <- stringi::stri_extract_all_regex(stringi::stri_trans_tolower(texts),
                                                     "\\p{L}[\\p{L}\\-']*\\p{L}|\\p{L}")
@@ -441,7 +451,8 @@ qda_words <- function(source = NULL, code = NULL, n = 50, min_chars = 3, stopwor
   stop_list <- if (isFALSE(stopwords)) {
     character()
   } else {
-    c(.STOPWORDS_DE, .STOPWORDS_EN, if (is.character(stopwords)) tolower(stopwords))
+    c(.STOPWORDS_DE, .STOPWORDS_EN,
+      if (is.character(stopwords)) .straight_apostrophes(tolower(stopwords)))
   }
   # compare via ASCII escapes: works without a UTF-8 locale as well
   is_stop <- stringi::stri_escape_unicode(words$word) %in%
@@ -582,7 +593,11 @@ qda_case_matrix <- function(by = NULL, percent = FALSE, unit = c("document", "ca
     unit_values <- if (is.null(by)) cases$name else {
       # case by case, as for documents: if only some hold both spellings of the
       # name, the others must keep their value (EN-40, ST-66, ST-68, EN-45)
-      column <- function(name) if (name %in% names(cases)) as.character(cases[[name]]) else rep(NA_character_, nrow(cases))
+      # from the variables, not from the columns: a variable can be called "id" (A-19)
+      case_vars <- .all_case_vars()
+      column <- function(name) vapply(as.character(cases$id), function(case_id) {
+        unname(case_vars[[case_id]][name]) %||% NA_character_
+      }, character(1), USE.NAMES = FALSE)
       value <- ifelse(is.na(column(by)), column(.clean_code_label(by)), column(by))
       ifelse(.no_value(value), NA_character_, value)
     }
