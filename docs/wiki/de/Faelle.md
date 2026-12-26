@@ -90,5 +90,11 @@ qda_case_matrix("Standort", unit = "case")        # Codes x Werte einer Fallvari
 qda_query(all = c("Belastung", "Führung"), case = "Person A")
 ```
 
+Eine Fallvariable, die wie eine Spalte von `qda_cases()` heißt (`id`, `name`,
+`description`, `documents`, `passages`, `sources`), hat dort die Spalte `id 1`; in
+`qda_case_matrix()` behält sie ihren Namen. Bis 0.11.0.9033 vertauschte so eine Variable
+Fälle: Erstelle Vergleiche, Berichte und QDPX-Exporte von damals bitte neu (*neu in
+0.11.0.9034*).
+
 Außerdem: `qda_case_update()` (umbenennen, Beschreibung),
 `qda_case_unassign()`, `qda_case_del_var()`, `qda_case_delete()`.

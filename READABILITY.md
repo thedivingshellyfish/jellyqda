@@ -156,6 +156,8 @@ Python files of the repository; newer figures name their date. The nesting in
   The `.srv_*` functions are mostly a list of short handlers that Shiny needs in one
   place. Next in line for splitting: `.srv_memos()`, `.report_html()`, `qda_merge()`
   and `qda_export_qdpx()`.
+  JavaScript, 26 December 2026 (0.11.0.9034): no function in `inst/app/www/js/` has more
+  than 60 lines. `11-page-load.js` was one function with 306 lines before (OQ-4).
 * **RC-2, names outside `R/`:** the vague names `tmp`, `res`, `df` and `val`
   in the installer, the demos, `data-raw/`, `dev/` and the tests have
   speaking names since 0.11.0.9013. Short names that remain in the tests

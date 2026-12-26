@@ -125,8 +125,9 @@
   list(saved = saved, failed = failed, problems = problems)
 }
 
-#' Texts that were typed when the project file vanished: save them in the rescued
-#' project (ST-65). The page is loaded again afterwards, its fields are empty then.
+#' Texts that are being typed when the page is about to go: save them. Used by
+#' "Rescue project" (ST-65; they go into the rescued project), "Reset layout" and
+#' EN/DE (ST-69), and the red X (EN-50). The fields of the page are empty afterwards.
 #' In: `typed` (input$rescue_texts, js/21-drafts.js): `items` and `mayring` as for
 #' .save_typed_texts(), `guide` list(id, def, anchor, rule), `memo` list(text,
 #' title), `memo_id` (the memo it was just saved as, may be missing), `loose` texts

@@ -71,6 +71,8 @@ Example: 0.12.0.
      the tag.
    - `README.md` and `README.de.md`: "Which version is which?" and the citation
      (version and year). `inst/CITATION` takes the year from the built package.
+   - `SECURITY.md`: take out the two notes that 0.10.0 and 0.11.0 have known problems (in the
+     German box and under "Supported versions"), once the release has all fixes
    - `website/data/project.yaml` (`cite.version`), `website/data/home/en.yaml`
      and `de.yaml` (`eyebrow`)
 3. **Browser test** on the release branch: `node dev/browser-test/typing.js`.
@@ -101,6 +103,8 @@ and `jellyqda-v070` stay as they are: renaming them would break links.
 
 - **Every week:** Dependabot suggests new versions of the GitHub Actions
   (once a month also of fast-check for the fuzzing).
+- **Once a month** the workflow `coverage` measures which lines the tests run; the numbers
+  are on the page of the run. There is no limit to reach.
 - **After a red night run** of `fuzz`: [dev/fuzz](dev/fuzz/README.md).
 - **With every release:** check [GLASSBOX.md](GLASSBOX.md),
   [VALIDITY.md](VALIDITY.md) and the known limits.

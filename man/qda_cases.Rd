@@ -11,7 +11,8 @@ A tibble with one row per case: \code{id}, \code{name}, \code{description},
 \code{documents} (number of documents with at least a part in the case),
 \code{passages} (number of passages, i.e. parts of documents), \code{sources}
 (names of the documents, comma-separated) and one column per case
-variable.
+variable. A variable that is itself called like one of these columns
+gets a column of its own (\code{"id 1"}).
 }
 \description{
 List the cases of the project

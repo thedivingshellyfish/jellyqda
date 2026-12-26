@@ -63,11 +63,13 @@ browser, with an **English and a German** user interface.
 > You can install the development version 0.11.0.90xx of the “main” branch via r-universe or the installation script. It includes all fixes since 0.11.0.
 > They will be released as version 0.12.0, planned for early January 2027 on GitHub; this does not wait for CRAN's decision on 0.11.0 (0.12.0, not 0.11.1: besides fixes the development version has new functions such as `qda_rescue()`). r-universe will continue to provide the latest development version of the “main” branch.
 >
-> ⚠️ **Pseudonymising in 0.10.0 and 0.11.0:** names that run over a line break (often in PDFs) or stand in the file name are not replaced. Please use the development version from 0.11.0.9019 on and search existing projects for parts of names. What to do then: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
+> ⚠️ **Pseudonymising in 0.10.0 and 0.11.0:** names that run over a line break (often in PDFs) or stand in the file name are not replaced. A click on EN/DE or “Reset layout” switches the list off without a word, and if you open the dialog again, it forgets its ticks. Please use the development version from 0.11.0.9034 on and search existing projects and the folder `originals/` for names and parts of names. What to do then: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 >
 > ⚠️ **Project files from others:** up to 0.11.0.9019 a prepared project file could run code in the app and the report, and up to 0.11.0.9023 it could make jellyqda open a web address. Open only files from people you trust, or update to 0.11.0.9024 or later.
 >
-> ⚠️ **Ctrl+S in 0.10.0 and 0.11.0:** text you have started in the summary grid, in memos and in comments can be lost. Save it with the button at the field, or update to 0.11.0.9032 or later.
+> ⚠️ **Ctrl+S and the red X in 0.10.0 and 0.11.0:** text you have started in the summary grid, in memos and in comments can be lost. Save it with the button at the field, or update to 0.11.0.9034 or later.
+>
+> ⚠️ **Case variables in 0.10.0 and 0.11.0:** a case variable called `id` mixes up cases in the code matrix, reports and exports, and “Delete case” deletes another case. Give it another name, or update to 0.11.0.9034 or later and make them again.
 >
 > ⚠️ **Old shiny:** with shiny before 1.16.0, a web page in the same browser can read the running app. Update jellyqda to 0.11.0.9031 or later and, if you can, shiny to 1.16.1. Until then, do not open other websites while the app is running.
 >
@@ -151,7 +153,7 @@ qda_app()
    **"+ Code"** (and subcodes with **"+ Subcode"**), mark text and click a
    code.
 
-Quit: red **X** at the end of the toolbar (saves an export + backup) or `Esc` in the
+Quit: red **X** at the end of the toolbar (saves what you are typing, an export + backup) or `Esc` in the
 R console. Every action is saved **immediately** anyway.
 
 > 💡 **Try it without your own data:**
@@ -425,5 +427,5 @@ GitHub shows a ready-made reference under "Cite this repository" (from
 > https://doi.org/10.5281/zenodo.24657122
 
 Working with the development version? Then give the version that
-`packageVersion("jellyqda")` shows (e.g. 0.11.0.9033); `citation("jellyqda")`
+`packageVersion("jellyqda")` shows (e.g. 0.11.0.9034); `citation("jellyqda")`
 does this for you.

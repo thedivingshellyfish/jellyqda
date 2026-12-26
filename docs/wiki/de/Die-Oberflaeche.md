@@ -8,7 +8,7 @@
 
 | Bereich | Inhalt |
 |---|---|
-| **Oben** | Statistik (Quellen, Codes, Codings, % codiert), „Alles gespeichert · …“, **Speichern**, Rückgängig, Wiederholen, **Bericht** (neuer Tab), **Export**-Menü und die Symbolleiste |
+| **Oben** | Statistik (Quellen, Codes, Codings, % codiert), „Alles gespeichert · …“, **Speichern**, Rückgängig, Wiederholen, **Bericht** (neuer Tab), **Analyse**, **Export**-Menü und die Symbolleiste |
 | **Links** | **Dokumente** (Liste, Import, Variablen, Segmente) und **Code-System** |
 | **Mitte oben** | **Dokument-Browser**: der Text mit Segmenten, Codings und Memos |
 | **Mitte unten** | zunächst eingeklappt: **Alle Codings** (alle Stellen des gewählten Codes, Projektsuche, Variablen-Filter; klappt beim Klick auf einen Code von selbst auf), **Summary-Grid**, **Code-Matrix** |
@@ -25,7 +25,7 @@
 | 🪼 Qualle | Dark Mode an/aus: Die Qualle taucht ab (dunkel) und wieder auf (hell) |
 | ? | Hilfe: alle Symbole und Tastenkürzel |
 | **DE / EN** | Sprache umschalten (Deutsch/Englisch); der Browser merkt sie sich |
-| ✕ (rot) | App beenden; vorher werden Export und Backup erstellt |
+| ✕ (rot) | App beenden; vorher wird gespeichert, was du gerade schreibst, und Export und Backup werden erstellt |
 
 <img src="../../screenshots/de/18-hilfe.png" alt="Hilfe-Fenster" width="504">
 
@@ -34,9 +34,10 @@
 <img src="../../screenshots/de/23-symbolleiste-export.png" alt="Symbolleiste mit Export-Menü" width="920">
 
 - **Speichern** (Strg+S): jede Aktion ist ohnehin sofort gespeichert; der
-  Button schreibt die Datei zusätzlich fest und legt ein Backup
-  (Backup) an.
+  Button schreibt die Datei zusätzlich fest und legt ein Backup an.
 - **Bericht**: öffnet den Bericht in einem neuen Browser-Tab, druckbar auf A4.
+- **Analyse**: Worthäufigkeiten, Stichwort im Kontext, Mayring-Tabelle, siehe
+  [Analysieren](Analysieren.md).
 - **Export ▾**: alles exportieren, Codebuch (Word + CSV), Bericht als
   HTML-Datei, Backup anlegen, Layout zurücksetzen.
 
@@ -54,8 +55,8 @@
 - **Schriftgröße im Text:** **A-** / **A+** in der Kopfzeile des Dokument-Browsers.
 - **Export ▾ → Layout zurücksetzen** stellt die Standardanordnung wieder her.
 
-Layout (samt Höhen), Schriftgröße, Dark Mode und das zuletzt geöffnete Dokument merkt sich
-der Browser für den nächsten Start.
+Layout (samt Höhen), Schriftgröße, Dark Mode, Sprache und das zuletzt geöffnete Dokument
+merkt sich der Browser für den nächsten Start.
 
 ## Schmale Fenster
 

@@ -63,11 +63,13 @@ Browser.
 > Die Entwicklungsversion 0.11.0.90xx von main installierst du über r-universe oder das Installationsskript. Sie enthält alle Korrekturen seit 0.11.0.
 > Als Release erscheinen sie mit 0.12.0, geplant für Anfang Januar 2027 auf GitHub; das wartet nicht auf die Entscheidung von CRAN zu 0.11.0 (0.12.0, nicht 0.11.1: Neben Korrekturen bringt die Entwicklungsversion neue Funktionen wie `qda_rescue()`). r-universe liefert weiterhin die neueste Entwicklungsversion von main.
 >
-> ⚠️ **Pseudonymisieren in 0.10.0 und 0.11.0:** Namen, die über einen Zeilenumbruch laufen (oft in PDFs) oder im Dateinamen stehen, werden nicht ersetzt. Bitte nimm die Entwicklungsversion ab 0.11.0.9019 und such in vorhandenen Projekten nach Namensteilen. Was dann zu tun ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
+> ⚠️ **Pseudonymisieren in 0.10.0 und 0.11.0:** Namen, die über einen Zeilenumbruch laufen (oft in PDFs) oder im Dateinamen stehen, werden nicht ersetzt. Ein Klick auf EN/DE oder „Layout zurücksetzen“ schaltet die Liste ohne Hinweis aus, und wer den Dialog noch einmal öffnet, findet die Häkchen zurückgesetzt. Bitte nimm die Entwicklungsversion ab 0.11.0.9034 und such in vorhandenen Projekten und im Ordner `originals/` nach Namen und Namensteilen. Was dann zu tun ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 >
 > ⚠️ **Projektdateien von anderen:** Bis 0.11.0.9019 konnte eine präparierte Projektdatei in App und Bericht Code ausführen, und bis 0.11.0.9023 konnte sie jellyqda eine Webadresse aufrufen lassen. Öffne nur Dateien von Leuten, denen du vertraust, oder aktualisiere auf 0.11.0.9024 oder neuer.
 >
-> ⚠️ **Strg+S in 0.10.0 und 0.11.0:** Angefangener Text im Summary-Grid, in Memos und in Kommentaren kann verloren gehen. Speichere ihn mit dem Knopf am Feld oder aktualisiere auf 0.11.0.9032 oder neuer.
+> ⚠️ **Strg+S und das rote X in 0.10.0 und 0.11.0:** Angefangener Text im Summary-Grid, in Memos und in Kommentaren kann verloren gehen. Speichere ihn mit dem Knopf am Feld oder aktualisiere auf 0.11.0.9034 oder neuer.
+>
+> ⚠️ **Fallvariablen in 0.10.0 und 0.11.0:** Heißt eine Fallvariable `id`, vertauscht jellyqda Fälle in Code-Matrix, Bericht und Export, und „Fall löschen“ löscht einen anderen Fall. Nenn sie anders oder aktualisiere auf 0.11.0.9034 oder neuer und erstelle sie neu.
 >
 > ⚠️ **Altes Shiny:** Mit Shiny vor 1.16.0 kann eine Webseite im selben Browser die laufende App mitlesen. Aktualisiere jellyqda auf 0.11.0.9031 oder neuer und Shiny möglichst auf 1.16.1. Öffne bis dahin keine anderen Webseiten, solange die App läuft.
 >
@@ -150,7 +152,7 @@ qda_app()
    Codes anlegen (und mit **„+ Subcode“** darunter), im Text markieren und auf
    einen Code klicken.
 
-Beenden: rotes **X** am Ende der Symbolleiste (speichert Export + Backup) oder `Esc` in der
+Beenden: rotes **X** am Ende der Symbolleiste (speichert Getipptes, Export + Backup) oder `Esc` in der
 R-Konsole. Gespeichert wird ohnehin **sofort bei jeder Aktion**.
 
 > 💡 **Ausprobieren ohne eigene Daten:**
@@ -424,5 +426,5 @@ Entwicklungsversion diese DOI und die Versionsnummer angeben). GitHub zeigt unte
 > https://doi.org/10.5281/zenodo.24657122
 
 Du arbeitest mit der Entwicklungsversion? Dann gib die Version an, die
-`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9033); `citation("jellyqda")`
+`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9034); `citation("jellyqda")`
 macht das automatisch.

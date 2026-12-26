@@ -25,7 +25,7 @@
 | 🪼 jellyfish | dark mode on/off: the jellyfish dives (dark) and surfaces again (light) |
 | ? | help: all icons and keyboard shortcuts |
 | **DE / EN** | switch the language (German/English); remembered by the browser |
-| ✕ (red) | quit the app; an export and a backup are created first |
+| ✕ (red) | quit the app; what you are just writing is saved, and an export and a backup are created first |
 
 <img src="../screenshots/18-hilfe.png" alt="Help window" width="504">
 

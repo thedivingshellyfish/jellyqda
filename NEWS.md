@@ -8,10 +8,13 @@ The most important changes since 0.11.0. **Please update**, also from 0.10.0.
     make jellyqda open a web address. With shiny before 1.16.0, a page of another
     website could read the running app. All three are fixed.
   * **Pseudonymising:** names that run over a line break or stand in the file name are
-    replaced, too. If you replaced names at import, please search existing projects for
-    parts of names.
+    replaced, too, and the list no longer switches itself off or loses its ticks. If you
+    replaced names at import, please search existing projects and `originals/` for names
+    and parts of names.
+  * **Cases:** a case variable called `id` mixed up cases in comparisons, reports and
+    exports. If you have one, please make them again.
   * **Typed text stays:** summaries, memos, comments and the coding guideline are no
-    longer lost by the next action; Save (Ctrl+S) saves them.
+    longer lost by the next action; Save (Ctrl+S) and the red X save them.
   * **Backups:** projects with the same file name in neighbouring folders no longer
     delete each other's backups, and an unfinished or failed backup replaces no good one.
   * **A change and its entry in the audit trail** are saved together or not at all.
@@ -30,6 +33,43 @@ The most important changes since 0.11.0. **Please update**, also from 0.10.0.
     keyboard.
   * **R 4.2 or newer is needed**, and shiny 1.9.0 or newer (better 1.16.1).
 
+## Cases stay apart, pseudonyms keep their ticks, quitting saves (0.11.0.9034)
+
+  * **A case variable called `id` no longer mixes up cases.** jellyqda counted codings for
+    the wrong case, and "Delete case" deleted another one. The names `name`, `description`,
+    `documents`, `passages` and `sources` replaced columns of `qda_cases()` as well. All
+    names are written in lower case; 0.10.0 and 0.11.0 are affected, too. Your project is
+    fine, but if you have a case variable with one of these names, please make case
+    comparisons, reports and QDPX exports again. In `qda_cases()` such a variable now has
+    the column `id 1` (A-19).
+  * **The dialog for pseudonyms opens with the ticks of the active list.** Before, "ignore
+    upper/lower case" was off again and "whole words only" on again when you opened it a
+    second time, e.g. to add a name: after "Apply", the next import froze names that would
+    have been replaced before. This was so in all versions with this dialog. If you
+    changed the ticks and opened the dialog again before an import, please search these
+    documents for names (EN-47, ST-74).
+  * **Two windows that load again at the same time keep their own list of pseudonyms.**
+    Before, one could lose its list without a word, and the next import froze the real
+    names (ST-77).
+  * **The red X saves what you are just writing**, e.g. a memo or a comment. Before, it
+    was gone, although the question says that your work is saved. What belongs to nothing
+    yet is shown first; the next click quits (EN-50).
+  * What you type right after Ctrl+S in a new memo goes into this memo, also if you then
+    click EN/DE or the red X (ST-76). A memo saved with its button is no longer reported
+    as "not saved" (ST-78).
+  * A double click on EN/DE, "Reset layout" or "Rescue project" no longer saves a new memo
+    twice (EN-48, ST-75).
+  * After Ctrl+S and Ctrl+Z, a comment that ended with a space is no longer reported as
+    "not saved" (EN-49).
+  * Word frequencies count "don’t" from Word as one word and leave it out like "don't";
+    before, "don" and "didn" were in the list. Searching finds both apostrophes (A-20).
+  * The undo message says "Comment of coding #1 changed" instead of "Memo", like the field
+    in the app (part of EN-10).
+  * README, website and `SECURITY.md` say which security problems 0.10.0 and 0.11.0 have
+    (OS-10, OS-11). The German wiki page on the user interface is complete again (C-19).
+  * For developers: `11-page-load.js` has one function per topic (OQ-4), and a new workflow
+    measures the test coverage once a month (OF-1).
+
 ## Pseudonyms and typed text survive a new page (0.11.0.9033)
 
   * **After "Rescue project", the list of pseudonyms stays active.** Before, it was off
@@ -37,7 +77,9 @@ The most important changes since 0.11.0. **Please update**, also from 0.10.0.
     `originals/`. If you did this with 0.11.0.9007 to 0.11.0.9032 while a list was active
     and imported documents afterwards, please search them for names (ST-69).
   * **"Reset layout" and the EN/DE button** save what you are just writing and keep the
-    list of pseudonyms, like "Rescue project". Before, both were gone.
+    list of pseudonyms, like "Rescue project". Before, both were gone, in 0.10.0 and 0.11.0
+    as well: if you clicked one of them while a list was active and imported documents
+    afterwards, please search the documents and the folder `originals/` for names (OS-10).
   * **The coding guideline closes only with "Save" or "Cancel".** Esc or a click beside it
     dropped the typed text (ST-70).
   * **The Mayring table shows your saved texts when you open it again**, and passages

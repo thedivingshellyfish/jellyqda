@@ -44,8 +44,8 @@ Rules for AI assistants, and a short overview for everybody else. More on each p
   python3 dev/ui-map/ui_actions.py . --check
   ```
 
-- After a change to `inst/app/www/js/13-memo-panel.js`, `17-language.js`, `21-drafts.js` or
-  to code in `R/app_server_*.R` that saves text or opens a dialog, also run
+- After a change to `inst/app/www/js/08-display.js`, `13-memo-panel.js`, `17-language.js`,
+  `21-drafts.js` or to code in `R/app_server_*.R` that saves text or opens a dialog, also run
   `node dev/browser-test/typing.js` ([what it needs](dev/browser-test/README.md)). GitHub
   does not run it. If you cannot, say so.
 - Change the English and the German wiki, README and website together.
