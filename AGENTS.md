@@ -53,3 +53,6 @@ Rules for AI assistants, and a short overview for everybody else. More on each p
 - Change the English and the German wiki, README and website together.
 - Say what you did not check. Name the AI in the commit (`Co-Authored-By:`). A person
   reads, tests and merges.
+- Commit with a real name as author (yours is the name of the AI), never with a
+  placeholder such as `t <t@example.invalid>`: GitHub copies the authors of a branch into
+  the merged commit. A repository made only for a test gets its name there, not globally.
