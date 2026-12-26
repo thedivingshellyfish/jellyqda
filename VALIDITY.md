@@ -44,12 +44,13 @@ What would hurt most if it were wrong, and where it is tested:
 | Krippendorff's alpha, two coders, yes/no, 10 units | 0.095 | Krippendorff (2011), *Computing Krippendorff's Alpha-Reliability*, binary example | [`test-intercoder-stats.R`](tests/testthat/test-intercoder-stats.R) |
 | Cohen's kappa for the table 20, 5, 10, 15 | 0.4 | by hand: (0.7 − 0.5) / (1 − 0.5) | same file |
 | Kappa after Brennan & Prediger, same table | 0.4 | by hand: 2 × 0.7 − 1 | same file |
-| Words for kappa ("moderate", "substantial", …) | limits at .20, .40, .60, .80 | Landis & Koch (1977) | same file |
+| Kappa, alpha and percent agreement for 184 tables | equal to the other program (difference below 1e-12) | R package irr 0.85, [`data-raw/make_irr_fixture.R`](data-raw/make_irr_fixture.R) | [`test-intercoder-irr.R`](tests/testthat/test-intercoder-irr.R) |
+| Words for kappa ("moderate", "substantial", …) | limits at .20, .40, .60, .80 | Landis & Koch (1977) | [`test-intercoder-stats.R`](tests/testthat/test-intercoder-stats.R) |
 | Colours for alpha | limits at .667 and .800 | Krippendorff (2004) | same file |
 | REFI-QDA export | valid against the schema | schema of the standard ([`refi-qda-project.xsd`](tests/testthat/refi-qda-project.xsd)) | [`test-export-qdpx.R`](tests/testthat/test-export-qdpx.R) |
 
-**Open:** a comparison of kappa and alpha with another program (for example the R
-package irr) is not among the tests yet.
+If a code was used by nobody, or by both coders everywhere, jellyqda gives no alpha
+("–"), while irr gives 1: without any variation, chance agreement cannot be taken out.
 
 ## Settled decisions
 
