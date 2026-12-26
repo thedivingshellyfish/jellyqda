@@ -54,12 +54,16 @@ the button next to them.
 
 ## Backups
 
-- **Save** button, **Export ▾ → Create backup** or `qda_backup()`: ZIP with the project file and the originals of its documents (not those of other projects in the same folder).
-- **Automatically** after every 25 actions (adjustable: `qda_open(..., auto_snapshot = 50)`).
+- **Save** button, **Export ▾ → Create backup** or `qda_backup("../backups")`: ZIP with the project file and the originals of its documents (not those of other projects in the same folder).
+- **Automatically** in the app after every 25 actions (adjustable: `qda_open(..., auto_snapshot = 50)`).
+- **In R scripts** jellyqda writes a backup only if you name a folder:
+  `qda_open("my-thesis.jellyqda", backup_dir = "../backups")` switches the automatic
+  backups on, `qda_backup("../backups")` writes one now (*new in 0.11.0.9035*).
+  Before, jellyqda chose a folder itself.
 - Quitting with the red **X** also creates a backup. What you are just writing is saved
   first; if something belongs to nothing yet, a message shows it, and the next click
   quits (*new in 0.11.0.9034*).
-- Location: `jellyqda-backups/` **outside** the project folder (if that is not
+- Location in the app: `jellyqda-backups/` **outside** the project folder (if that is not
   writable: inside the project folder). The last 10 of each project are
   kept. The file name holds the project, a short key of its folder and the time.
   Backups from before a merge (`_before-merge.zip`) stay until you delete them.
@@ -77,7 +81,7 @@ at all. For the methods section of your thesis:
 
 ```r
 qda_events()             # look at it in R
-qda_export("audit")      # export as CSV
+qda_export("audit", "exports")      # export as CSV
 ```
 
 The descriptions are written in the language of the interface at the time

@@ -1,5 +1,5 @@
 hero:
-  eyebrow: R-Paket · kostenlos · MIT-Lizenz · v0.11.0 · 0.11.0 in CRAN-Prüfung
+  eyebrow: R-Paket · kostenlos · MIT-Lizenz · v0.11.0 · CRAN geplant (0.12.0)
   title: <span class="cm" data-code="Interviews" style="--c:var(--c5)">Interviews</span> kodieren in R.
     <span class="cm" data-code="Datenschutz" style="--c:var(--c3)">Komplett offline</span>, jeder Schritt
     <span class="cm" data-code="Audit-Trail" style="--c:var(--c1)">nachvollziehbar</span>.
@@ -225,9 +225,9 @@ script:
 
     <span class="f">qda_stats</span>()$overall       <span class="c"># Anteil kodiertes Material</span>
     <span class="f">qda_case_matrix</span>(by = <span class="s">"Gruppe"</span>)
-    <span class="f">qda_export</span>(<span class="s">"report"</span>)       <span class="c"># HTML-Bericht auf A4</span>
+    <span class="f">qda_export</span>(<span class="s">"report"</span>, path = <span class="s">"exports"</span>) <span class="c"># HTML-Bericht auf A4</span>
     <span class="f">qda_intercoder</span>(<span class="s">"coder_b.jellyqda"</span>) <span class="c"># Kappa, Alpha je Code</span>
-    <span class="f">qda_export_qdpx</span>()              <span class="c"># für MAXQDA, ATLAS.ti, NVivo</span>
+    <span class="f">qda_export_qdpx</span>(<span class="s">"study.qdpx"</span>) <span class="c"># für MAXQDA, ATLAS.ti, NVivo</span>
 tools:
   title: Ausprobieren, planen, umziehen, lernen
   text: Vier kostenlose Begleiter zu jellyqda. Alle laufen in deinem Browser – ohne Konto, ohne Upload.

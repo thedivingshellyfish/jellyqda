@@ -75,6 +75,7 @@ In RStudio first **Session → Restart R** (so no old version is loaded), then
 run the same `install.packages(...)` line as above again.
 
 > ⚠️ Before opening an existing project with a new version for the first time:
-> create a `qda_backup()` (with the old version).
+> make a backup with the old version: **Export ▾ → Create backup** in the app or
+> `qda_backup("backups")`.
 
 Next: **[First steps](First-steps.md)**

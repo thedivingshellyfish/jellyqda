@@ -51,8 +51,10 @@ coding (paraphrase and generalisation, in the coding's details and under
 
 ## Export
 
-Menu **Export ▾** at the top → **Export everything** (or `qda_export("all")`):
-everything goes into the folder `exports/` next to the project file.
+Menu **Export ▾** at the top → **Export everything**: the app puts everything into the
+folder `exports/` next to the project file. In R you name the folder yourself:
+`qda_export("all", "exports")` writes into `exports/` in R's working folder (`getwd()`).
+Without a folder the function stops and says so (*new in 0.11.0.9035*).
 
 | What | File(s) | Content |
 |---|---|---|
@@ -63,9 +65,9 @@ everything goes into the folder `exports/` next to the project file.
 | `report` | HTML | report (A4): frequencies with share in %, case comparison, codebook, memos, coded passages, Mayring table, graphics, all documents with marks and margin column |
 
 ```r
-qda_export("all")
-qda_export(c("segments", "codebook"))
-qda_export("audit")      # for the methods section
+qda_export("all", "exports")
+qda_export(c("segments", "codebook"), "exports")
+qda_export("audit", "exports")      # for the methods section
 ```
 
 ### Report (A4, print-ready)
@@ -94,8 +96,8 @@ be interrupted).
 </table>
 
 To save it as a file: **Export ▾ → Save report as HTML file** (also with a
-progress bar) or `qda_export("report")`; for the overview
-`qda_export("report", report_documents = FALSE)`. The file opens in every
+progress bar) or `qda_export("report", "exports")`; for the overview
+`qda_export("report", "exports", report_documents = FALSE)`. The file opens in every
 browser without jellyqda and can be passed on.
 
 While the app works on anything that takes longer than a moment, a small
@@ -157,8 +159,8 @@ you find them in the memo of the file, the code or the project (code memos
 after the coding guideline). The jellyqda converter recognises these copies
 and does not import them twice.
 
-In R: `qda_export_qdpx()` or `qda_export("qdpx")`. The file ends up in
-`exports/`.
+In R: `qda_export_qdpx("project.qdpx")` or `qda_export("qdpx", "exports")`. The app writes
+it into `exports/` next to the project file.
 
 **What jellyqda supports of the REFI-QDA Standard:**
 

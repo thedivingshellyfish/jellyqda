@@ -70,9 +70,9 @@ The `.jellyqda` file disappeared while jellyqda had it open, e.g. deleted in
 the file manager or moved by a cloud sync (OneDrive, Dropbox, iCloud) – or a
 cloud sync put another version in its place under the same name. From then on
 nothing is saved. jellyqda can still read the whole open project: in the app
-click **Rescue project** in the dialog, in R run `qda_rescue()`. Both write it
-into a new file next to the old one ("… (rescued).jellyqda") and continue
-there; a file that replaced it is left as it is. If the new file is in another
+click **Rescue project** in the dialog, in R run `qda_rescue("new-folder/thesis.jellyqda")`
+and choose the new place yourself. The app writes a new file next to the old one
+("… (rescued).jellyqda"). Both continue in the new file; a file that replaced it is left as it is. If the new file is in another
 folder, jellyqda copies the original files of the documents (`originals/`) along
 and names those it can no longer find. If that folder already holds an original with
 the same name from another project, jellyqda stops and asks for another folder. After the rescue the app

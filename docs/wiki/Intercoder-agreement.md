@@ -93,7 +93,7 @@ resolved by consensus."*
 ## Audit trail and report
 
 - Every comparison is written to the **audit trail** with its values
-  (`qda_export("audit")`). **Take over** is recorded as a normal coding action.
+  (`qda_export("audit", "exports")`). **Take over** is recorded as a normal coding action.
 - The **report** gets a section **Intercoder agreement** with the values of
   the **last independent comparison**. The numbers shown after **Take over**
   (consensus) are not recorded on purpose: what you report is the agreement

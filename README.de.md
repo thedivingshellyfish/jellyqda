@@ -59,9 +59,9 @@ Browser.
 > Teamarbeit und **Pseudonymisieren beim Import**. Alle früheren Versionen: [NEWS.md](NEWS.md).
 
 > 📦 Welche Version ist welche? (Stand: 26. Dezember 2026)
-> 0.11.0 ist das neueste Release vom 04.12.2026: auf GitHub veröffentlicht und seit dem 30. November 2026 bei CRAN zur Prüfung.
+> 0.11.0 ist das neueste Release vom 04.12.2026: auf GitHub veröffentlicht, nicht auf CRAN: CRAN hat Änderungen verlangt, sie kommen mit 0.12.0.
 > Die Entwicklungsversion 0.11.0.90xx von main installierst du über r-universe oder das Installationsskript. Sie enthält alle Korrekturen seit 0.11.0.
-> Als Release erscheinen sie mit 0.12.0, geplant für Anfang Januar 2027 auf GitHub; das wartet nicht auf die Entscheidung von CRAN zu 0.11.0 (0.12.0, nicht 0.11.1: Neben Korrekturen bringt die Entwicklungsversion neue Funktionen wie `qda_rescue()`). r-universe liefert weiterhin die neueste Entwicklungsversion von main.
+> Als Release erscheinen sie mit 0.12.0, geplant für Anfang Januar 2027 auf GitHub, und gehen dann neu an CRAN (0.12.0, nicht 0.11.1: Neben Korrekturen bringt die Entwicklungsversion neue Funktionen wie `qda_rescue()`). r-universe liefert weiterhin die neueste Entwicklungsversion von main.
 >
 > ⚠️ **Pseudonymisieren in 0.10.0 und 0.11.0:** Namen, die über einen Zeilenumbruch laufen (oft in PDFs) oder im Dateinamen stehen, werden nicht ersetzt. Ein Klick auf EN/DE oder „Layout zurücksetzen“ schaltet die Liste ohne Hinweis aus, und wer den Dialog noch einmal öffnet, findet die Häkchen zurückgesetzt. Bitte nimm die Entwicklungsversion ab 0.11.0.9034 und such in vorhandenen Projekten und im Ordner `originals/` nach Namen und Namensteilen. Was dann zu tun ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 >
@@ -212,11 +212,12 @@ Auf dem Mac jeweils **Cmd** statt Strg.
   liegen `originals/` (unveränderte Originaldateien) und `exports/`.
 - **Gespeichert wird sofort** bei jeder Aktion. **Speichern** (Strg+S) schreibt
   die Datei zusätzlich fest und legt ein Backup an.
-- **Backups:** Button „Speichern“, „Backup anlegen“ im Export-Menü bzw. `qda_backup()`, außerdem automatisch alle
-  25 Aktionen, als ZIP in `jellyqda-backups/` *außerhalb* des Projektordners.
-  Die letzten 10 werden behalten.
+- **Backups:** in der App mit „Speichern“, „Backup anlegen“ im Export-Menü und automatisch
+  alle 25 Aktionen, als ZIP in `jellyqda-backups/` *außerhalb* des Projektordners. Die
+  letzten 10 werden behalten. In R nennst du den Ordner: `qda_backup("../backups")`, oder
+  `qda_open(..., backup_dir = "../backups")` für automatische.
 - **Protokoll:** Jede Aktion wird mit Zeitstempel festgehalten
-  (`qda_export("audit")`), praktisch für den Methodenteil.
+  (`qda_export("audit", "exports")`), praktisch für den Methodenteil.
 - jellyqda baut **keine Netzwerkverbindung** auf; die App läuft nur auf
   `127.0.0.1` (dein eigener Rechner). Das wird in den Tests geprüft.
 - **Interviewdaten gehören nicht in Git:** Die `.gitignore` schließt
@@ -252,9 +253,9 @@ qda_intercoder("kodierer_b.jellyqda")             # Kappa, Alpha, Übereinstimmu
 qda_intercoder_diff("kodierer_b.jellyqda")        # Abweichungen für die Konsens-Diskussion
 qda_cooccurrence()                                # welche Codes kommen gemeinsam vor
 qda_plot_network(file = "netzwerk.svg")           # Grafiken als SVG (auch: _cooccurrence, _portrait)
-qda_export_qdpx()                                 # REFI-QDA-Datei für MAXQDA, ATLAS.ti, NVivo, QualCoder
-qda_export("all")        # CSV/Excel/Word/HTML nach exports/
-qda_backup()
+qda_export_qdpx("projekt.qdpx")                   # REFI-QDA-Datei für MAXQDA, ATLAS.ti, NVivo, QualCoder
+qda_export("all", "exports")                      # CSV/Excel/Word/HTML nach exports/
+qda_backup("backups")
 ```
 
 Alle Funktionen: [Wiki: R-Funktionen](docs/wiki/de/R-Funktionen.md) bzw. `?qda_code` usw. in R
@@ -426,5 +427,5 @@ Entwicklungsversion diese DOI und die Versionsnummer angeben). GitHub zeigt unte
 > https://doi.org/10.5281/zenodo.24657122
 
 Du arbeitest mit der Entwicklungsversion? Dann gib die Version an, die
-`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9034); `citation("jellyqda")`
+`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9035); `citation("jellyqda")`
 macht das automatisch.

@@ -68,9 +68,10 @@ im Dateimanager gelöscht oder von einer Cloud-Synchronisation (OneDrive,
 Dropbox, iCloud) verschoben – oder eine Cloud-Synchronisation hat unter
 demselben Namen eine andere Fassung abgelegt. Ab dann wird nichts mehr
 gespeichert. jellyqda kann das offene Projekt aber noch vollständig lesen: In
-der App im Dialog **Projekt retten** anklicken, in R `qda_rescue()` aufrufen.
-Beides schreibt es in eine neue Datei neben der alten („… (gerettet).jellyqda“)
-und arbeitet dort weiter; eine Datei, die es ersetzt hat, bleibt, wie sie ist.
+der App im Dialog **Projekt retten** anklicken, in R `qda_rescue("neuer-ordner/arbeit.jellyqda")`
+aufrufen und den neuen Ort selbst wählen. Die App schreibt eine neue Datei neben der
+alten („… (gerettet).jellyqda“). Beides arbeitet in der neuen Datei weiter;
+eine Datei, die das Projekt ersetzt hat, bleibt, wie sie ist.
 Liegt die neue Datei in einem anderen Ordner, kopiert jellyqda die Originale der
 Dokumente (`originals/`) mit und nennt die, die es nicht mehr findet.
 Liegt dort schon ein gleichnamiges Original aus einem anderen Projekt, bricht jellyqda

@@ -95,7 +95,7 @@ mit κ = .64. Abweichungen wurden konsensuell geklärt.“*
 ## Protokoll und Bericht
 
 - Jeder Vergleich steht mit seinen Werten im **Audit-Trail**
-  (`qda_export("audit")`). **Übernehmen** wird als normale Kodier-Aktion
+  (`qda_export("audit", "exports")`). **Übernehmen** wird als normale Kodier-Aktion
   protokolliert.
 - Der **Bericht** bekommt einen Abschnitt **Intercoder-Übereinstimmung** mit
   den Werten des **letzten unabhängigen Vergleichs**. Die Zahlen nach

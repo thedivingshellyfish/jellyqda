@@ -59,9 +59,9 @@ browser, with an **English and a German** user interface.
 
 
 > 📦 Which version is which? (As of December 26, 2026)
-> 0.11.0 is the latest release on 04.12.2026: published on GitHub and under review on CRAN since November 30, 2026.
+> 0.11.0 is the latest release on 04.12.2026: published on GitHub, not on CRAN: CRAN asked for changes, they come with 0.12.0.
 > You can install the development version 0.11.0.90xx of the “main” branch via r-universe or the installation script. It includes all fixes since 0.11.0.
-> They will be released as version 0.12.0, planned for early January 2027 on GitHub; this does not wait for CRAN's decision on 0.11.0 (0.12.0, not 0.11.1: besides fixes the development version has new functions such as `qda_rescue()`). r-universe will continue to provide the latest development version of the “main” branch.
+> They will be released as version 0.12.0, planned for early January 2027 on GitHub, and then go to CRAN again (0.12.0, not 0.11.1: besides fixes the development version has new functions such as `qda_rescue()`). r-universe will continue to provide the latest development version of the “main” branch.
 >
 > ⚠️ **Pseudonymising in 0.10.0 and 0.11.0:** names that run over a line break (often in PDFs) or stand in the file name are not replaced. A click on EN/DE or “Reset layout” switches the list off without a word, and if you open the dialog again, it forgets its ticks. Please use the development version from 0.11.0.9034 on and search existing projects and the folder `originals/` for names and parts of names. What to do then: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 >
@@ -213,11 +213,12 @@ On the Mac use **Cmd** instead of Ctrl.
   `originals/` (unchanged original files) and `exports/`.
 - **Every action is saved immediately.** **Save** (Ctrl+S) additionally
   writes the file to disk and creates a backup.
-- **Backups:** "Save" button, "Create backup" in the export menu or
-  `qda_backup()`, plus automatically every 25 actions, as a ZIP in
-  `jellyqda-backups/` *outside* the project folder. The last 10 are kept.
+- **Backups:** in the app with "Save", "Create backup" in the export menu and
+  automatically every 25 actions, as a ZIP in `jellyqda-backups/` *outside* the project
+  folder. The last 10 are kept. In R you name the folder: `qda_backup("../backups")`, or
+  `qda_open(..., backup_dir = "../backups")` for automatic ones.
 - **Audit trail:** every action is recorded with a time stamp
-  (`qda_export("audit")`), handy for the methods section.
+  (`qda_export("audit", "exports")`), handy for the methods section.
 - jellyqda makes **no network connection**; the app only runs on
   `127.0.0.1` (your own computer). The tests check this.
 - **Interview data do not belong in git:** the `.gitignore` excludes
@@ -254,10 +255,10 @@ qda_intercoder("coder_b.jellyqda")                # kappa, alpha, agreement per 
 qda_intercoder_diff("coder_b.jellyqda")           # disagreements for the consensus talk
 qda_cooccurrence()                                # which codes occur together
 qda_plot_network(file = "network.svg")            # graphics as SVG (also: _cooccurrence, _portrait)
-qda_export_qdpx()                                 # REFI-QDA file for MAXQDA, ATLAS.ti, NVivo, QualCoder
+qda_export_qdpx("project.qdpx")                   # REFI-QDA file for MAXQDA, ATLAS.ti, NVivo, QualCoder
 qda_language("en")       # language of app and report ("en" or "de")
-qda_export("all")        # CSV/Excel/Word/HTML into exports/
-qda_backup()
+qda_export("all", "exports")                      # CSV/Excel/Word/HTML into exports/
+qda_backup("backups")
 ```
 
 All functions: [Wiki: R functions](https://github.com/thedivingshellyfish/jellyqda/blob/main/docs/wiki/R-functions.md) or `?qda_code` etc. in R.
@@ -427,5 +428,5 @@ GitHub shows a ready-made reference under "Cite this repository" (from
 > https://doi.org/10.5281/zenodo.24657122
 
 Working with the development version? Then give the version that
-`packageVersion("jellyqda")` shows (e.g. 0.11.0.9034); `citation("jellyqda")`
+`packageVersion("jellyqda")` shows (e.g. 0.11.0.9035); `citation("jellyqda")`
 does this for you.

@@ -11,7 +11,7 @@ analyses. All functions return **tibbles**. Detailed help for every function:
 
 | Function | Purpose |
 |---|---|
-| `qda_open(path, auto_snapshot = 25)` | open or create a project |
+| `qda_open(path, auto_snapshot = 25, backup_dir)` | open or create a project |
 | `qda_close()` | close the project |
 | `qda_rescue(path)` | save the open project into a new file and continue there (e.g. if the file was deleted or replaced while open) |
 | `qda_project()` | overview: file, size, number of entries |
@@ -123,7 +123,7 @@ qda_segments("SME")
 
 library(dplyr)
 qda_codings() |> count(code, source)      # frequencies
-qda_export("all"); qda_backup()
+qda_export("all", "exports"); qda_backup("backups")
 ```
 
 ## RStudio addins
