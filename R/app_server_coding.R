@@ -175,11 +175,11 @@
   shiny::observeEvent(input$add_memo_only, {
     shiny::req(rv$src, rv$sel)
     selection <- rv$sel
-    text_length <- nchar(.resolve_source(rv$src)$frozen_text, type = "chars")
+    text_length <- nchar(.or_message(.resolve_source(rv$src))$frozen_text, type = "chars")
     passage_end <- min(selection$end, text_length)
     memo_txt <- trimws(input$memo_field %||% "")
     if (nzchar(memo_txt)) {
-      result <- qda_memo_add(memo_txt, source = rv$src, start = selection$start, end = passage_end)
+      result <- .or_message(qda_memo_add(memo_txt, source = rv$src, start = selection$start, end = passage_end))
       rv$sel_memo <- result$id
       rv$memo_focus <- paste0("memo_", result$id)
       bar_selection <<- NULL   # the typed text is saved: draw the bar with an empty field
@@ -271,8 +271,8 @@
     id <- as.integer(fields$id)
     row <- qda_codings(); row <- row[row$id == id, , drop = FALSE]
     if (nrow(row) == 0) return()
-    changed <- .save_coding_texts(id, trimws(fields$memo %||% ""), trimws(fields$paraphrase %||% ""),
-                                  trimws(fields$generalization %||% ""))
+    changed <- .or_message(.save_coding_texts(id, trimws(fields$memo %||% ""), trimws(fields$paraphrase %||% ""),
+                                              trimws(fields$generalization %||% "")))
     if (changed) { bump(); notify_undo(.t("Coding gespeichert.")) }
   })
   # passage as anchor example into the coding guideline of the code
@@ -285,7 +285,7 @@
     passage_text <- gsub("\\s+", " ", trimws(row$text))
     anchor_text <- sprintf(.t("\u201e%s\u201c (%s%s)"), passage_text, row$source,
                            if (!is.na(segment_number)) paste0(", Seg ", segment_number) else "")
-    qda_code_guide(row$code_id, anchor = anchor_text, append_anchor = TRUE)
+    .or_message(qda_code_guide(row$code_id, anchor = anchor_text, append_anchor = TRUE))
     bump()
     notify_undo(sprintf(.t("Ankerbeispiel f\u00fcr \u201e%s\u201c \u00fcbernommen."), row$code))
   })
@@ -301,12 +301,12 @@
   })
   shiny::observeEvent(input$del_clicked_coding, {
     shiny::req(rv$clicked)
-    qda_coding_delete(rv$clicked)
+    .or_message(qda_coding_delete(rv$clicked))
     rv$clicked <- NULL; bump()
     shiny::showNotification(.t("Coding gel\u00f6scht (Audit-Trail)."), type = "message")
   })
   shiny::observeEvent(input$del_coding, {
-    qda_coding_delete(input$del_coding); bump()
+    .or_message(qda_coding_delete(input$del_coding)); bump()
     shiny::showNotification(.t("Coding gel\u00f6scht (Audit-Trail)."), type = "message")
   })
   # click a segment/coding in a list -> jump to it in the document browser ----

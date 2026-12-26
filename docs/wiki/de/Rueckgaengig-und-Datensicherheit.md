@@ -44,7 +44,10 @@ Beispiel vor dem Zuklappen des Laptops.
 Text, den du gerade in einer Zusammenfassung, einem Memo, den Feldern eines Codings,
 dem Kodierleitfaden oder der Mayring-Tabelle schreibst, wird mit dem Button am Feld
 oder mit **Speichern** (Strg+S) gespeichert. Steht im Projekt inzwischen ein neuerer
-Text, bleibt der stehen, und eine Meldung zeigt dir deinen Entwurf.
+Text, bleibt der stehen, und eine Meldung zeigt dir deinen Entwurf. Nach Strg+S kannst du sofort weiterschreiben: Ein
+neues Memo und der Kodierleitfaden bleiben offen. Kann jellyqda gerade nicht in die
+Projektdatei schreiben (z. B. weil ein anderes Programm sie benutzt), kommt eine Meldung,
+und dein Text bleibt im Feld stehen.
 
 Das Memo-Feld der Kodier-Leiste behält bei Strg+S seinen Text; gespeichert wird er erst
 mit dem Code oder mit **Memo speichern**. Auch getippte Namen im Fenster **Fälle**

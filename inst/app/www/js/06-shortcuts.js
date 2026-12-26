@@ -24,7 +24,9 @@ $(document).on('keydown', function(e) {
     return;
   }
   var t = ((e.target && e.target.tagName) || '').toLowerCase();
-  if (t === 'input' || t === 'textarea' || t === 'select') return;
+  // Ctrl+M saves the text in the memo field of the coding bar, so it works there, too (ST-59)
+  var saveMemo = (e.key === 'm' || e.key === 'M') && e.target.id === 'memo_field';
+  if (!saveMemo && (t === 'input' || t === 'textarea' || t === 'select')) return;
   if (e.key >= '1' && e.key <= '9') {
     // n-th top-level code of the coding bar: codes directly or unfolds its
     // subcodes (then 1..9 / 0 without Ctrl, section 15)

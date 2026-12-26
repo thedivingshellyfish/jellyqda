@@ -85,6 +85,12 @@ async function shotOf(page, sel, file, maxH) {
 const SHOTS = [
   ['01-uebersicht', async (p) => { await openDoc(p); await selectCode(p); await openPanel(p, 'panel-summary'); }, null],
   ['02-uebersicht-dark', async (p) => { await openDoc(p); await selectCode(p); await openPanel(p, 'panel-summary'); }, null, { dark: true }],
+  // down to the import buttons; the settings are the ones "First steps" recommends (C-16)
+  ['03-dokumente-import', async (p) => {
+    await openDoc(p);
+    await p.selectOption('#import_segrule', 'speaker');
+    await idle(p);
+  }, ['#panel-docs', 562]],
   ['13-codings-eines-codes', async (p) => { await openDoc(p); await selectCode(p); }, ['#panel-segs', 386]],
   ['15-code-matrix', async (p) => { await openPanel(p, 'panel-matrix'); }, ['#panel-matrix']],
   ['16-summary-grid', async (p) => {

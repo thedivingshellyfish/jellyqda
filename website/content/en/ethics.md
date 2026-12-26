@@ -222,8 +222,8 @@ need a free GitHub account. Without one: jellyqda {@} systemli.org
 - **Disclosure:** commits co-written by Claude carry “Claude” as author or a
   `Co-Authored-By` line. To be honest: earlier versions (up to 0.9.2), the first
   versions of the converter, the assistant and drift & play, and the work with
-  Mistral Vibe are not marked one by one yet. From now on, every AI contribution
-  is named.
+  Mistral Vibe are not marked one by one yet. One commit of the demo is by
+  **Codex** (OpenAI) and says so. From now on, every AI contribution is named.
 - **Checking:** more than 300 automated tests run on Linux, macOS and Windows
   with every change, and the REFI-QDA export is validated against the official
   schema.
@@ -250,8 +250,8 @@ need a free GitHub account. Without one: jellyqda {@} systemli.org
 {{< /group >}}
 
 {{< section id="cite" title="Citing jellyqda" >}}
-Every version has a permanent DOI on Zenodo. The concept DOI always leads to
-the latest version:
+Every release since 0.10.0 has a permanent DOI on Zenodo. The concept DOI always
+leads to the latest one; for a development version, name it and the version number:
 
 {{< copy conceptdoi >}}10.5281/zenodo.24657122{{< /copy >}}
 

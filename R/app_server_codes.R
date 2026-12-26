@@ -144,7 +144,10 @@
     result <- tryCatch(qda_code_guide(as.integer(guide$id), definition = guide$def %||% "",
                                       anchor = guide$anchor %||% "", rule = guide$rule %||% ""),
                        error = function(e) { shiny::showNotification(conditionMessage(e), type = "warning"); NULL })
-    shiny::removeModal()
+    if (is.null(result)) return()   # not saved: the dialog stays open with its text (ST-54)
+    # Ctrl+S: writing goes on (ST-53)
+    if (isTRUE(guide$keep)) session$sendCustomMessage("jellyqdaGuideSaved", guide[c("id", "def", "anchor", "rule")])
+    else shiny::removeModal()
     # unchanged guideline: no step, so no "Undo" link that would undo an older action (ST-16)
     if (!is.null(result)) {
       bump()
@@ -183,7 +186,7 @@
     if (!id %in% codes$id) return()
     code_label <- codes$label[codes$id == id]
     is_subcode <- !is.na(codes$parent_id[codes$id == id])
-    result <- qda_code_delete(id)
+    result <- .or_message(qda_code_delete(id))
     if (identical(rv$sel_code, id)) rv$sel_code <- NULL
     rv$clicked <- NULL
     bump()

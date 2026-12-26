@@ -27,8 +27,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: "pages"
@@ -42,6 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0       # full history: the code maps show when each file last changed
 
       - name: Family repositories for the code maps
@@ -104,6 +103,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:           # only this job may publish, the build runs many packages
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

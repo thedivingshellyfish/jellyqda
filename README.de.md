@@ -58,10 +58,10 @@ Browser.
 > Fallvariablen, Fälle vergleichen), **Projekte zusammenführen** für die
 > Teamarbeit und **Pseudonymisieren beim Import**. Alle früheren Versionen: [NEWS.md](NEWS.md).
 
-> 📦 Welche Version ist welche? (Stand: 24. Dezember 2026)
+> 📦 Welche Version ist welche? (Stand: 25. Dezember 2026)
 > 0.11.0 ist das neueste Release vom 04.12.2026: auf GitHub veröffentlicht und seit dem 30. November 2026 bei CRAN zur Prüfung.
-> Die Entwicklungsversion 0.11.0.90xx von main installierst du über r-universe oder das Installationsskript. Sie enthält alle Korrekturen seit 0.11.0;
-> Sobald CRAN über 0.11.0 entschieden hat, erscheinen sie als 0.12.0 auf GitHub und CRAN als neues Release (0.12.0, nicht 0.11.1: Neben Korrekturen bringt die Entwicklungsversion neue Funktionen wie `qda_rescue()`). r-universe liefert weiterhin die neueste Entwicklungsversion von main.
+> Die Entwicklungsversion 0.11.0.90xx von main installierst du über r-universe oder das Installationsskript. Sie enthält alle Korrekturen seit 0.11.0.
+> Als Release erscheinen sie mit 0.12.0, geplant für Anfang Januar 2027 auf GitHub; das wartet nicht auf die Entscheidung von CRAN zu 0.11.0 (0.12.0, nicht 0.11.1: Neben Korrekturen bringt die Entwicklungsversion neue Funktionen wie `qda_rescue()`). r-universe liefert weiterhin die neueste Entwicklungsversion von main.
 >
 > ⚠️ **Pseudonymisieren in 0.10.0 und 0.11.0:** Namen, die über einen Zeilenumbruch laufen (oft in PDFs) oder im Dateinamen stehen, werden nicht ersetzt. Bitte nimm die Entwicklungsversion ab 0.11.0.9019 und such in vorhandenen Projekten nach Namensteilen. Was dann zu tun ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 >
@@ -146,7 +146,7 @@ qda_app()
    Codes anlegen (und mit **„+ Subcode“** darunter), im Text markieren und auf
    einen Code klicken.
 
-Beenden: rotes **X** oben rechts (speichert Export + Backup) oder `Esc` in der
+Beenden: rotes **X** am Ende der Symbolleiste (speichert Export + Backup) oder `Esc` in der
 R-Konsole. Gespeichert wird ohnehin **sofort bei jeder Aktion**.
 
 > 💡 **Ausprobieren ohne eigene Daten:**
@@ -411,7 +411,8 @@ dem Repository „License stub is invalid DCF“: erwartet, kein Fehler.)
 Wenn du jellyqda in einer wissenschaftlichen Arbeit verwendest, zitiere es bitte:
 `citation("jellyqda")` (siehe [CITATION](https://github.com/thedivingshellyfish/jellyqda/blob/main/inst/CITATION)) oder über die DOI
 [10.5281/zenodo.24657122](https://doi.org/10.5281/zenodo.24657122), die immer auf die neueste Version zeigt
-(jede Version hat auf Zenodo zusätzlich eine eigene DOI). GitHub zeigt unter
+(jedes Release seit 0.10.0 hat auf Zenodo zusätzlich eine eigene DOI; für eine
+Entwicklungsversion diese DOI und die Versionsnummer angeben). GitHub zeigt unter
 „Cite this repository“ eine fertige Angabe (aus [CITATION.cff](CITATION.cff)).
 
 > Pröhl, S. (2026). *jellyqda: RStudio-Native, Fully Offline Coding of Interview
@@ -419,5 +420,5 @@ Wenn du jellyqda in einer wissenschaftlichen Arbeit verwendest, zitiere es bitte
 > https://doi.org/10.5281/zenodo.24657122
 
 Du arbeitest mit der Entwicklungsversion? Dann gib die Version an, die
-`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9030); `citation("jellyqda")`
+`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9031); `citation("jellyqda")`
 macht das automatisch.

@@ -235,8 +235,9 @@ systemli.org
 - **Offenlegung:** Commits, an denen Claude mitgeschrieben hat, tragen „Claude“
   als Autor oder eine `Co-Authored-By`-Zeile. Ehrlich: Frühere Versionen (bis 0.9.2),
   die ersten Fassungen von Converter, Assistenz und drift & play sowie die
-  Arbeit mit Mistral Vibe sind noch nicht einzeln markiert. Ab jetzt wird jeder
-  KI-Beitrag genannt.
+  Arbeit mit Mistral Vibe sind noch nicht einzeln markiert. Ein Commit der Demo
+  stammt von **Codex** (OpenAI) und sagt das auch. Ab jetzt wird jeder KI-Beitrag
+  genannt.
 - **Prüfen:** Bei jeder Änderung laufen über 300 automatische Tests auf Linux,
   macOS und Windows, und der REFI-QDA-Export wird gegen das offizielle Schema
   geprüft.
@@ -263,8 +264,9 @@ systemli.org
 {{< /group >}}
 
 {{< section id="zitieren" title="jellyqda zitieren" >}}
-Jede Version hat eine dauerhafte DOI auf Zenodo. Die Concept-DOI führt immer
-zur neuesten Version:
+Jedes Release seit 0.10.0 hat eine dauerhafte DOI auf Zenodo. Die Concept-DOI führt
+immer zum neuesten; für eine Entwicklungsversion diese DOI und die Versionsnummer
+angeben:
 
 {{< copy conceptdoi >}}10.5281/zenodo.24657122{{< /copy >}}
 

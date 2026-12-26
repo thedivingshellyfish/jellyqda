@@ -178,7 +178,7 @@
   shiny::observeEvent(input$var_add_btn, {
     shiny::req(input$var_doc, input$var_key)
     if (!nzchar(trimws(input$var_key))) return()
-    qda_source_set_var(as.integer(input$var_doc), trimws(input$var_key), input$var_val %||% "")
+    .or_message(qda_source_set_var(as.integer(input$var_doc), trimws(input$var_key), input$var_val %||% ""))
     shiny::updateTextInput(session, "var_key", value = "")
     shiny::updateTextInput(session, "var_val", value = "")
     bump()
@@ -188,7 +188,7 @@
     # "<source id>|<variable name>": only the first "|" separates, the name
     # may contain more of them
     source_id <- as.integer(sub("\\|.*$", "", input$del_var))
-    qda_source_del_var(source_id, sub("^[^|]*\\|", "", input$del_var))
+    .or_message(qda_source_del_var(source_id, sub("^[^|]*\\|", "", input$del_var)))
     bump()
   })
   output$var_list <- shiny::renderUI({
@@ -303,7 +303,7 @@
       return()
     }
     n_before <- qda_history()$n_undo
-    qda_segments_set(rv$src, input$seg_rule %||% "speaker")
+    .or_message(qda_segments_set(rv$src, input$seg_rule %||% "speaker"))
     rv$caret <- NULL; rv$sel <- NULL
     bump()
     if (qda_history()$n_undo > n_before) {   # same rule again: no step, no hint (ST-17)

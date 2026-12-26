@@ -17,7 +17,7 @@ Auf dem Mac jeweils **Cmd** statt **Strg**.
 | **↑** / **↓** | Griff zwischen zwei Panels | Höhe ändern |
 | **F2** | Code im Baum mit Rahmen oder ausgewählt | umbenennen |
 | **Strg+S** | überall | Speichern + Backup, auch für Text, den du gerade in Zusammenfassung, Memo oder Coding schreibst |
-| **Strg+M** | Text markiert | Textstellen-Memo (mit Text im Feld: sofort; sonst Formular) |
+| **Strg+M** | Text markiert, auch im Memo-Feld der Kodier-Leiste | Textstellen-Memo (mit Text im Feld: sofort; sonst Formular) |
 | **Strg+Z** | überall außer Textfeldern | Rückgängig |
 | **Strg+Y** / **Strg+Umschalt+Z** | überall außer Textfeldern | Wiederholen |
 | **Strg+Enter** | im Memo-Feld | Memo speichern |

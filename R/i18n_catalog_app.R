@@ -464,6 +464,10 @@
   "Gespeichert. Export + Backup:",
     "Saved. Export + backup:",
 
+  # --- Start of the app: shiny is too old (R/app.R, .hint_old_shiny) -----------
+  "Bitte shiny aktualisieren: Version %s hat eine Sicherheitsl\u00fccke (CVE-2026-123725). R neu starten, dann install.packages(\"shiny\"). Bleibt die Version danach alt, hilft ein neueres R.",
+    "Please update shiny: version %s has a security problem (CVE-2026-123725). Restart R, then install.packages(\"shiny\"). If the version stays old, a newer R helps.",
+
   # --- Codes: label rules (R/codes.R, .check_code_label) ----------------------
   "Der Code-Name darf nicht leer sein.",
     "The code name must not be empty.",

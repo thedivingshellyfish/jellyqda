@@ -161,7 +161,7 @@ qda_cases_from_speakers <- function(source,
 #' qda_cases()
 #' qda_close()
 qda_cases_from_variable <- function(key) {
-  key <- as.character(key)
+  key <- .clean_code_label(key)   # EN-40
   source_vars <- .all_source_vars()
   values <- vapply(source_vars, function(value) unname(value[key] %||% NA_character_), character(1))
   values <- values[!.no_value(values)]

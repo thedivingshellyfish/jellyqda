@@ -28,8 +28,10 @@
   # Text typed in the summary grid, a memo or a coding when Save is used
   # (js/21-drafts.js) -> {items: [{key, field, owner, text}]}. The priority makes
   # it run before the backup below: the backup holds these texts too.
+  saved_here <- list()   # key -> the text this window saved last
   shiny::observeEvent(input$typed_texts, priority = 10, {
-    result <- .save_typed_texts(input$typed_texts$items)
+    result <- .save_typed_texts(input$typed_texts$items, saved_here)
+    for (item in result$saved) saved_here[[item$key]] <<- item$text
     # tell the browser what is saved now, so that these drafts end there
     session$sendCustomMessage("jellyqdaDraftsSaved", result[c("saved", "failed")])
     bump()
@@ -60,10 +62,12 @@
 #' of the input, `owner` the grid cell ("code_document") or the coding it belongs
 #' to, `base` the text in the project when the writing began. If another text is
 #' in the project now, the typed one is older: it is shown, not saved (EN-35).
+#' `saved_here`: key -> the text this window saved last. A second Ctrl+S while the
+#' first one still works comes with the old `base`, but nobody else wrote (ST-55).
 #' Out: list(saved = list of list(key, sent, text) with the text as it is in
 #' the project now, failed = list of keys, problems = error messages with the text).
 #' @noRd
-.save_typed_texts <- function(typed) {
+.save_typed_texts <- function(typed, saved_here = list()) {
   # what a field belongs to: kind ("sum", "memo", "cod"), ids and part
   target_of <- function(item) {
     if (identical(item$field, "sum_text")) return(c("sum", item$owner, "text"))
@@ -83,7 +87,9 @@
   outdated <- vapply(seq_along(typed), function(i) {
     if (is.null(typed[[i]]$base)) return(FALSE)
     now <- .project_text(targets[[i]])
-    !is.null(now) && !.same_text(now, typed[[i]]$base)   # NULL: gone, saving it says so
+    if (is.null(now)) return(FALSE)   # gone, saving it says so
+    known <- c(typed[[i]]$base, saved_here[[typed[[i]]$key]], typed[[i]]$text)
+    !any(vapply(known, .same_text, logical(1), b = now))
   }, logical(1))
   saved <- list(); failed <- list(); problems <- character()
   for (item in typed[outdated]) {

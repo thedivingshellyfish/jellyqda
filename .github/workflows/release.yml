@@ -53,9 +53,21 @@ jobs:
           awk -v h="# jellyqda $VERSION" '
             $0 == h { on = 1; next }
             on && /^# / { exit }
-            on { print }' NEWS.md > notes.md
-          if ! grep -q '[^[:space:]]' notes.md; then
+            on { print }' NEWS.md > section.md
+          if ! grep -q '[^[:space:]]' section.md; then
             echo "::error::NEWS.md has no section '# jellyqda $VERSION'"; exit 1
+          fi
+          # only the summary "## In short"; without one, the whole section
+          awk '/^## In short *$/ { on = 1; next } on && /^## / { exit } on { print }' section.md > notes.md
+          if grep -q '[^[:space:]]' notes.md; then
+            printf '\nAll changes: [NEWS.md](https://github.com/%s/blob/%s/NEWS.md)\n' \
+              "$GITHUB_REPOSITORY" "$TAG" >> notes.md
+          else
+            cp section.md notes.md
+          fi
+          # GitHub refuses longer texts (about 125,000 characters)
+          if [ "$(wc -m < notes.md)" -gt 120000 ]; then
+            echo "::error::The release notes are too long: add '## In short' to NEWS.md"; exit 1
           fi
 
       - uses: r-lib/actions/setup-pandoc@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1

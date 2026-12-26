@@ -8,6 +8,9 @@
 
 // "Save memo" in the action bar (marked text -> passage memo)
 $(document).on('click', '#memo_only_btn', function() {
+  // Shiny sends typed text with a delay: the last letters must arrive first (ST-59)
+  var field = document.getElementById('memo_field');
+  if (field) Shiny.setInputValue('memo_field', field.value);
   Shiny.setInputValue('add_memo_only', Date.now(), {priority: 'event'});
 });
 

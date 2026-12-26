@@ -81,12 +81,16 @@ qda_case_del_var <- function(case, key) {
 .case_var_change <- function(case, key, value) {
   con <- qda_con()
   .check_string(key, "key")
-  if (!is.null(value)) .check_string(value, "value")
+  if (!is.null(value)) {
+    .check_string(value, "value")
+    value <- .clean_code_label(value)   # EN-40
+  }
   if (!nzchar(trimws(key))) stop("A variable needs a name.", call. = FALSE)
   .in_one_step({   # read inside the step, see qda_source_set_var() (EN-23)
     case_row <- .resolve_case(case)
     meta <- .details_to_change(case_row$meta_json, case_row$name)
     if (is.null(meta$variables)) meta$variables <- list()
+    key <- .variable_key(key, meta$variables)
     unchanged <- if (is.null(value)) !key %in% names(meta$variables)   # nothing to delete (ST-6)
                  else identical(as.character(meta$variables[[key]] %||% NA), as.character(value))   # same value (ST-16)
     if (!unchanged) {   # otherwise no undo step

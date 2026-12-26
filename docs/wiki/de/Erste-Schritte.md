@@ -23,7 +23,7 @@ qda_app()                           # startet die App im Browser
   `qda_app(lang = "de")` oder `qda_app(lang = "en")`, oder in der
   Symbolleiste auf **DE/EN** klicken.
 - Solange die App läuft, ist die R-Konsole belegt. **Beenden:** rotes **X**
-  oben rechts in der App (speichert vorher Export + Backup) oder `Esc` in der Konsole.
+  am Ende der Symbolleiste (speichert vorher Export + Backup) oder `Esc` in der Konsole.
 
 ## 2. Interviews importieren
 
@@ -34,7 +34,7 @@ Links im Panel **Dokumente**:
    **Sprecherwechsel** meist die beste Wahl, siehe [Segmente](Segmente.md).
 2. **Dateien…** anklicken (oder Dateien in das Panel ziehen) und **Importieren**.
 
-<img src="../../screenshots/de/03-dokumente-import.png" alt="Dokumente-Panel mit Import" width="298">
+<img src="../../screenshots/de/03-dokumente-import.png" alt="Dokumente-Panel: Dokumentliste, Segmente beim Import, Dateien…, Importieren" width="298">
 
 ## 3. Erste Codes anlegen
 

@@ -80,6 +80,7 @@ qda_source_vars <- function(source) {
 qda_source_set_var <- function(source, key, value) {
   con <- qda_con()
   .check_string(key, "key"); .check_string(value, "value")
+  value <- .clean_code_label(value)   # EN-40
   if (!nzchar(trimws(as.character(key)))) stop("A variable needs a name.", call. = FALSE)
   # read inside the step: before it, another window can still change a variable,
   # and writing back what was read would undo that without a word (EN-23)
@@ -87,6 +88,7 @@ qda_source_set_var <- function(source, key, value) {
     source_row <- .resolve_source(source, with_text = FALSE)   # no need for the text
     meta <- .details_to_change(source_row$meta_json, source_row$name)
     if (is.null(meta$variables)) meta$variables <- list()
+    key <- .variable_key(key, meta$variables)
     # the same value again: nothing changes, no undo step (ST-16)
     if (!identical(as.character(meta$variables[[as.character(key)]] %||% NA), as.character(value))) {
       meta$variables[[as.character(key)]] <- as.character(value)
@@ -120,6 +122,7 @@ qda_source_del_var <- function(source, key) {
   .in_one_step({   # read inside the step, see qda_source_set_var() (EN-23)
     source_row <- .resolve_source(source, with_text = FALSE)   # no need for the text
     meta <- .details_to_change(source_row$meta_json, source_row$name)
+    key <- .variable_key(key, meta$variables)
     # nothing to delete: no undo step (ST-6)
     if (as.character(key) %in% names(meta$variables)) {
       meta$variables[[as.character(key)]] <- NULL

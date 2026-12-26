@@ -22,8 +22,8 @@ qda_app()                        # starts the app in the browser
 - The **language** follows your system (German system: German, otherwise
   English). Choose it explicitly with `qda_app(lang = "en")` or
   `qda_app(lang = "de")`, or click **DE/EN** in the toolbar.
-- While the app runs, the R console is busy. **Quit:** red **X** at the top
-  right of the app (creates an export + backup first) or `Esc` in the console.
+- While the app runs, the R console is busy. **Quit:** red **X** at the end
+  of the toolbar (creates an export + backup first) or `Esc` in the console.
 
 ## 2. Import interviews
 
@@ -34,7 +34,7 @@ In the **Documents** panel on the left:
    usually the best choice, see [Segments](Segments.md).
 2. Click **Files…** (or drop files on the panel) and **Import**.
 
-<img src="../screenshots/03-dokumente-import.png" alt="Documents panel with import" width="298">
+<img src="../screenshots/03-dokumente-import.png" alt="Documents panel: list of documents, segments on import, Files…, Import" width="298">
 
 ## 3. Create the first codes
 
