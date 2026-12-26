@@ -57,7 +57,10 @@ function jqRestoreDrafts(panel) {
     if (draft.base !== jqSavedText(this)) {
       var saved = jqSavedText(this), sent = draft.sent || [];
       var at = sent.map(function(text) { return text.trim(); }).indexOf(saved.trim());
-      if (at < 0 || draft.text.trim() === saved.trim()) { delete jqDrafts[key]; return; }
+      // only a space at the end is left: it stays while the cursor is in the field,
+      // or two words grow together when the writing goes on after Enter (ST-72)
+      var space = draft.text !== saved && jqTypingIn && jqTypingIn.id === this.id;
+      if (at < 0 || (draft.text.trim() === saved.trim() && !space)) { delete jqDrafts[key]; return; }
       draft.base = saved; draft.sent = sent.slice(at + 1);
     }
     if (this.value !== draft.text) $(this).val(draft.text).trigger('change');
@@ -175,7 +178,7 @@ $(document).on('shiny:bound', function(e) {
 
 // The message that the project file is gone takes the place of an open dialog.
 // What was typed in the coding guideline or the Mayring table is kept here for
-// "Rescue project" below. It ends when the dialog is closed.
+// jqSendTypedTexts() below. It ends when the dialog is closed.
 var jqGuideTexts = null;   // {id, def, anchor, rule}
 var jqMayringTexts = {};   // key -> a draft as .save_typed_texts() takes it
 $(document).on('input', '#guide_def, #guide_anchor, #guide_rule', function() {
@@ -206,11 +209,10 @@ function jqUnsavedDrafts() {
   });
 }
 
-// "Rescue project" loads the page again: everything typed goes to the server
-// first and is saved in the rescued project (ST-65, .save_rescued_texts() in
-// R/app_server_project.R). Capture phase: before Shiny sends the click.
-document.addEventListener('click', function(e) {
-  if (!e.target.closest || !e.target.closest('#rescue_btn')) return;
+// "Rescue project", "Reset layout" and the other language (section 17) load the page
+// again: everything typed goes to the server first and is saved (ST-65,
+// .keep_for_reload() in R/app_server_project.R).
+function jqSendTypedTexts() {
   function text(id) { var field = document.getElementById(id); return field ? field.value : ''; }
   // these belong to nothing in the project yet: they are shown after the rescue
   var loose = Object.keys(jqCaseTexts).map(function(id) { return jqCaseTexts[id].text; });
@@ -220,6 +222,10 @@ document.addEventListener('click', function(e) {
     memo: {text: text('memo_new_text'), title: text('memo_new_title')},
     loose: [text('memo_field')].concat(loose)
   }, {priority: 'event'});
+}
+// Capture phase: before Shiny sends the click.
+document.addEventListener('click', function(e) {
+  if (e.target.closest && e.target.closest('#rescue_btn, #layout_reset')) jqSendTypedTexts();
 }, true);
 
 // Save. Capture phase: this runs before Shiny sends the click on the button,
@@ -261,7 +267,9 @@ Shiny.addCustomMessageHandler('jellyqdaDraftsSaved', function(msg) {
     var draft = jqDrafts[item.key];
     if (!draft) return;
     // written further in the meantime: the rest is still a draft
-    if (draft.text === item.sent) delete jqDrafts[item.key]; else draft.base = item.text;
+    // saved without the space or line break at its end: the field keeps it, or two
+    // words grow together when the writing goes on (ST-72)
+    if (draft.text === item.sent && item.text === item.sent) delete jqDrafts[item.key]; else draft.base = item.text;
   });
   // the field is gone (e.g. its code was deleted): the message has shown the
   // text, do not try again with every Ctrl+S

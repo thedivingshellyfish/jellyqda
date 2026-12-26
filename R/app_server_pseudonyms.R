@@ -5,7 +5,9 @@
 # "Name = Ersatz" each, or a CSV / Excel file). The list is kept only for
 # this app session (rv$pseudo) -- never in the project. While it is active,
 # "Importieren" and the survey import replace the names before the text is
-# frozen (R/pseudonymise.R). With files chosen, the dialog shows how often
+# frozen (R/pseudonymise.R). If the app loads the page again itself ("Rescue
+# project", "Reset layout", other language), the list stays active; it is kept in
+# memory until then, never in a file or the browser. With files chosen, the dialog shows how often
 # each name would be replaced.
 #
 # Called once per session from .jellyqda_server() (R/app_server.R) with
@@ -15,8 +17,10 @@
 #' @noRd
 .srv_pseudonyms <- function(input, output, session, rv, shared) {
   esc <- shared$esc
-  rv$pseudo <- NULL          # active key list (qda_pseudonyms()) or NULL
-  rv$pseudo_lines <- ""      # its text, to show it again in the dialog
+  # list(key_list, lines) from .keep_for_reload(), for one page only (ST-69)
+  kept <- .jellyqda_env$kept_pseudonyms; .jellyqda_env$kept_pseudonyms <- NULL
+  rv$pseudo <- kept$key_list              # active key list (qda_pseudonyms()) or NULL
+  rv$pseudo_lines <- kept$lines %||% ""   # its text, to show it again in the dialog
   rv$pseudo_note <- NULL     # message about the loaded list: list(kind = "warn" / "error", text)
   rv$pseudo_tried <- FALSE   # TRUE after "Apply" with a line that cannot be read
 

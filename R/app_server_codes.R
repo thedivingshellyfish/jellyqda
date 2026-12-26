@@ -134,7 +134,7 @@
                   .t(" \u2013 typische Textstellen, eine pro Zeile (im Text: Coding anklicken \u2192 \u201eAls Ankerbeispiel\u201c)"), 4),
       guide_field("guide_rule", .t("Kodierregel"), code_row$coding_rule,
                   .t(" \u2013 wie werden Grenzf\u00e4lle entschieden?"), 3),
-      easyClose = TRUE,
+      easyClose = FALSE,   # Esc or a click beside it dropped the typed text (ST-70)
       footer = shiny::tagList(shiny::modalButton(.t("Abbrechen")),
                               shiny::tags$button(class = "btn btn-primary", `data-guidesave` = id, .t("Speichern")))))
   })

@@ -9,8 +9,8 @@ qda_rescue(path = NULL)
 \arguments{
 \item{path}{Path of the new file. Default: next to the old file, named
 \code{"<name> (gerettet).jellyqda"} (English session: \code{"(rescued)"}); if
-that folder is gone too, in the home folder (in a new folder there if it
-holds originals of another project). An existing folder: that
+that folder is gone too or cannot be written to, in the home folder (in a
+new folder there if it holds originals of another project). An existing folder: that
 name inside it. A file path must not exist yet; \code{.jellyqda} is added
 if missing.}
 }
