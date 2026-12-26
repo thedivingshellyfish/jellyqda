@@ -1,6 +1,7 @@
 # jellyqda :: backup.R -- qda_backup(): timestamped zip snapshots + rotation
 # Backups go to jellyqda-backups/ OUTSIDE the project dir (fallback: inside
-# the project dir when the parent is not writable). Automatic backups:
+# the project dir when the parent is not writable). Only the app chooses this
+# folder itself, in R the user names one (EN-51). Automatic backups:
 # .backup_if_due(), called after every step (steps.R) and event (log_event()).
 
 # Backup ---------------------------------------------------------------------
@@ -9,11 +10,9 @@
 #'
 #' Zips the `.jellyqda` project file and the original files of its documents
 #' (from `originals/`) into a timestamped `.zip`. Files of other projects in
-#' the same folder are left out. The default backup directory is
-#' `jellyqda-backups/` **outside** the project folder, so a backup survives a
-#' broken project directory (a project lying directly in R's temporary folder,
-#' as in the examples, keeps them inside its folder instead, so nothing is left
-#' behind there). Old backups are rotated: only the newest `keep`
+#' the same folder are left out. Best choose a folder **outside** the project
+#' folder, so that a backup survives a broken project directory. The app takes
+#' `jellyqda-backups/` next to the project folder. Old backups are rotated: only the newest `keep`
 #' snapshots of this project are kept. The file name holds the project name, a
 #' short key of its folder and the time, so projects with the same name in
 #' different folders do not delete each other's backups. The backup
@@ -21,26 +20,28 @@
 #' A backslash in a file name (possible on Linux and macOS) becomes `_` in the
 #' zip file, which cannot hold it; the file in the project keeps its name.
 #'
-#' An automatic snapshot is also taken after every `auto_snapshot` logged
-#' actions (see [qda_open()]).
+#' With a `backup_dir` in [qda_open()], and always in the app, a snapshot is also
+#' taken after every `auto_snapshot` logged actions.
 #'
-#' @param path Backup directory. Defaults to `jellyqda-backups/` next to the
-#'   project folder (in the folder that contains it).
+#' @param path Backup directory. May be left out only if [qda_open()] was called
+#'   with `backup_dir`; there is no other default.
 #' @param keep How many snapshots to keep (rotation), at least 1; `Inf` keeps all.
 #' @param quiet Suppress the message.
-#' @param auto Internal: called by the auto-snapshot mechanism.
 #' @return Invisibly, the path of the written zip file.
 #' @export
 #' @examples
 #' qda_open(file.path(tempfile(), "example.jellyqda"))
 #' qda_import(system.file("extdata", "interview_01.txt", package = "jellyqda"))
-#' zip_file <- qda_backup(quiet = TRUE)
+#' zip_file <- qda_backup(file.path(tempdir(), "my-backups"), keep = 20, quiet = TRUE)
 #' basename(zip_file)
-#' # own backup folder and number of backups to keep:
-#' qda_backup(path = file.path(tempfile(), "my-backups"), keep = 20, quiet = TRUE)
 #' qda_close()
-qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
-  .write_backup(path, keep, quiet, if (isTRUE(auto)) "auto_snapshot" else "backup")
+qda_backup <- function(path, keep = 10, quiet = FALSE) {
+  if (missing(path)) {
+    qda_con()   # no project open: say that first
+    path <- .jellyqda_env$backup_dir
+    .need_path(is.null(path), 'qda_backup("my-backups")')
+  }
+  .write_backup(path, keep, quiet)
 }
 
 #' Write the zip file of qda_backup().
@@ -49,15 +50,15 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
 #' (added to the file name; such a backup is never deleted by the rotation).
 #' Out: invisibly, the path of the zip file.
 #' @noRd
-.write_backup <- function(path = NULL, keep = 10, quiet = FALSE, action = "backup", label = "") {
+.write_backup <- function(path, keep = 10, quiet = FALSE, action = "backup", label = "") {
   # before anything is written: keep = 0 deleted every backup, the new one too (ST-41)
-  .check_path(path, null_ok = TRUE)
+  .check_path(path)
   .check_number(keep, "keep")
   keep <- as.numeric(keep)
   if (keep < 1) stop("`keep` must be at least 1.", call. = FALSE)
   qda_con()
   project_file <- project_path()
-  backup_dir <- path %||% default_backup_dir()
+  backup_dir <- path
   if (!.writable_dir(backup_dir)) {
     backup_dir <- file.path(dirname(project_file), "jellyqda-backups")
     .writable_dir(backup_dir)
@@ -230,10 +231,15 @@ qda_backup <- function(path = NULL, keep = 10, quiet = FALSE, auto = FALSE) {
       con,
       sprintf("SELECT COUNT(*) AS n FROM events WHERE id > %d", as.integer(last_backup_id))
     )$n
-    if (events_since >= snapshot_every) {
+    if (events_since < snapshot_every) return(invisible(NULL))
+    folder <- .backup_folder()   # NULL: nobody said where (EN-51)
+    if (is.null(folder)) {
+      if (!isTRUE(.jellyqda_env$no_backup_said)) message(.t("Hinweis: In R legt jellyqda nur dann automatische Backups an, wenn du einen Ordner nennst: qda_open(..., backup_dir = \"backups\")."))
+      .jellyqda_env$no_backup_said <- TRUE   # once per opened project
+    } else {
       .jellyqda_env$auto_busy <- TRUE
       on.exit(.jellyqda_env$auto_busy <- FALSE, add = TRUE)
-      tryCatch(qda_backup(quiet = TRUE, auto = TRUE), error = function(error) {
+      tryCatch(.write_backup(folder, quiet = TRUE, action = "auto_snapshot"), error = function(error) {
         .jellyqda_env$backup_failed_at <- DBI::dbGetQuery(con, "SELECT MAX(id) AS id FROM events")$id
         # the change itself is saved; say it once per opened project, not
         # after every action. The app shows it too (app_server.R).

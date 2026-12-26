@@ -4,15 +4,15 @@
 \alias{qda_rescue}
 \title{Rescue the open project into a new file}
 \usage{
-qda_rescue(path = NULL)
+qda_rescue(path)
 }
 \arguments{
-\item{path}{Path of the new file. Default: next to the old file, named
-\code{"<name> (gerettet).jellyqda"} (English session: \code{"(rescued)"}); if
-that folder is gone too or cannot be written to, in the home folder (in a
-new folder there if it holds originals of another project). An existing folder: that
-name inside it. A file path must not exist yet; \code{.jellyqda} is added
-if missing.}
+\item{path}{Path of the new file; there is no default. An existing folder:
+\code{"<name> (gerettet).jellyqda"} (English session: \code{"(rescued)"}) inside it. A
+file path must not exist yet; \code{.jellyqda} is added if missing. The app
+("Rescue project") chooses the folder of the old file; if that is gone too or
+cannot be written to, the home folder (a new folder there if it holds
+originals of another project).}
 }
 \value{
 Invisibly, the path of the new file, which is now the open
@@ -34,7 +34,7 @@ before writing anything: later backups would take that file for yours.
 \examples{
 qda_open(file.path(tempfile(), "example.jellyqda"))
 qda_code_add("Motivation")
-new <- qda_rescue()                 # also works while the old file still exists
+new <- qda_rescue(tempfile("rescued"))   # also works while the old file still exists
 basename(new)
 qda_codes()$label
 qda_close()

@@ -109,10 +109,10 @@ test_that("qda_export('qdpx') and empty projects", {
   f <- qda_export_qdpx(file.path(tempdir(), "empty.qdpx"))
   expect_true("project.qde" %in% zip::zip_list(f)$filename)
   qda_import(ext("interview_01.txt"))
-  ex <- qda_export("qdpx")
+  ex <- qda_export("qdpx", .export_dir())
   expect_equal(ex$what, "qdpx")
   expect_true(grepl("\\.qdpx$", ex$file))
-  expect_false("qdpx" %in% qda_export("all")$what)
+  expect_false("qdpx" %in% qda_export("all", .export_dir())$what)
 })
 
 test_that("characters XML does not allow are left out (F-24)", {

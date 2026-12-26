@@ -67,10 +67,10 @@ print(qda_stats())
 print(qda_matrix())
 
 step("8. qda_export: segments, codebook, codings, audit trail")
-print(qda_export("all"))
+print(qda_export("all", file.path(workdir, "exports")))
 
 step("9. qda_backup: timestamped zip outside the project folder")
-print(qda_backup())
+print(qda_backup(file.path(workdir, "backups")))
 
 step("10. audit trail (for the methods section)")
 print(qda_events())

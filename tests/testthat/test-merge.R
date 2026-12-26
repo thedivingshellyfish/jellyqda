@@ -36,7 +36,7 @@ test_that("codings, new codes, memos, variables, documents and cases come over; 
   expect_true(attr(dry, "dry_run"))
   expect_equal(nrow(qda_codings()), n_before)            # dry run writes nothing
   expect_equal(nrow(qda_sources()), 2L)
-  merged <- qda_merge(p$copy)
+  merged <- qda_merge(p$copy, backup_dir = default_backup_dir())
   expect_equal(merged, dry, ignore_attr = TRUE)            # the dry run told the truth
   get <- function(w, k) merged[[k]][merged$what == w]
   expect_equal(get("documents", "added"), 1L); expect_equal(get("documents", "already"), 2L)
@@ -55,7 +55,7 @@ test_that("codings, new codes, memos, variables, documents and cases come over; 
   expect_equal(qda_case_members("Anna's case")$source_id, 2L)
   expect_true("merge" %in% qda_events()$action)
   expect_true(length(list.files(default_backup_dir(), pattern = "\\.zip$")) >= 1)   # backup first
-  again <- qda_merge(p$copy)                             # merging twice adds nothing
+  again <- qda_merge(p$copy, backup_dir = default_backup_dir())                             # merging twice adds nothing
   expect_equal(sum(again$added), 0L)
 })
 
@@ -96,7 +96,7 @@ test_that("documents with the same text keep their own codings in comparison and
   both <- qda_intercoder(p$copy, unit = "document")
   expect_equal(both$agreement[1], 1); expect_equal(both$kappa[1], 1)
   expect_equal(qda_intercoder(p$copy, unit = "document", source = 2)$both[1], 1L)
-  merged <- qda_merge(p$copy)
+  merged <- qda_merge(p$copy, backup_dir = default_backup_dir())
   expect_equal(merged$added[merged$what == "codings"], 0L)
   expect_equal(qda_codings()$source_id, 2L)
 })
@@ -146,7 +146,7 @@ test_that("undo after a merge does not remove merged codings, also after reopeni
   qda_open(p$lead, auto_snapshot = Inf)
   qda_merge(p$copy, dry_run = TRUE)
   expect_equal(qda_history()$n_undo, 1L)                   # the preview leaves the history alone
-  qda_merge(p$copy)
+  qda_merge(p$copy, backup_dir = default_backup_dir())
   for (round in 1:2) {
     expect_equal(qda_history()$n_undo, 0L)
     expect_equal(qda_undo()$undone, "nothing")
@@ -166,10 +166,10 @@ test_that("notes at a coding both have: empty ones are filled, different ones ar
   notes <- function() unlist(DBI::dbGetQuery(qda_con(), "SELECT memo, paraphrase, generalization FROM codings"), use.names = FALSE)
   codings_row <- function(merged) unlist(merged[merged$what == "codings", -1], use.names = FALSE)
   expect_equal(codings_row(qda_merge(p$copy, dry_run = TRUE)), c(0L, 1L, 0L)); expect_equal(notes(), c("", "", ""))
-  expect_equal(codings_row(qda_merge(p$copy)), c(0L, 1L, 0L)); expect_equal(notes(), c("Memo B", "Para B", "Gen B"))
-  expect_equal(codings_row(qda_merge(p$copy)), c(0L, 1L, 0L))                 # again: the same result
+  expect_equal(codings_row(qda_merge(p$copy, backup_dir = default_backup_dir())), c(0L, 1L, 0L)); expect_equal(notes(), c("Memo B", "Para B", "Gen B"))
+  expect_equal(codings_row(qda_merge(p$copy, backup_dir = default_backup_dir())), c(0L, 1L, 0L))                 # again: the same result
   qda_coding_set_memo(1, "Memo A")
-  expect_equal(codings_row(qda_merge(p$copy)), c(0L, 1L, 1L)); expect_equal(notes(), c("Memo A", "Para B", "Gen B"))
+  expect_equal(codings_row(qda_merge(p$copy, backup_dir = default_backup_dir())), c(0L, 1L, 1L)); expect_equal(notes(), c("Memo A", "Para B", "Gen B"))
 })
 
 test_that("app: documents left out in a merge are named, not shown as conflicts", {

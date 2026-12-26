@@ -176,7 +176,7 @@
     warnings <- character()   # originals that could not be copied (EN-6)
     result <- withCallingHandlers(
       # another window has rescued it, or the file is back: no second copy (ST-71, EN-46)
-      tryCatch(if (.project_gone()) suppressMessages(qda_rescue()) else project_path(), error = function(e) e),
+      tryCatch(if (.project_gone()) suppressMessages(qda_rescue(.default_rescue_path())) else project_path(), error = function(e) e),
       warning = function(w) { warnings <<- c(warnings, conditionMessage(w)); invokeRestart("muffleWarning") })
     if (inherits(result, "error")) {
       output$rescue_msg <- shiny::renderUI(shiny::p(class = "text-danger", conditionMessage(result)))

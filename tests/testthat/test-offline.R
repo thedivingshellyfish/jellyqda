@@ -51,5 +51,5 @@ test_that("full coding session works with all network entry points disabled", {
   expect_equal(nrow(qda_segments("KMU")), 1)
   expect_gt(qda_stats()$overall$pct_coded, 0)
   expect_true(file.exists(qda_backup(quiet = TRUE)))
-  expect_true(nrow(qda_export("audit")) > 0)
+  expect_true(nrow(qda_export("audit", .export_dir())) > 0)
 })

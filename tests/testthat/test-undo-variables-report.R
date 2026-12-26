@@ -88,7 +88,7 @@ test_that("qda_export('report') writes a standalone HTML report", {
   qda_code_add("Werdegang")
   qda_code(1, "Werdegang", start = 10L, end = 40L)
   qda_memo_add("wichtiger Gedanke")
-  out <- qda_export("report")
+  out <- qda_export("report", .export_dir())
   f <- out$file[out$what == "report"]
   expect_true(file.exists(f))
   html <- paste(readLines(f, warn = FALSE), collapse = "\n")

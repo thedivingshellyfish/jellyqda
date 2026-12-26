@@ -102,13 +102,14 @@ qda_words(n = 30)      # word frequencies without stop words
 qda_kwic("team")       # keyword in context
 # qda_source_set_var(1, "role", "project lead"); qda_case_matrix("role")
 
-qda_export("all")    # segments_*.csv/xlsx, codings_*.csv, codebook_*.csv/docx,
-                     # audit_*.csv, report_*.html -- all in exports/ next to the project
-qda_export("audit")  # only the audit trail -> evidence for the methods chapter
+# You say where to write. "exports" is a folder in R's working folder (see getwd()).
+qda_export("all", "exports")    # segments_*.csv/xlsx, codings_*.csv, codebook_*.csv/docx,
+                                # audit_*.csv, report_*.html
+qda_export("audit", "exports")  # only the audit trail -> evidence for the methods chapter
 
-qda_backup()         # timestamped zip in jellyqda-backups/ (OUTSIDE the
-                     # project folder); old backups rotate automatically
-# qda_backup(path = "D:/usb-stick/backups", keep = 20)   # own backup path
+qda_backup("../backups")        # timestamped zip, best in a folder OUTSIDE the
+                                # project folder; old backups rotate automatically
+# qda_backup("D:/usb-stick/backups", keep = 20)   # another folder, keep 20 backups
 
 qda_events()         # complete audit trail as a table (every action + time stamp)
 

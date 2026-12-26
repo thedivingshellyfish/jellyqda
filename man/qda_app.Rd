@@ -43,8 +43,8 @@ The call blocks the console while the app runs (press Esc to stop), like
 any Shiny app. Open the printed URL in additional browser windows/tabs for
 a multi-window setup -- all windows share the same session and project.
 
-Requires the suggested packages \code{shiny}, \code{bslib} and
-\code{fontawesome} (install once; runtime needs no internet).
+The packages it needs (\code{shiny}, \code{bslib}, \code{fontawesome}) are installed together
+with jellyqda; the app itself needs no internet.
 }
 \examples{
 if (interactive()) {

@@ -10,7 +10,7 @@ test_that("quotation marks in names stay inside the attributes of report and vie
   qda_import(file)
   qda_code_add(hostile_name); qda_code_add("Other"); qda_code_add("Sub", parent = "Other")
   qda_code(1, hostile_name, segment = 1); qda_code(1, "Other", segment = 1); qda_code(1, "Sub", segment = 2)
-  report <- grep("html$", qda_export("report")$file, value = TRUE)
+  report <- grep("html$", qda_export("report", .export_dir())$file, value = TRUE)
   pages <- list(xml2::read_html(report), xml2::read_html(qda_view(1, open = FALSE)),
                 xml2::read_html(.render_doc_html(1)))
   for (page in pages) {
@@ -28,7 +28,7 @@ test_that("a colour that is no #RRGGBB never leaves the project file", {
   qda_code(1, "Top", segment = 1); qda_code(1, "Sub", segment = 1)
   DBI::dbExecute(qda_con(), "UPDATE codes SET color = ?", params = list(hostile_color))
   expect_equal(qda_codes()$color, rep(.PALETTE[1], 2))
-  report <- grep("html$", qda_export("report")$file, value = TRUE)
+  report <- grep("html$", qda_export("report", .export_dir())$file, value = TRUE)
   html <- c(readLines(report, encoding = "UTF-8", warn = FALSE), qda_view(1, open = FALSE), .render_doc_html(1),
             as.character(qda_plot_network()), as.character(qda_plot_cooccurrence()), as.character(qda_plot_portrait()))
   expect_false(any(grepl("example.org", html, fixed = TRUE)))

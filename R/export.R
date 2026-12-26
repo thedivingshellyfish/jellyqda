@@ -1,12 +1,13 @@
 # jellyqda :: export.R -- qda_export(): CSV/XLSX/DOCX exports + standalone
 # HTML report (.report_html(), reuses .render_doc_html() from render.R).
-# Writes to exports/ next to the project file; every export is logged.
+# The app writes to exports/ next to the project file; every export is logged.
 
 # Export ---------------------------------------------------------------------
 
 #' Export segments, codebook, codings or the audit trail
 #'
-#' Writes files into `path` (default: `exports/` next to the project file).
+#' Writes files into the folder `path`. The app writes into `exports/` next to
+#' the project file.
 #'
 #' * `"segments"`: all codings with extracted text -- CSV, plus `.xlsx` if the
 #'   `writexl` package is installed
@@ -24,7 +25,7 @@
 #'
 #' @param what One or more of `"all"`, `"segments"`, `"codings"`, `"codebook"`,
 #'   `"audit"`, `"cases"`, `"report"`, `"qdpx"`.
-#' @param path Output directory (created if missing).
+#' @param path Output directory (created if missing). There is no default.
 #' @param report_documents Logical; include every document with its marks in
 #'   the report (`TRUE`, default). `FALSE` writes the overview only, which is
 #'   much faster and smaller for large projects.
@@ -36,20 +37,22 @@
 #' qda_code_add("Career path")
 #' qda_code_add("SME", parent = "Career path")
 #' qda_code(1, "SME", segment = 2)
-#' out <- qda_export("all")
+#' folder <- file.path(tempdir(), "exports")
+#' out <- qda_export("all", folder)
 #' basename(out$file)
-#' qda_export("audit")   # for the methods section
+#' qda_export("audit", folder)   # for the methods section
 #' qda_close()
-qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
+qda_export <- function(what = "all", path, report_documents = TRUE) {
+  .need_path(missing(path), 'qda_export("all", path = "exports")')
   con <- qda_con()
   what <- match.arg(what, c("all", "segments", "codings", "codebook", "audit", "cases", "report", "qdpx"),
                     several.ok = TRUE)
-  .check_path(path, null_ok = TRUE)
+  .check_path(path)
   if ("all" %in% what) {
     what <- c("segments", "codings", "codebook", "audit", "report",
               if (DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM cases")$n > 0) "cases")
   }
-  dir <- path %||% file.path(project_dir(), "exports")
+  dir <- path
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   timestamp <- format(Sys.time(), "%Y%m%d-%H%M%S", tz = "UTC")
   written <- list()
@@ -452,7 +455,7 @@ qda_export <- function(what = "all", path = NULL, report_documents = TRUE) {
       .t('<p class="meta">Im Text: Unterstreichung in der Farbe der Code-Familie (gestrichelt mit Etikett = Subcode, '),
       .t('gepunktet = mehrere Codings), davor die Nummer des Codings. Rechts am Rand: Code, Kommentar und Memos '),
       .t('zu den Codings, die in diesem Abschnitt beginnen.</p>'), documents_html, "\n")
-    else sprintf(.t('<p class="meta">\u00dcbersicht ohne die %d Dokumente mit Markierungen. Den vollst\u00e4ndigen Bericht erstellst du \u00fcber \u201eBericht\u201c \u2192 \u201eVollst\u00e4ndig\u201c oder qda_export(\"report\").</p>'), n_sources),
+    else sprintf(.t('<p class="meta">\u00dcbersicht ohne die %d Dokumente mit Markierungen. Den vollst\u00e4ndigen Bericht erstellst du \u00fcber \u201eBericht\u201c \u2192 \u201eVollst\u00e4ndig\u201c oder qda_export(\"report\", \"exports\").</p>'), n_sources),
     "</article></body></html>"
   )
 }

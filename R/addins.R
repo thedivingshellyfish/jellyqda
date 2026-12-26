@@ -10,7 +10,7 @@ qda_addin_backup <- function() {
     message("No jellyqda project open. Call qda_open(path) first.")
     return(invisible(NULL))
   }
-  qda_backup()
+  qda_backup(.app_backup_dir())
 }
 
 #' @noRd
@@ -19,5 +19,8 @@ qda_addin_stats <- function() {
     message("No jellyqda project open. Call qda_open(path) first.")
     return(invisible(NULL))
   }
-  print(qda_stats())
+  # as a message, so that it can be suppressed (CRAN, EN-53)
+  stats <- qda_stats()
+  message(paste(utils::capture.output(stats), collapse = "\n"))
+  invisible(stats)
 }

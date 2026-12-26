@@ -198,17 +198,17 @@
     })
   }
   shiny::observeEvent(input$backup_btn, {
-    backup_file <- try_write(qda_backup(quiet = TRUE))
+    backup_file <- try_write(qda_backup(.app_backup_dir(), quiet = TRUE))
     if (is.null(backup_file)) return()
     bump(); shiny::showNotification(paste(.t("Backup:"), backup_file), type = "message")
   })
   shiny::observeEvent(input$export_codebook_btn, {
-    exported <- try_write(qda_export("codebook"))
+    exported <- try_write(qda_export("codebook", .export_dir()))
     if (is.null(exported)) return()
     bump(); shiny::showNotification(paste(.t("Codebuch exportiert:"), paste(basename(exported$file), collapse = ", ")), type = "message")
   })
   shiny::observeEvent(input$export_qdpx_btn, {   # R/export_qdpx.R
-    qdpx_file <- tryCatch(qda_export_qdpx(),
+    qdpx_file <- tryCatch(qda_export_qdpx(.app_qdpx_file()),
                           error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
     # hint: document / code / project memos are also in the description
     # fields, so QualCoder shows them in its memos (R/export_qdpx.R)
@@ -226,12 +226,12 @@
     })
   }
   shiny::observeEvent(input$export_report_btn, {
-    exported <- try_write(with_report_progress(qda_export("report")))
+    exported <- try_write(with_report_progress(qda_export("report", .export_dir())))
     if (is.null(exported)) return()
     bump(); shiny::showNotification(paste(.t("Bericht gespeichert:"), basename(exported$file)), type = "message")
   })
   shiny::observeEvent(input$export_btn, {
-    exported <- try_write(with_report_progress(qda_export("all")))
+    exported <- try_write(with_report_progress(qda_export("all", .export_dir())))
     if (is.null(exported)) return()
     bump(); shiny::showNotification(paste(.t("Exportiert:"), nrow(exported), .t("Dateien nach exports/")), type = "message")
   })

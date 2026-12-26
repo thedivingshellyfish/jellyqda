@@ -146,7 +146,7 @@ qda_con <- function() {
   # action, not the whole session; the app shows its own dialog (ST-54).
   if (.project_gone()) {
     stop(structure(class = c("jellyqda_project_gone", "shiny.silent.error", "error", "condition"),
-                   list(message = sprintf(.t("Die Projektdatei wurde gel\u00f6scht, verschoben oder durch eine andere Datei ersetzt: %s. \u00c4nderungen werden nicht mehr gespeichert. qda_rescue() sichert das offene Projekt in eine neue Datei."),
+                   list(message = sprintf(.t("Die Projektdatei wurde gel\u00f6scht, verschoben oder durch eine andere Datei ersetzt: %s. \u00c4nderungen werden nicht mehr gespeichert. qda_rescue(\"neu.jellyqda\") sichert das offene Projekt in eine neue Datei."),
                                           .jellyqda_env$path),
                         call = NULL)))
   }
@@ -234,7 +234,35 @@ project_dir <- function() dirname(.jellyqda_env$path)
   normalizePath(file.path(normalizePath(dirname(path), mustWork = FALSE), basename(path)), mustWork = FALSE)
 }
 
-#' The folder for backups of the open project.
+#' The folder for exports of the app, next to the project file.
+#' @noRd
+.export_dir <- function() file.path(project_dir(), "exports")
+
+#' The folder for backups nobody gave a folder for in the call (automatic ones,
+#' before a merge): `backup_dir` of qda_open(), in the running app its own one.
+#' Out: a path, or NULL: no backup without being told where (EN-51).
+#' @noRd
+.backup_folder <- function() {
+  .jellyqda_env$backup_dir %||% if (isTRUE(.jellyqda_env$in_app)) default_backup_dir()
+}
+
+#' The folder for backups in the app: `backup_dir` of qda_open(), or its own one.
+#' @noRd
+.app_backup_dir <- function() {
+  qda_con()   # stops if the project is gone: no folder beside a deleted one
+  .jellyqda_env$backup_dir %||% default_backup_dir()
+}
+
+#' The file for the REFI-QDA export of the app. The folder is created.
+#' @noRd
+.app_qdpx_file <- function() {
+  qda_con()   # stops if the project is gone: its deleted folder must not come back
+  dir.create(.export_dir(), showWarnings = FALSE, recursive = TRUE)
+  file.path(.export_dir(), sprintf("%s_%s.qdpx", sub("\\.jellyqda$", "", basename(project_path()), ignore.case = TRUE),
+                                   format(Sys.time(), "%Y%m%d-%H%M%S")))
+}
+
+#' The folder for backups of the app. It is created if it is not there.
 #' @noRd
 default_backup_dir <- function() {
   # backups live OUTSIDE the project folder when possible (concept section 7);
@@ -382,6 +410,14 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
     stop("`", argument, "` must be a single file path (text, not NA, not empty, not several).", call. = FALSE)
   }
   invisible(path)
+}
+
+#' Stop if a function that writes files was not told where. CRAN does not allow a
+#' default place (EN-51); the app has its own ones (default_backup_dir(), .export_dir()).
+#' In: `is_missing` (missing(path) of the caller), `example` (a call that works).
+#' @noRd
+.need_path <- function(is_missing, example) {
+  if (is_missing) stop(sprintf(.t("Bitte angeben, wohin geschrieben werden soll, z. B. %s"), example), call. = FALSE)
 }
 
 #' A single whole number (not NA). With null_ok, NULL is accepted.

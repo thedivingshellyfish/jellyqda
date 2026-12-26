@@ -13,7 +13,11 @@
 #'
 #' @param path Path to the project file, e.g. `"meinarbeit.jellyqda"`.
 #' @param auto_snapshot Integer. After this many logged actions an automatic
-#'   backup snapshot is written (see [qda_backup()]). Set to `Inf` to disable.
+#'   backup snapshot is written (see [qda_backup()]): always in the app, in R only
+#'   with a `backup_dir`. Set to `Inf` to disable.
+#' @param backup_dir Folder for the automatic backups and those before a merge,
+#'   best outside the project folder. `NULL` (default): none in R; the app uses
+#'   `jellyqda-backups/` next to the project folder.
 #' @return Invisibly, a one-row tibble with project information
 #'   (see [qda_project()]).
 #' @export
@@ -22,15 +26,17 @@
 #' qda_open(project)
 #' qda_project()
 #' qda_close()
-qda_open <- function(path, auto_snapshot = 25) {
+qda_open <- function(path, auto_snapshot = 25, backup_dir = NULL) {
   if (missing(path)) {
     stop("qda_open(path): path to a .jellyqda project file is required.", call. = FALSE)
   }
   .check_path(path)   # before the open project is closed
+  .check_path(backup_dir, null_ok = TRUE, argument = "backup_dir")
   path <- normalizePath(as.character(path), mustWork = FALSE)
   if (!grepl("\\.jellyqda$", path, ignore.case = TRUE)) path <- paste0(path, ".jellyqda")
   if (qda_is_open()) qda_close()
   path <- .full_path(path)   # a new project, too, must be found after setwd() (ST-39)
+  if (!is.null(backup_dir)) backup_dir <- .full_path(backup_dir)
   is_new <- !file.exists(path)
   if (!is_new && dir.exists(path)) {
     stop(sprintf("'%s' is a folder, not a jellyqda project file.", path), call. = FALSE)
@@ -56,6 +62,8 @@ qda_open <- function(path, auto_snapshot = 25) {
   .jellyqda_env$texts <- NULL       # text cache (utils.R: .frozen_texts())
   .jellyqda_env$hist <- NULL        # undo/redo stacks (history.R)
   .jellyqda_env$auto_snapshot <- auto_snapshot
+  .jellyqda_env$backup_dir <- backup_dir
+  .jellyqda_env$no_backup_said <- FALSE
   .jellyqda_env$auto_busy <- FALSE
   .jellyqda_env$backup_failed_at <- NULL
   .jellyqda_env$backup_problem <- NULL   # backup.R: .backup_if_due()
@@ -193,53 +201,32 @@ qda_open <- function(path, auto_snapshot = 25) {
 #' file with the name of one of them, from another project, jellyqda stops
 #' before writing anything: later backups would take that file for yours.
 #'
-#' @param path Path of the new file. Default: next to the old file, named
-#'   `"<name> (gerettet).jellyqda"` (English session: `"(rescued)"`); if
-#'   that folder is gone too or cannot be written to, in the home folder (in a
-#'   new folder there if it holds originals of another project). An existing folder: that
-#'   name inside it. A file path must not exist yet; `.jellyqda` is added
-#'   if missing.
+#' @param path Path of the new file; there is no default. An existing folder:
+#'   `"<name> (gerettet).jellyqda"` (English session: `"(rescued)"`) inside it. A
+#'   file path must not exist yet; `.jellyqda` is added if missing. The app
+#'   ("Rescue project") chooses the folder of the old file; if that is gone too or
+#'   cannot be written to, the home folder (a new folder there if it holds
+#'   originals of another project).
 #' @return Invisibly, the path of the new file, which is now the open
 #'   project.
 #' @export
 #' @examples
 #' qda_open(file.path(tempfile(), "example.jellyqda"))
 #' qda_code_add("Motivation")
-#' new <- qda_rescue()                 # also works while the old file still exists
+#' new <- qda_rescue(tempfile("rescued"))   # also works while the old file still exists
 #' basename(new)
 #' qda_codes()$label
 #' qda_close()
-qda_rescue <- function(path = NULL) {
+qda_rescue <- function(path) {
   if (!qda_is_open()) stop("No jellyqda project is open.", call. = FALSE)
+  .need_path(missing(path), 'qda_rescue("rescued.jellyqda")')
   old_path <- .jellyqda_env$path
-  # default_path_in(): "<name> (gerettet).jellyqda" in folder `dir`, with a
-  # number added if that name is taken there
-  default_path_in <- function(dir) {
-    name_stem <- sub("\\.jellyqda$", "", basename(old_path), ignore.case = TRUE)
-    # rescuing a rescued project: "x (gerettet) (2)", not "x (gerettet) (gerettet)"
-    name_stem <- sub(sprintf(" \\(%s\\)( \\([0-9]+\\))?$", .t("gerettet")), "", name_stem)
-    file.path(dir, .unique_name(sprintf("%s (%s).jellyqda", name_stem, .t("gerettet")),
-                                list.files(dir)))
-  }
-  if (is.null(path)) {
-    # a folder that is gone or cannot be written to (ST-73): the home folder
-    folder <- dirname(old_path)
-    if (!.can_write_to(folder)) folder <- path.expand("~")
-    # the app cannot ask for another folder: a new one in it if originals of
-    # another project are there (EN-36)
-    if (length(.foreign_originals(dirname(old_path), folder))) {
-      folder <- file.path(folder, sub("\\.jellyqda$", "", basename(default_path_in(folder))))
-      folder <- file.path(dirname(folder), .unique_name(basename(folder), list.files(dirname(folder))))
-    }
-    path <- default_path_in(folder)
-  } else {
-    .check_path(path)
-    path <- .full_path(path)
-    if (dir.exists(path)) {
-      path <- default_path_in(path)          # a folder: the default name inside it
-    } else if (!grepl("\\.jellyqda$", path, ignore.case = TRUE)) {
-      path <- paste0(path, ".jellyqda")
-    }
+  .check_path(path)
+  path <- .full_path(path)
+  if (dir.exists(path)) {
+    path <- .rescue_path_in(path)          # a folder: the default name inside it
+  } else if (!grepl("\\.jellyqda$", path, ignore.case = TRUE)) {
+    path <- paste0(path, ".jellyqda")
   }
   if (file.exists(path)) stop(sprintf("'%s' exists already; choose another path.", path), call. = FALSE)
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
@@ -252,7 +239,7 @@ qda_rescue <- function(path = NULL) {
   try(DBI::dbDisconnect(.jellyqda_env$con), silent = TRUE)
   .jellyqda_env$con <- NULL
   .jellyqda_env$path <- NULL
-  qda_open(path, auto_snapshot = auto_snapshot)
+  qda_open(path, auto_snapshot = auto_snapshot, backup_dir = .jellyqda_env$backup_dir)
   # the path as qda_open() stored it (normalised once the file exists: on
   # macOS /var/... becomes /private/var/...)
   path <- project_path()
@@ -263,6 +250,30 @@ qda_rescue <- function(path = NULL) {
                     paste(.mark_utf8(basename(not_copied)), collapse = ", "), file.path(dirname(path), "originals")), call. = FALSE)
   }
   invisible(path)
+}
+
+#' "<name> (gerettet).jellyqda" in the folder `dir`, with a number added if that
+#' name is taken there. Out: a path.
+#' @noRd
+.rescue_path_in <- function(dir) {
+  name_stem <- sub("\\.jellyqda$", "", basename(.jellyqda_env$path), ignore.case = TRUE)
+  # rescuing a rescued project: "x (gerettet) (2)", not "x (gerettet) (gerettet)"
+  name_stem <- sub(sprintf(" \\(%s\\)( \\([0-9]+\\))?$", .t("gerettet")), "", name_stem)
+  file.path(dir, .unique_name(sprintf("%s (%s).jellyqda", name_stem, .t("gerettet")), list.files(dir)))
+}
+
+#' Where "Rescue project" in the app writes: it cannot ask. The folder of the old
+#' file; if that is gone or cannot be written to (ST-73), the home folder; a new
+#' folder in it if originals of another project are there (EN-36). Out: a path.
+#' @noRd
+.default_rescue_path <- function() {
+  old_folder <- dirname(.jellyqda_env$path)
+  folder <- if (.can_write_to(old_folder)) old_folder else path.expand("~")
+  if (length(.foreign_originals(old_folder, folder))) {
+    folder <- file.path(folder, sub("\\.jellyqda$", "", basename(.rescue_path_in(folder))))
+    folder <- file.path(dirname(folder), .unique_name(basename(folder), list.files(dirname(folder))))
+  }
+  .rescue_path_in(folder)
 }
 
 #' Close the active project
@@ -293,7 +304,7 @@ qda_close <- function() {
 #' Show information about the active project
 #'
 #' @return A one-row tibble: project file, size, row counts of all tables and
-#'   the default backup directory.
+#'   the folder for automatic backups (`NA` if none was given to [qda_open()]).
 #' @export
 #' @examples
 #' qda_open(file.path(tempfile(), "example.jellyqda"))
@@ -315,6 +326,6 @@ qda_project <- function() {
     codings = count_of("SELECT COUNT(*) FROM codings"),
     memos = count_of("SELECT COUNT(*) FROM memos"),
     events = count_of("SELECT COUNT(*) FROM events"),
-    backup_dir = default_backup_dir()
+    backup_dir = .backup_folder() %||% NA_character_
   )
 }

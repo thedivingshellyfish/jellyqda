@@ -522,7 +522,7 @@ test_that("ST-20: a project file deleted while open gives a clear message and ca
   expect_s3_class(err, "jellyqda_project_gone")
   expect_match(conditionMessage(err), "gelöscht, verschoben oder", fixed = TRUE)
   expect_no_match(conditionMessage(err), "readonly")
-  new <- suppressMessages(qda_rescue())
+  new <- suppressMessages(qda_rescue(.default_rescue_path()))
   expect_identical(basename(new), "testprojekt (gerettet).jellyqda")
   expect_identical(jellyqda:::project_path(), new)
   expect_identical(qda_codes()$label, "Vorher")
@@ -533,7 +533,7 @@ test_that("ST-20: a project file deleted while open gives a clear message and ca
   expect_equal(nrow(qda_codings()), 0)
   expect_true("project_rescue" %in% qda_events()$action)
   # a second rescue next to it gets another name; an existing path is refused
-  expect_identical(basename(suppressMessages(qda_rescue())), "testprojekt (gerettet) (2).jellyqda")
+  expect_identical(basename(suppressMessages(qda_rescue(.default_rescue_path()))), "testprojekt (gerettet) (2).jellyqda")
   expect_error(qda_rescue(new), "exists already")
 })
 
@@ -576,7 +576,7 @@ test_that("F-6: a project file replaced by another file while open is noticed an
   expect_s3_class(err, "jellyqda_project_gone")
   expect_match(conditionMessage(err), "durch eine andere Datei ersetzt", fixed = TRUE)
   expect_no_match(conditionMessage(err), "readonly")
-  new <- suppressMessages(qda_rescue())
+  new <- suppressMessages(qda_rescue(.default_rescue_path()))
   expect_identical(basename(new), "testprojekt (gerettet).jellyqda")
   expect_identical(sort(qda_codes()$label), c("Offen", "Vorher"))
   expect_equal(nrow(qda_sources()), 1)

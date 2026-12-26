@@ -70,7 +70,8 @@
     chosen <- rv$merge
     if (is.null(chosen)) { shiny::showNotification(.t("Bitte zuerst eine Datei w\u00e4hlen."), type = "warning"); return() }
     result <- tryCatch(shiny::withProgress(message = .t("Projekte werden zusammengef\u00fchrt"), value = 0.4,
-                                           qda_merge(chosen$path, add_documents = isTRUE(input$merge_add_docs))),
+                                           qda_merge(chosen$path, add_documents = isTRUE(input$merge_add_docs),
+                                                     backup_dir = .app_backup_dir())),
                        error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
     if (is.null(result)) return()
     shiny::removeModal(); rv$merge <- NULL; bump()

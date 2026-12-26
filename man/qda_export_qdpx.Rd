@@ -4,11 +4,11 @@
 \alias{qda_export_qdpx}
 \title{Export the project as REFI-QDA project file (.qdpx)}
 \usage{
-qda_export_qdpx(path = NULL, user = NULL)
+qda_export_qdpx(path, user = NULL)
 }
 \arguments{
-\item{path}{File to write. Default: \verb{exports/<project>_<time>.qdpx}
-next to the project file.}
+\item{path}{File to write (\code{.qdpx} is added if missing). There is no default;
+the app writes \verb{exports/<project>_<time>.qdpx} next to the project file.}
 
 \item{user}{Name of the user shown in the other program.}
 }

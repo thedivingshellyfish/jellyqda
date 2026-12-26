@@ -8,7 +8,7 @@ qda_project()
 }
 \value{
 A one-row tibble: project file, size, row counts of all tables and
-the default backup directory.
+the folder for automatic backups (\code{NA} if none was given to \code{\link[=qda_open]{qda_open()}}).
 }
 \description{
 Show information about the active project

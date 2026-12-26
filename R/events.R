@@ -7,7 +7,7 @@
 #'
 #' Every action in a jellyqda project (import, code_add, coding_add, export,
 #' backup, ...) is logged here with a UTC timestamp -- the evidence for the
-#' methods section. Export it as CSV with `qda_export("audit")`.
+#' methods section. Export it as CSV with `qda_export("audit", "exports")`.
 #'
 #' @return A tibble: `id`, `action`, `details` (JSON), `created_at`.
 #' @export
