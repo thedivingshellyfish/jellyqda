@@ -94,6 +94,6 @@ test_that("a typed text that cannot be saved after a rescue is shown, never drop
 })
 
 test_that("no file field of the app shows the English text of Shiny (F-27)", {
-  old <- options(jellyqda.lang = "de"); on.exit(options(old), add = TRUE)
-  expect_no_match(as.character(jellyqda:::.jellyqda_ui(list(QUERY_STRING = "lang=de"))), "No file selected", fixed = TRUE)
+  # without "?lang=de": the app would keep that language for the tests after this one
+  expect_no_match(as.character(jellyqda:::.jellyqda_ui()), "No file selected", fixed = TRUE)
 })
