@@ -20,29 +20,32 @@ Example to copy below this comment (only the text between the lines):
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**New development version 0.11.0.9028 (24 December 2026). Please update, also from
-0.11.0.** The most important fixes since 0.11.0:
+**New development version 0.11.0.9033 (26 December 2026). Please update, also from
+0.11.0 and 0.10.0.** The most important fixes since 0.11.0:
 
-- **Surveys:** jellyqda says before the import when a newer export would add people
-  twice, and can skip them.
-- **Backups:** none pushes out or replaces a good one any more, also when the disk
-  is full or a second window is saving at the same time.
+- **Other websites:** with shiny before 1.16.0, a page in another tab could read the
+  running app. jellyqda now refuses this itself. In RStudio Server, only shiny
+  1.16.1 or newer helps.
 - **Files from others:** a prepared project file can no longer run code or open a
   web address.
+- **Saving:** text you have started in summaries, memos, comments and the coding
+  guideline is no longer lost. Ctrl+S saves it, too.
 - **Pseudonymising:** names that run over a line break or stand in the file name no
   longer remain. If you replaced names at import, please search existing projects
-  for parts of names (only "Schmidt").
-- **Without a mouse:** documents, codes and hits can be opened with the keyboard, and
-  text on coloured codes is easier to read.
+  for parts of names (only "Schmidt"). New: the list stays active after "Rescue
+  project".
+- **Backups:** projects with the same file name in neighbouring folders no longer
+  delete each other's backups, and no unfinished one replaces a good one.
+- **Umlauts:** codes, cases and variables that look the same count as one. If a name
+  is listed twice in yours, please run kappa and case comparisons again.
 
-New: jellyqda now needs R 4.2 or newer.
-0.11.0 is under review at CRAN. To update, restart R
-(RStudio: *Session → Restart R*) and run
+jellyqda now needs R 4.2 or newer. 0.11.0 is under review at CRAN.
+To update, restart R (RStudio: *Session → Restart R*) and run
 
-    install.packages("jellyqda",
+    install.packages(c("shiny", "jellyqda"),
       repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 
-Afterwards `packageVersion("jellyqda")` shows 0.11.0.9028 or higher. If it still
+Afterwards `packageVersion("jellyqda")` shows 0.11.0.9033 or higher. If it still
 shows an older number, try again a few hours later.
 
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).

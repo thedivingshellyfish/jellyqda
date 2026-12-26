@@ -169,6 +169,16 @@ qda_open <- function(path, auto_snapshot = 25) {
   invisible(NULL)
 }
 
+#' Can a file be written into `folder`? Tried out: file.access() is not reliable on
+#' Windows and network drives. Out: TRUE or FALSE, also FALSE if it is gone.
+#' @noRd
+.can_write_to <- function(folder) {
+  if (!dir.exists(folder)) return(FALSE)
+  probe <- tempfile("jellyqda-", tmpdir = folder)
+  on.exit(unlink(probe, expand = FALSE))
+  suppressWarnings(file.create(probe))
+}
+
 #' Rescue the open project into a new file
 #'
 #' Writes the open project, with everything in it (documents, codes,
@@ -185,8 +195,8 @@ qda_open <- function(path, auto_snapshot = 25) {
 #'
 #' @param path Path of the new file. Default: next to the old file, named
 #'   `"<name> (gerettet).jellyqda"` (English session: `"(rescued)"`); if
-#'   that folder is gone too, in the home folder (in a new folder there if it
-#'   holds originals of another project). An existing folder: that
+#'   that folder is gone too or cannot be written to, in the home folder (in a
+#'   new folder there if it holds originals of another project). An existing folder: that
 #'   name inside it. A file path must not exist yet; `.jellyqda` is added
 #'   if missing.
 #' @return Invisibly, the path of the new file, which is now the open
@@ -212,7 +222,9 @@ qda_rescue <- function(path = NULL) {
                                 list.files(dir)))
   }
   if (is.null(path)) {
-    folder <- if (dir.exists(dirname(old_path))) dirname(old_path) else path.expand("~")
+    # a folder that is gone or cannot be written to (ST-73): the home folder
+    folder <- dirname(old_path)
+    if (!.can_write_to(folder)) folder <- path.expand("~")
     # the app cannot ask for another folder: a new one in it if originals of
     # another project are there (EN-36)
     if (length(.foreign_originals(dirname(old_path), folder))) {

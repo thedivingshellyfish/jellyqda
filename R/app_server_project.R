@@ -130,9 +130,11 @@
 #' In: `typed` (input$rescue_texts, js/21-drafts.js): `items` and `mayring` as for
 #' .save_typed_texts(), `guide` list(id, def, anchor, rule), `memo` list(text,
 #' title), `loose` texts that belong to nothing yet; `new_memo` (rv$memo_new).
+#' `saved_text`: the sentence if something was saved.
 #' Out: sentences for the message, with every text that could not be saved.
 #' @noRd
-.save_rescued_texts <- function(typed, new_memo = NULL) {
+.save_rescued_texts <- function(typed, new_memo = NULL,
+                                saved_text = .t("Was du gerade geschrieben hast, ist darin gespeichert.")) {
   filled <- function(texts) Filter(function(text) nzchar(trimws(text)), as.character(unlist(texts)))
   saved <- FALSE; problems <- character()
   # one after the other: a comment can be typed in two places, the second is then shown
@@ -156,9 +158,28 @@
     if (is.null(new_memo)) loose <- c(filled(typed$memo), loose)
     else save_or_tell(.add_new_memo(new_memo, typed$memo$text, typed$memo$title), typed$memo)
   }
-  c(if (saved) .t("Was du gerade geschrieben hast, ist darin gespeichert."),
+  c(if (saved) saved_text,
     if (length(problems) || length(loose))
       paste(c(.t("Nicht gespeichert:"), unique(problems), if (length(loose)) sprintf("\u201e%s\u201c", loose)), collapse = " "))
+}
+
+#' The app is about to load the page again ("Rescue project", "Reset layout", other
+#' language): all fields and `rv` are empty then. Save what is being typed (ST-65),
+#' and keep the message about it and the active list of pseudonyms for the next
+#' page. Without the list the next import would freeze the real names (ST-69). It
+#' stays in memory, never in the project or the browser.
+#' In: `typed` (input$rescue_texts), `rv`, `before` and `after` (more sentences for
+#' the message; with `before`, the texts went into a rescued project).
+#' Out: invisible NULL.
+#' @noRd
+.keep_for_reload <- function(typed, rv, before = NULL, after = NULL) {
+  saved_text <- if (is.null(before)) .t("Was du gerade geschrieben hast, ist gespeichert.")
+                else .t("Was du gerade geschrieben hast, ist darin gespeichert.")
+  note <- c(before, .save_rescued_texts(typed, rv$memo_new, saved_text), after,
+            if (!is.null(before) && length(rv$pseudo)) sprintf(.t("Pseudonymisierung aktiv: %d Name(n)."), length(rv$pseudo)))
+  .jellyqda_env$rescue_note <- if (length(note)) paste(note, collapse = " ")
+  .jellyqda_env$kept_pseudonyms <- if (length(rv$pseudo)) list(key_list = rv$pseudo, lines = rv$pseudo_lines)
+  invisible(NULL)
 }
 
 #' The text a draft belongs to, as it is in the project now.
@@ -198,6 +219,22 @@
 .save_coding_texts <- function(id, comment = NULL, paraphrase = NULL, generalization = NULL) {
   row <- qda_codings(); row <- row[row$id == id, , drop = FALSE]
   if (nrow(row) == 0) stop(sprintf(.t("Coding #%d gibt es nicht mehr."), id), call. = FALSE)
+  new_comment <- comment %||% row$memo
+  new_paraphrase <- paraphrase %||% row$paraphrase
+  new_generalization <- generalization %||% row$generalization
+  # one click on "Save" is one undo step, also if both parts have changed (F-28)
+  if (!identical(new_comment, row$memo) &&
+      !identical(c(new_paraphrase, new_generalization), c(row$paraphrase, row$generalization))) {
+    before <- .snapshot_rows("codings", row$id)
+    .in_one_step({
+      DBI::dbExecute(qda_con(), "UPDATE codings SET memo = ?, paraphrase = ?, generalization = ? WHERE id = ?",
+                     params = list(new_comment, new_paraphrase, new_generalization, row$id))
+      log_event("coding_update", list(coding_id = row$id, memo = new_comment, old_memo = row$memo, summary = TRUE),
+                changes = list(.change_record("codings", before, .snapshot_rows("codings", row$id))),
+                desc = sprintf(.t("Kommentar und Mayring-Felder von Coding #%d ge\u00e4ndert"), row$id))
+    })
+    return(TRUE)
+  }
   changed <- FALSE
   if (!identical(comment %||% row$memo, row$memo)) {
     qda_coding_set_memo(id, comment); changed <- TRUE
@@ -274,8 +311,19 @@
 #' @noRd
 .srv_layout <- function(input, output, session, rv, shared) {
   # flexible layout -------------------------------------------------------------
+  # Both load the page again. What is being typed comes as input$rescue_texts
+  # just before (js/21-drafts.js).
   shiny::observeEvent(input$layout_reset, {
+    .keep_for_reload(input$rescue_texts, rv)
     session$sendCustomMessage("jellyqdaReset", 1)
+  })
+  # the EN/DE button (js/17-language.js)
+  shiny::observeEvent(input$switch_lang, {
+    lang <- .valid_lang(input$switch_lang)
+    if (is.null(lang)) return()
+    .jq_i18n$lang <- lang   # the message is shown on the next page
+    .keep_for_reload(input$rescue_texts, rv)
+    session$sendCustomMessage("jellyqdaLanguage", lang)
   })
 }
 

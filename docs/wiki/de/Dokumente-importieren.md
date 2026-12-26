@@ -130,7 +130,9 @@ sehen ist, ersetzen **Importieren** (und der Fragebogen-Import) die Namen im
 Text **und im Dokumentnamen**. Optionen: nur ganze Wörter (Standard: „Ina“
 trifft nicht „Martina“), Groß-/Kleinschreibung ignorieren. **Ausschalten** (im
 selben Dialog) beendet sie: Die nächsten Importe behalten die Namen. Schon
-importierte Dokumente bleiben pseudonymisiert.
+importierte Dokumente bleiben pseudonymisiert. Nach **Projekt retten**, **Layout
+zurücksetzen** und **DE / EN** bleibt die Liste aktiv (*neu in 0.11.0.9033*). Lädst du die
+Seite selbst im Browser neu, ist sie aus: Trag sie dann vor dem nächsten Import wieder ein.
 
 Was jellyqda **nicht** aufbewahrt: die Zuordnungsliste (nur für diese
 App-Sitzung), die Originaldateien (sie werden nicht nach `originals/`

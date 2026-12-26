@@ -30,6 +30,31 @@ The most important changes since 0.11.0. **Please update**, also from 0.10.0.
     keyboard.
   * **R 4.2 or newer is needed**, and shiny 1.9.0 or newer (better 1.16.1).
 
+## Pseudonyms and typed text survive a new page (0.11.0.9033)
+
+  * **After "Rescue project", the list of pseudonyms stays active.** Before, it was off
+    without a word: the next import froze the real names and copied the original to
+    `originals/`. If you did this with 0.11.0.9007 to 0.11.0.9032 while a list was active
+    and imported documents afterwards, please search them for names (ST-69).
+  * **"Reset layout" and the EN/DE button** save what you are just writing and keep the
+    list of pseudonyms, like "Rescue project". Before, both were gone.
+  * **The coding guideline closes only with "Save" or "Cancel".** Esc or a click beside it
+    dropped the typed text (ST-70).
+  * **The Mayring table shows your saved texts when you open it again**, and passages
+    coded since then. Before, it showed the state of the first opening: a saved paraphrase
+    looked lost, but it was in the project.
+  * "Rescue project" in a second window joins the rescued project; before, it made a second
+    copy, and the app went on in that one (ST-71, EN-46).
+  * "Rescue project" and `qda_rescue()` take the home folder if the folder of the project
+    cannot be written to; before, they stopped with "unable to open database" (ST-73).
+  * A space before Ctrl+S or Enter in the comment of a coding stays; before, "one two"
+    became "onetwo" (ST-72).
+  * Comment and Mayring fields of a coding, saved with one click, are one undo step (F-28).
+  * Case comparison by cases: if only one case has a variable in both spellings of an
+    umlaut, the other cases keep their values; they stood under "(ohne)" (ST-68, EN-45).
+  * The German app says "Datei geladen" instead of "Upload complete" (F-29).
+  * For developers: the guides name the browser test (OF-4), which has eight new checks.
+
 ## No typed text gets lost, second round (0.11.0.9032)
 
   * **Ctrl+S twice in a new memo no longer loses text.** What was typed between two quick

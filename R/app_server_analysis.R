@@ -28,8 +28,11 @@
                    stats::setNames(as.character(code_tree$id),
                                    paste0(strrep("\u00a0\u00a0", code_tree$depth - 1L), code_tree$label))))
   }
-  rv$may_tick <- 0
+  rv$may_tick <- 0   # goes up when the window opens
   shiny::observeEvent(input$analysis_btn, {
+    # draw the Mayring table anew: it showed the texts and codings of the first
+    # opening, so a paraphrase saved since then looked lost
+    rv$may_tick <- shiny::isolate(rv$may_tick) + 1
     filter_choices <- analysis_choices()
     shiny::showModal(shiny::modalDialog(
       title = .t("Analyse"), size = "xl", easyClose = TRUE,

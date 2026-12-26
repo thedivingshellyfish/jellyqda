@@ -151,7 +151,7 @@
       footer = shiny::actionButton("rescue_btn", .t("Projekt retten"), class = "btn-primary")))
   }
   # stress test ST-22: after a rescue the page reloads; the note with the
-  # new path is kept in .jellyqda_env and shown here, after the reload,
+  # new path (.keep_for_reload()) is kept in .jellyqda_env and shown here, after the reload,
   # until it is closed
   if (!is.null(note <- .jellyqda_env$rescue_note)) {
     .jellyqda_env$rescue_note <- NULL
@@ -174,7 +174,8 @@
   shiny::observeEvent(input$rescue_btn, {
     warnings <- character()   # originals that could not be copied (EN-6)
     result <- withCallingHandlers(
-      tryCatch(suppressMessages(qda_rescue()), error = function(e) e),
+      # another window has rescued it, or the file is back: no second copy (ST-71, EN-46)
+      tryCatch(if (.project_gone()) suppressMessages(qda_rescue()) else project_path(), error = function(e) e),
       warning = function(w) { warnings <<- c(warnings, conditionMessage(w)); invokeRestart("muffleWarning") })
     if (inherits(result, "error")) {
       output$rescue_msg <- shiny::renderUI(shiny::p(class = "text-danger", conditionMessage(result)))
@@ -182,8 +183,7 @@
       gone_shown(FALSE)
       shiny::removeModal()
       # the reload empties all fields: what was typed goes into the rescued project (ST-65)
-      typed_note <- .save_rescued_texts(input$rescue_texts, rv$memo_new)
-      .jellyqda_env$rescue_note <- paste(c(sprintf(.t("Projekt gerettet: %s"), result), typed_note, warnings), collapse = " ")
+      .keep_for_reload(input$rescue_texts, rv, before = sprintf(.t("Projekt gerettet: %s"), result), after = warnings)
       session$reload()
     }
   })

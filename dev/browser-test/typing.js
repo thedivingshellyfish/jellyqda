@@ -2,12 +2,12 @@
 //
 // Types in a real browser (Playwright, Chromium), saves, goes on typing and then
 // reads the project file. testthat has no browser, and several bugs that lost
-// text happened between browser and server only (F-20, ST-53 to ST-65).
+// text happened between browser and server only (F-20, ST-53 to ST-72).
 //
 // Usage, from the root of the source folder (needs R with the package's
 // dependencies, python3, Node.js and Playwright with Chromium):
 //   node dev/browser-test/typing.js                all checks
-//   node dev/browser-test/typing.js ST-60 ST-65    only these
+//   node dev/browser-test/typing.js ST-60 ST-65    only these (a word of their name)
 //   ROOT=/path/to/older/version node dev/browser-test/typing.js
 //   JOBS=1 node dev/browser-test/typing.js         one app at a time (default: 3)
 // The exit code is 1 if a check fails. Not run by GitHub Actions.
@@ -68,6 +68,27 @@ async function markPassage(page) {
   await page.evaluate(() => Shiny.setInputValue('seg_click', 2, { priority: 'event' }));
   await page.waitForSelector('#memo_field');
   await page.click('#memo_field');
+}
+async function openGuide(page) {
+  await page.evaluate(() => Shiny.setInputValue('guide_code', 1, { priority: 'event' }));
+  await page.waitForSelector('#guide_def'); await wait(600); await page.click('#guide_def');
+}
+async function openMayring(page) {
+  await page.click('#analysis_btn'); await page.waitForSelector('.modal-dialog a[data-value="mayring"]'); await wait(600);
+  await page.click('.modal-dialog a[data-value="mayring"]');
+  await page.waitForSelector('textarea[data-mayfield="paraphrase"]'); await page.click('textarea[data-mayfield="paraphrase"]');
+}
+async function applyPseudonyms(page, list) {
+  await page.click('#pseudo_btn'); await page.waitForSelector('#pseudo_text'); await wait(600);
+  await page.fill('#pseudo_text', list); await wait(600); await page.click('#pseudo_ok'); await page.waitForSelector('.pseudo-on'); await wait(600);
+}
+// another text file with a name in it; out: its text in the project
+async function importName(page, db) {
+  const file = path.join(path.dirname(db), 'Zweites.txt');
+  fs.writeFileSync(file, 'P: Ich bin Anna.\n');
+  await page.setInputFiles('#import_files', file); await wait(1500);
+  await page.click('#import_btn'); await wait(2500);
+  return (project) => read(project, "SELECT frozen_text FROM sources WHERE id = 2");
 }
 const notes = (page) => page.$$eval('.shiny-notification', (n) => n.map((x) => x.innerText).join(' | '));
 
@@ -133,8 +154,7 @@ const CHECKS = [
     equal('empty after Ctrl+S', await page.$eval('#memo_new_text', (f) => f.value), '');
   }, 1],
   ['ST-53 the coding guideline goes on after Ctrl+S', async ({ page, db }, equal) => {
-    await page.evaluate(() => Shiny.setInputValue('guide_code', 1, { priority: 'event' }));
-    await page.waitForSelector('#guide_def'); await wait(600); await page.click('#guide_def');
+    await openGuide(page);
     await type(page, 'eins'); await save(page); await type(page, ' zwei', 40); await wait(2500); await save(page); await wait(2500);
     equal('project', read(db, 'SELECT description FROM codes WHERE id = 1'), 'eins zwei');
   }, 20],
@@ -176,8 +196,7 @@ const CHECKS = [
   }, 1],
   ['ST-65 rescue: coding guideline', async (app, equal) => {
     const { page } = app;
-    await page.evaluate(() => Shiny.setInputValue('guide_code', 1, { priority: 'event' }));
-    await page.waitForSelector('#guide_def'); await wait(600); await page.click('#guide_def'); await type(page, 'Definition');
+    await openGuide(page); await type(page, 'Definition');
     equal('project', read(await rescue(app), 'SELECT description FROM codes WHERE id = 1'), 'Definition');
   }, 1],
   ['ST-65 rescue: name of a new case', async (app, equal) => {
@@ -188,11 +207,97 @@ const CHECKS = [
   }, 1],
   ['ST-65 rescue: Mayring table', async (app, equal) => {
     const { page } = app;
-    await page.click('#analysis_btn'); await page.waitForSelector('.modal-dialog a[data-value="mayring"]'); await wait(600);
-    await page.click('.modal-dialog a[data-value="mayring"]');
-    await page.waitForSelector('textarea[data-mayfield="paraphrase"]'); await page.click('textarea[data-mayfield="paraphrase"]');
-    await type(page, 'Paraphrase');
+    await openMayring(page); await type(page, 'Paraphrase');
     equal('project', read(await rescue(app), 'SELECT paraphrase FROM codings WHERE id = 1'), 'Paraphrase');
+  }, 1],
+  ['ST-69 rescue: the list of pseudonyms stays active', async (app, equal) => {
+    const { page, db } = app;
+    await applyPseudonyms(page, 'Anna = [A]');
+    const rescued = await rescue(app);
+    equal('shown', await page.waitForSelector('.pseudo-on', { timeout: 15000 }).then(() => true, () => false), true);
+    equal('message', /Pseudonymisierung aktiv: 1 Name/.test(await notes(page)), true);
+    equal('project', (await importName(page, db))(rescued), 'P: Ich bin [A].');
+    equal('original copied', fs.existsSync(path.join(path.dirname(db), 'originals', 'Zweites.txt')), false);
+    equal('left in the browser', await page.evaluate(() => JSON.stringify([{ ...sessionStorage }, { ...localStorage }]).includes('Anna')), false);
+    equal('left in the project', fs.readFileSync(rescued).includes('Anna'), false);
+  }, 1],
+  ['ST-70 the coding guideline does not close by Esc or a click beside it', async ({ page, db }, equal) => {
+    await openGuide(page); await type(page, 'Definition');
+    await page.keyboard.press('Escape'); await wait(800);
+    equal('after Esc', await page.$eval('#guide_def', (f) => f.value).catch(() => null), 'Definition');
+    await page.mouse.click(5, 500); await wait(800);
+    equal('after a click beside it', await page.$eval('#guide_def', (f) => f.value).catch(() => null), 'Definition');
+    await page.click('[data-guidesave]'); await wait(1500);
+    equal('project', read(db, 'SELECT description FROM codes WHERE id = 1'), 'Definition');
+    equal('closed', await page.$('#guide_def') === null, true);
+  }, 1],
+  ['ST-71 rescue in two windows makes one project', async (app, equal) => {
+    const { page, db } = app;
+    const second = await page.context().browser().newPage({ viewport: { width: 1600, height: 1000 } });
+    await second.goto(page.url()); await second.waitForSelector('[data-newmemo="project"]'); await wait(1500);
+    await newMemo(page); await type(page, 'im ersten'); await newMemo(second); await type(second, 'im zweiten');
+    const rescued = await rescue(app);
+    await second.waitForSelector('#rescue_btn');
+    await Promise.all([second.waitForEvent('load'), second.click('#rescue_btn')]); await wait(2500);
+    equal('project files', fs.readdirSync(path.dirname(db)).filter((f) => /[.]jellyqda$/.test(f)).join(), path.basename(rescued));
+    equal('memos', read(rescued, "SELECT group_concat(text_) FROM (SELECT text_ FROM memos ORDER BY id)"), 'alt,im ersten,im zweiten');
+    await second.close();
+  }, 1],
+  ['ST-72 a space before Ctrl+S or Enter stays', async ({ page, db }, equal) => {
+    await openComment(page);
+    for (const key of ['Control+s', 'Enter']) {
+      await page.fill('#cb_comment', ''); await type(page, 'eins '); await page.keyboard.press(key); await wait(2500);
+      await type(page, 'zwei'); await save(page); await wait(2500);
+      equal(key, read(db, 'SELECT memo FROM codings WHERE id = 1'), 'eins zwei');
+    }
+  }, 1],
+  ['F-28 comment and paraphrase saved with one click are one undo step', async ({ page, db }, equal) => {
+    const row = () => read(db, "SELECT memo || '|' || paraphrase FROM codings WHERE id = 1");
+    await openComment(page); await type(page, 'Kommentar'); await page.click('.cbmayring summary');
+    await page.click('#cb_para'); await type(page, 'Paraphrase'); await page.click('[data-savecoding]'); await wait(1500);
+    equal('saved', row(), 'Kommentar|Paraphrase');
+    await page.click('#undo_btn'); await wait(1500);
+    equal('undone', row(), '|');
+    await page.click('#redo_btn'); await wait(1500);
+    equal('done again', row(), 'Kommentar|Paraphrase');
+  }, 1],
+  ['F-29 the bar of a file field speaks German', async ({ page, db }, equal) => {
+    const file = path.join(path.dirname(db), 'Zweites.txt'); fs.writeFileSync(file, 'Text');
+    const bar = async () => {   // it names the file until the server has read it
+      await page.waitForFunction(() => !['', 'Zweites.txt'].includes(document.querySelector('#import_files_progress .progress-bar').textContent), null, { timeout: 20000 });
+      await wait(500);
+      return page.$eval('#import_files_progress .progress-bar', (b) => b.textContent);
+    };
+    await page.setInputFiles('#import_files', file);
+    equal('German', await bar(), 'Datei geladen');
+    await page.goto(page.url().replace('lang=de', 'lang=en')); await page.waitForSelector('#import_files', { state: 'attached' }); await wait(1500);
+    await page.setInputFiles('#import_files', file);
+    equal('English', await bar(), 'Upload complete');
+  }, 1],
+  ['reload: reset layout and the other language: typed text and pseudonyms stay', async ({ page, db }, equal) => {
+    const ways = [
+      ['layout', async () => { await page.click('#layout_reset', { timeout: 1500 }).catch(() => page.evaluate(() => document.getElementById('layout_reset').click())); }, /ist gespeichert/],
+      ['language, mouse', () => page.click('[data-setlang]'), /is saved/],
+      ['language, keyboard', async () => { await page.focus('[data-setlang]'); await page.keyboard.press('Enter'); }, /ist gespeichert/]];
+    await applyPseudonyms(page, 'Anna = [A]');
+    for (const [i, [name, act, note]] of ways.entries()) {
+      await openComment(page); await page.fill('#cb_comment', ''); await type(page, 'Kommentar ' + i);
+      await newMemo(page); await type(page, 'Memo ' + i);
+      await markPassage(page); await type(page, 'Leiste ' + i);
+      await Promise.all([page.waitForEvent('load'), act()]); await wait(2500);
+      equal(name + ', comment', read(db, 'SELECT memo FROM codings WHERE id = 1'), 'Kommentar ' + i);
+      equal(name + ', new memo', read(db, NEWEST_MEMO), 'Memo ' + i);
+      equal(name + ', message', note.test(await notes(page)) && (await notes(page)).includes('Leiste ' + i), true);
+      equal(name + ', pseudonyms', await page.waitForSelector('.pseudo-on', { timeout: 15000 }).then(() => true, () => false), true);
+    }
+    equal('language', new URL(page.url()).search, '?lang=de');
+  }, 1],
+  ['Mayring: the table shows the saved text again', async ({ page, db }, equal) => {
+    await openMayring(page); await type(page, 'Paraphrase');
+    await page.keyboard.press('Escape'); await wait(1500);
+    equal('saved by Esc', read(db, 'SELECT paraphrase FROM codings WHERE id = 1'), 'Paraphrase');
+    await openMayring(page); await wait(800);
+    equal('shown', await page.$eval('textarea[data-mayfield="paraphrase"]', (f) => f.value), 'Paraphrase');
   }, 1],
 ];
 
@@ -213,7 +318,7 @@ async function check(browser, port, [name, act, megabytes]) {
 
 (async () => {
   const browser = await chromium.launch();
-  const left = CHECKS.filter(([name]) => !ONLY.length || ONLY.some((o) => name.split(' ').includes(o)));
+  const left = CHECKS.filter(([name]) => !ONLY.length || ONLY.some((o) => name.split(/[ :]+/).includes(o)));
   await Promise.all(Array.from({ length: JOBS }, async (_, i) => {
     while (left.length) await check(browser, PORT + i, left.shift());
   }));

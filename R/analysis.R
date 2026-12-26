@@ -580,9 +580,11 @@ qda_case_matrix <- function(by = NULL, percent = FALSE, unit = c("document", "ca
     }
     # unit_values: the name of each case, or its value of `by` (NA = no value)
     unit_values <- if (is.null(by)) cases$name else {
-      by <- .variable_key(by, cases)   # EN-40, ST-66
-      value <- if (by %in% names(cases)) cases[[by]] else rep(NA_character_, nrow(cases))
-      ifelse(.no_value(value), NA_character_, as.character(value))
+      # case by case, as for documents: if only some hold both spellings of the
+      # name, the others must keep their value (EN-40, ST-66, ST-68, EN-45)
+      column <- function(name) if (name %in% names(cases)) as.character(cases[[name]]) else rep(NA_character_, nrow(cases))
+      value <- ifelse(is.na(column(by)), column(.clean_code_label(by)), column(by))
+      ifelse(.no_value(value), NA_character_, value)
     }
     # a coding can lie in several cases; unique(): it counts once per group
     coding_cases <- .coding_cases(codings)

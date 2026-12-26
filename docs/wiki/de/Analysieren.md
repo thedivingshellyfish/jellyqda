@@ -32,6 +32,9 @@ Dialog hat die drei Spalten eines Kodierleitfadens:
 in der Coding-Leiste **„Als Ankerbeispiel für …“** wählen. Die Stelle wird mit
 Dokument und Segment an die Ankerbeispiele angehängt.
 
+Das Fenster schließt sich nur über **Speichern** oder **Abbrechen**, nicht mit Esc oder
+einem Klick daneben. So geht kein angefangener Text verloren (*neu in 0.11.0.9033*).
+
 Definition und Kodierregel erscheinen beim Kodieren, wenn die Maus über einem
 Code in der Kodier-Leiste steht. Im [Bericht](Auswerten-und-Export.md) und im
 Word-Codebuch steht der vollständige Leitfaden.
