@@ -13,7 +13,7 @@ qda_codings(source = NULL, code = NULL)
 }
 \value{
 A tibble: \code{id}, \code{source_id}, \code{source}, \code{code_id}, \code{code}, \code{start},
-\code{end}, \code{memo}, \code{text} (the coded passage extracted from the frozen
+\code{end}, \code{memo} (the comment), \code{text} (the coded passage extracted from the frozen
 text), \code{paraphrase}, \code{generalization} (Mayring summary, see
 \code{\link[=qda_coding_set_summary]{qda_coding_set_summary()}}).
 }

@@ -10,8 +10,8 @@
 #' range (the documents are identical). Codings A already has (same code,
 #' same range) are skipped. The codes must exist in the active project
 #' (same path). All new codings form one action: Ctrl+Z / [qda_undo()]
-#' removes them again. B's memos on these codings stay in the other file, they are
-#' B's notes; a message says how many there are. The other file is not changed.
+#' removes them again. B's comments on these codings stay in the other file, they are
+#' B's own; a message says how many there are. The other file is not changed.
 #'
 #' @inheritParams qda_intercoder
 #' @param source Document of the active project (id or name).
@@ -86,10 +86,10 @@ qda_intercoder_adopt <- function(other, source, start, end, code, level = c("cod
   invisible(result)
 }
 
-#' The message that the other coder's memos were not copied (EN-7), for console
-#' and app. In: `n` (codings with a memo), `coder` (name of the other coder).
+#' The message that the other coder's comments were not copied (EN-7), for console
+#' and app. In: `n` (codings with a comment), `coder` (name of the other coder).
 #' @noRd
 .memos_not_adopted_text <- function(n, coder) {
-  sprintf(.t("%d der \u00fcbernommenen Codings haben bei %s ein Memo. Memos werden nicht mit \u00fcbernommen; sie stehen weiter in der anderen Datei."),
+  sprintf(.t("%d der \u00fcbernommenen Codings haben bei %s einen Kommentar. Kommentare werden nicht mit \u00fcbernommen; sie stehen weiter in der anderen Datei."),
           n, coder)
 }

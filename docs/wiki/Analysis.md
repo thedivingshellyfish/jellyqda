@@ -53,8 +53,8 @@ disappear, click the **arrow icon** and choose the target code.
 
 <img src="../screenshots/27-codes-zusammenfuehren.png" alt="Merging codes" width="290">
 
-All codings, subcodes, code memos, summaries and the coding guideline move to
-the target code. A subcode with the same name is merged as well. **Ctrl+Z**
+All codings, subcodes, code memos, texts in the summary grid and the coding guideline
+move to the target code. A subcode with the same name is merged as well. **Ctrl+Z**
 restores everything.
 
 ## Code all search hits

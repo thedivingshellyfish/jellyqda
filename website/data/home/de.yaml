@@ -64,14 +64,14 @@ overview:
         auch nicht nach Jahren.
       wiki: /wiki/de/Dokumente-importieren.html
     - id: survey
-      button: Fragebögen
+      button: Umfragen
       img: 45-fragebogen-import.png
-      title: Offene Antworten aus Fragebögen
+      title: Offene Antworten aus Umfragen
       since: '0.9'
       text: 'Antworten aus SoSci Survey, LimeSurvey, Qualtrics oder Google Forms als CSV oder Excel: ein
         Dokument je Person, ein Segment je Antwort, geschlossene Fragen als Variablen – auf Wunsch gleich
         nach Frage vorcodiert.'
-      wiki: /wiki/de/Dokumente-importieren.html#fragebogen-offene-antworten-aus-einer-online-umfrage
+      wiki: /wiki/de/Dokumente-importieren.html#umfrage-offene-antworten-importieren
     - id: pseudo
       button: Pseudonymisieren
       new: true

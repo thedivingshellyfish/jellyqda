@@ -34,7 +34,7 @@ codes, codings, memos, variables, summary-grid cells and cases are **new**,
 |---|---|---|
 | documents | their **text**; if several have the same text, their name | documents only in the copy are added (can be switched off – then their codings are left out too); one that cannot be matched with certainty is left out and reported |
 | codes | their **path** (`Team / Support`) | missing codes are created below the right parent; empty guideline fields (definition, anchor examples, coding rule) are filled in; a different guideline is a conflict, and the preview names the code – talk about it, you may not mean the same |
-| codings | document + code + passage | added unless exactly the same coding exists; then its empty notes (memo, paraphrase, generalisation) are filled in, a different note is a conflict |
+| codings | document + code + passage | added unless exactly the same coding exists; then its empty fields (comment, paraphrase, generalisation) are filled in, a different text is a conflict |
 | memos | kind, title, text, reference | added unless an identical memo exists |
 | document and case variables | name | missing ones are added; a **different value is a conflict** – your project keeps its own |
 | summary grid | code + document | filled in where your cell is empty; a different text is a conflict |

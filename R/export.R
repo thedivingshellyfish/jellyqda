@@ -339,7 +339,7 @@ qda_export <- function(what = "all", path, report_documents = TRUE) {
   mayring_html <- if (nrow(mayring) == 0) "" else {
     code_rows <- match(mayring$code_id, codes$id)
     paste0(.t('<p class="meta">Paraphrase \u2192 Generalisierung \u2192 Reduktion (Code). Nr. = Anker im Dokument (Abschnitt Dokumente).</p>'),
-           .t('<table class="may"><thead><tr><th>Fall \u00b7 Nr.</th><th style="text-align:left">Paraphrase</th>'),
+           .t('<table class="may"><thead><tr><th>Dokument \u00b7 Nr.</th><th style="text-align:left">Paraphrase</th>'),
            .t('<th style="text-align:left">Generalisierung</th><th style="text-align:left">Reduktion</th></tr></thead><tbody>'),
            paste(sprintf('<tr style="--c:%s"><td style="text-align:left">%s \u00b7 %d</td><td style="text-align:left">%s</td><td style="text-align:left">%s</td><td style="text-align:left"><span class="rc"><span class="sw%s"></span>%s</span></td></tr>',
                          escape(codes$root_color[code_rows]), escape(vapply(mayring$source_id, doc_tag, character(1))),

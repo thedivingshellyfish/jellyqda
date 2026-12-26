@@ -157,7 +157,7 @@ shiny::div(class = "panelhead", draggable = "true", fa("folder-tree"), shiny::sp
             shiny::actionLink("pseudo_btn", .t("Pseudonymisieren \u2026"), icon = .jq_ico("user-secret"), class = "pseudo-link"),
             shiny::uiOutput("pseudo_state"),
             # open answers of an online survey (CSV / Excel), R/app_server_survey.R
-            shiny::actionButton("survey_btn", .t("Fragebogen importieren \u2026"), icon = .jq_ico("table-list"),
+            shiny::actionButton("survey_btn", .t("Umfrage importieren \u2026"), icon = .jq_ico("table-list"),
                                 class = "btn-sm btn-outline-secondary", style = "margin-top:.35rem"),
             # cases independent of documents (R/app_server_cases.R)
             shiny::actionButton("cases_btn", .t("F\u00e4lle \u2026"), icon = .jq_ico("users"),

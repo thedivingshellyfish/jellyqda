@@ -17,7 +17,7 @@ coding, renaming or re-coding, a notification with an **Undo** link appears:
 
 **Everything that changes content** can be undone: codings, comments, memos,
 codes (create, rename, move, merge, **delete** with subcodes, codings and
-memos), variables, summaries, segments, coding guidelines, Mayring fields
+memos), variables, summary grid, segments, coding guidelines, Mayring fields
 and automatic coding (one step). The history survives a restart. As in every
 editor: after a new action, "redo" is empty.
 
@@ -39,7 +39,7 @@ shows "All saved · time". The **Save** button (Ctrl+S) additionally writes the
 file to disk and creates a backup, e.g. before closing your
 laptop.
 
-Text you are typing in a summary, a memo, the fields of a coding, the coding
+Text you are typing in the summary grid, a memo, the fields of a coding, the coding
 guideline or the Mayring table is saved with the button of the field or with **Save**
 (Ctrl+S). If the project holds a newer text by then, that one stays, and a message
 shows you your draft. After Ctrl+S you can go on writing at once: a new memo and the

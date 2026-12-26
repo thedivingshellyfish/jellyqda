@@ -38,8 +38,8 @@ cases from another jellyqda project -- typically the copy a team member
 coded -- into the open project. Documents are recognised by their text
 (several with the same text: by their name),
 codes by their path; nothing that is already there is added twice, and
-where both projects have a different value (a variable, a summary, a note
-at a coding, a definition, anchor example or coding rule, the description of
+where both projects have a different value (a variable, a summary, a comment
+on a coding, a definition, anchor example or coding rule, the description of
 a case) the open project keeps its own and the difference is counted
 as a conflict. A document that could be several of the open project is left
 out with its codings and counted as a conflict, too.

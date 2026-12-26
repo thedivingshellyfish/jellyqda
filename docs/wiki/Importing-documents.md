@@ -143,7 +143,9 @@ qda_pseudonymise_preview(c("int_01.docx", "int_02.docx"), key)   # check first
 qda_import(c("int_01.docx", "int_02.docx"), pseudonyms = key)
 ```
 
-## Variables (case attributes)
+<a id="variables-case-attributes"></a>
+
+## Document variables
 
 You can give every document attributes such as *age*, *role* or *duration*.
 At the bottom of the documents panel: choose the document, enter variable and

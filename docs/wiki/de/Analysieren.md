@@ -54,7 +54,7 @@ Ziel-Code wählen.
 
 <img src="../../screenshots/de/27-codes-zusammenfuehren.png" alt="Codes zusammenführen" width="290">
 
-Alle Codings, Subcodes, Code-Memos, Summaries und der Kodierleitfaden wandern
+Alle Codings, Subcodes, Code-Memos, Texte im Summary-Grid und der Kodierleitfaden wandern
 zum Ziel-Code. Ein Subcode mit gleichem Namen wird ebenfalls zusammengeführt.
 **Strg+Z** stellt alles wieder her.
 

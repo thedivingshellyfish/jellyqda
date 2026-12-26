@@ -6,7 +6,7 @@
 
 Ein **Fall** ist das, was du vergleichen willst: eine Person, ein Team, eine
 Organisation, eine Schule. Sehr oft ist ein Fall einfach ein Interview – dann
-reichen [Dokument-Variablen](Dokumente-importieren.md#variablen-fallmerkmale).
+reichen [Dokument-Variablen](Dokumente-importieren.md#dokument-variablen).
 Fälle brauchst du, wenn das nicht passt:
 
 | Situation | Was zum Fall gehört |

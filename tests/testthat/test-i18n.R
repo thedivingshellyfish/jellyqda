@@ -136,3 +136,12 @@ test_that("documents with emoji: rendered text and offsets stay exact", {
   html <- jellyqda:::.render_doc_html(1)
   expect_identical(gsub("<[^>]*>", "", html), htmltools::htmlEscape(txt))
 })
+
+test_that("one word for one thing: comment on a coding, survey, document (EN-10)", {
+  # the table of words: READABILITY.md, "Words in the app and the wiki"
+  german <- names(jellyqda:::.I18N_EN); english <- unname(unlist(jellyqda:::.I18N_EN))
+  old_german <- "Fragebogen|Coding-Memo|Memo zum Coding|Notiz(en)? (an|zu)m? |<th>Fall( \u00b7 Nr\\.)?</th><th[^>]*>(Textstelle|Paraphrase)"
+  old_english <- "[Qq]uestionnaire|[Cc]oding memo|[Mm]emo (on|of) (a|the) coding|<th>Case( \u00b7 no\\.)?</th><th[^>]*>(Passage|Paraphrase)"
+  expect_equal(grep(old_german, german, value = TRUE), character())
+  expect_equal(grep(old_english, english, value = TRUE), character())
+})

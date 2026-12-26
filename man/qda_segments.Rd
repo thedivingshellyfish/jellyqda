@@ -15,7 +15,7 @@ A tibble: \code{id}, \code{source_id}, \code{source}, \code{code_id}, \code{code
 }
 \description{
 Every passage that received this code (its codings), with source,
-offsets, extracted text and memo -- in the app: click a code, the panel
+offsets, extracted text and comment -- in the app: click a code, the panel
 "Coded passages" below the text.
 }
 \details{

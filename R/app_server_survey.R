@@ -1,6 +1,6 @@
 # jellyqda :: app_server_survey.R -- part of the Shiny server of qda_app()
 #
-# Server part survey import: the button "Fragebogen importieren" in the
+# Server part survey import: the button "Umfrage importieren" in the
 # documents panel opens a dialog. After choosing a CSV or Excel file the
 # dialog suggests the column roles (id, open answers, variables; see
 # .survey_roles() in R/import_survey.R), shows how the first document will
@@ -19,7 +19,7 @@
   shiny::observeEvent(input$survey_btn, {
     rv$survey <- NULL
     shiny::showModal(shiny::modalDialog(
-      title = .t("Fragebogen importieren"), size = "l", easyClose = FALSE,
+      title = .t("Umfrage importieren"), size = "l", easyClose = FALSE,
       shiny::p(class = "jq-sub", .t("Offene Antworten aus einer Online-Umfrage (SoSci Survey, LimeSurvey, Qualtrics, Google Forms \u2026), gespeichert als CSV oder Excel: Jede befragte Person wird ein Dokument, jede offene Antwort ein Segment, ausgew\u00e4hlte Spalten werden Variablen.")),
       shiny::fileInput("survey_file", NULL, accept = c(".csv", ".tsv", ".xlsx", ".xls"),
                        buttonLabel = .t("Datei w\u00e4hlen\u2026"), placeholder = .t("keine Datei gew\u00e4hlt")),
@@ -135,7 +135,7 @@
     survey <- rv$survey
     if (is.null(survey) || !is.null(survey$error)) { shiny::showNotification(.t("Bitte zuerst eine Datei w\u00e4hlen."), type = "warning"); return() }
     result <- tryCatch(
-      shiny::withProgress(message = .t("Fragebogen wird importiert"), value = 0.3,
+      shiny::withProgress(message = .t("Umfrage wird importiert"), value = 0.3,
         qda_import_survey(survey$path, sheet = survey$sheet %||% 1, text = input$survey_text,
                           vars = input$survey_vars %||% character(),
                           id = if (nzchar(input$survey_id %||% "")) input$survey_id else NA,
@@ -149,7 +149,7 @@
       error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
     if (is.null(result)) return()
     shiny::removeModal(); rv$survey <- NULL; bump()
-    shiny::showNotification(sprintf(.t("%d Dokument(e) aus dem Fragebogen importiert, %d \u00fcbersprungen (ohne Antwort oder schon vorhanden)."),
+    shiny::showNotification(sprintf(.t("%d Dokument(e) aus der Umfrage importiert, %d \u00fcbersprungen (ohne Antwort oder schon vorhanden)."),
                                     nrow(result), attr(result, "skipped") %||% 0L), type = "message")
     if (!is.null(rv$pseudo) && attr(result, "known") > 0) {
       shiny::showNotification(.not_pseudonymised_text(attr(result, "known")), type = "warning", duration = NULL)

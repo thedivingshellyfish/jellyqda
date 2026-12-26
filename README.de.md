@@ -37,7 +37,7 @@ wertest aus. Alles läuft **lokal auf deinem Rechner**, in RStudio oder im
 Browser.
 
 - 🔒 **100 % offline:** keine Cloud, keine Uploads, DSGVO-freundlich. Ein Projekt ist **eine Datei** (`*.jellyqda`).
-- 📄 **Import** von `.txt`, `.md`, `.docx` und `.pdf`, dazu offene Antworten aus **Fragebögen** (CSV, Excel). Der Text wird beim Import „eingefroren“, Codings verrutschen nie.
+- 📄 **Import** von `.txt`, `.md`, `.docx` und `.pdf`, dazu offene Antworten aus **Umfragen** (CSV, Excel). Der Text wird beim Import „eingefroren“, Codings verrutschen nie.
 - 🌳 **Codebaum mit Codes und Subcodes:** ein- und ausklappbar, jede Code-Familie in einer Farbe, verbunden durch einen farbigen „Faden“. Umbenennen per Doppelklick, Löschen mit Rückfrage.
 - 🏷️ **Kodieren mit der Maus:** Text markieren, Code anklicken, fertig. Subcodes klappen in der Kodier-Leiste aus; Umkodieren mit einem Klick. Überlappende Codings werden übersichtlich angezeigt.
 - ✂️ **Segmente** nach Absätzen oder **Sprecherwechseln** (`[00:01:12] P: …`), frei anpassbar.
@@ -275,7 +275,7 @@ jellyqda/
 ├── R/                                 # R-Code, eine Datei pro Thema:
 │   ├── open.R / schema.R / utils.R    #   Projekt öffnen, DB-Schema, Hilfsfunktionen
 │   ├── import.R / sources.R           #   Import + Einfrieren, Dokumente + Variablen
-│   ├── import_survey.R                #   Fragebogen-Import (CSV / Excel)
+│   ├── import_survey.R                #   Umfrage-Import (CSV / Excel)
 │   ├── segments.R                     #   Segmente (Regeln, teilen, zusammenführen)
 │   ├── codes.R / coding.R / memos.R   #   Code-System, Codings, Memos (4 Arten)
 │   ├── render.R / view.R              #   Text mit Markierungen als HTML (App, Bericht, Viewer)

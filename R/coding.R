@@ -23,8 +23,8 @@
 #' @param segment Segment number (see [qda_view()]). Mutually exclusive with
 #'   `start`/`end`.
 #' @param start,end 1-based inclusive character offsets into the frozen text.
-#' @param memo Optional memo attached to this coding. If the passage already
-#'   has this code, nothing is added and the memo is not saved (the message
+#' @param memo Optional comment on this coding. If the passage already
+#'   has this code, nothing is added and the comment is not saved (the message
 #'   says so); use [qda_coding_set_memo()] for that coding.
 #' @return Invisibly, a one-row tibble describing the new coding (or the
 #'   existing one, with attribute `existing = TRUE`).
@@ -112,7 +112,7 @@ qda_code <- function(source, code, segment = NULL, start = NULL, end = NULL, mem
 #' @param source Optional source id or name to filter by.
 #' @param code Optional code id or label to filter by.
 #' @return A tibble: `id`, `source_id`, `source`, `code_id`, `code`, `start`,
-#'   `end`, `memo`, `text` (the coded passage extracted from the frozen
+#'   `end`, `memo` (the comment), `text` (the coded passage extracted from the frozen
 #'   text), `paraphrase`, `generalization` (Mayring summary, see
 #'   [qda_coding_set_summary()]).
 #' @export
@@ -146,10 +146,13 @@ qda_codings <- function(source = NULL, code = NULL) {
   )
 }
 
-#' Set / change the memo of an existing coding
+#' Set / change the comment on an existing coding
+#'
+#' The app calls this text a comment; its column in [qda_codings()] is `memo`.
+#' Memos of their own are made with [qda_memo_add()].
 #'
 #' @param coding Coding id.
-#' @param memo New memo text.
+#' @param memo New text of the comment.
 #' @return Invisibly, a one-row tibble with the updated coding.
 #' @export
 #' @examples
@@ -259,7 +262,7 @@ qda_coding_recode <- function(coding, code) {
 #' Retrieve all coded passages of a code
 #'
 #' Every passage that received this code (its codings), with source,
-#' offsets, extracted text and memo -- in the app: click a code, the panel
+#' offsets, extracted text and comment -- in the app: click a code, the panel
 #' "Coded passages" below the text.
 #'
 #' Despite its name the function returns **codings**, not segments: in

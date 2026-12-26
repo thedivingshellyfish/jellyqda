@@ -6,7 +6,7 @@
 
 A **case** is what you want to compare: a person, a team, an organisation, a
 school. Very often a case is simply one interview – then
-[document variables](Importing-documents.md#variables-case-attributes) are
+[document variables](Importing-documents.md#document-variables) are
 all you need. Cases are for the situations where that does not fit:
 
 | Situation | What belongs to the case |

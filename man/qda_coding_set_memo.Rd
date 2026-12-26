@@ -2,20 +2,21 @@
 % Please edit documentation in R/coding.R
 \name{qda_coding_set_memo}
 \alias{qda_coding_set_memo}
-\title{Set / change the memo of an existing coding}
+\title{Set / change the comment on an existing coding}
 \usage{
 qda_coding_set_memo(coding, memo)
 }
 \arguments{
 \item{coding}{Coding id.}
 
-\item{memo}{New memo text.}
+\item{memo}{New text of the comment.}
 }
 \value{
 Invisibly, a one-row tibble with the updated coding.
 }
 \description{
-Set / change the memo of an existing coding
+The app calls this text a comment; its column in \code{\link[=qda_codings]{qda_codings()}} is \code{memo}.
+Memos of their own are made with \code{\link[=qda_memo_add]{qda_memo_add()}}.
 }
 \examples{
 qda_open(file.path(tempfile(), "example.jellyqda"))

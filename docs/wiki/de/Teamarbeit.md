@@ -36,7 +36,7 @@ schreibt etwas.
 |---|---|---|
 | Dokumente | ihrem **Text**; haben mehrere denselben Text, am Namen | Dokumente, die nur in der Kopie sind, kommen dazu (abschaltbar – dann fallen auch ihre Codings weg); was sich nicht eindeutig zuordnen lässt, wird ausgelassen und gemeldet |
 | Codes | ihrem **Pfad** (`Team / Unterstützung`) | fehlende Codes werden unter dem richtigen Obercode angelegt; leere Felder im Kodierleitfaden (Definition, Ankerbeispiele, Kodierregel) werden ergänzt; ein anderer Leitfaden ist ein Konflikt, und die Vorschau nennt den Code – sprecht darüber, vielleicht meint ihr nicht dasselbe |
-| Codings | Dokument + Code + Textstelle | kommen dazu, außer es gibt genau dasselbe Coding schon; dann werden seine leeren Notizen (Memo, Paraphrase, Generalisierung) ergänzt, eine andere Notiz ist ein Konflikt |
+| Codings | Dokument + Code + Textstelle | kommen dazu, außer es gibt genau dasselbe Coding schon; dann werden seine leeren Felder (Kommentar, Paraphrase, Generalisierung) ergänzt, ein anderer Text ist ein Konflikt |
 | Memos | Art, Titel, Text, Bezug | kommen dazu, außer es gibt ein gleiches Memo schon |
 | Dokument- und Fallvariablen | Name | fehlende kommen dazu; ein **anderer Wert ist ein Konflikt** – dein Projekt behält seinen |
 | Summary-Grid | Code + Dokument | wird ergänzt, wo deine Zelle leer ist; ein anderer Text ist ein Konflikt |

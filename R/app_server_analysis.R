@@ -132,7 +132,7 @@
                     esc(.shorten(codings$text, 320, squish = TRUE)),
                     codings$id, esc(codings$paraphrase), codings$id, esc(codings$generalization),
                     ifelse(codings$depth > 1L, " sub", ""), esc(codings$color), esc(codings$path))
-    shiny::HTML(paste0(.t('<table class="antable mayring"><thead><tr><th>Fall</th><th>Textstelle</th><th>Paraphrase</th><th>Generalisierung</th><th>Reduktion (Code)</th></tr></thead><tbody>'),
+    shiny::HTML(paste0(.t('<table class="antable mayring"><thead><tr><th>Dokument</th><th>Textstelle</th><th>Paraphrase</th><th>Generalisierung</th><th>Reduktion (Code)</th></tr></thead><tbody>'),
                        paste(rows, collapse = ""), "</tbody></table>"))
   })
   shiny::observeEvent(input$mayring_save, priority = 10, {   # before the backup of Ctrl+S
@@ -152,7 +152,7 @@
       table <- data.frame(codings$source, codings$id, codings$start, codings$end, codings$text,
                           codings$paraphrase, codings$generalization, codings$path)
       # headings in the language of the app, like the table on the screen (F-23)
-      names(table) <- c(.t("Fall"), "Coding", "Start", .t("Ende"), .t("Textstelle"), "Paraphrase",
+      names(table) <- c(.t("Dokument"), "Coding", "Start", .t("Ende"), .t("Textstelle"), "Paraphrase",
                         .t("Generalisierung"), .t("Reduktion"))
       readr::write_excel_csv2(table, file)
     })
@@ -177,7 +177,7 @@
         shiny::tags$li(shiny::strong("Memos"), .t(" - vier Arten: Textstelle (unterstrichen), Dokument, Code (z.B. Definition, Kodierregel), Projekt; dazu Kommentare an Codings. Panel rechts: + Neues Memo, Filter, Suche; Bezug anklicken = hinspringen; Strg+Enter speichert")),
         shiny::tags$li(shiny::strong(.t("Segmente")), .t(" - in den Text klicken: Segment hier teilen / zusammenf\u00fchren; Text markieren: 'Als Segment'; Dokumente-Panel: ganzes Dokument neu einteilen (z.B. nach Sprecherwechsel)")),
         shiny::tags$li(shiny::strong(.t("\u00dcberlappungen")), .t(" - graue Stellen mit Zahl = mehrere Codings; Maus dar\u00fcber zeigt sie an, Klick heftet die Liste fest")),
-        shiny::tags$li(shiny::strong(.t("Strg+Z / Strg+Y")), .t(" - letzte Aktion r\u00fcckg\u00e4ngig machen / wiederholen (auch Code l\u00f6schen, Variablen, Zusammenfassungen, Segmente)")),
+        shiny::tags$li(shiny::strong(.t("Strg+Z / Strg+Y")), .t(" - letzte Aktion r\u00fcckg\u00e4ngig machen / wiederholen (auch Code l\u00f6schen, Variablen, Summary-Grid, Segmente)")),
         shiny::tags$li(shiny::strong(.t("Seg-Badge")), .t(" anklicken - ganzen Absatz markieren")),
         shiny::tags$li(shiny::strong(.t("Symbolleiste / Chevron")), .t(" - jeweiliges Fenster (Panel) ein-/ausklappen")),
         shiny::tags$li(shiny::strong(.t("Kompass / Pfeile")), .t(" - Assistenz und Converter auf der jellyqda-Webseite (neuer Browser-Tab); "),

@@ -20,7 +20,7 @@ of \code{from} become subcodes of \code{into} (a subcode with the same label as 
 existing subcode of \code{into} is merged into it as well). The guideline texts
 are kept (appended where both codes have one). Finally \code{from} is deleted.
 Where both codes coded exactly the same passage, the two codings become
-one (memo, paraphrase and generalisation are appended), so that the
+one (comment, paraphrase and generalisation are appended), so that the
 passage is not counted twice.
 Typical step of inductive category building: two categories turn out to
 mean the same. Undo restores everything in one step.

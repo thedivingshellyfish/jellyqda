@@ -18,7 +18,7 @@ erklärt alle Funktionen Schritt für Schritt mit Screenshots.
 
 | Thema | Worum es geht |
 |---|---|
-| [Dokumente importieren](Dokumente-importieren.md) | Transkripte laden (txt, md, docx, pdf), offene Antworten aus Fragebögen (CSV, Excel), Pseudonymisieren beim Import, Variablen wie Alter oder Rolle |
+| [Dokumente importieren](Dokumente-importieren.md) | Transkripte laden (txt, md, docx, pdf), offene Antworten aus Umfragen (CSV, Excel), Pseudonymisieren beim Import, Variablen wie Alter oder Rolle |
 | [Kodieren](Kodieren.md) | Code-System aufbauen, Text markieren, Codes vergeben, Überlappungen |
 | [Segmente](Segmente.md) | Absätze oder Sprecherwechsel, Segmente teilen und zusammenführen |
 | [Memos](Memos.md) | Textstellen-, Dokument-, Code- und Projekt-Memos, Kommentare |

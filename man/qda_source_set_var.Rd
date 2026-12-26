@@ -2,7 +2,7 @@
 % Please edit documentation in R/sources.R
 \name{qda_source_set_var}
 \alias{qda_source_set_var}
-\title{Set a variable (case attribute) on a source}
+\title{Set a document variable on a source}
 \usage{
 qda_source_set_var(source, key, value)
 }
@@ -17,7 +17,7 @@ qda_source_set_var(source, key, value)
 Invisibly, the named character vector of all variables.
 }
 \description{
-Set a variable (case attribute) on a source
+Set a document variable on a source
 }
 \examples{
 qda_open(file.path(tempfile(), "example.jellyqda"))
