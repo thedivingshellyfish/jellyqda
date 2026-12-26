@@ -8,7 +8,7 @@
 
 Of course, I think this project is so great that I’m patting myself on the back and thinking I’m awesome ;) ... but feel free to use the badges here as an example of what your projects could look like :)
 
-[![Glass Box: Excellent](https://thedivingshellyfish.github.io/glassbox/badges/glassbox-excellent.svg)](GLASSBOX.md) [![ClearFOSS: exemplary](https://thedivingshellyfish.github.io/clearfoss/img/badge-exemplary.svg)](READABILITY.md)
+[![Glass Box: Excellent](https://thedivingshellyfish.github.io/glassbox/badges/glassbox-excellent.svg)](https://github.com/thedivingshellyfish/jellyqda/blob/main/GLASSBOX.md) [![ClearFOSS: exemplary](https://thedivingshellyfish.github.io/clearfoss/img/badge-exemplary.svg)](https://github.com/thedivingshellyfish/jellyqda/blob/main/READABILITY.md)
 
 > 🤖 **Developed with AI assistance** (Claude, Mistral Vibe) – how and why: [How jellyqda came about](#how-jellyqda-came-about)
 
