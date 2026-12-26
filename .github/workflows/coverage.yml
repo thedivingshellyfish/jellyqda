@@ -1,0 +1,29 @@
+# Test coverage: which lines of R/ do the tests run? Once a month and by hand, not on
+# every PR. The result is on the page of the run (summary); nothing is sent to
+# another service, and there is no limit that fails (OF-1).
+name: coverage
+
+on:
+  schedule:
+    - cron: "41 4 3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
+        with:
+          extra-packages: any::covr, any::testthat
+      - name: Measure
+        run: Rscript dev/coverage.R

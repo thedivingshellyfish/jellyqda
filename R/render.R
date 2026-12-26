@@ -210,13 +210,3 @@
   json <- if (length(coding_info) == 0) "{}" else as.character(jsonlite::toJSON(coding_info, auto_unbox = TRUE))
   sprintf('<div id="doc" data-codings="%s">%s</div>', escape(json, attribute = TRUE), body)
 }
-
-#' Automatic (blank-line) segments plus the exact separators between them.
-#' Kept for compatibility; new code uses .segments_for() + .segment_layout().
-#' @param text the frozen text
-#' @return list(segs = data.frame start/end, seps = texts between the segments)
-#' @noRd
-.split_segments_full <- function(text) {
-  layout <- .segment_layout(text, .segments_of(text))
-  list(segs = layout$segs, seps = layout$seps)
-}

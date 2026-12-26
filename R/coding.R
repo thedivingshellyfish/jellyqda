@@ -172,7 +172,7 @@ qda_coding_set_memo <- function(coding, memo) {
     log_event("coding_memo", list(coding_id = coding_row$id, memo = as.character(memo),
                                   old_memo = as.character(coding_row$memo)),
               changes = list(.change_record("codings", before, .snapshot_rows("codings", coding_row$id))),
-              desc = sprintf(.t("Memo von Coding #%d ge\u00e4ndert"), coding_row$id))
+              desc = sprintf(.t("Kommentar von Coding #%d ge\u00e4ndert"), coding_row$id))
   })
   invisible(tibble::tibble(id = coding_row$id, source_id = coding_row$source_id, code_id = coding_row$code_id,
                            start = coding_row$start, end = coding_row$end, memo = as.character(memo)))

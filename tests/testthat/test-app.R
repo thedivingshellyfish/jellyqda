@@ -1,11 +1,11 @@
 # Shiny app: document rendering, server wiring (shiny::testServer), layout,
 # code tree and coding bar (R/app.R, R/app_ui.R, R/app_server*.R)
 
-test_that(".split_segments_full preserves the exact text (offset integrity)", {
+test_that("segments and the texts between them give the exact text (offset integrity)", {
   cases <- c("a\n\nb\n\n\nc", "a\n\n \n\nb", "one line only", "", "a\n\n\n\nb",
              "Start\n\nMit Umlauten äöü und <Sonder> & Zeichen\n\nEnde")
   for (t in cases) {
-    p <- jellyqda:::.split_segments_full(t)
+    p <- jellyqda:::.segment_layout(t, jellyqda:::.segments_of(t))   # as .render_doc_html() does
     rebuilt <- paste0(
       vapply(seq_len(nrow(p$segs)), function(i) {
         s <- if (i > 1) p$seps[i - 1] else ""
