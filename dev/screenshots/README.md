@@ -25,7 +25,7 @@ OUT=/tmp/shots LANGS=de node dev/screenshots/shoot.js
 ```
 
 Made by the script so far: 01, 02 (overview, light and dark), 03 (import), 13 (codings of a
-code), 15 (code matrix), 16 (summary grid), 45 (survey import). The others are
+code), 15 (code matrix), 16 (summary grid), 32 (summary after Mayring), 45 (survey import). The others are
 still made by hand; to add one, add an entry to `SHOTS`. The assistant tour
 uses byte-equal copies of some screenshots (e.g. 16): copy them over after a
 change.

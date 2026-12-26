@@ -13,8 +13,8 @@
 #               created below the right parent; empty guideline fields are
 #               filled in
 #   codings     added unless the same code already covers the same passage;
-#               then its empty notes (memo, paraphrase, generalisation) are
-#               filled in, a different note is a conflict
+#               then its empty fields (comment, paraphrase, generalisation)
+#               are filled in, a different text is a conflict
 #   memos       added unless an identical memo is already there
 #   variables   document and case variables: missing ones are added; a
 #               different value is a conflict -- the open project keeps its own
@@ -104,8 +104,8 @@
 #' coded -- into the open project. Documents are recognised by their text
 #' (several with the same text: by their name),
 #' codes by their path; nothing that is already there is added twice, and
-#' where both projects have a different value (a variable, a summary, a note
-#' at a coding, a definition, anchor example or coding rule, the description of
+#' where both projects have a different value (a variable, a summary, a comment
+#' on a coding, a definition, anchor example or coding rule, the description of
 #' a case) the open project keeps its own and the difference is counted
 #' as a conflict. A document that could be several of the open project is left
 #' out with its codings and counted as a conflict, too.

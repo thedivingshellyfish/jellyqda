@@ -171,14 +171,6 @@ test_that("ST-12: empty variable values count as 'no value' in the case comparis
   expect_identical(setdiff(names(cm), c("code", "path", "depth")), "(ohne)")
 })
 
-test_that("ST-13: the panel drag handlers cope with text nodes as event target", {
-  js <- readLines(system.file("app", "www", "js", "11-page-load.js", package = "jellyqda"), warn = FALSE)
-  from <- grep("addEventListener('dragstart'", js, fixed = TRUE); to <- grep("addEventListener('drop'", js, fixed = TRUE)[1] + 2
-  expect_length(from, 1)
-  expect_false(any(grepl("e.target.closest(", js[from:to], fixed = TRUE)))
-  expect_true(any(grepl("elOf(e.target).closest(", js[from:to], fixed = TRUE)))
-})
-
 test_that("ST-11: after Ctrl+Z the app forgets selections that point at removed things", {
   new_project(); on.exit(qda_close())
   qda_import(ext("interview_01.txt"))

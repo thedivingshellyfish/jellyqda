@@ -82,11 +82,11 @@ test_that("a rescued project takes its originals along or names what is missing 
   expect_equal(nrow(qda_sources()), 1L)
 })
 
-test_that("adopting a coding says that the memo stays with the other coder (EN-7)", {
+test_that("adopting a coding says that the comment stays with the other coder (EN-7)", {
   files <- ic_setup(); on.exit(qda_close(), add = TRUE)
   qda_close(); qda_open(files$pb); range <- seg_range(4)
   qda_code(1, "Team", start = range[1], end = range[2], memo = "my doubts"); qda_close(); qda_open(files$pa)
-  expect_message(qda_intercoder_adopt(files$pb, 1, range[1], range[2], "Team"), "1 der .* Memo")
+  expect_message(qda_intercoder_adopt(files$pb, 1, range[1], range[2], "Team"), "1 der .* einen Kommentar")
   expect_equal(nrow(qda_codings()), 1L)
 })
 

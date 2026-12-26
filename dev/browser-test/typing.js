@@ -3,6 +3,9 @@
 // Types in a real browser (Playwright, Chromium), saves, goes on typing and then
 // reads the project file. testthat has no browser, and several bugs that lost
 // text happened between browser and server only (F-20, ST-53 to ST-72).
+// The checks called EN-11 look at other things only a browser can show: narrow
+// windows, dragging, the report in its own tab. Before, tests searched the source
+// for a wording: they failed after a harmless change and passed when it was broken.
 //
 // Usage, from the root of the source folder (needs R with the package's
 // dependencies, python3, Node.js and Playwright with Chromium):
@@ -10,7 +13,8 @@
 //   node dev/browser-test/typing.js ST-60 ST-65    only these (a word of their name)
 //   ROOT=/path/to/older/version node dev/browser-test/typing.js
 //   JOBS=1 node dev/browser-test/typing.js         one app at a time (default: 3)
-// The exit code is 1 if a check fails. Not run by GitHub Actions.
+// The exit code is 1 if a check fails. GitHub runs it when the app changes
+// (.github/workflows/browser-test.yml).
 
 const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('child_process');
@@ -44,10 +48,17 @@ async function start(browser, port, megabytes) {
   await page.goto(`http://127.0.0.1:${port}/?lang=de`);
   await page.waitForSelector('[data-newmemo="project"]', { timeout: 60000 });
   await wait(1200);
-  return { page, db: log.match(/^DB (.*?) *$/m)[1], stop: async () => { await page.close(); await stop(); } };
+  // the server stops answering and goes on: as with a very large report
+  const freeze = (on) => process.kill(-app.pid, on ? 'SIGSTOP' : 'SIGCONT');
+  return { page, freeze, db: log.match(/^DB (.*?) *$/m)[1], stop: async () => { await page.close(); await stop(); } };
 }
 
 async function type(page, text, delay = 10) { await page.keyboard.type(text, { delay }); }
+// the red X first writes a backup; with a large project on a busy computer that takes longer
+async function untilClosed(page) {
+  await page.waitForFunction(() => !Shiny.shinyapp.isConnected(), null, { timeout: 40000 }).catch(() => {});
+  await wait(500);
+}
 async function save(page) { await page.keyboard.press('Control+s'); }
 async function newMemo(page, kind = 'project') {
   await page.click(`[data-newmemo="${kind}"]`);
@@ -90,6 +101,13 @@ async function importName(page, db) {
   await page.click('#import_btn'); await wait(2500);
   return (project) => read(project, "SELECT frozen_text FROM sources WHERE id = 2");
 }
+// is the middle of the element what one sees there? A panel out of view is only covered
+const inView = (page, selector) => page.$eval(selector, (el) => {
+  const box = el.getBoundingClientRect();
+  if (!box.width || !box.height) return false;
+  const top = document.elementFromPoint(box.left + box.width / 2, box.top + Math.min(box.height / 2, 200));
+  return !!top && (el === top || el.contains(top));
+});
 const notes = (page) => page.$$eval('.shiny-notification', (n) => n.map((x) => x.innerText).join(' | '));
 
 // the project file disappears while something is typed, "Projekt retten" is clicked
@@ -334,7 +352,7 @@ const CHECKS = [
   ['ST-76 Ctrl+S in a new memo, typing on, red X', async ({ page, db }, equal) => {
     page.on('dialog', (d) => d.accept());
     await newMemo(page); await type(page, 'eins'); await save(page); await type(page, ' zwei', 5);
-    await page.click('[data-closeapp]'); await wait(8000);
+    await page.click('[data-closeapp]'); await untilClosed(page);
     equal('closed', await page.evaluate(() => Shiny.shinyapp.isConnected()), false);
     equal('memos', read(db, "SELECT group_concat(text_) FROM memos"), 'alt,eins zwei');
   }, 60],
@@ -377,7 +395,7 @@ const CHECKS = [
     await page.click('[data-closeapp]'); await wait(2500);
     equal('shown', (await notes(page)).includes('in der Leiste'), true);
     equal('still open', await page.evaluate(() => Shiny.shinyapp.isConnected()), true);
-    await page.click('[data-closeapp]').catch(() => null); await wait(5000);
+    await page.click('[data-closeapp]').catch(() => null); await untilClosed(page);
     equal('closed', await page.evaluate(() => Shiny.shinyapp.isConnected()), false);
     equal('comment', read(db, 'SELECT memo FROM codings WHERE id = 1'), 'Kommentar');
     equal('memos', read(db, "SELECT group_concat(text_) FROM (SELECT text_ FROM memos ORDER BY id)"), 'alt,neues Memo');
@@ -385,9 +403,131 @@ const CHECKS = [
   ['EN-50 the red X quits at once if everything could be saved', async ({ page, db }, equal) => {
     page.on('dialog', (d) => d.accept());
     await openComment(page); await type(page, 'Kommentar');
-    await page.click('[data-closeapp]'); await wait(5000);
+    await page.click('[data-closeapp]'); await untilClosed(page);
     equal('closed', await page.evaluate(() => Shiny.shinyapp.isConnected()), false);
     equal('comment', read(db, 'SELECT memo FROM codings WHERE id = 1'), 'Kommentar');
+  }, 1],
+  ['EN-11 ST-48 writing goes on while the backup of Ctrl+S is still made', async ({ page, db }, equal) => {
+    const goOn = async (what) => {
+      const first = await page.$eval('#cb_comment', (f) => f.value);
+      await save(page);
+      await page.waitForFunction(() => !Object.keys(jqDrafts).length);   // the texts are saved, the backup is not
+      await type(page, ' zwei', 2); await wait(4000);
+      equal(what + ', field', await page.$eval('#cb_comment', (f) => f.value), first + ' zwei');
+      await save(page); await wait(4000);
+      equal(what + ', project', read(db, 'SELECT memo FROM codings WHERE id = 1'), first + ' zwei');
+    };
+    await openComment(page); await type(page, 'eins'); await goOn('comment');
+    // a text the server offers in the field, not saved yet: the passage had the code
+    await page.evaluate(() => Shiny.setInputValue('seg_click', 1, { priority: 'event' }));
+    await page.waitForSelector('#memo_field'); await page.click('#memo_field'); await type(page, 'Angebot'); await wait(600);
+    await page.click('#actionbar [data-codeid="1"]:visible'); await page.waitForSelector('#cb_comment[data-saved]');
+    await page.click('#cb_comment'); await page.keyboard.press('End'); await goOn('offered text');
+  }, 60],
+  ['EN-11 EN-35 Ctrl+S does not replace a newer text with an old draft', async ({ page, db }, equal) => {
+    await openComment(page); await type(page, 'alter Entwurf');
+    const second = await page.context().browser().newPage({ viewport: { width: 1600, height: 1000 } });
+    await second.goto(page.url()); await second.waitForSelector('[data-newmemo="project"]'); await wait(1500);
+    await openComment(second); await type(second, 'neuer Text'); await second.keyboard.press('Enter'); await wait(1500);
+    await second.close();
+    await save(page); await wait(2500);
+    equal('project', read(db, 'SELECT memo FROM codings WHERE id = 1'), 'neuer Text');
+    equal('draft shown', (await notes(page)).includes('alter Entwurf'), true);
+  }, 1],
+  ['EN-11 F-26 a field of the cases dialog is emptied only when its button has worked', async ({ page, db }, equal) => {
+    await page.click('#cases_btn'); await page.waitForSelector('#case_new'); await wait(600);
+    const field = () => page.$eval('#case_new', (f) => f.value);
+    await page.click('#case_new'); await type(page, 'Person A'); await wait(500); await page.click('#case_add_btn'); await wait(1500);
+    equal('project', read(db, 'SELECT group_concat(name) FROM cases'), 'Person A');
+    equal('emptied', await field(), '');
+    await page.click('#case_new'); await type(page, 'Person A'); await wait(500); await page.click('#case_add_btn'); await wait(1500);
+    equal('the name exists: stays', await field(), 'Person A');
+    equal('cases', read(db, 'SELECT count(*) FROM cases'), 1);
+  }, 1],
+  ['EN-11 narrow window: the panel with the result comes into view', async ({ page }, equal) => {
+    const layout = () => page.$$eval('.panel', (panels) => panels.map((p) => [p.id, ...['x', 'y', 'width', 'height'].map((k) => Math.round(p.getBoundingClientRect()[k]))].join()).join(' '));
+    const look = async (what, selector) => { await wait(1500); equal(what, await inView(page, selector), true); };
+    await page.evaluate(() => Shiny.setInputValue('open_source', 1, { priority: 'event' })); await wait(1000);
+    const wide = await layout();
+    await page.setViewportSize({ width: 600, height: 900 });
+    await page.click('.viewbar [data-view="panel-docs"]'); await look('bar: documents', '#panel-docs');
+    equal('bar: text covered', await inView(page, '#panel-browser'), false);
+    await page.click('#panel-docs [data-src="1"]'); await look('document: its text', '#panel-browser');
+    await page.focus('.viewbar [data-view="panel-codes"]'); await page.keyboard.press('Enter'); await look('keyboard: codes', '#panel-codes');
+    await page.click('[data-selcode="1"]'); await look('code: its codings', '#panel-segs');
+    await page.click('#panel-segs [data-goto]'); await look('coding: the text', '#panel-browser');
+    equal('menu closed', await page.getAttribute('.topmenu', 'aria-expanded'), 'false');
+    await page.click('.topmenu'); await look('menu: save', '#save_btn');
+    await page.keyboard.press('Escape'); await wait(400);
+    equal('menu closed by Esc', await page.getAttribute('.topmenu', 'aria-expanded'), 'false');
+    await page.setViewportSize({ width: 900, height: 900 }); await look('middle: text', '#panel-browser');
+    await page.click('.viewbar [data-view="panel-memos"]'); await look('middle: memos', '#panel-memos');
+    equal('middle: text beside it', await inView(page, '#panel-browser'), true);
+    await page.setViewportSize({ width: 1600, height: 1000 }); await wait(800);
+    equal('wide again: all panels', await inView(page, '#panel-docs') && await inView(page, '#panel-codes') && await inView(page, '#panel-memos'), true);
+    equal('wide again: layout untouched', await layout(), wide);
+  }, 1],
+  ['EN-11 ST-13 dragging marked text and dragging a panel', async ({ page }, equal) => {
+    await page.evaluate(() => Shiny.setInputValue('open_source', 1, { priority: 'event' })); await wait(1000);
+    // the browser starts a drag of marked text at the text itself, not at an element
+    const target = await page.evaluate(() => new Promise((done) => {
+      document.addEventListener('dragstart', (e) => { window.jqDragged = e.target.nodeType; }, true);
+      const text = document.createTreeWalker(document.querySelector('#doc .segtext'), NodeFilter.SHOW_TEXT).nextNode();
+      const range = document.createRange(); range.selectNodeContents(text); getSelection().removeAllRanges(); getSelection().addRange(range);
+      const box = range.getClientRects()[0]; done({ x: box.left + 15, y: box.top + box.height / 2 });
+    }));
+    await page.mouse.move(target.x, target.y); await page.mouse.down();
+    await page.mouse.move(target.x + 60, target.y + 40, { steps: 5 }); await page.mouse.up(); await wait(500);
+    equal('dragged a text', await page.evaluate(() => window.jqDragged), 3);   // a JavaScript error counts as well
+    const pane = () => page.$eval('#panel-memos', (p) => p.closest('.pane').className.match(/left|center|right/)[0]);
+    const before = await pane();
+    await page.dragAndDrop('#panel-memos .panelhead .hlabel', before === 'left' ? '.pane.right' : '.pane.left'); await wait(800);
+    equal('panel moved', await pane(), before === 'left' ? 'right' : 'left');
+  }, 1],
+  ['EN-11 the report opens in its own tab; the dialog says if nothing moves', async ({ page, freeze }, equal) => {
+    await page.click('#report_btn'); await page.waitForSelector('#report_make'); await wait(600);
+    await page.evaluate(() => { window.jqReportStallMs = 500; });
+    const stalled = () => page.isVisible('#jq-report-stall');
+    equal('no hint at first', await stalled(), false);
+    freeze(true);
+    let tab;
+    try {
+      [tab] = await Promise.all([page.waitForEvent('popup'), page.click('#report_make')]);
+      equal('empty tab at once', await tab.title(), 'Bericht wird erstellt');
+      await wait(2500); equal('hint', await stalled(), true);
+      await page.evaluate(() => { window.jqReportStallMs = 60000; });
+      await page.click('[data-reportwait]'); await wait(1500); equal('keep waiting', await stalled(), false);
+    } finally { freeze(false); }
+    await tab.waitForFunction(() => /Eine erfundene Antwort/.test(document.body.innerText), null, { timeout: 30000 }).catch(() => {});
+    equal('report', /Eine erfundene Antwort/.test(await tab.evaluate(() => document.body.innerText)), true);
+    await wait(2500); equal('dialog closed', await page.$('#report_make') === null, true);
+    // "back" throws the result away
+    await page.click('#report_btn'); await page.waitForSelector('#report_make'); await wait(600);
+    await page.evaluate(() => { window.jqReportStallMs = 500; });
+    freeze(true);
+    try {
+      [tab] = await Promise.all([page.waitForEvent('popup'), page.click('#report_make')]);
+      await wait(2500); await page.click('[data-reportback]'); await wait(500);
+    } finally { freeze(false); }
+    equal('back: tab closed', tab.isClosed(), true);
+    await wait(3000); equal('back: no other tab', page.context().pages().filter((p) => p !== page && !/^http/.test(p.url())).length, 0);
+  }, 1],
+  ['EN-11 a passage after an emoji is coded where it was marked', async ({ page, db }, equal) => {
+    const file = path.join(path.dirname(db), 'Emoji.txt');
+    fs.writeFileSync(file, 'Vorher \u{1F600}\u{1F44D} dann Zielwort und mehr.\n');
+    await page.setInputFiles('#import_files', file); await wait(1500); await page.click('#import_btn'); await wait(2500);
+    await page.evaluate(() => Shiny.setInputValue('open_source', 2, { priority: 'event' })); await wait(1200);
+    const word = await page.evaluate(() => {
+      const walk = document.createTreeWalker(document.getElementById('doc'), NodeFilter.SHOW_TEXT); let node;
+      while ((node = walk.nextNode())) {
+        const at = node.nodeValue.indexOf('Zielwort'); if (at < 0) continue;
+        const range = document.createRange(); range.setStart(node, at); range.setEnd(node, at + 8);
+        const box = range.getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+      }
+    });
+    await page.mouse.dblclick(word.x, word.y); await page.waitForSelector('#memo_field'); await wait(500);
+    await page.click('#memo_field'); await type(page, 'Memo'); await page.keyboard.press('Control+m'); await wait(1500);
+    equal('passage', read(db, 'SELECT substr(s.frozen_text, m.start, m."end" - m.start + 1) FROM memos m JOIN sources s ON s.id = m.source_id ORDER BY m.id DESC'), 'Zielwort');
   }, 1],
 ];
 

@@ -11,7 +11,7 @@
 # The text of each document is frozen like every import (R/import.R); the
 # survey file is copied once into originals/. Excel needs the package
 # 'readxl' (suggested, not required); CSV works always. The app: dialog
-# "Fragebogen importieren" in the documents panel (R/app_server_survey.R).
+# "Umfrage importieren" in the documents panel (R/app_server_survey.R).
 
 #' Values that mean "no answer" in survey exports (SoSci Survey -9, SPSS-style
 #' -99/-77/-66/-999, "N/A", "k. A.", ...): treated as empty cells in open
@@ -491,7 +491,7 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
     log_event("import", list(survey = file_name, documents = nrow(result), skipped = skipped,
                              questions = length(text), variables = length(vars),
                              pseudonymised = if (length(key)) n_pseudo else NULL,
-                             desc = sprintf(.t("Fragebogen importiert: %s (%d Dokumente, %d offene Fragen)"),
+                             desc = sprintf(.t("Umfrage importiert: %s (%d Dokumente, %d offene Fragen)"),
                                             file_name, nrow(result), length(text))))
     # optional: one code per question, every answer coded with it (one undo step)
     if (isTRUE(code_questions) && length(answer_blocks)) {
@@ -550,7 +550,7 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
 #' again. In: `n` (number of new documents).
 #' @noRd
 .survey_again_text <- function(n) {
-  sprintf(.t("Dieser Fragebogen war schon im Projekt, und es sind %d neue Dokument(e) dazugekommen. Bitte pr\u00fcfe, ob Personen jetzt doppelt vorkommen (andere ID-Spalte oder andere Zuordnungsliste als beim ersten Mal). Dokumente lassen sich nicht l\u00f6schen: Hilfe bietet ein Backup oder ein neues Projekt."),
+  sprintf(.t("Diese Umfrage war schon im Projekt, und es sind %d neue Dokument(e) dazugekommen. Bitte pr\u00fcfe, ob Personen jetzt doppelt vorkommen (andere ID-Spalte oder andere Zuordnungsliste als beim ersten Mal). Dokumente lassen sich nicht l\u00f6schen: Hilfe bietet ein Backup oder ein neues Projekt."),
           n)
 }
 

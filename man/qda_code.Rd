@@ -16,8 +16,8 @@ qda_code(source, code, segment = NULL, start = NULL, end = NULL, memo = "")
 
 \item{start, end}{1-based inclusive character offsets into the frozen text.}
 
-\item{memo}{Optional memo attached to this coding. If the passage already
-has this code, nothing is added and the memo is not saved (the message
+\item{memo}{Optional comment on this coding. If the passage already
+has this code, nothing is added and the comment is not saved (the message
 says so); use \code{\link[=qda_coding_set_memo]{qda_coding_set_memo()}} for that coding.}
 }
 \value{

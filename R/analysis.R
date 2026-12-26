@@ -86,7 +86,7 @@ qda_code_guide <- function(code, definition = NULL, anchor = NULL, rule = NULL,
 #' existing subcode of `into` is merged into it as well). The guideline texts
 #' are kept (appended where both codes have one). Finally `from` is deleted.
 #' Where both codes coded exactly the same passage, the two codings become
-#' one (memo, paraphrase and generalisation are appended), so that the
+#' one (comment, paraphrase and generalisation are appended), so that the
 #' passage is not counted twice.
 #' Typical step of inductive category building: two categories turn out to
 #' mean the same. Undo restores everything in one step.

@@ -25,7 +25,7 @@ carry a **border in the same colour** and hang on a line in that colour, the
   <img src="../screenshots/22-code-umbenennen.png" alt="Rename by double click" width="290">
 
 - **Delete:** bin icon on the row. A confirmation names what is deleted as
-  well (subcodes, codings); code memos and summaries go too. **Ctrl+Z** or
+  well (subcodes, codings); code memos and texts in the summary grid go too. **Ctrl+Z** or
   "Undo" in the notification brings everything back.
 
   <img src="../screenshots/21-code-loeschen.png" alt="Delete with confirmation" width="290">

@@ -32,6 +32,7 @@
 #' qda_close()
 qda_plot_cooccurrence <- function(x = NULL, measure = c("n", "jaccard"), max_codes = 30,
                                   file = NULL, ...) {
+  .check_path(file, null_ok = TRUE, argument = "file")
   measure <- match.arg(measure)
   if (is.null(x)) x <- qda_cooccurrence(...)
   codes <- attr(x, "codes"); info <- attr(x, "info")

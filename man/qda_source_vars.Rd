@@ -2,7 +2,7 @@
 % Please edit documentation in R/sources.R
 \name{qda_source_vars}
 \alias{qda_source_vars}
-\title{Get the variables (case attributes) of a source}
+\title{Get the document variables of a source}
 \usage{
 qda_source_vars(source)
 }
@@ -13,7 +13,7 @@ qda_source_vars(source)
 Named character vector, e.g. \code{c(age = "32", gender = "f")}.
 }
 \description{
-Get the variables (case attributes) of a source
+Get the document variables of a source
 }
 \examples{
 qda_open(file.path(tempfile(), "example.jellyqda"))

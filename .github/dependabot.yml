@@ -9,3 +9,8 @@ updates:
     directory: "/dev/fuzz/js"
     schedule:
       interval: "monthly"
+  # Playwright for the browser test (dev/browser-test/package-lock.json)
+  - package-ecosystem: "npm"
+    directory: "/dev/browser-test"
+    schedule:
+      interval: "monthly"

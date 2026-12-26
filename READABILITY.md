@@ -18,6 +18,23 @@ and why. Every exception is listed here, openly.
 | `svg` | the vector graphics of `qda_plot_*()` |
 | `id` | the id column of a table |
 
+## Words in the app and the wiki
+
+One word for one thing, in both languages (EN-10):
+
+| Word | Means | Not |
+|---|---|---|
+| comment / Kommentar | the short text on a coding (column `memo` of `qda_codings()`) | memo, note / Memo, Notiz |
+| memo / Memo | a text of its own about a passage, document, code or the project | comment |
+| document / Dokument, document variable / Dokument-Variable | an imported text and what is known about it | case |
+| case / Fall, case variable / Fallvariable | what was created under "Cases"; it can be several documents or passages | document |
+| case comparison / Fallvergleich | codes by the values of a variable. The name stays for document variables, too: very often one interview is one case | |
+| summary grid / Summary-Grid | the text per code and document (Kuckartz) | summary alone / Zusammenfassung ohne Zusatz |
+| summary after Mayring / Zusammenfassung nach Mayring | paraphrase and generalisation of a coding | summary alone |
+| survey / Umfrage | the survey and its file | questionnaire / Fragebogen |
+
+Function names and columns keep their names, so that scripts go on working.
+
 ## Conventions
 
 * **Shiny server parts** (`R/app_server*.R`): `rv` is the reactive state of

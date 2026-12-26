@@ -98,6 +98,19 @@ const SHOTS = [
     await p.locator('#sum_matrix td.sumcell.has').first().click();
     await idle(p);
   }, ['#panel-summary']],
+  // paraphrase and generalisation are typed in, as a person would
+  ['32-mayring', async (p) => {
+    await p.locator('#analysis_btn').click();
+    await p.locator('.modal-dialog a[data-value="mayring"]').click();
+    // not idle(): the tables of the hidden tabs stay "recalculating"
+    await p.waitForSelector('.mayring textarea');
+    const words = p.jqLang === 'de'
+      ? ['Früh Verantwortung im kleinen Betrieb', 'Verantwortung als Vorteil von KMU', 'Wechsel war riskant, erst weniger Gehalt', 'Finanzielles Risiko beim Wechsel']
+      : ['Early responsibility in a small company', 'Responsibility as an advantage of SMEs', 'Changing was risky, less pay at first', 'Financial risk of changing jobs'];
+    for (let i = 0; i < words.length; i++) await p.locator('.mayring textarea').nth(i).fill(words[i]);
+    await p.locator('.modal-title').click();      // leaving the field saves it
+    await p.waitForTimeout(1500);
+  }, ['.modal-dialog', 756]],
   ['45-fragebogen-import', async (p) => {
     await p.locator('#survey_btn').click();
     await idle(p);

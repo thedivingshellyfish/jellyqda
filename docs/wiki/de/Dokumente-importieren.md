@@ -36,11 +36,13 @@ qda_import(c("interview_01.docx", "interview_02.txt"), segments = "speaker")
 - Dieselbe Datei ein zweites Mal zu importieren wird erkannt und übersprungen.
 - Ein Import lässt sich **nicht rückgängig machen**, und Dokumente lassen sich nicht löschen.
 
-## Fragebogen: offene Antworten aus einer Online-Umfrage
+<a id="fragebogen-offene-antworten-aus-einer-online-umfrage"></a>
+
+## Umfrage: offene Antworten importieren
 
 *Neu in Version 0.9.3.* Offene Antworten aus SoSci Survey, LimeSurvey,
 Qualtrics, Google Forms … gespeichert als **CSV** oder **Excel**:
-**Dokumente-Panel → Fragebogen importieren …**
+**Dokumente-Panel → Umfrage importieren …** (bis 0.11.0.9035: *Fragebogen importieren …*)
 
 1. Datei wählen. jellyqda schlägt für jede Spalte eine Rolle vor: die **ID der
    Person**, die **offenen Fragen** (werden Text) und **Variablen** (wenige
@@ -69,7 +71,7 @@ doppelt im Projekt, und ein Import lässt sich nicht rückgängig machen. Wähle
 dieselbe ID-Spalte wie beim ersten Mal: Ohne ID-Spalte geht das Überspringen nicht,
 und Personen ohne ID werden immer importiert.
 
-<img src="../../screenshots/de/45-fragebogen-import.png" alt="Dialog: Fragebogen importieren" width="700">
+<img src="../../screenshots/de/45-fragebogen-import.png" alt="Dialog: Umfrage importieren" width="700">
 
 Danach geht alles wie bei Interviews: Antworten kodieren, Gruppen im
 Fallvergleich vergleichen oder per **Abfrage** etwa „Antworten auf Frage 2, die
@@ -81,7 +83,7 @@ Excel-Dateien gehen ohne weitere Pakete. Ein fiktives Beispiel:
 `system.file("extdata", "survey_demo.csv", package = "jellyqda")`
 (deutsch: `survey_demo_de.csv`; als Excel: `survey_demo.xlsx`).
 
-### Was der Fragebogen-Import erkennt
+### Was der Umfrage-Import erkennt
 
 | Export | Was jellyqda macht |
 |---|---|
@@ -126,7 +128,7 @@ werden als Windows-1252 gelesen; jellyqda bittet dich dann, die Umlaute zu prüf
 <img src="../../screenshots/de/50-pseudonymisieren.png" alt="Pseudonymisieren beim Import: Zuordnungsliste und Vorschau" width="720">
 
 Klick **Übernehmen**: Solange der grüne Hinweis *Pseudonymisierung aktiv* zu
-sehen ist, ersetzen **Importieren** (und der Fragebogen-Import) die Namen im
+sehen ist, ersetzen **Importieren** (und der Umfrage-Import) die Namen im
 Text **und im Dokumentnamen**. Optionen: nur ganze Wörter (Standard: „Ina“
 trifft nicht „Martina“), Groß-/Kleinschreibung ignorieren. Öffnest du den Dialog noch
 einmal, z. B. für einen weiteren Namen, sind Liste und Häkchen so, wie du sie verlassen
@@ -148,7 +150,9 @@ qda_pseudonymise_preview(c("int_01.docx", "int_02.docx"), key)   # erst prüfen
 qda_import(c("int_01.docx", "int_02.docx"), pseudonyms = key)
 ```
 
-## Variablen (Fallmerkmale)
+<a id="variablen-fallmerkmale"></a>
+
+## Dokument-Variablen
 
 Jedem Dokument kannst du Merkmale wie *Alter*, *Rolle* oder *Dauer* geben.
 Unten im Dokumente-Panel: Dokument wählen, Variable und Wert eintragen,

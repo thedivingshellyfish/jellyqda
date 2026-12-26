@@ -112,6 +112,4 @@ test_that("cases dialog: only the fields an action has used are emptied (F-26)",
     session$setInputs(case_var_k = "role", case_var_v = "nurse", case_var_set = 1)
     expect_equal(emptied, list("case_new", "case_rename", c("case_var_k", "case_var_v")))
   })
-  js <- paste(readLines(system.file("app/www/js/21-drafts.js", package = "jellyqda"), encoding = "UTF-8"), collapse = "\n")
-  expect_match(js, "'jellyqdaCaseSaved'", fixed = TRUE)
 })

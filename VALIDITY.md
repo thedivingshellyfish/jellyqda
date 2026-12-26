@@ -22,6 +22,9 @@ still open.
   [R-CMD-check](.github/workflows/R-CMD-check.yaml) (Linux, macOS, Windows) and
   [testthat](.github/workflows/testthat.yaml). Changes only to the website, the wiki
   or the developer tools skip the package check.
+- When the app changes, a real browser types and clicks in it:
+  [browser test](.github/workflows/browser-test.yml), about 40 checks
+  ([dev/browser-test](dev/browser-test/README.md)).
 - Every night, random and damaged input: [dev/fuzz](dev/fuzz/README.md).
 
 What would hurt most if it were wrong, and where it is tested:
@@ -75,9 +78,9 @@ earlier decision. It needs a reason, the number of the finding and a test.
 | `qda_case_matrix()` names the column without a value `(ohne)` in every language; only app, report and export translate it | Scripts need a fixed name | F-5, ST-18 | [`test-stresstest-regressions.R`](tests/testthat/test-stresstest-regressions.R) |
 | People whose id is in the project from another survey file are imported all the same, with a warning; only `skip_known_ids = TRUE` or the tick in the dialog leaves them out | Two different surveys can both have the ids 1, 2, 3 | F-18 | [`test-paths-and-names.R`](tests/testthat/test-paths-and-names.R) |
 | Skipping known people of a survey needs an id column; people without an id are always imported | A row number does not say who it is: somebody new was left out | EN-32, ST-43 | [`test-survey-skip-known.R`](tests/testthat/test-survey-skip-known.R) |
-| R functions that write files have no default place: `path` of `qda_export()`, `qda_export_qdpx()`, `qda_backup()` and `qda_rescue()` must be given; automatic backups and those before a merge need a `backup_dir`. The app still chooses `exports/`, `jellyqda-backups/` and the place of a rescue itself. **Had defaults before 0.11.0.9035** | CRAN does not allow a default place for files | EN-51, B-18, ST-80, ST-85, OF-5 | [`test-cran-rules.R`](tests/testthat/test-cran-rules.R), [`test-cran-review.R`](tests/testthat/test-cran-review.R) |
+| R functions that write files have no default place: `path` of `qda_export()`, `qda_export_qdpx()`, `qda_backup()` and `qda_rescue()` must be given; automatic backups and those before a merge need a `backup_dir`. A folder that cannot be written to stops them, too; the RStudio menu asks for one. The app still chooses `exports/`, `jellyqda-backups/` and the place of a rescue itself. **Had defaults before 0.11.0.9035** | CRAN does not allow a default place for files | EN-51, B-18, ST-80, ST-85, OF-5, EN-58, EN-59 | [`test-cran-rules.R`](tests/testthat/test-cran-rules.R), [`test-cran-review.R`](tests/testthat/test-cran-review.R) |
 | Project names may hold any character the file system allows; a new project only gets a hint | jellyqda itself writes "(gerettet)", and existing projects must keep opening | EN-30 | same file |
-| `qda_intercoder_adopt()` does not copy the other coder's memos, it says so | They are the other coder's notes | EN-7 | same file |
+| `qda_intercoder_adopt()` does not copy the other coder's comments, it says so | They are the other coder's own | EN-7 | same file |
 | `qda_rescue()` and `qda_intercoder_copy()` stop if the folder holds another project's original with the same name; if ours is gone, the checksum from the import decides. "Rescue project" in the app takes a new folder instead | Backups would take the other project's interview for ours | EN-33, ST-44, ST-50, EN-36 | [`test-rescue-originals.R`](tests/testthat/test-rescue-originals.R) |
 | Save (Ctrl+S) does not save a draft if the project holds a newer text; the message shows the draft. A text this window has just sent or saved is not a newer one | An old draft that nobody sees any more replaced the newer text; Ctrl+S right after Enter or another Ctrl+S is no conflict | EN-35, ST-55, EN-43 | [`test-drafts.R`](tests/testthat/test-drafts.R), [`test-stresstest-dec25.R`](tests/testthat/test-stresstest-dec25.R), [`test-typing-goes-on.R`](tests/testthat/test-typing-goes-on.R) |
 | The memo being written stays visible, even if the filter or the search of the memo panel would hide it | It vanished while somebody was typing | EN-42, ST-61 | [`test-typing-goes-on.R`](tests/testthat/test-typing-goes-on.R), [`test-stresstest-dec26.R`](tests/testthat/test-stresstest-dec26.R) |
@@ -101,8 +104,9 @@ tests yet.
 
 ## Known limits (VF-6)
 
-- The tests check the app mostly without a real browser. Clicking through it in a
-  browser is done by hand or with scripts, not on every change.
+- Most tests check the app without a real browser. The browser test covers typing and
+  saving, narrow windows, dragging and the report dialog; the rest is clicked by hand or
+  with scripts, not on every change.
 - Exports to MAXQDA, ATLAS.ti and NVivo are not yet tested with real files.
 - Pseudonymising replaces the names in your list, nothing else: "Annas" or a
   misspelling needs a line of its own. Read the result.

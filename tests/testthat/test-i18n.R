@@ -121,17 +121,6 @@ test_that("German UI texts use real umlauts, not ae/oe/ue spellings", {
   expect_equal(bad, character(0))
 })
 
-test_that("browser code counts characters like R (code points, not UTF-16)", {
-  # an emoji is 1 character in R but 2 UTF-16 code units in JavaScript; the
-  # offsets sent by the browser must use jqCpLen() (inst/app/www/js/01-helpers.js)
-  expect_equal(nchar("Hallo \U0001F600 Welt", type = "chars"), 12L)
-  js <- paste(readLines(system.file("app", "www", "js", "01-helpers.js", package = "jellyqda"),
-                        encoding = "UTF-8", warn = FALSE), collapse = "\n")
-  expect_true(grepl("return jqCpLen(r.toString());", js, fixed = TRUE))
-  expect_false(grepl("return r.toString().length;", js, fixed = TRUE))
-  expect_true(grepl("jqCpLen(node.nodeValue)", js, fixed = TRUE))
-})
-
 test_that("documents with emoji: rendered text and offsets stay exact", {
   new_project()
   on.exit(qda_close(), add = TRUE)
@@ -146,4 +135,13 @@ test_that("documents with emoji: rendered text and offsets stay exact", {
   expect_equal(qda_codings()$text, "Ziel")
   html <- jellyqda:::.render_doc_html(1)
   expect_identical(gsub("<[^>]*>", "", html), htmltools::htmlEscape(txt))
+})
+
+test_that("one word for one thing: comment on a coding, survey, document (EN-10)", {
+  # the table of words: READABILITY.md, "Words in the app and the wiki"
+  german <- names(jellyqda:::.I18N_EN); english <- unname(unlist(jellyqda:::.I18N_EN))
+  old_german <- "Fragebogen|Coding-Memo|Memo zum Coding|Notiz(en)? (an|zu)m? |<th>Fall( \u00b7 Nr\\.)?</th><th[^>]*>(Textstelle|Paraphrase)"
+  old_english <- "[Qq]uestionnaire|[Cc]oding memo|[Mm]emo (on|of) (a|the) coding|<th>Case( \u00b7 no\\.)?</th><th[^>]*>(Passage|Paraphrase)"
+  expect_equal(grep(old_german, german, value = TRUE), character())
+  expect_equal(grep(old_english, english, value = TRUE), character())
 })

@@ -100,3 +100,30 @@ test_that("the statistics of the RStudio menu can be suppressed (EN-53)", {
   expect_named(stats, c("overall", "per_code", "per_source"))
   expect_message(jellyqda:::qda_addin_stats(), "n_codings")
 })
+
+test_that("a merge stops if the folder for its backup cannot be written to (EN-58)", {
+  home <- user_project(); on.exit(qda_close(), add = TRUE)
+  other <- file.path(tempfile("other-"), "b.jellyqda")
+  qda_open(other); qda_code_add("New"); qda_close()
+  qda_open(file.path(home, "study", "a.jellyqda"))
+  lock <- file.path(home, "lock"); file.create(lock)   # a file: no folder can be made there
+  before <- files_in(home)
+  expect_error(qda_merge(other, backup_dir = lock), "nicht beschreibbar")
+  expect_equal(nrow(qda_codes()), 0L)
+  expect_equal(files_in(home), before)
+})
+
+test_that("the backup entry of the RStudio menu asks for a folder (EN-59)", {
+  skip_if_not_installed("rstudioapi")
+  home <- user_project(); on.exit(qda_close(), add = TRUE)
+  before <- files_in(home)
+  chosen <- NULL
+  local_mocked_bindings(isAvailable = function(...) TRUE, selectDirectory = function(...) chosen, .package = "rstudioapi")
+  expect_message(expect_null(jellyqda:::qda_addin_backup()), "no folder chosen")
+  expect_equal(files_in(home), before)
+  chosen <- file.path(home, "mine")
+  zip_file <- suppressMessages(jellyqda:::qda_addin_backup())
+  expect_equal(basename(dirname(zip_file)), "mine")
+  local_mocked_bindings(isAvailable = function(...) FALSE, .package = "rstudioapi")
+  expect_message(expect_null(jellyqda:::qda_addin_backup()), "no folder chosen")
+})

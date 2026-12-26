@@ -17,7 +17,7 @@ Schritt bestätigt eine Meldung, was rückgängig gemacht wurde:
 
 Rückgängig machen lässt sich **alles, was Inhalte ändert:** Codings, Kommentare,
 Memos, Codes (anlegen, umbenennen, verschieben, zusammenführen, **löschen** samt
-Subcodes, Codings und Memos), Variablen, Summaries, Segmente, Kodierleitfaden,
+Subcodes, Codings und Memos), Variablen, Summary-Grid, Segmente, Kodierleitfaden,
 Mayring-Felder und automatisches Kodieren (ein Schritt). Der Verlauf bleibt auch
 nach einem Neustart erhalten. Wie in jedem Editor: Nach einer neuen Aktion
 ist „Wiederholen“ leer.
@@ -41,7 +41,7 @@ qda_history()      # was würde als Nächstes rückgängig gemacht / wiederholt?
 Datei zusätzlich fest und legt ein Backup an, zum
 Beispiel vor dem Zuklappen des Laptops.
 
-Text, den du gerade in einer Zusammenfassung, einem Memo, den Feldern eines Codings,
+Text, den du gerade im Summary-Grid, in einem Memo, den Feldern eines Codings,
 dem Kodierleitfaden oder der Mayring-Tabelle schreibst, wird mit dem Button am Feld
 oder mit **Speichern** (Strg+S) gespeichert. Steht im Projekt inzwischen ein neuerer
 Text, bleibt der stehen, und eine Meldung zeigt dir deinen Entwurf. Nach Strg+S kannst du sofort weiterschreiben: Ein
@@ -65,7 +65,9 @@ dem Link **Rückgängig**.
 - **In R-Skripten** schreibt jellyqda nur dann ein Backup, wenn du einen Ordner nennst:
   `qda_open("meine-arbeit.jellyqda", backup_dir = "../backups")` schaltet die automatischen
   Backups ein, `qda_backup("../backups")` legt sofort eins an (*neu in 0.11.0.9035*).
-  Vorher wählte jellyqda selbst einen Ordner.
+  Vorher wählte jellyqda selbst einen Ordner. Lässt sich dein Ordner nicht beschreiben,
+  brechen `qda_backup()` und `qda_merge()` ab, und ein gescheitertes automatisches Backup
+  gibt eine Warnung (*neu in 0.11.0.9036*).
 - Beim Beenden über das rote **X** wird ebenfalls ein Backup angelegt. Was du gerade
   schreibst, wird vorher gespeichert; gehört etwas noch zu nichts, zeigt es eine Meldung,
   und erst der nächste Klick beendet die App (*neu in 0.11.0.9034*).

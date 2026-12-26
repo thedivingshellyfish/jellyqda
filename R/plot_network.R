@@ -74,6 +74,7 @@
 #' qda_close()
 qda_plot_network <- function(x = NULL, min_n = 1L, layout = c("circle", "force"), size = 560,
                              file = NULL, ...) {
+  .check_path(file, null_ok = TRUE, argument = "file")
   layout <- match.arg(layout)
   if (is.null(x)) x <- qda_cooccurrence(...)
   codes <- attr(x, "codes"); info <- attr(x, "info")

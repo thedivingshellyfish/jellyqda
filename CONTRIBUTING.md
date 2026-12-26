@@ -47,7 +47,8 @@ R CMD build . && R CMD check --as-cran jellyqda_*.tar.gz   # package check
   fails if a translation is missing or loses a placeholder.
 - Changes to how the app saves text also need the
   [browser test](dev/browser-test/README.md): it types in a real browser and then reads
-  the project file. GitHub does not run it.
+  the project file. GitHub runs it, too, when the app changes. What only a browser can
+  show gets a check there, not a test that searches the source for a wording.
 - Every user-facing function needs roxygen docs + at least one test in
   `tests/testthat/`.
 - Never commit project data (`*.jellyqda`, `originals/`, backups, exports) —

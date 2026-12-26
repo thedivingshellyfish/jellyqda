@@ -1,5 +1,6 @@
 # Text typed in the app and its saved state (F-20, F-21). The drafts themselves live in the
-# browser (inst/app/www/js/21-drafts.js); here only what the server sends.
+# browser (inst/app/www/js/21-drafts.js), dev/browser-test/typing.js checks them; here only
+# what the server sends.
 
 test_that("summary grid: after undo the field shows the saved text (F-21)", {
   new_project(); on.exit(qda_close(), add = TRUE)
@@ -65,24 +66,6 @@ test_that("Save: a comment typed in the memo panel and in the coding bar keeps b
   qda_undo(); expect_equal(qda_codings()$memo, "Leiste")
 })
 
-test_that("Save: the browser sends the texts in a form that Shiny does not flatten", {
-  js <- paste(readLines(system.file("app/www/js/21-drafts.js", package = "jellyqda"), encoding = "UTF-8"), collapse = "\n")
-  expect_match(js, "setInputValue('typed_texts', {items: typed}", fixed = TRUE)
-})
-
-test_that("Ctrl+S clicks the button for real, so typed texts go out before the backup", {
-  js <- paste(readLines(system.file("app/www/js/06-shortcuts.js", package = "jellyqda"), encoding = "UTF-8"), collapse = "\n")
-  expect_false(grepl("$('#save_btn').click()", js, fixed = TRUE))
-  expect_match(js, "saveBtn.click()", fixed = TRUE)
-})
-
-test_that("Save: the field knows its saved text before it is drawn again, so typing on is safe (ST-48)", {
-  js <- paste(readLines(system.file("app/www/js/21-drafts.js", package = "jellyqda"), encoding = "UTF-8"), collapse = "\n")
-  answer <- sub(".*'jellyqdaDraftsSaved'", "", js)
-  expect_match(answer, "this.defaultValue = item.text", fixed = TRUE)
-  expect_match(answer, "this.setAttribute('data-saved', item.text)", fixed = TRUE)
-})
-
 test_that("Save: an old draft does not replace a text that was saved later (EN-35)", {
   new_project(); on.exit(qda_close(), add = TRUE)
   qda_import(ext("interview_01.txt")); qda_code_add("A"); qda_code(1, "A", segment = 1)
@@ -102,7 +85,3 @@ test_that("Save: an old draft does not replace a text that was saved later (EN-3
   expect_no_match(result$problems, "inzwischen|by now")
 })
 
-test_that("Save: the browser sends the text the draft began with (EN-35)", {
-  js <- paste(readLines(system.file("app/www/js/21-drafts.js", package = "jellyqda"), encoding = "UTF-8"), collapse = "\n")
-  expect_match(js, "base: jqDrafts[key].base", fixed = TRUE)
-})

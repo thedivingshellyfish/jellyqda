@@ -8,7 +8,7 @@
 
 Of course, I think this project is so great that I’m patting myself on the back and thinking I’m awesome ;) ... but feel free to use the badges here as an example of what your projects could look like :)
 
-[![Glass Box: Excellent](https://thedivingshellyfish.github.io/glassbox/badges/glassbox-excellent.svg)](GLASSBOX.md) [![ClearFOSS: exemplary](https://thedivingshellyfish.github.io/clearfoss/img/badge-exemplary.svg)](READABILITY.md)
+[![Glass Box: Excellent](https://thedivingshellyfish.github.io/glassbox/badges/glassbox-excellent.svg)](https://github.com/thedivingshellyfish/jellyqda/blob/main/GLASSBOX.md) [![ClearFOSS: exemplary](https://thedivingshellyfish.github.io/clearfoss/img/badge-exemplary.svg)](https://github.com/thedivingshellyfish/jellyqda/blob/main/READABILITY.md)
 
 > 🤖 **Developed with AI assistance** (Claude, Mistral Vibe) – how and why: [How jellyqda came about](#how-jellyqda-came-about)
 
@@ -428,5 +428,5 @@ GitHub shows a ready-made reference under "Cite this repository" (from
 > https://doi.org/10.5281/zenodo.24657122
 
 Working with the development version? Then give the version that
-`packageVersion("jellyqda")` shows (e.g. 0.11.0.9035); `citation("jellyqda")`
+`packageVersion("jellyqda")` shows (e.g. 0.11.0.9036); `citation("jellyqda")`
 does this for you.

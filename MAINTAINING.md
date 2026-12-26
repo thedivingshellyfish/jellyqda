@@ -4,8 +4,14 @@ For the person who looks after jellyqda, today or later: how to build, test and
 release it, and what happens if nobody can do that any more.
 
 Maintainer: Shelly Pröhl ([ORCID](https://orcid.org/0009-0007-8371-9465)),
-jellyqda {@} systemli.org. jellyqda is maintained by one person; a deputy is not
-named yet.
+jellyqda {@} systemli.org.
+
+**There is no deputy at the moment** (December 2026). jellyqda is maintained by one
+person. If this person does not answer, nobody else can merge changes, publish a release,
+answer CRAN or read security reports. What works without them: installed versions go on
+working, projects stay readable, and everybody may continue jellyqda in a repository of
+their own ([If maintenance ends](#if-maintenance-ends)). Once there is a deputy, the name
+belongs here.
 
 ## Find your way
 
@@ -35,7 +41,8 @@ The second command builds the package file for CRAN. Do not use a plain
 `R CMD build` for that (why: [CONTRIBUTING.md](CONTRIBUTING.md#licence)).
 
 After changes to how the app saves text, and before every release, also run the
-[browser test](dev/browser-test/README.md). GitHub does not run it:
+[browser test](dev/browser-test/README.md). GitHub runs it on pull requests that change
+the app:
 
 ```bash
 node dev/browser-test/typing.js
@@ -102,10 +109,17 @@ Example: 0.12.0.
 Tags are `vX.Y.Z` since v0.9.1. The older tags `jellyqda-v010`, `jellyqda-v042`
 and `jellyqda-v070` stay as they are: renaming them would break links.
 
+## Merging a pull request
+
+GitHub writes everybody who made a commit of the branch into the squash commit as
+`Co-authored-by:`. Read these lines before you confirm and delete names that are no real
+contributor, such as `t <t@example.invalid>` from a test environment. It cannot be
+corrected later without rewriting the history, so `f168e1a` stays as it is.
+
 ## Regular work
 
 - **Every week:** Dependabot suggests new versions of the GitHub Actions
-  (once a month also of fast-check for the fuzzing).
+  (once a month also of fast-check for the fuzzing and Playwright for the browser test).
 - **Once a month** the workflow `coverage` measures which lines the tests run; the numbers
   are on the page of the run. There is no limit to reach.
 - **After a red night run** of `fuzz`: [dev/fuzz](dev/fuzz/README.md).
@@ -127,6 +141,11 @@ and keys never go into this repository. Releases need no secret key.
 3. Publish a last release, so that the final state is on Zenodo with a DOI.
 4. Tell CRAN: a new maintainer address, or the package is archived.
 5. Set the GitHub repository to *archived*. Code and history stay readable.
+
+These steps need somebody with access. While there is no deputy, they can only be done by
+the maintainer. If the maintainer is not there any more, a copy (fork) of the repository
+under a new name is the way: the licence allows it, and building, testing and releasing
+need nothing that is not in the repository.
 
 Nobody loses data: a project is one SQLite file on your own computer, and
 `qda_export()` and `qda_export_qdpx()` write open formats. The MIT licence allows

@@ -25,7 +25,7 @@ dem „Faden“. So erkennt man auf einen Blick, was zu welcher Code-Familie geh
   <img src="../../screenshots/de/22-code-umbenennen.png" alt="Umbenennen per Doppelklick" width="290">
 
 - **Löschen:** Papierkorb an der Zeile. Eine Rückfrage nennt, was mitgelöscht
-  wird (Subcodes, Codings); Code-Memos und Summaries verschwinden ebenfalls.
+  wird (Subcodes, Codings); Code-Memos und Texte im Summary-Grid verschwinden ebenfalls.
   **Strg+Z** oder „Rückgängig“ im Hinweis holt alles zurück.
 
   <img src="../../screenshots/de/21-code-loeschen.png" alt="Löschen mit Rückfrage" width="290">

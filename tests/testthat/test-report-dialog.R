@@ -58,7 +58,4 @@ test_that("app: report button opens the dialog; building works for both choices"
     expect_silent(session$setInputs(report_make = list(kind = "overview", t = 1)))
     expect_silent(session$setInputs(report_make = list(kind = "full", t = 2)))
   })
-  js <- paste(readLines(system.file("app", "www", "js", "19-report.js", package = "jellyqda")), collapse = "\n")
-  expect_true(grepl("jellyqdaReportReady", js, fixed = TRUE))
-  expect_true(grepl("jqReportStallMs", js, fixed = TRUE))
 })

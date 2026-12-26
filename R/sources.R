@@ -44,7 +44,7 @@ qda_sources <- function() {
 # --- variables (attributes of a document, e.g. role or age) per source -------
 # Stored inside sources.meta_json$variables as a named list: key = value.
 
-#' Get the variables (case attributes) of a source
+#' Get the document variables of a source
 #'
 #' @param source Source id or name.
 #' @return Named character vector, e.g. `c(age = "32", gender = "f")`.
@@ -63,7 +63,7 @@ qda_source_vars <- function(source) {
   stats::setNames(as.character(variables), names(variables))
 }
 
-#' Set a variable (case attribute) on a source
+#' Set a document variable on a source
 #'
 #' @param source Source id or name.
 #' @param key Variable name (e.g. `"age"`).

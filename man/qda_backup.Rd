@@ -8,7 +8,8 @@ qda_backup(path, keep = 10, quiet = FALSE)
 }
 \arguments{
 \item{path}{Backup directory. May be left out only if \code{\link[=qda_open]{qda_open()}} was called
-with \code{backup_dir}; there is no other default.}
+with \code{backup_dir}; there is no other default. If it cannot be written to, the
+function stops.}
 
 \item{keep}{How many snapshots to keep (rotation), at least 1; \code{Inf} keeps all.}
 

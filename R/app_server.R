@@ -14,7 +14,7 @@
 #   R/app_server_query.R      -- tab "Abfrage" (code query), analysis window
 #   R/app_server_visuals.R    -- window "Grafiken" (co-occurrence, network ...)
 #   R/app_server_report.R     -- dialog "Bericht" (overview or complete)
-#   R/app_server_survey.R     -- dialog "Fragebogen importieren" (CSV / Excel)
+#   R/app_server_survey.R     -- dialog "Umfrage importieren" (CSV / Excel)
 #   R/app_server_cases.R      -- dialog "Faelle" (create and fill cases)
 #   R/app_server_merge.R      -- dialog "Projekt zusammenfuehren"
 #   R/app_server_pseudonyms.R -- dialog "Pseudonymisieren" (key list for import)

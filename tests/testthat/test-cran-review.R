@@ -38,3 +38,11 @@ test_that("functions that write files have no default path", {
     expect_true(identical(formals(name, envir = asNamespace("jellyqda"))$path, quote(expr = )), label = name)
   }
 })
+
+test_that("README.md links to no file that is missing in the package (EN-60)", {
+  readme <- test_path("..", "..", "README.md")
+  skip_if_not(file.exists(readme))   # R CMD check runs the tests without the source folder
+  text <- paste(readLines(readme, encoding = "UTF-8", warn = FALSE), collapse = "\n")
+  links <- regmatches(text, gregexpr("(?<=\\]\\()[^)# ]+", text, perl = TRUE))[[1]]
+  expect_equal(grep("^(https?|mailto):", links, invert = TRUE, value = TRUE), character())
+})

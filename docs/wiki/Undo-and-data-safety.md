@@ -17,7 +17,7 @@ coding, renaming or re-coding, a notification with an **Undo** link appears:
 
 **Everything that changes content** can be undone: codings, comments, memos,
 codes (create, rename, move, merge, **delete** with subcodes, codings and
-memos), variables, summaries, segments, coding guidelines, Mayring fields
+memos), variables, summary grid, segments, coding guidelines, Mayring fields
 and automatic coding (one step). The history survives a restart. As in every
 editor: after a new action, "redo" is empty.
 
@@ -39,7 +39,7 @@ shows "All saved · time". The **Save** button (Ctrl+S) additionally writes the
 file to disk and creates a backup, e.g. before closing your
 laptop.
 
-Text you are typing in a summary, a memo, the fields of a coding, the coding
+Text you are typing in the summary grid, a memo, the fields of a coding, the coding
 guideline or the Mayring table is saved with the button of the field or with **Save**
 (Ctrl+S). If the project holds a newer text by then, that one stays, and a message
 shows you your draft. After Ctrl+S you can go on writing at once: a new memo and the
@@ -59,7 +59,9 @@ the button next to them.
 - **In R scripts** jellyqda writes a backup only if you name a folder:
   `qda_open("my-thesis.jellyqda", backup_dir = "../backups")` switches the automatic
   backups on, `qda_backup("../backups")` writes one now (*new in 0.11.0.9035*).
-  Before, jellyqda chose a folder itself.
+  Before, jellyqda chose a folder itself. If your folder cannot be written to,
+  `qda_backup()` and `qda_merge()` stop, and a failed automatic backup gives one
+  warning (*new in 0.11.0.9036*).
 - Quitting with the red **X** also creates a backup. What you are just writing is saved
   first; if something belongs to nothing yet, a message shows it, and the next click
   quits (*new in 0.11.0.9034*).

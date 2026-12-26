@@ -515,6 +515,6 @@ test_that("the Mayring table for Excel has headings in the language of the app (
   shiny::testServer(jellyqda:::.jellyqda_server, {
     session$setInputs(may_code = "", may_src = "")
     heading <- names(readr::read_csv2(output$may_csv, show_col_types = FALSE, progress = FALSE))
-    expect_identical(paste(heading, collapse = ";"), "Case;Coding;Start;End;Passage;Paraphrase;Generalisation;Reduction")
+    expect_identical(paste(heading, collapse = ";"), "Document;Coding;Start;End;Passage;Paraphrase;Generalisation;Reduction")
   })
 })

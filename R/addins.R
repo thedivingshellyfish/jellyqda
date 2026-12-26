@@ -10,7 +10,21 @@ qda_addin_backup <- function() {
     message("No jellyqda project open. Call qda_open(path) first.")
     return(invisible(NULL))
   }
-  qda_backup(.app_backup_dir())
+  # no place of its own, like qda_backup() (CRAN, EN-59)
+  folder <- .jellyqda_env$backup_dir %||% .ask_backup_folder()
+  if (is.null(folder)) {
+    message("No backup written: no folder chosen. In R: qda_backup(\"my-backups\")")
+    return(invisible(NULL))
+  }
+  qda_backup(folder)
+}
+
+#' Ask for the backup folder with the dialog of RStudio.
+#' Out: a path, or NULL (cancelled, or not in RStudio).
+#' @noRd
+.ask_backup_folder <- function() {
+  if (!requireNamespace("rstudioapi", quietly = TRUE) || !rstudioapi::isAvailable()) return(NULL)
+  rstudioapi::selectDirectory(caption = "Folder for the backup", path = project_dir())
 }
 
 #' @noRd
