@@ -3,6 +3,6 @@
   "private": true,
   "description": "Browser of the browser test (.github/workflows/browser-test.yml)",
   "devDependencies": {
-    "playwright": "1.63.0"
+    "playwright": "1.66.1"
   }
 }
