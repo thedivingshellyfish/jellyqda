@@ -27,7 +27,7 @@ ALLOWED_NO_UNDO = {
     "undo_btn": "is the undo", "redo_btn": "is the redo",
     "survey_sheet": "only reads another sheet of the chosen file",
     "merge_go": "a backup is written first; undone by restoring it (the dialog says so)",
-    "rescue_btn": "copies the whole project into a new file (old file is gone); nothing in it changes",
+    "rescue_btn": "copies the whole project into a new file (old file is gone); texts being typed are saved in it as steps of their own",
 }
 
 

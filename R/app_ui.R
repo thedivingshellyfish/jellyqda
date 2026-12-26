@@ -146,7 +146,8 @@ shiny::div(class = "panelhead", draggable = "true", fa("folder-tree"), shiny::sp
                                choices = .segment_rule_choices(), selected = "blankline",
                                selectize = FALSE),   # a plain list: readable for screen readers (OT-8)
             shiny::fileInput("import_files", NULL, multiple = TRUE,
-                             accept = c(".txt", ".md", ".docx", ".pdf"), buttonLabel = .t("Dateien...")),
+                             accept = c(".txt", ".md", ".docx", ".pdf"), buttonLabel = .t("Dateien..."),
+                             placeholder = .t("keine Datei gew\u00e4hlt")),
             shiny::p(class = "jq-hint", style = "padding:.2rem;margin:.2rem 0",
                      .t("oder Dateien hierher ziehen")),
             shiny::actionButton("import_btn", .t("Importieren"), icon = .jq_ico("plus"), class = "btn-sm btn-primary"),

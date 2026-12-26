@@ -34,7 +34,7 @@ $(document).on('input', jqDraftPanels, function(e) {
 function jqMarkSent(panel) {
   $(panel).find('input[type=text], textarea').each(function() {
     var draft = jqDrafts[jqDraftKey(this)];
-    if (draft) draft.sent = this.value;
+    if (draft) draft.sent = (draft.sent || []).concat(this.value);   // several can be on their way (ST-64)
   });
 }
 $(document).on('click', '#sum_save_btn', function() { jqMarkSent('#sum_detail'); });
@@ -55,9 +55,10 @@ function jqRestoreDrafts(panel) {
     if (!draft) return;
     // the saved text is another one now (saved, Ctrl+Z): the draft is done
     if (draft.base !== jqSavedText(this)) {
-      var wasSent = draft.sent !== undefined && draft.sent.trim() === jqSavedText(this).trim();
-      if (!wasSent || draft.text === draft.sent) { delete jqDrafts[key]; return; }
-      draft.base = jqSavedText(this); draft.sent = undefined;
+      var saved = jqSavedText(this), sent = draft.sent || [];
+      var at = sent.map(function(text) { return text.trim(); }).indexOf(saved.trim());
+      if (at < 0 || draft.text.trim() === saved.trim()) { delete jqDrafts[key]; return; }
+      draft.base = saved; draft.sent = sent.slice(at + 1);
     }
     if (this.value !== draft.text) $(this).val(draft.text).trigger('change');
   });
@@ -83,8 +84,13 @@ function jqRestoreCursor(panel) {
 }
 // A new memo saved with Ctrl+S goes on as this memo being edited. What was typed
 // in its form until then is a draft of it (ST-53).
-var jqNewMemo = null;   // {text, title: the fields, sent: {text, title}, saved: message of the server}
-Shiny.addCustomMessageHandler('jellyqdaNewMemoSaved', function(msg) { if (jqNewMemo) jqNewMemo.saved = msg; });
+// {text, title: the fields, sent: {text, title}, saved: message of the server,
+//  again: 'save' (Ctrl+S) or 'close' (the button) was used once more meanwhile}
+var jqNewMemo = null;
+Shiny.addCustomMessageHandler('jellyqdaNewMemoSaved', function(msg) {
+  jqNewMemoTexts = {};
+  if (jqNewMemo) jqNewMemo.saved = msg;
+});
 function jqTakeOverNewMemo() {
   if (!jqNewMemo || !jqNewMemo.saved || !document.getElementById('memo_edit_' + jqNewMemo.saved.key)) return;
   var memo = jqNewMemo; jqNewMemo = null;
@@ -95,7 +101,26 @@ function jqTakeOverNewMemo() {
     // the cursor moves on with the text
     if (memo.active === field) { field.id = id; jqTypingIn = field; $(field).closest('.memocard').remove(); }
   });
+  // saved again meanwhile: save what was typed since then, too (ST-60)
+  if (memo.again) setTimeout(function() {
+    $(memo.again === 'save' ? '#save_btn' : '[data-savememo="' + memo.saved.key + '"]').first().each(function() { this.click(); });
+  }, 0);
 }
+// The form of a new memo is drawn again when another kind is chosen ("+ Code"):
+// the typed text moves on into it. It ends when it is saved or cancelled (ST-63).
+var jqNewMemoTexts = {};
+$(document).on('input', '#memo_new_text, #memo_new_title', function() { jqNewMemoTexts[this.id] = this.value; });
+$(function() {
+  var form = document.getElementById('memo_new_form');
+  if (!form) return;
+  new MutationObserver(function() {
+    if (!document.getElementById('memo_new_text')) { jqNewMemoTexts = {}; return; }
+    Object.keys(jqNewMemoTexts).forEach(function(id) {
+      var field = document.getElementById(id);
+      if (field && field.value !== jqNewMemoTexts[id]) $(field).val(jqNewMemoTexts[id]).trigger('change');
+    });
+  }).observe(form, {childList: true, subtree: true});
+});
 $(function() {
   $(jqDraftPanels).each(function() {
     var panel = this;
@@ -148,6 +173,55 @@ $(document).on('shiny:bound', function(e) {
   }).observe(body, {childList: true, subtree: true});
 });
 
+// The message that the project file is gone takes the place of an open dialog.
+// What was typed in the coding guideline or the Mayring table is kept here for
+// "Rescue project" below. It ends when the dialog is closed.
+var jqGuideTexts = null;   // {id, def, anchor, rule}
+var jqMayringTexts = {};   // key -> a draft as .save_typed_texts() takes it
+$(document).on('input', '#guide_def, #guide_anchor, #guide_rule', function() {
+  jqGuideTexts = {id: parseInt($('[data-guidesave]').attr('data-guidesave'), 10),
+                  def: $('#guide_def').val(), anchor: $('#guide_anchor').val(), rule: $('#guide_rule').val()};
+});
+$(document).on('input change', 'textarea[data-mayid]', function(e) {
+  var id = this.getAttribute('data-mayid');
+  var field = this.getAttribute('data-mayfield') === 'paraphrase' ? 'cb_para' : 'cb_gen';
+  var key = field + '|' + id, before = jqMayringTexts[key];
+  var sent = before ? before.sent : [];
+  jqMayringTexts[key] = {key: key, field: field, owner: id, text: this.value, base: this.defaultValue,
+                         sent: e.type === 'change' ? sent.concat(this.value) : sent};
+});
+$(document).on('hidden.bs.modal', '#shiny-modal', function() {
+  jqGuideTexts = null; jqMayringTexts = {}; jqCaseTexts = {};
+});
+
+// drafts that differ from the project, as .save_typed_texts() takes them
+function jqUnsavedDrafts() {
+  return Object.keys(jqDrafts).filter(function(key) {
+    return jqDrafts[key].text !== jqDrafts[key].base;
+  }).map(function(key) {
+    var cut = key.indexOf('|');
+    return {key: key, field: key.slice(0, cut), owner: key.slice(cut + 1),
+            text: jqDrafts[key].text, base: jqDrafts[key].base,
+            sent: jqDrafts[key].sent || []};   // the button or Enter has just sent these (EN-43)
+  });
+}
+
+// "Rescue project" loads the page again: everything typed goes to the server
+// first and is saved in the rescued project (ST-65, .save_rescued_texts() in
+// R/app_server_project.R). Capture phase: before Shiny sends the click.
+document.addEventListener('click', function(e) {
+  if (!e.target.closest || !e.target.closest('#rescue_btn')) return;
+  function text(id) { var field = document.getElementById(id); return field ? field.value : ''; }
+  // these belong to nothing in the project yet: they are shown after the rescue
+  var loose = Object.keys(jqCaseTexts).map(function(id) { return jqCaseTexts[id].text; });
+  Shiny.setInputValue('rescue_texts', {
+    items: jqUnsavedDrafts(), guide: jqGuideTexts,
+    mayring: Object.keys(jqMayringTexts).map(function(key) { return jqMayringTexts[key]; }),
+    memo: {text: text('memo_new_text'), title: text('memo_new_title')},
+    loose: [text('memo_field')].concat(loose)
+  }, {priority: 'event'});
+}, true);
+
 // Save. Capture phase: this runs before Shiny sends the click on the button,
 // so the texts are saved first and the backup holds them.
 document.addEventListener('click', function(e) {
@@ -170,13 +244,7 @@ document.addEventListener('click', function(e) {
   var active = document.activeElement;
   if (active && active.matches('textarea[data-mayid]')) { active.blur(); active.focus(); }
 
-  var typed = Object.keys(jqDrafts).filter(function(key) {
-    return jqDrafts[key].text !== jqDrafts[key].base;
-  }).map(function(key) {
-    var cut = key.indexOf('|');
-    return {key: key, field: key.slice(0, cut), owner: key.slice(cut + 1),
-            text: jqDrafts[key].text, base: jqDrafts[key].base};
-  });
+  var typed = jqUnsavedDrafts();
   // {items: ...}: Shiny flattens a bare array into one vector of texts
   if (typed.length) Shiny.setInputValue('typed_texts', {items: typed}, {priority: 'event'});
 }, true);

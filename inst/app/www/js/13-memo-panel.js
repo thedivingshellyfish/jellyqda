@@ -20,11 +20,16 @@ $(document).on('click', '[data-newmemo]', function(e) {
 $(document).on('click', '[data-memonew]', function(e, option) {
   e.stopPropagation();
   if (this.getAttribute('data-memonew') === 'cancel') {
+    jqNewMemoTexts = {};   // section 21
     Shiny.setInputValue('memo_new_cancel', Date.now(), {priority: 'event'});
     return;
   }
   var t = document.getElementById('memo_new_text'), h = document.getElementById('memo_new_title');
   var keep = !!(option && option.keep);   // Ctrl+S: goes on as a memo being edited (section 21)
+  // saved again while the first Ctrl+S still works: this memo is on its way. What was
+  // typed since then is saved when the form has become the memo (ST-60)
+  if (t && jqNewMemo && jqNewMemo.text === t) { jqNewMemo.again = keep ? 'save' : 'close'; return; }
+  if (!keep) jqNewMemoTexts = {};
   jqNewMemo = keep ? {text: t, title: h, active: document.activeElement,
                       sent: {text: t ? t.value : '', title: h ? h.value : ''}} : null;
   Shiny.setInputValue('memo_new_save', {text: t ? t.value : '', title: h ? h.value : '', keep: keep, t: Date.now()},
@@ -57,6 +62,7 @@ $(document).on('click', '[data-docmemo]', function(e) {
 });
 // not saved (e.g. another program writes to the file): the form stays, its text is a draft again
 Shiny.addCustomMessageHandler('jellyqdaMemoNotSaved', function(msg) {
+  if (msg.key === 'new') { jqNewMemo = null; $('#memo_new_text, #memo_new_title').trigger('input'); return; }
   ['memo_edit_', 'memo_title_'].forEach(function(id) { $(document.getElementById(id + msg.key)).trigger('input'); });
 });
 Shiny.addCustomMessageHandler('jellyqdaMemoFocus', function(msg) {

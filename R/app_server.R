@@ -181,7 +181,9 @@
     } else {
       gone_shown(FALSE)
       shiny::removeModal()
-      .jellyqda_env$rescue_note <- paste(c(sprintf(.t("Projekt gerettet: %s"), result), warnings), collapse = " ")
+      # the reload empties all fields: what was typed goes into the rescued project (ST-65)
+      typed_note <- .save_rescued_texts(input$rescue_texts, rv$memo_new)
+      .jellyqda_env$rescue_note <- paste(c(sprintf(.t("Projekt gerettet: %s"), result), typed_note, warnings), collapse = " ")
       session$reload()
     }
   })

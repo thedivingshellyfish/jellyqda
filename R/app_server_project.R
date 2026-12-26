@@ -26,7 +26,7 @@
     sprintf(.t("Alles gespeichert \u00b7 %s"), rv$last_saved %||% "-")
   })
   # Text typed in the summary grid, a memo or a coding when Save is used
-  # (js/21-drafts.js) -> {items: [{key, field, owner, text}]}. The priority makes
+  # (js/21-drafts.js) -> {items: [{key, field, owner, text, base, sent}]}. The priority makes
   # it run before the backup below: the backup holds these texts too.
   saved_here <- list()   # key -> the text this window saved last
   shiny::observeEvent(input$typed_texts, priority = 10, {
@@ -64,6 +64,8 @@
 #' in the project now, the typed one is older: it is shown, not saved (EN-35).
 #' `saved_here`: key -> the text this window saved last. A second Ctrl+S while the
 #' first one still works comes with the old `base`, but nobody else wrote (ST-55).
+#' `sent` (may be missing): the texts the button of the field or Enter has just
+#' saved (EN-43).
 #' Out: list(saved = list of list(key, sent, text) with the text as it is in
 #' the project now, failed = list of keys, problems = error messages with the text).
 #' @noRd
@@ -88,7 +90,7 @@
     if (is.null(typed[[i]]$base)) return(FALSE)
     now <- .project_text(targets[[i]])
     if (is.null(now)) return(FALSE)   # gone, saving it says so
-    known <- c(typed[[i]]$base, saved_here[[typed[[i]]$key]], typed[[i]]$text)
+    known <- c(typed[[i]]$base, saved_here[[typed[[i]]$key]], typed[[i]]$sent, typed[[i]]$text)
     !any(vapply(known, .same_text, logical(1), b = now))
   }, logical(1))
   saved <- list(); failed <- list(); problems <- character()
@@ -121,6 +123,42 @@
     }
   }
   list(saved = saved, failed = failed, problems = problems)
+}
+
+#' Texts that were typed when the project file vanished: save them in the rescued
+#' project (ST-65). The page is loaded again afterwards, its fields are empty then.
+#' In: `typed` (input$rescue_texts, js/21-drafts.js): `items` and `mayring` as for
+#' .save_typed_texts(), `guide` list(id, def, anchor, rule), `memo` list(text,
+#' title), `loose` texts that belong to nothing yet; `new_memo` (rv$memo_new).
+#' Out: sentences for the message, with every text that could not be saved.
+#' @noRd
+.save_rescued_texts <- function(typed, new_memo = NULL) {
+  filled <- function(texts) Filter(function(text) nzchar(trimws(text)), as.character(unlist(texts)))
+  saved <- FALSE; problems <- character()
+  # one after the other: a comment can be typed in two places, the second is then shown
+  for (items in list(typed$items, typed$mayring)) {
+    result <- .save_typed_texts(items)
+    saved <- saved || length(result$saved) > 0
+    problems <- c(problems, result$problems)
+  }
+  # in: `action`, saves some texts; `texts` for the message if it cannot
+  save_or_tell <- function(action, texts) {
+    tryCatch({ action; saved <<- TRUE }, error = function(error)
+      problems <<- c(problems, sprintf("%s \u201e%s\u201c", conditionMessage(error), paste(filled(texts), collapse = " / "))))
+  }
+  guide <- typed$guide
+  if (!is.null(guide)) {
+    save_or_tell(qda_code_guide(as.integer(guide$id), definition = guide$def %||% "", anchor = guide$anchor %||% "",
+                                rule = guide$rule %||% ""), guide[c("def", "anchor", "rule")])
+  }
+  loose <- filled(typed$loose)
+  if (length(filled(typed$memo))) {
+    if (is.null(new_memo)) loose <- c(filled(typed$memo), loose)
+    else save_or_tell(.add_new_memo(new_memo, typed$memo$text, typed$memo$title), typed$memo)
+  }
+  c(if (saved) .t("Was du gerade geschrieben hast, ist darin gespeichert."),
+    if (length(problems) || length(loose))
+      paste(c(.t("Nicht gespeichert:"), unique(problems), if (length(loose)) sprintf("\u201e%s\u201c", loose)), collapse = " "))
 }
 
 #' The text a draft belongs to, as it is in the project now.
