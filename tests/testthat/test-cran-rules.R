@@ -70,22 +70,24 @@ test_that("the app looks for its backup folder only when a backup is due (EN-52)
 })
 
 test_that("saving in the app does not bring a deleted project folder back (EN-51)", {
-  home <- user_project(); on.exit(suppressWarnings(qda_close()), add = TRUE)
-  unlink(file.path(home, "study"), recursive = TRUE)
+  home <- user_project(); on.exit(qda_close(), add = TRUE)
+  before <- files_in(home)
+  # only said to be gone: Windows does not delete a file that is open
+  local_mocked_bindings(.project_gone = function() TRUE)
   for (save in list(function() qda_backup(.app_backup_dir()), function() qda_export_qdpx(.app_qdpx_file()),
                     function() qda_export("all", .export_dir()))) {
     expect_error(save(), class = "jellyqda_project_gone")
   }
-  expect_equal(files_in(home), character())
+  expect_equal(files_in(home), before)   # no folder for exports or backups
 })
 
 test_that("texts of jellyqda show calls that work (T-161)", {
-  home <- user_project(); on.exit(suppressWarnings(qda_close()), add = TRUE)
+  home <- user_project(); on.exit(qda_close(), add = TRUE)
   qda_import(ext("interview_01.txt"))
   overview <- readLines(qda_export("report", file.path(home, "exports"), report_documents = FALSE)$file, encoding = "UTF-8")
   expect_match(paste(overview, collapse = " "), 'qda_export("report", "exports")', fixed = TRUE)
-  unlink(file.path(home, "study", "a.jellyqda"))
-  said <- tryCatch(qda_code_add("B"), error = conditionMessage)
+  said <- with_mocked_bindings(tryCatch(qda_code_add("B"), error = conditionMessage),
+                               .project_gone = function() TRUE)
   call <- regmatches(said, regexpr('qda_rescue\\([^)]*\\)', said))
   old_folder <- setwd(home); on.exit(setwd(old_folder), add = TRUE)
   rescued <- suppressMessages(eval(parse(text = call)))   # what the message says
