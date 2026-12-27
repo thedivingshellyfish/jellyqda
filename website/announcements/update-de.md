@@ -19,48 +19,29 @@ R neu starten (RStudio: *Session → Restart R*) und dann
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**Neue Version 0.12.0 (27. Dezember 2026). Bitte aktualisieren.** Die wichtigsten
-Korrekturen seit 0.11.0:
+**Neue Version 0.12.0 (27. Dezember 2026). Bitte aktualisieren.**
 
-- **Andere Webseiten:** Mit einem Shiny vor 1.16.0 konnte eine Webseite in einem
-  anderen Tab die laufende App mitlesen. jellyqda weist das jetzt selbst ab. Mit
-  RStudio Server hilft nur Shiny ab 1.16.1.
-- **Dateien von anderen:** Eine präparierte Projektdatei kann keinen Code mehr
-  ausführen und keine Webadresse mehr aufrufen.
-- **Fälle:** Hieß eine Fallvariable `id`, zählte jellyqda Codings beim falschen Fall.
-  Hast du so eine (auch `name`, `description`, `documents`, `passages` oder
-  `sources`), erstelle Fallvergleiche, Berichte und QDPX-Exporte bitte neu.
-- **Pseudonymisieren:** Namen, die über einen Zeilenumbruch laufen oder im
-  Dateinamen stehen, bleiben nicht mehr stehen. Die Liste schaltet sich bei EN/DE und
-  „Layout zurücksetzen“ nicht mehr aus, und der Dialog behält beim nächsten Öffnen
-  seine Häkchen. Wer Namen beim Import ersetzt hat, sucht in vorhandenen Projekten
-  und im Ordner `originals/` bitte nach Namen und Namensteilen (nur „Schmidt“).
-- **Speichern:** Angefangener Text in Zusammenfassungen, Memos, Kommentaren und im
-  Kodierleitfaden geht nicht mehr verloren. Strg+S speichert ihn mit, das rote X
-  jetzt auch.
-- **Backups:** Projekte mit gleichem Dateinamen in Nachbarordnern löschen sich nicht
-  mehr gegenseitig die Backups, und kein unfertiges ersetzt ein gutes.
-- **R-Skripte, bitte anpassen:** `qda_export()`, `qda_export_qdpx()`, `qda_backup()` und
-  `qda_rescue()` wollen jetzt wissen, wohin sie schreiben sollen, z. B.
-  `qda_export("all", "exports")`. Automatische Backups in Skripten und die vor
-  `qda_merge()` brauchen einen Ordner: `qda_open("studie.jellyqda", backup_dir = "../backups")`.
-  Das verlangt CRAN. Neu: Lässt sich dieser Ordner nicht beschreiben, bricht jellyqda ab,
-  statt still einen anderen zu nehmen. Die App sichert wie bisher.
-- **Gleiche Wörter:** Was an einem Coding steht, heißt überall Kommentar, und der Knopf
-  „Fragebogen importieren“ heißt jetzt „Umfrage importieren“.
-- **Stellen finden:** Ein Klick auf ein Coding oder Memo zeigt die Stelle sofort, auch
-  in einem anderen Dokument.
-- **Umlaute:** Gleich aussehende Codes, Fälle und Variablen zählen als eins. Steht
-  bei dir ein Name doppelt, rechne Kappa und Fallvergleiche bitte neu.
+- App und Projektdateien sicherer
+- Pseudonymisieren zuverlässiger
+- Getippter Text und Backups bleiben erhalten
+- Fallvergleiche korrigiert
+- Passt in schmale Fenster, mit der Tastatur bedienbar
+- Rettung für verschwundene Projekte
 
-jellyqda braucht jetzt R 4.2 oder neuer. Auf CRAN ist es noch nicht: 0.12.0 enthält
-die Änderungen, die CRAN verlangt hat, und wird neu eingereicht.
-So geht das Update: R neu starten (RStudio: *Session → Restart R*) und dann
+<details>
+<summary>So aktualisierst du</summary>
 
-    install.packages(c("shiny", "jellyqda"),
-      repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
+R neu starten (RStudio: *Session → Restart R*), dann:
 
-Danach zeigt `packageVersion("jellyqda")` 0.12.0 oder höher. Steht dort noch
-eine ältere Nummer, versuch es ein paar Stunden später noch einmal.
+```r
+install.packages(c("shiny", "jellyqda"),
+  repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
+```
 
-Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
+jellyqda braucht R 4.2 oder neuer. Zeigt `packageVersion("jellyqda")` noch eine ältere
+Nummer, versuch es ein paar Stunden später noch einmal.
+
+</details>
+
+Namen beim Import ersetzt, eine Fallvariable namens `id` oder eigene R-Skripte? Dann lies
+bitte, [was nach dem Update zu prüfen ist](https://thedivingshellyfish.github.io/jellyqda/dev/news/).

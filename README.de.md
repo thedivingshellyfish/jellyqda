@@ -1,96 +1,114 @@
 > 🌐 [English](README.md) · **Deutsch**
 
-[![R-CMD-check](https://github.com/thedivingshellyfish/jellyqda/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/thedivingshellyfish/jellyqda/actions/workflows/R-CMD-check.yaml) 
-
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18405/badge)](https://www.bestpractices.dev/projects/18405) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/thedivingshellyfish/jellyqda/badge)](https://scorecard.dev/viewer/?uri=github.com/thedivingshellyfish/jellyqda)
-
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/thedivingshellyfish/jellyqda/blob/main/LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24657122.svg)](https://doi.org/10.5281/zenodo.24657122) 
-
-Natürlich finde ich dieses Projekt so toll, dass ich mir selbst auf die Schulter klopfe und denke, ich sei einfach großartig ;) … aber ihr könnt die Badges hier gerne als Beispiel dafür nutzen, wie eure Projekte aussehen könnten :)
-
-[![Glass Box: Excellent](https://thedivingshellyfish.github.io/glassbox/badges/glassbox-excellent.svg)](GLASSBOX.md) [![ClearFOSS: exemplary](https://thedivingshellyfish.github.io/clearfoss/img/badge-exemplary.svg)](READABILITY.md)
-
-> 🤖 **Mit KI-Unterstützung entwickelt** (Claude, Mistral Vibe) – wie und warum: [Wie jellyqda entstanden ist](#wie-jellyqda-entstanden-ist)
-
-> Künftig werden höchstens einmal im Monat neue Versionen veröffentlicht, Fehlerbehebungen werden jedoch direkt in die aktuelle Entwicklungsversion 900x integriert.
-
-> Kontakt: jellyqda {@} systemli.org · Fragen & Ideen: [Discussions](https://github.com/thedivingshellyfish/jellyqda/discussions) · 🪼 [Tauch mit ein](https://thedivingshellyfish.github.io/jellyqda/de/mitmachen/) – alle Wege mitzumachen, mit oder ohne Code
-
-- **Demo:** [thedivingshellyfish.github.io/jellyqda-demo](https://thedivingshellyfish.github.io/jellyqda-demo/?lang=de) (fiktive Beispieldaten; läuft komplett im Browser, der erste Start dauert ein, zwei Minuten)
-- **Webseite & Installationsanleitung** für Linux, macOS, Windows und FreeBSD: [thedivingshellyfish.github.io/jellyqda/de](https://thedivingshellyfish.github.io/jellyqda/de/#install)
-- **Converter:** Projekte aus anderer QDA-Software (REFI-QDA, z. B. QualCoder; MAXQDA & Co. noch nicht mit echten Dateien getestet) → jellyqda, direkt im Browser: [jellyqda-converter](https://thedivingshellyfish.github.io/jellyqda-converter/de/)
-- **Assistenz:** qualitativ forschen, Schritt für Schritt: [jellyqda-assistant](https://thedivingshellyfish.github.io/jellyqda-assistant/de/)
-- **drift & play:** spielerisch lernen, wie jellyqda funktioniert: [jellyqda-drift-and-play](https://thedivingshellyfish.github.io/jellyqda-drift-and-play/de/)
-
-
 # jellyqda
 
 **Qualitative Inhaltsanalyse von Interviews in R & RStudio: kostenlos, komplett offline, ohne Cloud.**
 
+[![R-CMD-check](https://github.com/thedivingshellyfish/jellyqda/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/thedivingshellyfish/jellyqda/actions/workflows/R-CMD-check.yaml) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18405/badge)](https://www.bestpractices.dev/projects/18405) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/thedivingshellyfish/jellyqda/badge)](https://scorecard.dev/viewer/?uri=github.com/thedivingshellyfish/jellyqda) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/thedivingshellyfish/jellyqda/blob/main/LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24657122.svg)](https://doi.org/10.5281/zenodo.24657122) [![Glass Box: Excellent](https://thedivingshellyfish.github.io/glassbox/badges/glassbox-excellent.svg)](GLASSBOX.md) [![ClearFOSS: exemplary](https://thedivingshellyfish.github.io/clearfoss/img/badge-exemplary.svg)](READABILITY.md)
+
+Natürlich finde ich dieses Projekt so toll, dass ich mir selbst auf die Schulter klopfe und denke, ich sei einfach großartig ;) … aber ihr könnt die Badges hier gerne als Beispiel dafür nutzen, wie eure Projekte aussehen könnten :)
+
 <img src="docs/screenshots/de/01-uebersicht.png" alt="jellyqda: Dokumente, Code-System, Dokument-Browser mit Codings, Memos und Summary-Grid" width="1440">
 
-jellyqda ist ein kleines Werkzeug für die **qualitative Analyse von Interviews
-und Feldnotizen**, entstanden für eine Masterarbeit. Du importierst
-Transkripte, baust ein Kategoriensystem auf (deduktiv aus dem Leitfaden
-und/oder induktiv am Material), markierst Textstellen, schreibst Memos und
-wertest aus. Alles läuft **lokal auf deinem Rechner**, in RStudio oder im
-Browser.
+jellyqda ist ein kleines Werkzeug für die **qualitative Analyse von Interviews und
+Feldnotizen**, entstanden für eine Masterarbeit. Du importierst Transkripte, baust ein
+Kategoriensystem auf, markierst Textstellen, schreibst Memos und wertest aus. Alles
+läuft **lokal auf deinem Rechner**, in RStudio oder im Browser, auf **Deutsch oder
+Englisch**.
 
-- 🔒 **100 % offline:** keine Cloud, keine Uploads, DSGVO-freundlich. Ein Projekt ist **eine Datei** (`*.jellyqda`).
-- 📄 **Import** von `.txt`, `.md`, `.docx` und `.pdf`, dazu offene Antworten aus **Umfragen** (CSV, Excel). Der Text wird beim Import „eingefroren“, Codings verrutschen nie.
-- 🌳 **Codebaum mit Codes und Subcodes:** ein- und ausklappbar, jede Code-Familie in einer Farbe, verbunden durch einen farbigen „Faden“. Umbenennen per Doppelklick, Löschen mit Rückfrage.
-- 🏷️ **Kodieren mit der Maus:** Text markieren, Code anklicken, fertig. Subcodes klappen in der Kodier-Leiste aus; Umkodieren mit einem Klick. Überlappende Codings werden übersichtlich angezeigt.
-- ✂️ **Segmente** nach Absätzen oder **Sprecherwechseln** (`[00:01:12] P: …`), frei anpassbar.
-- 📝 **Memos** in vier Arten: Textstelle, Dokument, Code (Definition, Kodierregel), Projekt.
-- 🔬 **Deduktiv und induktiv:** Kodierleitfaden (Definition, Ankerbeispiel, Kodierregel), In-vivo-Codes, Codes zusammenführen, alle Suchtreffer auf einmal codieren, **Zusammenfassung nach Mayring** (Paraphrase → Generalisierung → Reduktion).
-- 👥 **Intercoder-Übereinstimmung:** Blind-Kopie für eine zweite Person, dann **Cohens Kappa**, **Krippendorffs Alpha**, Brennan & Prediger und prozentuale Übereinstimmung je Code, dazu die Liste der Abweichungen für die Konsens-Diskussion.
-- 🔎 **Abfragen:** Stellen mit kombinierten Codes (UND / ODER / NICHT), auf Wunsch nach Gruppen (z. B. nur Pflegekräfte); Treffer als neuen Code speichern.
-- 🕸️ **Grafiken:** Code-Überschneidungen (Heatmap), Code-Netzwerk und Dokument-Portraits; Zelle, Linie oder Block anklicken führt zu den Textstellen. Einfaches SVG: in der App, im RStudio-Viewer, im Bericht oder gespeichert für die Arbeit.
-- 🔁 **Export als REFI-QDA-Projekt (.qdpx)** für MAXQDA, ATLAS.ti, NVivo, QualCoder, geprüft gegen das offizielle Schema des Standards; der Import aus anderer Software geht mit dem [Converter](https://thedivingshellyfish.github.io/jellyqda-converter/de/). Ihr Projekt ist nie eingesperrt.
-- 📊 **Auswerten:** Codings je Code, Volltextsuche, Code-Matrix mit **Fallvergleich**, Worthäufigkeiten, Stichwort im Kontext, Summary-Grid, Export (CSV, Excel, Word).
-- 🖨️ **Bericht** im eigenen Browser-Tab, druckfertig auf **A4** (ohne Hintergrundfarben), mit Häufigkeiten in Prozent und einer **Randspalte** neben jedem Interview: welche Codings, Kommentare und Memos an welcher Stelle stehen.
-- ↩️ **Rückgängig/Wiederholen** für alles an Codes, Codings, Memos und Variablen (Strg+Z / Strg+Y) und ein lückenloses **Protokoll** für den Methodenteil.
-- 🪼 **Dark Mode**, gut lesbar (geprüfter Kontrast): Die kleine Qualle oben rechts taucht ab.
-- 🌐 **Deutsch und Englisch:** Oberfläche und Bericht in beiden Sprachen, umschaltbar per Klick (**DE/EN**).
+> 🤖 **Mit KI-Unterstützung entwickelt** (Claude, Mistral Vibe) – [wie und warum](#mit-ki-unterstützung-entwickelt--offen-gesagt)
 
-> 🆕 **Neu in Version 0.12.0:** Pseudonymisieren, Backups und Projektdateien sind
-> sicherer, getippter Text geht nicht mehr verloren, die App passt in schmale Fenster und
-> lässt sich mit der Tastatur bedienen, und `qda_rescue()` rettet ein Projekt, dessen
-> Datei verschwunden ist. In R-Skripten wollen Funktionen, die Dateien schreiben, jetzt
-> wissen, wohin. Alles Weitere: [NEWS.md](NEWS.md).
+| | |
+|---|---|
+| 🚀 **Installieren** | [Schritt für Schritt für dein System](https://thedivingshellyfish.github.io/jellyqda/de/#install) |
+| 🎮 **Ausprobieren** | [Demo im Browser](https://thedivingshellyfish.github.io/jellyqda-demo/?lang=de) mit erfundenen Daten (der erste Start dauert ein, zwei Minuten) |
+| 📖 **Anleitung** | [Wiki mit Screenshots](https://thedivingshellyfish.github.io/jellyqda/wiki/de/) · auch [im Repository](docs/wiki/de/Home.md) |
+| 🔁 **Converter** | [Projekte aus anderer QDA-Software mitbringen](https://thedivingshellyfish.github.io/jellyqda-converter/de/) (REFI-QDA, z. B. QualCoder; MAXQDA & Co. noch nicht mit echten Dateien getestet) |
+| 🧭 **Assistenz** | [qualitativ forschen, Schritt für Schritt](https://thedivingshellyfish.github.io/jellyqda-assistant/de/) |
+| 🪼 **drift & play** | [spielerisch lernen, wie jellyqda funktioniert](https://thedivingshellyfish.github.io/jellyqda-drift-and-play/de/) |
+| 💬 **Kontakt** | [Discussions](https://github.com/thedivingshellyfish/jellyqda/discussions) · jellyqda {@} systemli.org · [Tauch mit ein](https://thedivingshellyfish.github.io/jellyqda/de/mitmachen/) |
 
-> 📦 Welche Version ist welche? (Stand: 27. Dezember 2026)
-> 0.12.0 ist das neueste Release, veröffentlicht auf GitHub. Auf CRAN ist es noch nicht: Es enthält die Änderungen, die CRAN nach 0.11.0 verlangt hat, und wird neu eingereicht.
-> Die Entwicklungsversion 0.12.0.90xx von main installierst du über r-universe oder das Installationsskript. Sie enthält alle Korrekturen seit dem Release.
+> 🆕 **Version 0.12.0** ist das neueste Release ([was neu ist](NEWS.md)). Auf CRAN ist es noch nicht.
 >
-> ⚠️ **Du nutzt 0.11.0 oder älter? Bitte aktualisieren.** Diese Versionen haben bekannte Sicherheitsprobleme (präparierte Projektdateien; mit Shiny vor 1.16.0 können Webseiten im selben Browser die laufende App mitlesen), können getippten Text verlieren und Backups anderer Projekte löschen. Aktualisiere möglichst auch Shiny auf 1.16.1. Nach dem Update:
->
-> - **Namen beim Import ersetzt?** Namen, die über einen Zeilenumbruch liefen (oft in PDFs) oder im Dateinamen standen, wurden nicht ersetzt, und die Liste konnte sich selbst ausschalten. Such bitte in vorhandenen Projekten und im Ordner `originals/` nach Namen und Namensteilen. Was dann zu tun ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
-> - **Eine Fallvariable namens `id`?** Sie hat Fälle in Code-Matrix, Bericht und Export vertauscht. Bitte erstelle sie neu.
+> ⚠️ **Du nutzt 0.11.0 oder älter? Bitte aktualisieren.** Diese Versionen haben bekannte
+> Sicherheitsprobleme und können Text und Backups verlieren.
 
-**Ausführliche Anleitung mit Screenshots zu allen Funktionen:**
-[📖 Wiki online](https://thedivingshellyfish.github.io/jellyqda/wiki/de/) · [im Repository](docs/wiki/de/Home.md) (Ordner `docs/wiki/de/`)
+<details>
+<summary><b>Nach dem Update: bitte prüfen</b></summary>
+
+Aktualisiere möglichst auch Shiny auf 1.16.1.
+
+- **Namen beim Import ersetzt?** Namen, die über einen Zeilenumbruch liefen (oft in PDFs)
+  oder im Dateinamen standen, wurden nicht ersetzt, und die Liste konnte sich selbst
+  ausschalten. Such bitte in vorhandenen Projekten und im Ordner `originals/` nach Namen
+  und Namensteilen. Was dann zu tun ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
+- **Eine Fallvariable namens `id`?** Sie hat Fälle in Code-Matrix, Bericht und Export
+  vertauscht. Bitte erstelle sie neu.
+- **R-Skripte:** Funktionen, die Dateien schreiben, wollen jetzt wissen, wohin, z. B.
+  `qda_export("all", "exports")`.
+
+</details>
+
+<details>
+<summary><b>Welche Version ist welche?</b></summary>
+
+Stand: 27. Dezember 2026
+
+- **0.12.0** ist das neueste Release, veröffentlicht auf GitHub. Es enthält die
+  Änderungen, die CRAN nach 0.11.0 verlangt hat, und wird dort neu eingereicht.
+- **0.12.0.90xx** sind Entwicklungsversionen: Korrekturen zwischen zwei Releases kommen
+  zuerst dorthin. Du bekommst sie über r-universe oder das Installationsskript.
+- Neue Releases gibt es höchstens einmal im Monat.
+
+</details>
+
+---
+
+## Was jellyqda kann
+
+- 🔒 **100 % offline:** keine Cloud, keine Uploads, DSGVO-freundlich; ein Projekt ist **eine Datei**
+- 📄 **Import:** `.txt`, `.md`, `.docx`, `.pdf` und Umfragen (CSV, Excel), mit Pseudonymisierung
+- 🏷️ **Kodieren mit der Maus:** Codes und Subcodes, Segmente, Memos, Kodierleitfaden
+- 🔬 **Methoden:** deduktiv und induktiv, In-vivo-Codes, Zusammenfassung nach Mayring
+- 👥 **Teamarbeit:** Fälle, Projekte zusammenführen, Intercoder-Übereinstimmung (Kappa, Alpha)
+- 📊 **Auswerten:** Abfragen, Fallvergleich, Worthäufigkeiten, Heatmap, Code-Netzwerk
+- 🖨️ **Bericht und Export:** A4-Bericht, CSV, Excel, Word, REFI-QDA (`.qdpx`) für MAXQDA, ATLAS.ti, NVivo und QualCoder
+- ↩️ **Gefahrlos ausprobieren:** Rückgängig/Wiederholen, automatische Backups, lückenloses Protokoll
+
+<details>
+<summary><b>Alle Bereiche, jeweils mit Anleitung</b></summary>
+
+| Bereich | Was du tust | Anleitung |
+|---|---|---|
+| **Codebaum** | Codes und Subcodes an einem farbigen „Faden“; Doppelklick benennt um, Σ zählt mit Subcodes | [Kodieren](docs/wiki/de/Kodieren.md) |
+| **Kodieren** | Text markieren, die Kodier-Leiste erscheint; **Strg+1…9**, dann **1…9** für den Subcode; umkodieren, kommentieren, Ankerbeispiel | [Kodieren](docs/wiki/de/Kodieren.md) |
+| **Überlappungen** | Stellen mit mehreren Codings sind grau mit Zahl; Maus darüber zeigt alle | [Kodieren](docs/wiki/de/Kodieren.md) |
+| **Segmente** | Nach Absatz oder Sprecherwechsel; teilen und zusammenführen per Klick | [Segmente](docs/wiki/de/Segmente.md) |
+| **Memos & Summary-Grid** | Vier Arten von Memos; eine thematische Zusammenfassung je Code und Dokument (Kuckartz) | [Memos](docs/wiki/de/Memos.md) |
+| **Analysieren** | Kodierleitfaden, In-vivo, Codes zusammenführen, Suchtreffer codieren, Abfragen, Fallvergleich, Worthäufigkeiten, Stichwort im Kontext, Mayring | [Analysieren](docs/wiki/de/Analysieren.md) |
+| **Fälle & Teamarbeit** | Fälle über Dokumente hinweg, Projekte im Team zusammenführen | [Fälle](docs/wiki/de/Faelle.md) · [Teamarbeit](docs/wiki/de/Teamarbeit.md) |
+| **Intercoder-Übereinstimmung** | Blind-Kopie für eine zweite Person; Kappa, Alpha, Abweichungen mit *Zeigen* und *Übernehmen* | [Intercoder](docs/wiki/de/Intercoder-Uebereinstimmung.md) |
+| **Grafiken** | Heatmap der Überschneidungen, Code-Netzwerk, Dokument-Portraits; als SVG speichern | [Grafiken](docs/wiki/de/Grafiken.md) |
+| **Bericht & Export** | A4-Bericht mit Randspalte; CSV, Excel, Word, REFI-QDA (.qdpx) | [Auswerten & Export](docs/wiki/de/Auswerten-und-Export.md) |
+| **Symbolleiste** | Speichern, Rückgängig, Bericht, Analyse, Export; Links zu Assistenz und Converter; Qualle = Dark Mode; DE/EN | [Die Oberfläche](docs/wiki/de/Die-Oberflaeche.md) |
+
+</details>
 
 ---
 
 ## Installation (einmalig, ca. 5 Minuten)
 
-**Voraussetzung:** [R](https://cran.r-project.org) ab Version 4.2, am besten
-mit [RStudio](https://docs.posit.co/ide/user/download.html). Beides ist kostenlos.
-**Schritt für Schritt für dein System** (Debian, Ubuntu, Pop!_OS, openSUSE,
-Fedora, Arch, NixOS, macOS, Windows, FreeBSD) mit allen Befehlen:
-[Installationsanleitung auf der Webseite](https://thedivingshellyfish.github.io/jellyqda/de/#install).
-
-Öffne R oder RStudio und kopiere diese **eine Zeile** in die Konsole:
+Du brauchst [R](https://cran.r-project.org) ab Version 4.2, am besten mit
+[RStudio](https://docs.posit.co/ide/user/download.html). Beides ist kostenlos. Kopiere
+diese **eine Zeile** in die R-Konsole:
 
 ```r
 source("https://raw.githubusercontent.com/thedivingshellyfish/jellyqda/main/install_jellyqda.R")
 ```
 
-Das Skript installiert alle benötigten Pakete, dann jellyqda, prüft die
-Installation und sagt dir am Ende, wie es weitergeht. Bei Problemen gibt es
-eine konkrete Anleitung aus, z. B. welcher Befehl unter Linux fehlende
-Systembibliotheken für den PDF-Import nachinstalliert.
+Das Skript installiert alles, prüft es und sagt dir, wie es weitergeht, auch wenn etwas
+fehlt. Alle Befehle für dein System:
+[Installationsanleitung](https://thedivingshellyfish.github.io/jellyqda/de/#install).
 
 <details>
 <summary><b>Andere Wege</b> (r-universe, ZIP-Datei, bestimmte Version, ohne Skript)</summary>
@@ -154,35 +172,8 @@ R-Konsole. Gespeichert wird ohnehin **sofort bei jeder Aktion**.
 > dem Ordner [`demo/`](demo/) (10 bis 120 Minuten, mit Zeitmarken, ideal für Segmente nach
 > Sprecherwechsel). Alle Beispiel- und Demo-Dateien sind erfunden, siehe [`demo/README.md`](demo/README.md).
 
----
-
-## Kurzer Rundgang
-
-Screenshots zu jeder Funktion: [jellyqda auf einen Blick](https://thedivingshellyfish.github.io/jellyqda/de/#ueberblick) auf der
-Webseite und im [Wiki](docs/wiki/de/Home.md).
-
-| Bereich | Was du tust | Anleitung |
-|---|---|---|
-| **Codebaum** | Codes und Subcodes an einem farbigen „Faden“; Doppelklick benennt um, Σ zählt mit Subcodes | [Kodieren](docs/wiki/de/Kodieren.md) |
-| **Kodieren** | Text markieren, die Kodier-Leiste erscheint; **Strg+1…9**, dann **1…9** für den Subcode; umkodieren, kommentieren, Ankerbeispiel | [Kodieren](docs/wiki/de/Kodieren.md) |
-| **Überlappungen** | Stellen mit mehreren Codings sind grau mit Zahl; Maus darüber zeigt alle | [Kodieren](docs/wiki/de/Kodieren.md) |
-| **Segmente** | Nach Absatz oder Sprecherwechsel; teilen und zusammenführen per Klick | [Segmente](docs/wiki/de/Segmente.md) |
-| **Memos & Summary-Grid** | Vier Arten von Memos; eine thematische Zusammenfassung je Code und Dokument (Kuckartz) | [Memos](docs/wiki/de/Memos.md) |
-| **Analysieren** | Kodierleitfaden, In-vivo, Codes zusammenführen, Suchtreffer codieren, Abfragen, Fallvergleich, Worthäufigkeiten, Stichwort im Kontext, Mayring | [Analysieren](docs/wiki/de/Analysieren.md) |
-| **Fälle & Teamarbeit** | Fälle über Dokumente hinweg, Projekte im Team zusammenführen | [Fälle](docs/wiki/de/Faelle.md) · [Teamarbeit](docs/wiki/de/Teamarbeit.md) |
-| **Intercoder-Übereinstimmung** | Blind-Kopie für eine zweite Person; Kappa, Alpha, Abweichungen mit *Zeigen* und *Übernehmen* | [Intercoder](docs/wiki/de/Intercoder-Uebereinstimmung.md) |
-| **Grafiken** | Heatmap der Überschneidungen, Code-Netzwerk, Dokument-Portraits; als SVG speichern | [Grafiken](docs/wiki/de/Grafiken.md) |
-| **Bericht & Export** | A4-Bericht mit Randspalte; CSV, Excel, Word, REFI-QDA (.qdpx) | [Auswerten & Export](docs/wiki/de/Auswerten-und-Export.md) |
-| **Symbolleiste** | Speichern, Rückgängig, Bericht, Analyse, Export; Links zu Assistenz und Converter; Qualle = Dark Mode; DE/EN | [Die Oberfläche](docs/wiki/de/Die-Oberflaeche.md) |
-
-Mehr: [Erste Schritte](docs/wiki/de/Erste-Schritte.md) ·
-[Rückgängig & Sicherheit](docs/wiki/de/Rueckgaengig-und-Datensicherheit.md) ·
-[R-Funktionen](docs/wiki/de/R-Funktionen.md) ·
-[Hilfe bei Problemen](docs/wiki/de/Hilfe-bei-Problemen.md)
-
----
-
-## Tastenkürzel
+<details>
+<summary><b>Tastenkürzel</b></summary>
 
 | Kürzel | Wirkung |
 |---|---|
@@ -197,9 +188,10 @@ Mehr: [Erste Schritte](docs/wiki/de/Erste-Schritte.md) ·
 
 Auf dem Mac jeweils **Cmd** statt Strg.
 
----
+</details>
 
-## Deine Daten
+<details>
+<summary><b>Deine Daten: Dateien, Backups, Datenschutz</b></summary>
 
 - Ein Projekt ist **eine Datei** (`meine-arbeit.jellyqda`, SQLite). Daneben
   liegen `originals/` (unveränderte Originaldateien) und `exports/`.
@@ -216,9 +208,12 @@ Auf dem Mac jeweils **Cmd** statt Strg.
 - **Interviewdaten gehören nicht in Git:** Die `.gitignore` schließt
   `*.jellyqda`, `originals/`, `exports/` und Backups aus.
 
----
+Mehr: [Rückgängig & Sicherheit](docs/wiki/de/Rueckgaengig-und-Datensicherheit.md)
 
-## Auch ohne App: per R-Skript
+</details>
+
+<details>
+<summary><b>Auch ohne App: per R-Skript</b></summary>
 
 Alles, was die App kann, geht auch als R-Code, praktisch für
 reproduzierbare Auswertungen. Eine kommentierte Vorlage liegt in
@@ -253,6 +248,11 @@ qda_backup("backups")
 
 Alle Funktionen: [Wiki: R-Funktionen](docs/wiki/de/R-Funktionen.md) bzw. `?qda_code` usw. in R
 (die Hilfeseiten in R sind englisch).
+
+</details>
+
+Es klemmt? [Hilfe bei Problemen](docs/wiki/de/Hilfe-bei-Problemen.md) ·
+[Erste Schritte](docs/wiki/de/Erste-Schritte.md)
 
 ---
 
@@ -361,7 +361,9 @@ bleiben (Umlaute als `\u00e4` usw.). Kommentare im Code sind englisch. Siehe `CO
 Ich schreibe gerade meine Masterarbeit und habe kein QDA-Werkzeug gefunden, das
 zu meinen Bedürfnissen passt. Die Idee eines R-basierten Werkzeugs, inspiriert von
 [RQDA](https://cran.r-project.org/package=RQDA), hat mich nicht mehr losgelassen – daraus ist jellyqda geworden.
-Was mir dabei wichtig ist:
+
+<details>
+<summary><b>Was mir dabei wichtig ist</b></summary>
 
 - **Digitale Selbstständigkeit und Datenhoheit:** Interviews sind sensibel.
   jellyqda läuft vollständig auf dem eigenen Rechner – ohne Cloud, ohne Konto,
@@ -375,6 +377,8 @@ Was mir dabei wichtig ist:
   den Code wirklich verstehen. Daraus ist auch
   [jellyqda drift & play](https://thedivingshellyfish.github.io/jellyqda-drift-and-play/de/) entstanden.
 
+</details>
+
 ### Mit KI-Unterstützung entwickelt – offen gesagt
 
 jellyqda entsteht mit KI-Unterstützung: mit **Claude** (Anthropic) und
@@ -382,14 +386,20 @@ jellyqda entsteht mit KI-Unterstützung: mit **Claude** (Anthropic) und
 Entscheidungen kommen von mir; ich lese und teste die Änderungen, bevor ich sie
 übernehme, und bei jeder Änderung laufen über 300 automatische Tests.
 
-**Nachvollziehbar in den Commits:** Commits, an denen Claude mitgeschrieben hat,
+<details>
+<summary><b>Nachvollziehbar in den Commits</b></summary>
+
+Commits, an denen Claude mitgeschrieben hat,
 tragen „Claude“ als Autor oder eine `Co-Authored-By`-Zeile. Das ist bisher nicht
 lückenlos: Frühere Versionen (bis 0.9.2), die ersten Fassungen von Converter,
 Assistenz und drift & play sowie die Arbeit mit Mistral Vibe sind nicht einzeln
 gekennzeichnet. Ein Commit der Demo stammt von **Codex** (OpenAI) und sagt das auch. Ab jetzt wird jeder KI-Beitrag im Commit genannt
 (siehe [CONTRIBUTING.md](CONTRIBUTING.md)).
 
-### Danke
+</details>
+
+<details>
+<summary><b>Danke 🪼</b></summary>
 
 Ein großes Dankeschön an meine Mitentwickler:innen des Monats: **Claude** – bei
 mir liebevoll *Klaus* – und **Vibe** – kurz *Vibi*. Klaus hat unermüdlich
@@ -399,26 +409,33 @@ Geduld verloren, wenn ich zum fünften Mal gefragt habe, wie ein Branch nach
 wurde. Ohne euch wäre jellyqda heute nicht da, wo es ist – und ich hätte viel
 weniger gelernt. 🪼
 
+</details>
+
 ---
 
 ## Lizenz & Zitieren
 
-MIT-Lizenz, siehe [LICENSE](LICENSE). Frei nutzbar, veränderbar und teilbar.
-(`LICENSE` enthält den vollen MIT-Text, damit GitHub die Lizenz anzeigt. CRAN
-will dort nur zwei Zeilen; `bash dev/cran-build.sh` baut das Paket für CRAN mit
-der Kurzfassung aus `dev/cran/LICENSE`. Deshalb meldet `R CMD check` direkt auf
-dem Repository „License stub is invalid DCF“: erwartet, kein Fehler.)
-Wenn du jellyqda in einer wissenschaftlichen Arbeit verwendest, zitiere es bitte:
-`citation("jellyqda")` (siehe [CITATION](https://github.com/thedivingshellyfish/jellyqda/blob/main/inst/CITATION)) oder über die DOI
-[10.5281/zenodo.24657122](https://doi.org/10.5281/zenodo.24657122), die immer auf die neueste Version zeigt
-(jedes Release seit 0.10.0 hat auf Zenodo zusätzlich eine eigene DOI; für eine
-Entwicklungsversion diese DOI und die Versionsnummer angeben). GitHub zeigt unter
-„Cite this repository“ eine fertige Angabe (aus [CITATION.cff](CITATION.cff)).
+[MIT-Lizenz](LICENSE): frei nutzbar, veränderbar und teilbar. Wenn du jellyqda in einer
+wissenschaftlichen Arbeit verwendest, zitiere es bitte (`citation("jellyqda")` in R):
 
 > Pröhl, S. (2026). *jellyqda: RStudio-Native, Fully Offline Coding of Interview
 > Transcripts* (Version 0.12.0) [R-Paket]. Zenodo.
 > https://doi.org/10.5281/zenodo.24657122
 
-Du arbeitest mit der Entwicklungsversion? Dann gib die Version an, die
-`packageVersion("jellyqda")` zeigt (z. B. 0.12.0.9000); `citation("jellyqda")`
-macht das automatisch.
+<details>
+<summary><b>Mehr zum Zitieren und zur Lizenzdatei</b></summary>
+
+- Die DOI [10.5281/zenodo.24657122](https://doi.org/10.5281/zenodo.24657122) zeigt immer
+  auf die neueste Version. Jedes Release seit 0.10.0 hat auf Zenodo zusätzlich eine
+  eigene DOI.
+- **Entwicklungsversion:** Gib diese DOI und die Version an, die
+  `packageVersion("jellyqda")` zeigt (z. B. 0.12.0.9000); `citation("jellyqda")` macht das
+  automatisch.
+- GitHub zeigt unter „Cite this repository“ eine fertige Angabe (aus
+  [CITATION.cff](CITATION.cff)).
+- `LICENSE` enthält den vollen MIT-Text, damit GitHub die Lizenz anzeigt. CRAN will dort
+  nur zwei Zeilen; `bash dev/cran-build.sh` baut das Paket für CRAN mit der Kurzfassung
+  aus `dev/cran/LICENSE`. Deshalb meldet `R CMD check` direkt auf dem Repository
+  „License stub is invalid DCF“: erwartet, kein Fehler.
+
+</details>
