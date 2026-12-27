@@ -2,6 +2,7 @@
 # dev/browser-test/typing.js.
 
 test_that("quitting saves what is typed; a text that belongs to nothing is shown first (EN-50)", {
+  skip_on_cran()   # slow
   new_project(); on.exit(qda_close(), add = TRUE)
   stopped <- 0; shown <- character()
   local_mocked_bindings(stopApp = function(...) stopped <<- stopped + 1,

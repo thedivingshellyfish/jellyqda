@@ -121,6 +121,7 @@ test_that("report: margin column with numbered anchors, guide, case comparison, 
 })
 
 test_that("app: coding fields, anchor, in vivo, merge, autocode, case matrix, analysis", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny")
   setup_analysis(); on.exit(qda_close(), add = TRUE)
   qda_source_set_var(1, "Rolle", "PL")

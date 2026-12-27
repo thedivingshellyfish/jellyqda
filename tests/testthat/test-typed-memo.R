@@ -1,6 +1,7 @@
 # Text typed in the memo field of the coding bar stays until it is used (ST-49, F-25)
 
 test_that("coding bar: the typed memo stays when the bar is drawn again for the same passage (F-25)", {
+  skip_on_cran()   # slow
   new_project(); on.exit(qda_close(), add = TRUE)
   qda_import(ext("interview_01.txt")); qda_code_add("A")
   shiny::testServer(jellyqda:::.jellyqda_server, {

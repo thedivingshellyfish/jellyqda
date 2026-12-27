@@ -3,6 +3,7 @@
 # what the server sends.
 
 test_that("summary grid: after undo the field shows the saved text (F-21)", {
+  skip_on_cran()   # slow
   new_project(); on.exit(qda_close(), add = TRUE)
   qda_import(ext("interview_01.txt")); qda_code_add("A"); qda_summary_set("A", 1, "alter Stand")
   shiny::testServer(jellyqda:::.jellyqda_server, {

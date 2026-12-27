@@ -2,6 +2,7 @@
 # EN-41 (js/13-memo-panel.js, js/21-drafts.js) is checked by hand, steps in the report.
 
 test_that("a memo being written stays visible, whatever the filter shows (EN-42)", {
+  skip_on_cran()   # slow
   new_project(); on.exit(qda_close(), add = TRUE)
   qda_memo_add("anderes")
   shiny::testServer(jellyqda:::.jellyqda_server, {

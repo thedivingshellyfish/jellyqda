@@ -28,6 +28,7 @@ render_all_outputs <- function(setup) {
 }
 
 test_that("all app outputs render in an empty project", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny")
   expect_identical(render_all_outputs(function() NULL), character())
 })

@@ -39,6 +39,7 @@ test_that("an active list of pseudonyms survives 'Rescue project', for one page 
 })
 
 test_that("'Reset layout' and the other language save what is typed and keep the pseudonyms", {
+  skip_on_cran()   # slow
   old_lang <- language$lang
   new_project(); on.exit({ qda_close(); forget_kept(); language$lang <- old_lang }, add = TRUE)
   shiny::testServer(server, {
@@ -111,6 +112,7 @@ test_that("a folder is tried out without leaving a file behind (ST-73)", {
 })
 
 test_that("comment and Mayring fields saved with one click are one undo step (F-28)", {
+  skip_on_cran()   # slow
   new_project(); on.exit(qda_close(), add = TRUE)
   qda_import(ext("interview_01.txt")); qda_code_add("A"); qda_code(1, "A", segment = 2)
   texts <- function() { row <- qda_codings(); c(row$memo, row$paraphrase, row$generalization) }

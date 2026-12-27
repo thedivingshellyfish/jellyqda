@@ -89,6 +89,7 @@ test_that("a code path is found in both ways of writing (A-17)", {
 })
 
 test_that("in vivo assigns a code of an older project instead of refusing (ST-51)", {
+  skip_on_cran()   # slow
   old_project(two_characters); on.exit(qda_close(), add = TRUE)
   shiny::testServer(jellyqda:::.jellyqda_server, {
     session$setInputs(open_source = 1L)

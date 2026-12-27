@@ -34,6 +34,7 @@ test_that(".render_doc_html: DOM text equals frozen text, codings are marks", {
 })
 
 test_that("qda_app server wiring works (shiny::testServer)", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny")
   new_project()
   on.exit(qda_close(), add = TRUE)
@@ -394,6 +395,7 @@ test_that("qda_app UI has the flexible pane layout (draggable panels, handles, p
 })
 
 test_that("code tree, coding bar, recode and report link (codes + subcodes)", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny")
   new_project()
   on.exit(qda_close(), add = TRUE)
@@ -508,6 +510,7 @@ test_that("qda_coding_recode and qda_code_set_color are undoable", {
 })
 
 test_that("the Mayring table for Excel has headings in the language of the app (F-23)", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny")
   new_project(); on.exit(qda_close(), add = TRUE)
   qda_import(ext("interview_01.txt")); qda_code_add("A"); qda_code(1, "A", segment = 1)

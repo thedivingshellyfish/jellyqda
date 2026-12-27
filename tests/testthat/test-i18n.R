@@ -70,6 +70,7 @@ test_that("qda_language() switches the language; .t() follows it", {
 })
 
 test_that("English UI, app outputs and report", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny")
   old_l <- set_lang("en"); on.exit(set_lang(old_l), add = TRUE)
   new_project(); on.exit(qda_close(), add = TRUE)
