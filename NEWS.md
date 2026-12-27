@@ -23,7 +23,8 @@ The most important changes since 0.11.0. **Please update**, also from 0.10.0.
     yours, please run it again.
   * **Surveys:** jellyqda says before the import that a newer export would add people
     twice, and can skip them.
-  * The code matrix, the summary grid and "All codings" are filled when you open them.
+  * The code matrix, the summary grid and "All codings" are filled when you open them, and
+    a click on a coding or a memo shows the place at once, also in another document.
   * Exports: a REFI-QDA file with a relative path is really written, and very long
     codings no longer stop the Excel export.
   * If jellyqda cannot write, it says so and the app goes on. If the project file
@@ -37,7 +38,7 @@ The most important changes since 0.11.0. **Please update**, also from 0.10.0.
     app works as before.
   * **R 4.2 or newer is needed**, and shiny 1.9.0 or newer (better 1.16.1).
 
-## Jumps that arrive, exports that stay (0.12.0)
+## Jumps that arrive, exports that stay (0.11.0.9037)
 
   * A click on a coding in the list, on the reference of a memo or on a line of "words in
     context" shows the place at once, also in another document. Before, that document

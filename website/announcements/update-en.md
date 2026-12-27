@@ -20,7 +20,7 @@ Example to copy below this comment (only the text between the lines):
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**New development version 0.11.0.9036 (26 December 2026). Please update, also from
+**New development version 0.11.0.9037 (27 December 2026). Please update, also from
 0.11.0 and 0.10.0.** The most important fixes since 0.11.0:
 
 - **Other websites:** with shiny before 1.16.0, a page in another tab could read the
@@ -48,6 +48,8 @@ What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
   one. The app makes its backups as before.
 - **The same words:** what you write on a coding is called a comment everywhere; a memo
   is a text of its own.
+- **Finding places:** a click on a coding or a memo shows the place at once, also in
+  another document.
 - **Umlauts:** codes, cases and variables that look the same count as one. If a name
   is listed twice in yours, please run kappa and case comparisons again.
 
@@ -58,7 +60,7 @@ To update, restart R (RStudio: *Session → Restart R*) and run
     install.packages(c("shiny", "jellyqda"),
       repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 
-Afterwards `packageVersion("jellyqda")` shows 0.11.0.9036 or higher. If it still
+Afterwards `packageVersion("jellyqda")` shows 0.11.0.9037 or higher. If it still
 shows an older number, try again a few hours later.
 
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).

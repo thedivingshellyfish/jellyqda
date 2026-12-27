@@ -58,7 +58,7 @@ browser, with an **English and a German** user interface.
 > **pseudonymising while importing**. All earlier versions: [NEWS.md](https://github.com/thedivingshellyfish/jellyqda/blob/main/NEWS.md).
 
 
-> 📦 Which version is which? (As of December 26, 2026)
+> 📦 Which version is which? (As of December 27, 2026)
 > 0.11.0 is the latest release on 04.12.2026: published on GitHub, not on CRAN: CRAN asked for changes, they come with 0.12.0.
 > You can install the development version 0.11.0.90xx of the “main” branch via r-universe or the installation script. It includes all fixes since 0.11.0.
 > They will be released as version 0.12.0, planned for early January 2027 on GitHub, and then go to CRAN again (0.12.0, not 0.11.1: besides fixes the development version has new functions such as `qda_rescue()`). r-universe will continue to provide the latest development version of the “main” branch.
@@ -428,5 +428,5 @@ GitHub shows a ready-made reference under "Cite this repository" (from
 > https://doi.org/10.5281/zenodo.24657122
 
 Working with the development version? Then give the version that
-`packageVersion("jellyqda")` shows (e.g. 0.11.0.9036); `citation("jellyqda")`
+`packageVersion("jellyqda")` shows (e.g. 0.11.0.9037); `citation("jellyqda")`
 does this for you.
