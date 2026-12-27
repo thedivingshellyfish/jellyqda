@@ -518,3 +518,15 @@ test_that("the Mayring table for Excel has headings in the language of the app (
     expect_identical(paste(heading, collapse = ";"), "Document;Coding;Start;End;Passage;Paraphrase;Generalisation;Reduction")
   })
 })
+
+test_that("the list of coded passages calls the text on a coding a comment (F-30)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  suppressMessages(qda_import(ext("interview_01.txt")))
+  qda_code_add("A"); qda_code(1, "A", segment = 1, memo = "my remark")
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    session$flushReact()
+    list_html <- as.character(output$seg_panel$html)
+    expect_match(list_html, "Kommentar: my remark", fixed = TRUE)
+    expect_false(grepl("Memo: my remark", list_html, fixed = TRUE))
+  })
+})

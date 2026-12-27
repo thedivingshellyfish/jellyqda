@@ -27,7 +27,7 @@
   con <- qda_con()
   case_row <- if (is.numeric(case)) {
     DBI::dbGetQuery(con, "SELECT id, name, description, meta_json FROM cases WHERE id = ?",
-                    params = list(as.integer(case)))
+                    params = list(.whole_id(case, "case")))
   } else {
     rows <- DBI::dbGetQuery(con, "SELECT id, name, description, meta_json FROM cases")
     rows[.is_label(rows$name, as.character(case)), , drop = FALSE]   # R/codes.R
@@ -282,7 +282,12 @@ qda_case_unassign <- function(case, source = NULL, member = NULL) {
   case_row <- .resolve_case(case)
   members <- DBI::dbGetQuery(con, "SELECT id, source_id FROM case_members WHERE case_id = ?",
                              params = list(case_row$id))
-  member_ids <- if (!is.null(member)) intersect(as.integer(member), members$id)
+  if (!is.null(member)) {   # numbers, also as text ("3")
+    member <- suppressWarnings(as.numeric(as.character(member)))
+    if (anyNA(member)) stop("`member` must be the number (id) of a part.", call. = FALSE)
+    member <- vapply(member, .whole_id, integer(1), argument = "member")   # R/utils.R
+  }
+  member_ids <- if (!is.null(member)) intersect(member, members$id)
               else if (!is.null(source)) members$id[members$source_id == .resolve_source(source)$id]
               else stop("Give `source` or `member`.", call. = FALSE)
   if (length(member_ids) == 0) return(invisible(qda_case_members(case_row$id)))

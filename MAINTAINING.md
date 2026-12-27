@@ -100,9 +100,10 @@ Example: 0.12.0.
 5. **Back to development** in a second pull request: `Version: 0.12.0.9000`, a new
    heading `# jellyqda (development version)` in `NEWS.md`, the new DOI in
    `CITATION.cff` (`identifiers`) and `GLASSBOX.md`.
-6. **CRAN**, if it is its turn: update `cran-comments.md`, submit exactly the
-   `.tar.gz` of the release (made with `dev/cran-build.sh`; a plain `R CMD build` holds
-   the wrong licence file). `test-cran-review.R` and `test-cran-rules.R` check what CRAN
+6. **CRAN**, if it is its turn: check the `.tar.gz` of the release (made with
+   `dev/cran-build.sh`; a plain `R CMD build` holds the wrong licence file) with
+   [win-builder](https://win-builder.r-project.org/) (R-devel), enter date and result in
+   `cran-comments.md` and submit exactly this file. `test-cran-review.R` and `test-cran-rules.R` check what CRAN
    reads by hand and `R CMD check` does not report. If CRAN wants a change, it goes into the next number
    (`0.12.1`): a published version is never changed.
 

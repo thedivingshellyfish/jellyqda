@@ -71,6 +71,7 @@ qda_query <- function(all = NULL, any = NULL, none = NULL, vars = NULL,
                       unit = c("segment", "document"), subcodes = TRUE,
                       source = NULL, min_overlap = 1L, case = NULL) {
   unit <- match.arg(unit)
+  .check_flag(subcodes, "subcodes")
   all <- unique(as.character(all)); any <- unique(as.character(any)); none <- unique(as.character(none))
   if (anyNA(c(all, any, none))) stop("`all`, `any` and `none` must be codes (not NA).", call. = FALSE)
   if (length(all) == 0 && length(any) == 0) stop("Give at least one code in `all` or `any`.", call. = FALSE)
@@ -113,13 +114,13 @@ qda_query <- function(all = NULL, any = NULL, none = NULL, vars = NULL,
   })
   marks <- do.call(rbind, marks_per_term)
   if (is.null(marks)) marks <- data.frame(sid = integer(), start = integer(), end = integer(), cat = character())
-  unit_marks <- .mark_units(units, marks, terms, max(1L, as.integer(min_overlap)))
+  unit_marks <- .mark_units(units, marks, terms, .min_overlap(min_overlap))
   term_columns <- function(set) match(set, terms)
   is_hit <- rep(TRUE, nrow(units))
   if (length(all)) is_hit <- is_hit & rowSums(unit_marks[, term_columns(all), drop = FALSE]) == length(all)
   if (length(any)) is_hit <- is_hit & rowSums(unit_marks[, term_columns(any), drop = FALSE]) > 0
   if (length(none)) is_hit <- is_hit & rowSums(unit_marks[, term_columns(none), drop = FALSE]) == 0
-  if (length(case)) {
+  if (!is.null(case)) {   # no case chosen: no hits, as with `source` (ST-94)
     case_ids <- vapply(case, function(case_arg) as.integer(.resolve_case(case_arg)$id), integer(1))
     is_hit <- is_hit & .in_cases(units$source_id, units$start, units$end, case_ids)
   }
@@ -163,6 +164,9 @@ qda_query <- function(all = NULL, any = NULL, none = NULL, vars = NULL,
 qda_query_to_code <- function(hits, code, parent = NULL) {
   con <- qda_con()
   .check_string(code, "code")
+  if (!is.data.frame(hits) || (nrow(hits) > 0 && !all(c("source_id", "start", "end") %in% names(hits)))) {
+    stop("`hits` must be the result of qda_query().", call. = FALSE)
+  }
   code <- as.character(code)
   code_tree <- .code_categories()
   code_id <- code_tree$id[.is_label(code_tree$path, code)]

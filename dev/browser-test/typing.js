@@ -448,10 +448,13 @@ const CHECKS = [
     const layout = () => page.$$eval('.panel', (panels) => panels.map((p) => [p.id, ...['x', 'y', 'width', 'height'].map((k) => Math.round(p.getBoundingClientRect()[k]))].join()).join(' '));
     const look = async (what, selector) => { await wait(1500); equal(what, await inView(page, selector), true); };
     await page.evaluate(() => Shiny.setInputValue('open_source', 1, { priority: 'event' })); await wait(1000);
+    await page.evaluate(() => jqSetPanel('panel-segs', false)); await wait(800);   // open already: must come into view all the same
     const wide = await layout();
     await page.setViewportSize({ width: 600, height: 900 });
     await page.click('.viewbar [data-view="panel-docs"]'); await look('bar: documents', '#panel-docs');
     equal('bar: text covered', await inView(page, '#panel-browser'), false);
+    await page.click('#panel-docs .panelhead .hlabel'); await wait(500);
+    equal('a click on the header folds nothing', await page.$eval('#panel-docs', (p) => p.classList.contains('collapsed')), false);
     await page.click('#panel-docs [data-src="1"]'); await look('document: its text', '#panel-browser');
     await page.focus('.viewbar [data-view="panel-codes"]'); await page.keyboard.press('Enter'); await look('keyboard: codes', '#panel-codes');
     await page.click('[data-selcode="1"]'); await look('code: its codings', '#panel-segs');
@@ -528,6 +531,66 @@ const CHECKS = [
     await page.mouse.dblclick(word.x, word.y); await page.waitForSelector('#memo_field'); await wait(500);
     await page.click('#memo_field'); await type(page, 'Memo'); await page.keyboard.press('Control+m'); await wait(1500);
     equal('passage', read(db, 'SELECT substr(s.frozen_text, m.start, m."end" - m.start + 1) FROM memos m JOIN sources s ON s.id = m.source_id ORDER BY m.id DESC'), 'Zielwort');
+  }, 1],
+  ['EN-64 EN-65 a jump into another, long document with emoji shows the place', async ({ page, db }, equal) => {
+    const lines = (n) => Array.from({ length: n }, () => '\u{1F600}'.repeat(40) + ' Text').join('\n\n');
+    const text = lines(500) + '\n\nZielwort\n\n' + lines(500), file = path.join(path.dirname(db), 'Emoji.txt');
+    fs.writeFileSync(file, text + '\n');
+    await page.setInputFiles('#import_files', file); await wait(1500); await page.click('#import_btn'); await wait(2500);
+    const pos = Array.from(text.slice(0, text.indexOf('Zielwort'))).length + 1;   // characters as R counts them
+    // as a click on a line of "words in context"; the server needs longer than the browser once waited
+    await page.evaluate((p) => Shiny.setInputValue('kwic_goto', { src: 2, pos: p }, { priority: 'event' }), pos); await wait(5000);
+    equal('in view', await page.evaluate(() => {
+      const walk = document.createTreeWalker(document.getElementById('doc'), NodeFilter.SHOW_TEXT); let node;
+      while ((node = walk.nextNode())) {
+        const at = node.nodeValue.indexOf('Zielwort'); if (at < 0) continue;
+        const range = document.createRange(); range.setStart(node, at); range.setEnd(node, at + 8);
+        const box = range.getBoundingClientRect(), top = document.elementFromPoint(box.left + 5, box.top + box.height / 2);
+        return !!top && !!top.closest('#doc');
+      }
+      return null;
+    }), true);
+  }, 1],
+  ['EN-65 a click on a coding or on a memo opens the other document at the place', async ({ page, db }, equal) => {
+    // two long documents, the places far apart: a jump that fails is not in view by chance
+    const lines = (word) => Array.from({ length: 400 }, (_, i) => `${word} ${i} ` + 'Text '.repeat(30)).join('\n\n');
+    for (const name of ['Zwei', 'Drei']) {
+      const file = path.join(path.dirname(db), name + '.txt'); fs.writeFileSync(file, lines(name) + '\n');
+      await page.setInputFiles('#import_files', file); await wait(1500); await page.click('#import_btn'); await wait(2500);
+    }
+    const open = async (id) => { await page.evaluate((src) => Shiny.setInputValue('open_source', src, { priority: 'event' }), id); await wait(2000); };
+    const segment = async (nr) => { await page.evaluate((n) => Shiny.setInputValue('seg_click', n, { priority: 'event' }), nr); await page.waitForSelector('#memo_field'); await wait(500); };
+    await open(2); await segment(301); await page.click('.actionbar .pk-roots .codebtn'); await wait(1500);
+    await open(3); await segment(201);
+    await page.click('#memo_field'); await type(page, 'Stelle'); await page.keyboard.press('Control+m'); await wait(1500);
+    const coding = read(db, 'SELECT max(id) FROM codings'), memo = read(db, 'SELECT max(id) FROM memos');
+    // is the mark itself what one sees in the middle of its first line?
+    const seen = (selector) => page.evaluate((s) => {
+      const mark = document.querySelector('#doc ' + s); if (!mark) return null;
+      const box = mark.getClientRects()[0], top = document.elementFromPoint(box.left + 5, box.top + box.height / 2);
+      return !!top && mark.contains(top);
+    }, selector);
+    await page.evaluate(() => jqSetPanel('panel-segs', false)); await wait(800);
+    for (const round of [1, 2]) {
+      await open(1); await page.click(`#panel-segs [data-goto="${coding}"] .snippet`); await wait(3500);
+      equal(`coding, round ${round}`, await seen(`mark[data-cid="${coding}"]`), true);
+      await open(1); await page.click(`[data-memojump="memo_${memo}"]`); await wait(3500);
+      equal(`memo, round ${round}`, await seen(`mark[data-mid="${memo}"]`), true);
+    }
+  }, 1],
+  ['F-30 two codings at one place: list and window call the text on a coding a comment', async ({ page, db }, equal) => {
+    await openComment(page); await type(page, 'Hinweis'); await page.keyboard.press('Enter'); await wait(1500);
+    await page.evaluate(() => Shiny.setInputValue('seg_click', 1, { priority: 'event' })); await page.waitForSelector('#code_search'); await wait(500);
+    await page.click('#code_search'); await type(page, 'B'); await page.keyboard.press('Enter'); await wait(2000);
+    equal('codings at the place', read(db, 'SELECT count(*) FROM codings WHERE source_id = 1'), 2);
+    for (const [lang, comment] of [['de', 'Kommentar: Hinweis'], ['en', 'Comment: Hinweis']]) {
+      await page.goto(page.url().replace(/lang=\w+/, 'lang=' + lang)); await page.waitForSelector('#panel-segs', { timeout: 30000 }); await wait(1500);
+      await page.evaluate(() => jqSetPanel('panel-segs', false)); await page.waitForSelector('#panel-segs .memo'); await wait(500);
+      equal(`${lang}: list`, await page.$eval('#panel-segs .memo', (e) => e.innerText), comment);
+      await page.evaluate(() => Shiny.setInputValue('open_source', 1, { priority: 'event' })); await wait(1500);
+      await page.hover('#doc mark.ovl'); await wait(800);
+      equal(`${lang}: window`, await page.$eval('#jq-popover .jqp-memo', (e) => e.innerText), comment);
+    }
   }, 1],
 ];
 

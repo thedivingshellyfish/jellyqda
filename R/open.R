@@ -32,6 +32,7 @@ qda_open <- function(path, auto_snapshot = 25, backup_dir = NULL) {
   }
   .check_path(path)   # before the open project is closed
   .check_path(backup_dir, null_ok = TRUE, argument = "backup_dir")
+  if (!is.logical(auto_snapshot) || anyNA(auto_snapshot)) .check_number(auto_snapshot, "auto_snapshot")
   path <- normalizePath(as.character(path), mustWork = FALSE)
   if (!grepl("\\.jellyqda$", path, ignore.case = TRUE)) path <- paste0(path, ".jellyqda")
   if (qda_is_open()) qda_close()
@@ -114,8 +115,23 @@ qda_open <- function(path, auto_snapshot = 25, backup_dir = NULL) {
     stop(sprintf(.t("Ein anderes Programm schreibt gerade in die Projektdatei: %s. Im Projekt wurde nichts ge\u00e4ndert. Versuche es gleich noch einmal."),
                  path), call. = FALSE)
   }
+  # The class tells "Save" in the app that the project itself could not be written
+  # after a full disk or a lost drive SQLite takes the change back itself; RSQLite then
+  # only says that it misses its savepoint, not which of the two it was (ST-100)
+  if (grepl("no such savepoint", reason, fixed = TRUE)) {
+    stop(errorCondition(sprintf(.t("Die Projektdatei konnte nicht geschrieben werden: %s. Diese \u00c4nderung ist nicht gespeichert, das Projekt davor schon. Ist der Datentr\u00e4ger voll oder nicht mehr erreichbar?"),
+                                path), class = "jellyqda_disk_full"))
+  }
+  if (.is_disk_full(error)) {
+    stop(errorCondition(sprintf(.t("Kein Platz mehr auf dem Datentr\u00e4ger: %s. Diese \u00c4nderung ist nicht gespeichert, das Projekt davor schon. Schaffe Platz und versuche es noch einmal."),
+                                path), class = "jellyqda_disk_full"))
+  }
   stop(error)
 }
+
+#' Did SQLite stop because the disk is full? In: `error`. Out: TRUE or FALSE.
+#' @noRd
+.is_disk_full <- function(error) grepl("disk is full", conditionMessage(error), fixed = TRUE)
 
 #' Copy the original files of the open project's documents to another folder, so
 #' that its backups there hold them too (EN-6).
@@ -127,7 +143,7 @@ qda_open <- function(path, auto_snapshot = 25, backup_dir = NULL) {
   same_folder <- normalizePath(from, mustWork = FALSE) == normalizePath(to, mustWork = FALSE)
   if (!length(originals) || same_folder) return(character())
   dir.create(file.path(to, "originals"), showWarnings = FALSE)
-  suppressWarnings(file.copy(file.path(from, originals), file.path(to, originals), overwrite = FALSE))
+  for (original in originals) .copy_file(file.path(from, original), file.path(to, original))   # R/utils.R
   originals[!file.exists(file.path(to, originals)) | originals %in% .foreign_originals(from, to)]
 }
 
@@ -232,7 +248,7 @@ qda_rescue <- function(path) {
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
   .stop_if_foreign_originals(dirname(old_path), dirname(path))
   # the open connection still sees every page, even if the file is gone
-  DBI::dbExecute(.jellyqda_env$con, "VACUUM INTO ?", params = list(path))
+  .vacuum_into(.jellyqda_env$con, path)   # R/utils.R
   auto_snapshot <- .jellyqda_env$auto_snapshot
   not_copied <- .copy_originals(dirname(old_path), dirname(path))
   # leave the old file alone: no close event into a file that may be gone

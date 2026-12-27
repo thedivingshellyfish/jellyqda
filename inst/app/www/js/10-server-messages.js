@@ -19,8 +19,9 @@ Shiny.addCustomMessageHandler('jellyqdaHistory', function(msg) {
   set('redo_btn', jqT('Wiederholen'), msg.redo, jqT('Strg+Y'));
 });
 
-// Scroll to a coding (msg.cid) or a character position (msg.pos). Wait a
-// moment, because the server is just re-rendering the document.
+// Scroll to a coding (msg.cid), a passage memo (msg.mid) or a character position
+// (msg.pos). The server sends this after the document (.scroll_when_drawn() in
+// R/app_helpers.R); the short wait is for the layout of the page.
 Shiny.addCustomMessageHandler('jellyqdaScroll', function(msg) {
   jqNarrowGo('panel-browser');   // narrow window: show the text (js/20-narrow-view.js)
   setTimeout(function() {

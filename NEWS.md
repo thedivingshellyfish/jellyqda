@@ -23,7 +23,8 @@ The most important changes since 0.11.0. **Please update**, also from 0.10.0.
     yours, please run it again.
   * **Surveys:** jellyqda says before the import that a newer export would add people
     twice, and can skip them.
-  * The code matrix, the summary grid and "All codings" are filled when you open them.
+  * The code matrix, the summary grid and "All codings" are filled when you open them, and
+    a click on a coding or a memo shows the place at once, also in another document.
   * Exports: a REFI-QDA file with a relative path is really written, and very long
     codings no longer stop the Excel export.
   * If jellyqda cannot write, it says so and the app goes on. If the project file
@@ -36,6 +37,51 @@ The most important changes since 0.11.0. **Please update**, also from 0.10.0.
     `qda_open(..., backup_dir = )`. If that folder cannot be written to, they stop. The
     app works as before.
   * **R 4.2 or newer is needed**, and shiny 1.9.0 or newer (better 1.16.1).
+
+## Jumps that arrive, exports that stay (0.11.0.9037)
+
+  * A click on a coding in the list, on the reference of a memo or on a line of "words in
+    context" shows the place at once, also in another document. Before, that document
+    opened at its top, and often only a second click went to the place (EN-65).
+  * If two projects are exported into the same folder within one second, each keeps its
+    files. Before, the second export replaced those of the first without a word (EN-62).
+  * `qda_plot_network()` and `qda_plot_cooccurrence()` say if `x` is not the result of
+    `qda_cooccurrence()`. Before, they drew "Too few codes", also in a project full of
+    codings. `file` in a folder that does not exist creates the folder, as `qda_export()`
+    does (ST-91, A-21, EN-63).
+  * What you write on a coding is now called a comment in the last two places, too: in the
+    list "All codings" and in the window for several codings at one place (F-30, EN-10).
+  * If an automatic backup fails, the message also asks whether the folder is
+    write-protected, not only whether the disk is full (OF-13).
+  * **Pseudonymising from a script:** `qda_import(pseudonyms = )` refuses a table such as the
+    result of `read.csv()`. Before, it looked for the column names instead of the names in
+    the table: the real names stayed in the project, and only "0 replacements" showed it. If
+    you worked this way, please search your projects for names. Files, lines and named
+    vectors, and the list in the app, were not affected (ST-92).
+  * **Full disk:** a project stays usable when a big file does not fit any more. Before, half
+    of the original stayed in `originals/` and took the last space, so nothing else could be
+    saved. The message says that there is no space, a failed REFI-QDA export or blind copy
+    leaves the older file as it was, and the app says if an original was not copied (ST-100).
+    Save no longer says "saved, but without a backup" if the text was not saved (ST-101).
+  * Arguments that gave a wrong result without a word are now refused: a folder in
+    `qda_merge(backup = )` (no backup was made, ST-93), an id such as `2.9` (it meant 2, also
+    when deleting, ST-95) and a `min_overlap` that is no number (all counts were 0, also in
+    the intercoder check, ST-96). `qda_query(case = character())` finds nothing instead of
+    everything (ST-94).
+  * Control characters, as they come with text from PDF files, no longer stop the Word
+    codebook and with it the whole export, and graphics with them can be opened (ST-97).
+  * More arguments get a message of jellyqda instead of a raw R error, and a memo added while
+    another program writes to the project no longer ends in one (ST-98).
+  * Two programs that back up one project in the same second no longer stop each other's
+    backup (ST-102). On a computer set to Turkish, the id column of a Qualtrics survey is
+    found (ST-103).
+  * Thousands of codings in one very long document are read about forty times faster (ST-99).
+  * Website: the privacy statement lists everything the live demo, the assistant and drift &
+    play keep in your browser. Nothing of it leaves the browser (C-20).
+  * For contributors: the tests need testthat 3.2.1 or newer, as `DESCRIPTION` now says
+    (OF-12). The browser test clicks on codings and memos in other documents, looks at the
+    window for several codings and finds three faults it missed before (EN-64). `AGENTS.md`
+    says when to run it (EN-66), `MAINTAINING.md` names win-builder before CRAN (OF-9).
 
 ## Backups only where you said, and clearer words (0.11.0.9036)
 

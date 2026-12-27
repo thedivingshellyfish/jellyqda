@@ -190,3 +190,17 @@ test_that("projects with the same file name in neighbouring folders keep their o
   Sys.sleep(1.1); newest <- qda_backup(path = shared, keep = 1, quiet = TRUE)
   expect_equal(file.exists(c(kept, other, newest)), c(TRUE, FALSE, TRUE))
 })
+
+test_that("two projects exported into one folder within a second keep their files (EN-62)", {
+  folder <- tempfile("exports-")
+  written <- lapply(c("anna", "ben"), function(name) {
+    qda_open(file.path(tempfile(), paste0(name, ".jellyqda"))); on.exit(qda_close())
+    qda_code_add(name)
+    # both at the start of a second
+    if (name == "anna") while (as.numeric(Sys.time()) %% 1 > 0.2) Sys.sleep(0.02)
+    qda_export(c("codebook", "audit"), folder)$file
+  })
+  expect_length(list.files(folder), 6L)
+  codes_in <- function(files) readr::read_csv(grep("codebook.*csv$", files, value = TRUE), show_col_types = FALSE)$label
+  expect_equal(vapply(written, codes_in, character(1)), c("anna", "ben"))
+})

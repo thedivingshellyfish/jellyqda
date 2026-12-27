@@ -47,12 +47,18 @@ qda_intercoder_copy <- function(path, keep_memos = "code", overwrite = FALSE) {
   .stop_if_foreign_originals(dirname(project_path()), dirname(path))   # R/open.R
   if (file.exists(path)) {
     if (!isTRUE(overwrite)) stop(sprintf("File exists: %s (use overwrite = TRUE).", path), call. = FALSE)
-    unlink(path, expand = FALSE)
   }
-  DBI::dbExecute(con, "VACUUM INTO ?", params = list(path))
+  # under another name first: if it fails, an older copy stays, and no copy with
+  # the codings still in it is left behind (ST-100)
+  unfinished <- paste0(path, ".part")
+  unlink(unfinished, expand = FALSE)
+  .vacuum_into(con, unfinished)   # R/utils.R
   # copy_con: a second database connection, to the copy
-  copy_con <- DBI::dbConnect(RSQLite::SQLite(), path)
-  on.exit(DBI::dbDisconnect(copy_con), add = TRUE)
+  copy_con <- DBI::dbConnect(RSQLite::SQLite(), unfinished)
+  on.exit({
+    if (DBI::dbIsValid(copy_con)) DBI::dbDisconnect(copy_con)
+    unlink(unfinished, expand = FALSE)
+  }, add = TRUE)
   DBI::dbWithTransaction(copy_con, {
     DBI::dbExecute(copy_con, "DELETE FROM codings")
     DBI::dbExecute(copy_con, "DELETE FROM summaries")
@@ -66,6 +72,8 @@ qda_intercoder_copy <- function(path, keep_memos = "code", overwrite = FALSE) {
       created_at = .now(), stringsAsFactors = FALSE))
   })
   DBI::dbExecute(copy_con, "VACUUM")   # removed rows must not be recoverable from the file
+  DBI::dbDisconnect(copy_con)
+  if (!file.rename(unfinished, path)) stop("The copy could not be written: ", path, call. = FALSE)
   log_event("intercoder_copy", list(file = basename(path),
                                     desc = sprintf(.t("Blind-Kopie f\u00fcr Intercoder-Pr\u00fcfung: %s"),
                                                    basename(path))))

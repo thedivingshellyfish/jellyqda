@@ -54,7 +54,7 @@ qda_export <- function(what = "all", path, report_documents = TRUE) {
   }
   dir <- path
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
-  timestamp <- format(Sys.time(), "%Y%m%d-%H%M%S", tz = "UTC")
+  timestamp <- .free_export_time(dir)
   written <- list()
   add_file <- function(file, kind, rows) {
     written[[length(written) + 1]] <<- tibble::tibble(file = file, what = kind, rows = rows)
@@ -86,7 +86,7 @@ qda_export <- function(what = "all", path, report_documents = TRUE) {
     code_memos <- qda_memos(kind = "code")
     docx <- officer::read_docx()
     docx <- officer::body_add_par(docx, .t("Codebuch"), style = "heading 1")
-    docx <- .codebook_docx_entries(docx, table, code_memos)
+    docx <- .codebook_docx_entries(docx, .no_control_chars(table), .no_control_chars(code_memos))
     docx_file <- file.path(dir, paste0("codebook_", timestamp, ".docx"))
     print(docx, target = docx_file)
     add_file(docx_file, "codebook", nrow(table))
@@ -118,6 +118,20 @@ qda_export <- function(what = "all", path, report_documents = TRUE) {
   invisible(do.call(rbind, written))
 }
 
+#' The time in the file names of one export. The names do not hold the project: if two
+#' projects are exported into one folder within a second, the second one replaced the
+#' files of the first without a word (EN-62). If the time is taken, the next free second.
+#' In: `dir` (the folder). Out: text such as "20260131-120000" (UTC).
+#' @noRd
+.free_export_time <- function(dir) {
+  time <- Sys.time()
+  repeat {
+    stamp <- format(time, "%Y%m%d-%H%M%S", tz = "UTC")
+    if (!length(list.files(dir, pattern = paste0("_", stamp, "\\.")))) return(stamp)
+    time <- time + 1
+  }
+}
+
 #' Shorten texts that do not fit into an Excel cell (32,767 characters):
 #' writexl stops there, and the rest of the export would be missing (EN-15).
 #' The CSV has the full text.
@@ -131,6 +145,16 @@ qda_export <- function(what = "all", path, report_documents = TRUE) {
     column[too_long] <- paste0(substr(column[too_long], 1L, limit - 6L), " [...]")
     column
   })
+  table
+}
+
+#' A table without the characters that no Word file may hold: one in a code guideline or
+#' a memo stopped the whole export (ST-97). The CSV has the text as it is.
+#' In: `table` (data.frame). Out: the same table.
+#' @noRd
+.no_control_chars <- function(table) {
+  is_text <- vapply(table, is.character, logical(1))
+  table[is_text] <- lapply(table[is_text], .drop_control_chars)   # R/export_qdpx.R
   table
 }
 

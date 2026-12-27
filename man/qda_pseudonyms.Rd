@@ -37,7 +37,7 @@ at the end of a line or holds a no-break space. In file names it is found as
 \code{ignore_case} says; a letter right before or after it hides it
 ("InterviewAnnaSchmidt"). Other spellings need a line of their own.
 
-A file that does not exist or a line without \code{=} is an error. Save a CSV
+A file that does not exist, a line without \code{=} or a data frame is an error. Save a CSV
 as UTF-8 if you can; other files are read as Windows-1252, with a warning.
 }
 \examples{

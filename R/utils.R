@@ -218,8 +218,37 @@ project_dir <- function() dirname(.jellyqda_env$path)
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   if (!dir.exists(dir)) return(FALSE)
   test_file <- tempfile("wtest", dir)
-  ok <- tryCatch({ writeLines("x", test_file); unlink(test_file); TRUE }, error = function(error) FALSE)
+  on.exit(unlink(test_file, expand = FALSE), add = TRUE)   # also after an error: a full disk left it there (ST-100)
+  ok <- tryCatch({ writeLines("x", test_file); TRUE }, error = function(error) FALSE)
   ok
+}
+
+#' Copy one file, whole or not at all. On a full disk file.copy() leaves the part that
+#' fitted: a cut-off original stayed in originals/ and took the last space, so nothing
+#' else could be saved (ST-100).
+#' In: `from`, `to` (a file that is not there yet), `copy` (for the tests).
+#' Out: TRUE if the copy is complete.
+#' @noRd
+.copy_file <- function(from, to, copy = file.copy) {
+  if (file.exists(to)) return(FALSE)
+  copied <- suppressWarnings(copy(from, to, overwrite = FALSE))
+  complete <- isTRUE(copied) && identical(file.size(to), file.size(from))
+  if (!complete) unlink(to, expand = FALSE)
+  complete
+}
+
+#' Write the open project into a new file, whole or not at all: what fitted on a full
+#' disk is removed (ST-100). In: `con`, `path` (not there yet). Out: invisible NULL.
+#' @noRd
+.vacuum_into <- function(con, path) {
+  tryCatch(DBI::dbExecute(con, "VACUUM INTO ?", params = list(path)), error = function(error) {
+    unlink(path, expand = FALSE)
+    if (.is_disk_full(error)) {   # R/open.R; the project itself is saved
+      stop(sprintf(.t("Kein Platz mehr auf dem Datentr\u00e4ger: %s wurde nicht geschrieben."), path), call. = FALSE)
+    }
+    .stop_cannot_write(error, path)
+  })
+  invisible(NULL)
 }
 
 #' A full path, also for a file that does not exist yet. normalizePath() leaves a
@@ -356,9 +385,24 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   texts <- .frozen_texts(source_ids)
   for (k in seq_along(source_ids)) {
     rows <- which(complete & source_id == source_ids[k])
-    out[rows] <- substring(texts[k], start[rows], end[rows])
+    out[rows] <- .cut_passages(texts[k], start[rows], end[rows])
   }
   out
+}
+
+#' substring() for many passages of one text. substring() counts from the start of
+#' the text for every passage: thousands of codings in one long document took
+#' minutes (ST-99). Here the characters are counted once.
+#' In: `text` (one string), `start`, `end` (positions counted from 1, end
+#' included, no NA). Out: one text per passage, the same as from substring().
+#' @noRd
+.cut_passages <- function(text, start, end) {
+  characters <- if (length(start) > 20L && !is.na(text)) utf8ToInt(enc2utf8(text)) else NA
+  if (anyNA(characters)) return(substring(text, start, end))   # few passages, or not valid UTF-8
+  first <- pmax(start, 1L); last <- pmin(end, length(characters))
+  vapply(seq_along(first), function(k) {
+    if (first[k] > last[k]) "" else intToUtf8(characters[first[k]:last[k]])
+  }, character(1))
 }
 
 #' Variables of all sources from one query.
@@ -430,6 +474,38 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   .check_one(value, argument)
 }
 
+#' TRUE or FALSE, nothing else. isTRUE() took "TRUE", 1 or a folder for FALSE, without
+#' a word: qda_merge(other, backup = "my-backups") made no backup (ST-93).
+#' @noRd
+.check_flag <- function(value, argument) {
+  if (!is.logical(value) || length(value) != 1 || is.na(value)) {
+    stop(sprintf("`%s` must be TRUE or FALSE.", argument), call. = FALSE)
+  }
+  invisible(value)
+}
+
+#' An id given as a number, as whole number. as.integer() alone cut the rest off:
+#' qda_code_delete(2.9) deleted code 2 (ST-95).
+#' A calculated 2.9999999999 is 3.
+#' In: `value` (one number), `argument` (its name in the message). Out: integer.
+#' @noRd
+.whole_id <- function(value, argument) {
+  if (!is.finite(value) || abs(value - round(value)) > 1e-6 || abs(value) > .Machine$integer.max) {
+    stop(sprintf("`%s`: an id must be a whole number, not %s.", argument, format(value)), call. = FALSE)
+  }
+  as.integer(round(value))
+}
+
+#' The argument `min_overlap` of the analyses: a number of characters, at least 1.
+#' "abc" or NA counted no coding at all, and the result showed 0 (ST-96).
+#' In: `min_overlap` (NULL: 1, as before). Out: integer.
+#' @noRd
+.min_overlap <- function(min_overlap) {
+  if (is.null(min_overlap)) return(1L)
+  .check_number(min_overlap, "min_overlap")
+  as.integer(min(max(1, as.numeric(min_overlap)), .Machine$integer.max))
+}
+
 #' Text for HTML that is safe in an attribute as well. htmltools::htmlEscape()
 #' leaves quotation marks as they are unless told otherwise; in title="..." a
 #' code name with a quotation mark then ended the attribute, and the rest was
@@ -491,7 +567,7 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
 #' @noRd
 .substring_or_empty <- function(text, first, last) {
   if (length(first) == 0) return(character())
-  substring(text, first, last)
+  if (length(text) == 1) .cut_passages(text, first, last) else substring(text, first, last)
 }
 
 #' Resolve a source argument (id or unique name) to its row.
@@ -506,7 +582,7 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   # the text comes from the cache (.frozen_texts()), not with every query
   if (is.numeric(source)) {
     row <- DBI::dbGetQuery(con, "SELECT id, name, format, meta_json FROM sources WHERE id = ?",
-                          params = list(as.integer(source)))
+                          params = list(.whole_id(source, "source")))
   } else {
     row <- DBI::dbGetQuery(con, "SELECT id, name, format, meta_json FROM sources")
     row <- row[.is_label(row$name, as.character(source)), , drop = FALSE]   # R/codes.R
@@ -526,7 +602,7 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   con <- qda_con()
   if (is.numeric(code)) {
     row <- DBI::dbGetQuery(con, "SELECT * FROM codes WHERE id = ?",
-                          params = list(as.integer(code)))
+                          params = list(.whole_id(code, "code")))
   } else {
     row <- DBI::dbGetQuery(con, "SELECT * FROM codes")
     row <- row[.is_label(row$label, as.character(code)), , drop = FALSE]   # R/codes.R
@@ -544,7 +620,7 @@ log_event <- function(action, details = list(), changes = NULL, desc = NULL) {
   con <- qda_con()
   if (is.numeric(coding)) {
     row <- DBI::dbGetQuery(con, "SELECT * FROM codings WHERE id = ?",
-                          params = list(as.integer(coding)))
+                          params = list(.whole_id(coding, "coding")))
   } else {
     stop("coding must be given as its numeric id", call. = FALSE)
   }

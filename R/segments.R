@@ -389,6 +389,9 @@ qda_segment_define <- function(source, start, end) {
   source_row <- .resolve_source(source)
   .check_number(start, "start"); .check_number(end, "end")
   text <- source_row$frozen_text
+  if (as.numeric(start) < 1 || max(as.numeric(start), as.numeric(end)) > nchar(text, type = "chars")) stop(sprintf(
+    "Invalid offsets start=%s, end=%s for source '%s' (%d chars).", format(start), format(end), source_row$name,
+    nchar(text, type = "chars")), call. = FALSE)
   trimmed <- .trim_range(start, end, text)
   if (is.null(trimmed)) stop(.t("Die Auswahl enth\u00e4lt keinen Text."), call. = FALSE)
   selection_start <- trimmed[1]; selection_end <- trimmed[2]

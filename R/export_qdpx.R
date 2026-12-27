@@ -50,13 +50,21 @@
           substr(hash, 21, 32))
 }
 
+#' Take out the characters that no XML file may hold (REFI-QDA, Word, SVG): one of
+#' them makes the whole file invalid (F-24, ST-97). They come with text from PDF files
+#' or the clipboard. In: `text` (NA stays NA). Out: the same text without them.
+#' @noRd
+.drop_control_chars <- function(text) {
+  text <- gsub("[\x01-\x08\x0B\x0C\x0E-\x1F]", "", enc2utf8(as.character(text)), perl = TRUE)
+  gsub("[\uFFFE\uFFFF]", "", text, perl = TRUE)
+}
+
 #' Escape text for XML (and drop characters XML 1.0 does not allow).
 #' In: `text` (any vector). Out: character vector, safe inside XML text and
 #' attribute values.
 #' @noRd
 .xml_escape <- function(text) {
-  text <- gsub("[\x01-\x08\x0B\x0C\x0E-\x1F]", "", enc2utf8(as.character(text)), perl = TRUE)
-  text <- gsub("[\uFFFE\uFFFF]", "", text, perl = TRUE)   # one of them made the whole file invalid (F-24)
+  text <- .drop_control_chars(text)
   text <- gsub("&", "&amp;", text, fixed = TRUE)
   text <- gsub("<", "&lt;", text, fixed = TRUE)
   text <- gsub(">", "&gt;", text, fixed = TRUE)
@@ -326,8 +334,11 @@ qda_export_qdpx <- function(path, user = NULL) {
     "</Project>\n")
   writeBin(charToRaw(enc2utf8(xml)), file.path(temp_dir, "project.qde"))
   path <- .full_path(path)   # zip::zip() works from the folder that is deleted at the end (ST-38)
-  if (file.exists(path)) unlink(path, expand = FALSE)
-  zip::zip(path, files = c("project.qde", "sources"), root = temp_dir, recurse = TRUE)
+  # under another name first: on a full disk an older, good file stays (ST-100)
+  unfinished <- paste0(path, ".part")
+  on.exit(unlink(unfinished, expand = FALSE), add = TRUE)
+  zip::zip(unfinished, files = c("project.qde", "sources"), root = temp_dir, recurse = TRUE)
+  if (!file.rename(unfinished, path)) stop("The file could not be written: ", path, call. = FALSE)
   log_event("export", list(what = "qdpx", files = basename(path), sources = nrow(source_rows),
                            codings = nrow(codings)))
   invisible(path)

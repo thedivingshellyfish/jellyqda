@@ -31,8 +31,8 @@ source folder.
 ## Test environments
 
 * GitHub Actions (`R CMD check --as-cran` on every push): ubuntu-latest
-  (R-release, with the PDF manual; R-devel), macos-latest (R-release),
-  windows-latest (R-release)
+  (R-release, with the PDF manual; R-devel; R 4.2, the oldest supported version),
+  macos-latest (R-release), windows-latest (R-release)
 * local: Pop!_OS 24.04 (Ubuntu-based), R 4.3.3 -- `R CMD check --as-cran
   --no-manual` on the tarball from `dev/cran-build.sh` (the PDF manual is
   built and checked on GitHub Actions, ubuntu-latest R-release)

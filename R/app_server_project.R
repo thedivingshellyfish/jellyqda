@@ -44,7 +44,11 @@
   shiny::observeEvent(input$save_btn, {
     tryCatch(DBI::dbGetQuery(qda_con(), "PRAGMA wal_checkpoint(TRUNCATE)"), error = function(e) NULL)
     problem <- NULL
-    backup_file <- tryCatch(qda_backup(.app_backup_dir(), quiet = TRUE), error = function(e) { problem <<- conditionMessage(e); NULL })
+    disk_full <- FALSE   # the project's own disk: "Saved" would be wrong then (ST-101)
+    backup_file <- tryCatch(qda_backup(.app_backup_dir(), quiet = TRUE), error = function(e) {
+      problem <<- conditionMessage(e); disk_full <<- inherits(e, "jellyqda_disk_full"); NULL
+    })
+    if (disk_full) return(shiny::showNotification(problem, type = "error", duration = NULL))
     bump()
     if (is.null(problem)) {
       shiny::showNotification(paste(.t("Gespeichert \u00b7 Backup:"), basename(backup_file)), type = "message")

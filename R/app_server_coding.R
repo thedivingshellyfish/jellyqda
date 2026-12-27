@@ -318,6 +318,6 @@
     rv$sel <- NULL; rv$caret <- NULL
     rv$clicked <- row$id
     bump()
-    session$sendCustomMessage("jellyqdaScroll", list(cid = row$id))
+    .scroll_when_drawn(session, cid = row$id)
   })
 }
