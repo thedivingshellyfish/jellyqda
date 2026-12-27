@@ -20,8 +20,8 @@ Example to copy below this comment (only the text between the lines):
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**New development version 0.11.0.9037 (27 December 2026). Please update, also from
-0.11.0 and 0.10.0.** The most important fixes since 0.11.0:
+**New version 0.12.0 (27 December 2026). Please update.** The most important fixes
+since 0.11.0:
 
 - **Other websites:** with shiny before 1.16.0, a page in another tab could read the
   running app. jellyqda now refuses this itself. In RStudio Server, only shiny
@@ -53,14 +53,14 @@ What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 - **Umlauts:** codes, cases and variables that look the same count as one. If a name
   is listed twice in yours, please run kappa and case comparisons again.
 
-jellyqda now needs R 4.2 or newer. CRAN asked for changes to 0.11.0;
-they are in this version and go to CRAN with 0.12.0.
+jellyqda now needs R 4.2 or newer. It is not on CRAN yet: 0.12.0 has the changes
+CRAN asked for and is submitted again.
 To update, restart R (RStudio: *Session → Restart R*) and run
 
     install.packages(c("shiny", "jellyqda"),
       repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 
-Afterwards `packageVersion("jellyqda")` shows 0.11.0.9037 or higher. If it still
+Afterwards `packageVersion("jellyqda")` shows 0.12.0 or higher. If it still
 shows an older number, try again a few hours later.
 
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).

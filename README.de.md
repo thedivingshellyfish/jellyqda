@@ -53,27 +53,20 @@ Browser.
 - 🪼 **Dark Mode**, gut lesbar (geprüfter Kontrast): Die kleine Qualle oben rechts taucht ab.
 - 🌐 **Deutsch und Englisch:** Oberfläche und Bericht in beiden Sprachen, umschaltbar per Klick (**DE/EN**).
 
-> 🆕 **Neu in Version 0.11.0:** **Fälle** unabhängig von Dokumenten (mehrere
-> Interviews je Person, die Teilnehmenden eines Gruppeninterviews,
-> Fallvariablen, Fälle vergleichen), **Projekte zusammenführen** für die
-> Teamarbeit und **Pseudonymisieren beim Import**. Alle früheren Versionen: [NEWS.md](NEWS.md).
+> 🆕 **Neu in Version 0.12.0:** Pseudonymisieren, Backups und Projektdateien sind
+> sicherer, getippter Text geht nicht mehr verloren, die App passt in schmale Fenster und
+> lässt sich mit der Tastatur bedienen, und `qda_rescue()` rettet ein Projekt, dessen
+> Datei verschwunden ist. In R-Skripten wollen Funktionen, die Dateien schreiben, jetzt
+> wissen, wohin. Alles Weitere: [NEWS.md](NEWS.md).
 
 > 📦 Welche Version ist welche? (Stand: 27. Dezember 2026)
-> 0.11.0 ist das neueste Release vom 04.12.2026: auf GitHub veröffentlicht, nicht auf CRAN: CRAN hat Änderungen verlangt, sie kommen mit 0.12.0.
-> Die Entwicklungsversion 0.11.0.90xx von main installierst du über r-universe oder das Installationsskript. Sie enthält alle Korrekturen seit 0.11.0.
-> Als Release erscheinen sie mit 0.12.0, geplant für Anfang Januar 2027 auf GitHub, und gehen dann neu an CRAN (0.12.0, nicht 0.11.1: Neben Korrekturen bringt die Entwicklungsversion neue Funktionen wie `qda_rescue()`). r-universe liefert weiterhin die neueste Entwicklungsversion von main.
+> 0.12.0 ist das neueste Release, veröffentlicht auf GitHub. Auf CRAN ist es noch nicht: Es enthält die Änderungen, die CRAN nach 0.11.0 verlangt hat, und wird neu eingereicht.
+> Die Entwicklungsversion 0.12.0.90xx von main installierst du über r-universe oder das Installationsskript. Sie enthält alle Korrekturen seit dem Release.
 >
-> ⚠️ **Pseudonymisieren in 0.10.0 und 0.11.0:** Namen, die über einen Zeilenumbruch laufen (oft in PDFs) oder im Dateinamen stehen, werden nicht ersetzt. Ein Klick auf EN/DE oder „Layout zurücksetzen“ schaltet die Liste ohne Hinweis aus, und wer den Dialog noch einmal öffnet, findet die Häkchen zurückgesetzt. Bitte nimm die Entwicklungsversion ab 0.11.0.9034 und such in vorhandenen Projekten und im Ordner `originals/` nach Namen und Namensteilen. Was dann zu tun ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
+> ⚠️ **Du nutzt 0.11.0 oder älter? Bitte aktualisieren.** Diese Versionen haben bekannte Sicherheitsprobleme (präparierte Projektdateien; mit Shiny vor 1.16.0 können Webseiten im selben Browser die laufende App mitlesen), können getippten Text verlieren und Backups anderer Projekte löschen. Aktualisiere möglichst auch Shiny auf 1.16.1. Nach dem Update:
 >
-> ⚠️ **Projektdateien von anderen:** Bis 0.11.0.9019 konnte eine präparierte Projektdatei in App und Bericht Code ausführen, und bis 0.11.0.9023 konnte sie jellyqda eine Webadresse aufrufen lassen. Öffne nur Dateien von Leuten, denen du vertraust, oder aktualisiere auf 0.11.0.9024 oder neuer.
->
-> ⚠️ **Strg+S und das rote X in 0.10.0 und 0.11.0:** Angefangener Text im Summary-Grid, in Memos und in Kommentaren kann verloren gehen. Speichere ihn mit dem Knopf am Feld oder aktualisiere auf 0.11.0.9034 oder neuer.
->
-> ⚠️ **Fallvariablen in 0.10.0 und 0.11.0:** Heißt eine Fallvariable `id`, vertauscht jellyqda Fälle in Code-Matrix, Bericht und Export, und „Fall löschen“ löscht einen anderen Fall. Nenn sie anders oder aktualisiere auf 0.11.0.9034 oder neuer und erstelle sie neu.
->
-> ⚠️ **Altes Shiny:** Mit Shiny vor 1.16.0 kann eine Webseite im selben Browser die laufende App mitlesen. Aktualisiere jellyqda auf 0.11.0.9031 oder neuer und Shiny möglichst auf 1.16.1. Öffne bis dahin keine anderen Webseiten, solange die App läuft.
->
-> ⚠️ **Bekannter Fehler in 0.11.0:** Code-Matrix, Summary-Grid und „Alle Codings“ bleiben beim Öffnen leer. Panel öffnen, dann die Seite neu laden (im Browser „Neu laden“, in RStudio der Aktualisieren-Knopf des Viewers): Das Panel bleibt offen und wird gefüllt. Behoben in der Entwicklungsversion und in 0.12.0.
+> - **Namen beim Import ersetzt?** Namen, die über einen Zeilenumbruch liefen (oft in PDFs) oder im Dateinamen standen, wurden nicht ersetzt, und die Liste konnte sich selbst ausschalten. Such bitte in vorhandenen Projekten und im Ordner `originals/` nach Namen und Namensteilen. Was dann zu tun ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
+> - **Eine Fallvariable namens `id`?** Sie hat Fälle in Code-Matrix, Bericht und Export vertauscht. Bitte erstelle sie neu.
 
 **Ausführliche Anleitung mit Screenshots zu allen Funktionen:**
 [📖 Wiki online](https://thedivingshellyfish.github.io/jellyqda/wiki/de/) · [im Repository](docs/wiki/de/Home.md) (Ordner `docs/wiki/de/`)
@@ -423,9 +416,9 @@ Entwicklungsversion diese DOI und die Versionsnummer angeben). GitHub zeigt unte
 „Cite this repository“ eine fertige Angabe (aus [CITATION.cff](CITATION.cff)).
 
 > Pröhl, S. (2026). *jellyqda: RStudio-Native, Fully Offline Coding of Interview
-> Transcripts* (Version 0.11.0) [R-Paket]. Zenodo.
+> Transcripts* (Version 0.12.0) [R-Paket]. Zenodo.
 > https://doi.org/10.5281/zenodo.24657122
 
 Du arbeitest mit der Entwicklungsversion? Dann gib die Version an, die
-`packageVersion("jellyqda")` zeigt (z. B. 0.11.0.9037); `citation("jellyqda")`
+`packageVersion("jellyqda")` zeigt (z. B. 0.12.0.9000); `citation("jellyqda")`
 macht das automatisch.

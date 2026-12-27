@@ -50,9 +50,8 @@ node dev/browser-test/typing.js
 
 ## Which versions there are
 
-This rhythm starts with **0.12.0**, planned for early January 2027. CRAN asked for
-changes to 0.11.0 in December 2026; 0.12.0 has them and is submitted again. Until then,
-fixes are in the development version.
+This rhythm starts with **0.12.0**. CRAN asked for changes to 0.11.0 in December 2026;
+0.12.0 has them and is submitted again.
 
 | Kind | Number | When | Tag and release |
 |---|---|---|---|

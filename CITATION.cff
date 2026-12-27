@@ -6,11 +6,9 @@
 #
 # "version" is the latest RELEASED version (GitHub release + Zenodo version
 # DOI), not the development version on main. Status 27 December 2026:
-#   released: 0.11.0 (4 December 2026, doi:10.5281/zenodo.24848329)
-#   CRAN:     0.11.0 not accepted; CRAN asked for changes, they come with 0.12.0
-#   main:     0.11.0.9037 (development version, also on r-universe)
-# Next release: 0.12.0 (not 0.11.1: new functions besides fixes); set version
-# and date-released, add its version DOI under identifiers.
+#   released: 0.12.0 (its version DOI follows under identifiers, once Zenodo made it)
+#   CRAN:     0.11.0 not accepted; 0.12.0 has the changes CRAN asked for and is submitted again
+#   main:     0.12.0, then 0.12.0.9000 (development version, also on r-universe)
 cff-version: 1.2.0
 message: "If you use jellyqda in your research, please cite it as below."
 type: software
@@ -28,8 +26,8 @@ authors:
     alias: "TheDivingShellyfish"
     email: "jellyqda@systemli.org"
     orcid: "https://orcid.org/0009-0007-8371-9465"
-version: "0.11.0"
-date-released: "2026-12-04"
+version: "0.12.0"
+date-released: "2026-12-27"
 doi: "10.5281/zenodo.24657122"
 identifiers:
   - type: doi

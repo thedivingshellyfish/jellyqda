@@ -37,7 +37,7 @@ source folder.
 * local: Pop!_OS 24.04 (Ubuntu-based), R 4.3.3 -- `R CMD check --as-cran
   --no-manual` on the tarball from `dev/cran-build.sh` (the PDF manual is
   built and checked on GitHub Actions, ubuntu-latest R-release)
-* win-builder: R-devel (2026-11-17 r90926 ucrt), Windows Server 2022 x64 --
+* win-builder: R-devel (2026-12-26 r91163 ucrt), Windows Server 2022 x64 --
   Status: 1 NOTE (new submission, spelling; see below), incl. the PDF manual
 
 ## R CMD check results
