@@ -22,7 +22,9 @@
   .begin_step()
   saved <- FALSE
   on.exit(if (!saved) .end_step(save = FALSE), add = TRUE)
-  result <- force(code)
+  result <- tryCatch(force(code), error = function(error) {
+    .stop_cannot_write(error, .jellyqda_env$path)   # R/open.R; other errors stay as they are
+  })
   .end_step(save = TRUE)
   saved <- TRUE
   .backup_if_due()   # R/backup.R

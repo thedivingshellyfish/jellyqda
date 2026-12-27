@@ -44,9 +44,16 @@
     shiny::req(input$import_files)
     # original upload names (datapath is only a temp name like 0.pdf)
     # rv$pseudo: active key list from the pseudonymisation dialog (R/app_server_pseudonyms.R)
-    result <- tryCatch(suppressMessages(qda_import(input$import_files$datapath, names = input$import_files$name,
-                                                   segments = input$import_segrule %||% "blankline",
-                                                   pseudonyms = rv$pseudo)),
+    no_original <- FALSE   # an original could not be copied (ST-100)
+    show_no_original <- function(warning) {
+      no_original <<- TRUE
+      shiny::showNotification(conditionMessage(warning), type = "warning", duration = NULL)
+      invokeRestart("muffleWarning")
+    }
+    result <- tryCatch(suppressMessages(withCallingHandlers(
+                         qda_import(input$import_files$datapath, names = input$import_files$name,
+                                    segments = input$import_segrule %||% "blankline", pseudonyms = rv$pseudo),
+                         jellyqda_no_original = show_no_original)),
                        error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
     if (is.null(result)) return()
     bump()
@@ -56,7 +63,7 @@
         if (is.null(rv$pseudo)) sprintf(.t("%d Dokument(e) schon im Projekt: \u00fcbersprungen."), skipped)
         else .not_pseudonymised_text(skipped), type = "warning", duration = if (is.null(rv$pseudo)) 5 else NULL)
     }
-    if (skipped == nrow(result)) return()
+    if (skipped == nrow(result) || no_original) return()   # else "original in originals/" would be wrong
     shiny::showNotification(if (is.null(rv$pseudo)) .t("Importiert (Text eingefroren, Original in originals/).")
                             else .t("Pseudonymisiert importiert (Text eingefroren; keine Originale gespeichert)."), type = "message")
   })

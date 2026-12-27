@@ -93,7 +93,7 @@ qda_memo_add <- function(text_, source = NULL, start = NULL, end = NULL, code = 
               desc = sprintf(.t("%s-Memo angelegt%s"), .t(.MEMO_KINDS[[kind]]),
                              if (nzchar(reference)) paste0(" (", reference, ")") else ""))
   })
-  invisible(qda_memos()[qda_memos()$id == memo_id, , drop = FALSE])
+  invisible(.memo_row(memo_id))
 }
 
 # Read --------------------------------------------------------------------------
@@ -198,7 +198,7 @@ qda_memo_update <- function(memo, text_ = NULL, title = NULL) {
   if (nrow(memo_row) == 0) stop(sprintf("No memo found with id '%s'.", memo), call. = FALSE)
   if (identical(as.character(text_ %||% memo_row$text_), memo_row$text_[1]) &&
       identical(as.character(title %||% memo_row$title), memo_row$title[1])) {   # unchanged: no undo step (ST-6)
-    return(invisible(qda_memos()[qda_memos()$id == memo_id, , drop = FALSE]))
+    return(invisible(.memo_row(memo_id)))
   }
   before <- .snapshot_rows("memos", memo_id)
   .in_one_step({
@@ -210,7 +210,7 @@ qda_memo_update <- function(memo, text_ = NULL, title = NULL) {
               changes = list(.change_record("memos", before, .snapshot_rows("memos", memo_id))),
               desc = sprintf(.t("%s-Memo #%d ge\u00e4ndert"), .t(.MEMO_KINDS[[memo_row$kind[1]]]), memo_id))
   })
-  invisible(qda_memos()[qda_memos()$id == memo_id, , drop = FALSE])
+  invisible(.memo_row(memo_id))
 }
 
 #' A memo is given by its numeric id; anything else gets a clear message
@@ -219,11 +219,20 @@ qda_memo_update <- function(memo, text_ = NULL, title = NULL) {
 #' @noRd
 .memo_id <- function(memo) {
   .check_one(memo, "memo")
-  memo_id <- suppressWarnings(as.integer(memo))
+  memo_id <- suppressWarnings(as.numeric(as.character(memo)))
   if (is.na(memo_id)) {
     stop(sprintf("No memo found with id '%s' (memos are given by their number).", memo), call. = FALSE)
   }
-  memo_id
+  .whole_id(memo_id, "memo")   # R/utils.R
+}
+
+#' One memo as qda_memos() shows it. Read once: with two reads, another program could
+#' add a memo in between, and the row was not found (ST-98).
+#' In: `memo_id`. Out: tibble, one row.
+#' @noRd
+.memo_row <- function(memo_id) {
+  memos <- qda_memos()
+  memos[memos$id == memo_id, , drop = FALSE]
 }
 
 # Migration from older versions ----------------------------------------------------------

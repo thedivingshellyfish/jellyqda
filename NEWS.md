@@ -53,6 +53,29 @@ The most important changes since 0.11.0. **Please update**, also from 0.10.0.
     list "All codings" and in the window for several codings at one place (F-30, EN-10).
   * If an automatic backup fails, the message also asks whether the folder is
     write-protected, not only whether the disk is full (OF-13).
+  * **Pseudonymising from a script:** `qda_import(pseudonyms = )` refuses a table such as the
+    result of `read.csv()`. Before, it looked for the column names instead of the names in
+    the table: the real names stayed in the project, and only "0 replacements" showed it. If
+    you worked this way, please search your projects for names. Files, lines and named
+    vectors, and the list in the app, were not affected (ST-92).
+  * **Full disk:** a project stays usable when a big file does not fit any more. Before, half
+    of the original stayed in `originals/` and took the last space, so nothing else could be
+    saved. The message says that there is no space, a failed REFI-QDA export or blind copy
+    leaves the older file as it was, and the app says if an original was not copied (ST-100).
+    Save no longer says "saved, but without a backup" if the text was not saved (ST-101).
+  * Arguments that gave a wrong result without a word are now refused: a folder in
+    `qda_merge(backup = )` (no backup was made, ST-93), an id such as `2.9` (it meant 2, also
+    when deleting, ST-95) and a `min_overlap` that is no number (all counts were 0, also in
+    the intercoder check, ST-96). `qda_query(case = character())` finds nothing instead of
+    everything (ST-94).
+  * Control characters, as they come with text from PDF files, no longer stop the Word
+    codebook and with it the whole export, and graphics with them can be opened (ST-97).
+  * More arguments get a message of jellyqda instead of a raw R error, and a memo added while
+    another program writes to the project no longer ends in one (ST-98).
+  * Two programs that back up one project in the same second no longer stop each other's
+    backup (ST-102). On a computer set to Turkish, the id column of a Qualtrics survey is
+    found (ST-103).
+  * Thousands of codings in one very long document are read about forty times faster (ST-99).
   * Website: the privacy statement lists everything the live demo, the assistant and drift &
     play keep in your browser. Nothing of it leaves the browser (C-20).
   * For contributors: the tests need testthat 3.2.1 or newer, as `DESCRIPTION` now says

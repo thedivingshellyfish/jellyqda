@@ -105,7 +105,7 @@
   coder_a <- .ic_read(qda_con())
   coder_b <- .ic_read_other(path_b)
   coders <- .ic_coders(coders, path_b)
-  min_overlap <- max(1L, as.integer(min_overlap))
+  min_overlap <- .min_overlap(min_overlap)
 
   # documents: the rows of B are matched to those of A, before `source` limits them
   matches <- .match_sources(coder_a$sources, coder_b$sources)   # R/match_sources.R

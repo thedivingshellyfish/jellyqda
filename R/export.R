@@ -86,7 +86,7 @@ qda_export <- function(what = "all", path, report_documents = TRUE) {
     code_memos <- qda_memos(kind = "code")
     docx <- officer::read_docx()
     docx <- officer::body_add_par(docx, .t("Codebuch"), style = "heading 1")
-    docx <- .codebook_docx_entries(docx, table, code_memos)
+    docx <- .codebook_docx_entries(docx, .no_control_chars(table), .no_control_chars(code_memos))
     docx_file <- file.path(dir, paste0("codebook_", timestamp, ".docx"))
     print(docx, target = docx_file)
     add_file(docx_file, "codebook", nrow(table))
@@ -145,6 +145,16 @@ qda_export <- function(what = "all", path, report_documents = TRUE) {
     column[too_long] <- paste0(substr(column[too_long], 1L, limit - 6L), " [...]")
     column
   })
+  table
+}
+
+#' A table without the characters that no Word file may hold: one in a code guideline or
+#' a memo stopped the whole export (ST-97). The CSV has the text as it is.
+#' In: `table` (data.frame). Out: the same table.
+#' @noRd
+.no_control_chars <- function(table) {
+  is_text <- vapply(table, is.character, logical(1))
+  table[is_text] <- lapply(table[is_text], .drop_control_chars)   # R/export_qdpx.R
   table
 }
 

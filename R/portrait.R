@@ -51,7 +51,7 @@ qda_portrait <- function(source = NULL, level = c("top", "code"), min_overlap = 
   codings$cat <- .category_of(code_tree, codings$code_id, level)
   category_keys <- unique(if (level == "top") code_tree$root_path else code_tree$path)
   categories <- category_keys[category_keys %in% codings$cat]
-  unit_marks <- .mark_units(units, codings, categories, max(1L, as.integer(min_overlap)))
+  unit_marks <- .mark_units(units, codings, categories, .min_overlap(min_overlap))
   # position along the document: characters before the segment / all characters
   text_lengths <- nchar(sources$frozen_text, type = "chars")[match(units$source_id, sources$id)]
   position <- (units$start - 1) / text_lengths

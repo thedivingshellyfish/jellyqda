@@ -33,7 +33,7 @@
 #' `ignore_case` says; a letter right before or after it hides it
 #' ("InterviewAnnaSchmidt"). Other spellings need a line of their own.
 #'
-#' A file that does not exist or a line without `=` is an error. Save a CSV
+#' A file that does not exist, a line without `=` or a data frame is an error. Save a CSV
 #' as UTF-8 if you can; other files are read as Windows-1252, with a warning.
 #'
 #' @param x The key list (see above).
@@ -53,9 +53,17 @@
 #' qda_pseudonyms(f)
 qda_pseudonyms <- function(x, whole_word = TRUE, ignore_case = FALSE) {
   if (!is.null(attr(x, "jq_pseudonyms"))) return(x)
+  .check_flag(whole_word, "whole_word"); .check_flag(ignore_case, "ignore_case")
+  # a table read before (read.csv()) has columns as its names: "Original" was searched,
+  # and the real names stayed in the project without a word (ST-92)
+  if (is.data.frame(x) || is.matrix(x) || !(is.null(x) || is.atomic(x) || is.list(x)) || any(lengths(x) > 1L)) {
+    stop("The key list cannot be a table. Give the path of the file, or a named vector: ",
+         "stats::setNames(key$replacement, key$original).", call. = FALSE)
+  }
+  if (is.null(names(x)) && !is.null(x)) x <- as.character(x)   # lines as factor or list
   key <- if (!is.null(names(x)) && all(nzchar(names(x)))) {
     stats::setNames(as.character(x), names(x))
-  } else if (length(x) == 1 && file.exists(x)) {
+  } else if (length(x) == 1 && !is.na(x) && file.exists(x) && !dir.exists(x)) {
     .read_key_file(x)
   } else {
     lines <- trimws(unlist(strsplit(as.character(x), "\n", fixed = TRUE)))
@@ -109,7 +117,7 @@ qda_pseudonyms <- function(x, whole_word = TRUE, ignore_case = FALSE) {
   key_table[] <- lapply(key_table, function(column) .mark_utf8(as.character(column)))
   key_table <- key_table[!is.na(key_table[[1]]) & nzchar(key_table[[1]]), , drop = FALSE]
   headings <- c("original", "name", "real", "klarname", "von", "from")
-  if (nrow(key_table) && tolower(key_table[[1]][1]) %in% headings) key_table <- key_table[-1, , drop = FALSE]
+  if (nrow(key_table) && stringi::stri_trans_tolower(key_table[[1]][1], "en") %in% headings) key_table <- key_table[-1, , drop = FALSE]
   stats::setNames(ifelse(is.na(key_table[[2]]), "", key_table[[2]]), key_table[[1]])
 }
 

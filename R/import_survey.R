@@ -267,8 +267,11 @@
   })
   column_info <- do.call(rbind, column_info)
   roles <- rep("ignore", nrow(column_info))
-  id_name <- grepl("^(id|respondent|respondent[ _]?id|case|caseid|lfdn|response[ _]?id|participant|teilnehmer\\w*|fall|nr)$",
-                   column_info$column, ignore.case = TRUE)
+  # stringi, not grepl(ignore.case = TRUE): on a computer set to Turkish, I and i are
+  # different letters, and "ResponseId" was not found (ST-103)
+  id_name <- stringi::stri_detect_regex(
+    column_info$column, case_insensitive = TRUE,
+    "^(id|respondent|respondent[ _]?id|case|caseid|lfdn|response[ _]?id|participant|teilnehmer\\w*|fall|nr)$")
   unique_full <- column_info$answers == n_rows & column_info$distinct == n_rows & n_rows > 0
   id_column <- which(id_name & unique_full)[1]
   if (!is.na(id_column)) roles[id_column] <- "id"
@@ -322,6 +325,7 @@
 #' f <- system.file("extdata", "survey_demo.csv", package = "jellyqda")
 #' qda_survey_columns(f)
 qda_survey_columns <- function(file, sheet = 1, name = NULL, missing = .survey_missing_default) {
+  .check_path(file, argument = "file"); .check_string(name, "name", null_ok = TRUE)
   survey <- .read_survey(file, sheet, name)
   roles <- .survey_roles(survey, missing)
   result <- tibble::tibble(column = roles$column, role = roles$role, answers = as.integer(roles$answers),
@@ -392,6 +396,9 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
                               code_questions = FALSE, prefix = NULL, name = NULL, pseudonyms = NULL,
                               missing = .survey_missing_default, skip_known_ids = FALSE) {
   con <- qda_con()
+  .check_path(file, argument = "file"); .check_string(name, "name", null_ok = TRUE)
+  if (!is.null(id) && length(id) != 1) stop("`id` must be the name of one column.", call. = FALSE)
+  .check_flag(code_questions, "code_questions"); .check_flag(skip_known_ids, "skip_known_ids")
   key <- .import_key(pseudonyms)   # R/pseudonymise.R
   pseudonymise <- function(texts, in_file_name = FALSE) {
     if (length(key)) .pseudo_apply(texts, key, in_file_name)$text else texts
@@ -441,7 +448,7 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
   dir.create(originals_dir, recursive = TRUE, showWarnings = FALSE)
   original_name <- .unique_name(file_name, list.files(originals_dir))
   original_copied <- !length(key) && !any(grepl(sha256, known_respondents, fixed = TRUE)) &&
-    file.copy(file, file.path(originals_dir, original_name))
+    .copy_file(file, file.path(originals_dir, original_name))
   taken_names <- DBI::dbGetQuery(con, "SELECT name FROM sources")$name
   rows <- list(); skipped <- 0L; known <- 0L; answer_blocks <- list()
   # documents, codes and codings are one step: importing again would skip

@@ -54,7 +54,7 @@ qda_backup <- function(path, keep = 10, quiet = FALSE) {
 .write_backup <- function(path, keep = 10, quiet = FALSE, action = "backup", label = "") {
   # before anything is written: keep = 0 deleted every backup, the new one too (ST-41)
   .check_path(path)
-  .check_number(keep, "keep")
+  .check_number(keep, "keep"); .check_flag(quiet, "quiet")
   keep <- as.numeric(keep)
   if (keep < 1) stop("`keep` must be at least 1.", call. = FALSE)
   qda_con()
@@ -82,14 +82,17 @@ qda_backup <- function(path, keep = 10, quiet = FALSE) {
   # The folder is in the backup folder, not in R's temporary folder: that one may
   # be on another, unencrypted disk
   work_dir <- paste0(zip_file, ".part")
-  dir.create(work_dir)
+  # taken by another program since the name was chosen: the next one (ST-102)
+  while (!dir.create(work_dir, showWarnings = FALSE) && dir.exists(work_dir)) {
+    zip_file <- .free_backup_name(backup_dir, project_name, label)
+    work_dir <- paste0(zip_file, ".part")
+  }
   on.exit(.remove_unfinished(work_dir), add = TRUE)
   # not the project file itself: another program may be writing to it, and half
   # a change in the zip file cannot be opened (ST-33)
   con <- qda_con()
   project_copy <- .name_in_zip(basename(project_file))
-  tryCatch(DBI::dbExecute(con, "VACUUM INTO ?", params = list(file.path(work_dir, project_copy))),
-           error = function(error) .stop_cannot_write(error, project_file))   # R/open.R
+  .vacuum_into(con, file.path(work_dir, project_copy))   # R/utils.R
   unfinished <- file.path(work_dir, "backup.zip")
   renamed <- .name_in_zip(originals) != originals
   copies <- character()

@@ -59,6 +59,7 @@
 qda_import <- function(files, copy_originals = TRUE, names = NULL,
                        segments = c("blankline", "speaker", "line"), pseudonyms = NULL) {
   segments <- match.arg(segments)
+  .check_flag(copy_originals, "copy_originals")
   key <- .import_key(pseudonyms)   # R/pseudonymise.R
   if (length(key) && isTRUE(copy_originals)) {
     copy_originals <- FALSE
@@ -124,8 +125,12 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
     original_path <- NA_character_
     if (isTRUE(copy_originals)) {
       dir.create(originals_dir, recursive = TRUE, showWarnings = FALSE)
-      if (file.copy(file, file.path(originals_dir, display_name), overwrite = FALSE)) {
+      if (.copy_file(file, file.path(originals_dir, display_name))) {
         original_path <- file.path("originals", display_name)
+      } else {
+        # with a class of its own: the app shows this warning (R/app_server_documents.R)
+        warning(warningCondition(sprintf(.t("Das Original konnte nicht nach originals/ kopiert werden: %s. Ist die Festplatte voll oder der Ordner schreibgesch\u00fctzt?"),
+                                         display_name), class = "jellyqda_no_original"))
       }
     }
     meta <- list(

@@ -59,7 +59,7 @@
   categories <- category_keys[category_keys %in% codings$cat]
   units <- if (unit == "overlap") NULL else .units_for(sources, unit)
   unit_marks <- if (unit == "overlap") NULL else .mark_units(units, codings, categories,
-                                                             max(1L, as.integer(min_overlap)))
+                                                             .min_overlap(min_overlap))
   list(src = sources, tr = code_tree, cd = codings, cats = categories, units = units, M = unit_marks)
 }
 
@@ -135,7 +135,7 @@ qda_cooccurrence <- function(unit = c("segment", "document", "overlap"), level =
     n_per_category <- vapply(categories, function(category) sum(basis$cd$cat == category), integer(1),
                              USE.NAMES = FALSE)
     counts <- matrix(0L, n_categories, n_categories)
-    pairs_overlap <- .cooc_overlap_pairs(basis$cd, max(1L, as.integer(min_overlap)))
+    pairs_overlap <- .cooc_overlap_pairs(basis$cd, .min_overlap(min_overlap))
     if (nrow(pairs_overlap)) {
       first <- match(basis$cd$cat[pairs_overlap[, 1]], categories)
       second <- match(basis$cd$cat[pairs_overlap[, 2]], categories)
@@ -165,7 +165,7 @@ qda_cooccurrence <- function(unit = c("segment", "document", "overlap"), level =
                                                   else code_tree$depth[code_rows],
                                           color = code_tree$root_color[code_rows], n = as.integer(n_per_category))
   attr(result, "info") <- list(unit = unit, level = level, units = n_units, documents = nrow(basis$src),
-                               min_overlap = max(1L, as.integer(min_overlap)))
+                               min_overlap = .min_overlap(min_overlap))
   result
 }
 
@@ -200,7 +200,7 @@ qda_cooccurrence_passages <- function(code_a, code_b, unit = c("segment", "docum
                           start = integer(), end = integer(), text = character())
   if (unit == "overlap") {
     codings <- basis$cd[basis$cd$cat %in% c(category_a, category_b), , drop = FALSE]
-    pairs <- .cooc_overlap_pairs(codings, max(1L, as.integer(min_overlap)))
+    pairs <- .cooc_overlap_pairs(codings, .min_overlap(min_overlap))
     if (nrow(pairs) == 0) return(empty)
     starts <- pmax(codings$start[pairs[, 1]], codings$start[pairs[, 2]])
     ends <- pmin(codings$end[pairs[, 1]], codings$end[pairs[, 2]])

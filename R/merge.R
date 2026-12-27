@@ -150,6 +150,8 @@
 #' qda_close()
 qda_merge <- function(other, add_documents = TRUE, dry_run = FALSE, backup = TRUE, backup_dir = NULL) {
   con <- qda_con()
+  .check_flag(add_documents, "add_documents"); .check_flag(dry_run, "dry_run"); .check_flag(backup, "backup")
+  .check_path(backup_dir, null_ok = TRUE, argument = "backup_dir")
   .check_path(other, argument = "other")
   other <- normalizePath(other, mustWork = TRUE)
   if (.is_open_project(other)) stop("That is the open project itself.", call. = FALSE)

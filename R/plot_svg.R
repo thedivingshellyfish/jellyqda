@@ -65,7 +65,7 @@
 #' @param text character vector
 #' @return escaped character vector
 #' @noRd
-.svg_esc <- function(text) htmltools::htmlEscape(as.character(text), attribute = TRUE)
+.svg_esc <- function(text) htmltools::htmlEscape(.drop_control_chars(text), attribute = TRUE)
 
 #' Shorten labels for axes ("..." at the end).
 #' @param text character vector
@@ -134,6 +134,7 @@
 #' @noRd
 .svg_out <- function(svg, file = NULL, data = NULL) {
   if (!is.null(file)) {
+    if (dir.exists(file)) stop(sprintf("`file` is a folder, not a file: %s", file), call. = FALSE)
     # a missing folder is created, as in qda_export() (ST-91)
     dir.create(dirname(file), recursive = TRUE, showWarnings = FALSE)
     writeLines(enc2utf8(svg), file, useBytes = TRUE)
