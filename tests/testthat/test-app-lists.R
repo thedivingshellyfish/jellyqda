@@ -24,6 +24,7 @@ test_that("deleting a variable with | in its name deletes that one (BH-02)", {
 })
 
 test_that("the announced number of hits is the number coded, also over 200 (BH-03)", {
+  skip_on_cran()   # slow
   on.exit(qda_close(), add = TRUE)
   for (n in c(199L, 200L, 201L, 202L)) {
     project_with(Beta = "moon", Gamma = paste(rep("Moon", n - 1L), collapse = " "))
@@ -43,6 +44,7 @@ test_that("the announced number of hits is the number coded, also over 200 (BH-0
 })
 
 test_that("documents imported after the search are not coded along (BH-03)", {
+  skip_on_cran()   # slow
   project_with(Beta = "Moon"); on.exit(qda_close(), add = TRUE)
   shiny::testServer(jellyqda:::.jellyqda_server, {
     session$setInputs(search_q = "Moon", search_btn = 1)
@@ -74,6 +76,7 @@ test_that("the variable filter tells = in names and values apart (BH-04)", {
 })
 
 test_that("a jump to another document takes no cursor position along (BH-05)", {
+  skip_on_cran()   # slow
   project_with(Alpha = "First source with sun.", Beta = "Second source. Moon and stars."); on.exit(qda_close(), add = TRUE)
   qda_code(2, "K", start = 1, end = 6)
   shiny::testServer(jellyqda:::.jellyqda_server, {
@@ -95,6 +98,7 @@ test_that("a jump to another document takes no cursor position along (BH-05)", {
 })
 
 test_that("the places shown are the places coded: overlaps count once (BH-06)", {
+  skip_on_cran()   # slow
   project_with(Alpha = "Banana", Beta = "\u0130stanbul ana"); on.exit(qda_close(), add = TRUE)
   shiny::testServer(jellyqda:::.jellyqda_server, {
     session$setInputs(search_q = "ana", search_btn = 1)

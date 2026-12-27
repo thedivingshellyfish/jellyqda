@@ -67,6 +67,7 @@ test_that("Excel files (with readxl) and errors", {
 })
 
 test_that("app: survey dialog suggests roles, previews and imports", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny")
   new_project(); on.exit(qda_close(), add = TRUE)
   as_html <- function(x) htmltools::renderTags(x)$html
@@ -205,6 +206,7 @@ test_that("the example files in inst/extdata import", {
 })
 
 test_that("app: an Excel file with two sheets gets a sheet chooser", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny"); skip_if_not_installed("readxl")
   new_project(); on.exit(qda_close(), add = TRUE)
   as_html <- function(x) htmltools::renderTags(x)$html

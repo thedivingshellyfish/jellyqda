@@ -47,6 +47,7 @@ test_that("report portraits are compact: same coverage, fewer blocks, no click t
 })
 
 test_that("app: report button opens the dialog; building works for both choices", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny")
   report_setup(); on.exit(qda_close(), add = TRUE)
   ui <- htmltools::renderTags(jellyqda:::.jellyqda_ui())$html

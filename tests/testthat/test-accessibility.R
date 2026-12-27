@@ -22,6 +22,7 @@ test_that("text on every code colour reaches a contrast of 4.5 : 1 (OT-5)", {
 })
 
 test_that("documents, codes, codings and hits can be reached with the keyboard (OT-7)", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny")
   new_project(); on.exit(qda_close(), add = TRUE)
   qda_import(ext("interview_01.txt")); qda_code_add("Team"); qda_code(1, "Team", segment = 3)
@@ -39,6 +40,7 @@ test_that("documents, codes, codings and hits can be reached with the keyboard (
 })
 
 test_that("window, text and case fields have names (OT-5)", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny")
   title <- function() regmatches(html <- as.character(htmltools::renderTags(.jellyqda_ui())$head), regexpr("<title>[^<]*", html))
   expect_equal(title(), "<title>jellyqda")

@@ -34,6 +34,7 @@ test_that("variables of a case: the other window's change stays (EN-23)", {
 })
 
 test_that("two windows that load again at the same time keep their own pseudonyms and message (ST-77)", {
+  skip_on_cran()   # slow
   env <- jellyqda:::.jellyqda_env; server <- jellyqda:::.jellyqda_server
   new_project(); on.exit(qda_close(), add = TRUE)
   leave <- function(ticket, list_text, loose) shiny::testServer(server, {

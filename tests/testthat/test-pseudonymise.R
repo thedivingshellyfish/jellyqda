@@ -161,6 +161,7 @@ test_that("app: a key list in Windows encoding is loaded into the dialog", {
 })
 
 test_that("app: messages stand in the dialog, red only after Apply", {
+  skip_on_cran()   # slow
   new_project(); on.exit(qda_close(), add = TRUE)
   windows <- key_file(iconv("M\u00fcller;[P]\n", "UTF-8", "windows-1252", toRaw = TRUE)[[1]])
   one_column <- key_file(charToRaw("Anna\n"))

@@ -7,6 +7,7 @@ language <- jellyqda:::.jq_i18n
 forget_kept <- function() { env$rescue_note <- NULL; env$kept_pseudonyms <- NULL }
 
 test_that("what is typed right after Ctrl+S in a new memo goes into this memo, not into another (ST-76)", {
+  skip_on_cran()   # slow
   old_lang <- language$lang
   new_project(); on.exit({ qda_close(); forget_kept(); language$lang <- old_lang }, add = TRUE)
   shiny::testServer(server, {

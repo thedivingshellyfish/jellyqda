@@ -15,6 +15,7 @@ test_that("report shows the last intercoder check", {
 })
 
 test_that("app: intercoder tab, comparison, take over, CSV", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny")
   x <- ic_setup(); on.exit(qda_close(), add = TRUE)
   code_seg("KMU", 2)

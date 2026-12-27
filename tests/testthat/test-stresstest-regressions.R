@@ -138,6 +138,7 @@ test_that("ST-10: the id 'doc' exists once (the rendered text, not its Shiny out
 })
 
 test_that("ST-11: saving a summary whose code is gone gives a message, not a crash", {
+  skip_on_cran()   # slow
   new_project(); on.exit(qda_close())
   qda_import(ext("interview_01.txt")); qda_code_add("A"); qda_code(1, "A", segment = 2)
   shiny::testServer(jellyqda:::.jellyqda_server, {
@@ -172,6 +173,7 @@ test_that("ST-12: empty variable values count as 'no value' in the case comparis
 })
 
 test_that("ST-11: after Ctrl+Z the app forgets selections that point at removed things", {
+  skip_on_cran()   # slow
   new_project(); on.exit(qda_close())
   qda_import(ext("interview_01.txt"))
   shiny::testServer(jellyqda:::.jellyqda_server, {
@@ -296,6 +298,7 @@ test_that("ST-16: setting the same value again is no undo step", {
 })
 
 test_that("ST-16: in the app, saving unchanged summary or guideline adds no step", {
+  skip_on_cran()   # slow
   new_project(); on.exit(qda_close())
   qda_import(ext("interview_01.txt")); qda_code_add("A"); qda_summary_set("A", 1, "Text")
   qda_code_guide("A", definition = "D")
@@ -359,6 +362,7 @@ test_that("ST-17: the central check keeps real changes and their undo", {
 })
 
 test_that("F-3: a memo typed in the app for an already coded passage is offered, not lost", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny")
   new_project(); on.exit(qda_close(), add = TRUE)
   qda_import(ext("interview_01.txt")); qda_code_add("A")
@@ -580,6 +584,7 @@ test_that("F-6: a project file replaced by another file while open is noticed an
 })
 
 test_that("F-6: the app shows the rescue dialog when the project file was replaced", {
+  skip_on_cran()   # slow
   skip_on_os("windows")
   p <- new_project(); on.exit(qda_close())
   skip_if(is.null(jellyqda:::.file_id(p)), "file system without inode numbers")
@@ -616,6 +621,7 @@ test_that("ST-21: qda_rescue(path) checks its argument; a folder gets the defaul
 })
 
 test_that("ST-22: after a rescue in the app the new path is shown after the reload", {
+  skip_on_cran()   # slow
   skip_on_os("windows")
   env <- jellyqda:::.jellyqda_env
   p <- new_project(); on.exit({ qda_close(); env$rescue_note <- NULL })
@@ -670,6 +676,7 @@ test_that("A-12: qda_words() breaks ties in byte order, whatever the locale", {
 })
 
 test_that("F-7: the summary pen in the summary grid has a translated label", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny")
   new_project(); on.exit(qda_close(), add = TRUE)
   qda_import(ext("interview_01.txt"))

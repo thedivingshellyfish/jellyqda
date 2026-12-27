@@ -50,7 +50,9 @@ R CMD build . && R CMD check --as-cran jellyqda_*.tar.gz   # package check
   the project file. GitHub runs it, too, when the app changes. What only a browser can
   show gets a check there, not a test that searches the source for a wording.
 - Every user-facing function needs roxygen docs + at least one test in
-  `tests/testthat/`.
+  `tests/testthat/`. A test that runs the app for more than about 1.5 seconds starts
+  with `skip_on_cran()`: CRAN allows ten minutes for the whole check. GitHub and
+  `testthat::test_local(".")` run every test. Tests of data, backups and undo are not skipped.
 - Never commit project data (`*.jellyqda`, `originals/`, backups, exports) —
   `.gitignore` protects you, but double-check `git status` before pushing.
 - The interactive app: entry point in `R/app.R`, UI in `R/app_ui.R`, server

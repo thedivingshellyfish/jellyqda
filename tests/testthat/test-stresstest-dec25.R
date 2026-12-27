@@ -11,6 +11,7 @@ lock_project <- function(path) {
 unlock_project <- function(other) { DBI::dbExecute(other, "ROLLBACK"); DBI::dbDisconnect(other) }
 
 test_that("Ctrl+S in a new memo opens the saved memo for writing on (ST-53)", {
+  skip_on_cran()   # slow
   new_project(); on.exit(qda_close(), add = TRUE)
   shiny::testServer(jellyqda:::.jellyqda_server, {
     session$setInputs(new_memo = list(kind = "project"))
@@ -79,6 +80,7 @@ test_that("qda_intercoder_diff() names an empty code (A-18)", {
 })
 
 test_that("the project file disappears: the action stops, the session explains it (ST-54)", {
+  skip_on_cran()   # slow
   skip_on_os("windows")   # an open file cannot be moved there
   actions <- list(open = list(open_source = 2), save = list(save_btn = 1), jump = list(goto_pos = list(src = 2, pos = 5)),
                   typed = list(typed_texts = list(items = list(list(key = "sum_text|1_1", field = "sum_text",

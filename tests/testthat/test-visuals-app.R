@@ -1,6 +1,7 @@
 # Graphics in the app and the report (R/app_server_visuals.R, R/report_visuals.R)
 
 test_that("app: graphics window, pair list, SVG download", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny")
   viz_setup(); on.exit(qda_close(), add = TRUE)
   viz_code("A1", 2); viz_code("B", 2); viz_code("C", 3)

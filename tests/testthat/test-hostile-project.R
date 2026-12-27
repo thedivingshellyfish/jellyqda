@@ -46,6 +46,7 @@ test_that("a good colour and ordinary text stay as they are", {
 })
 
 test_that("app: the delete button of a case variable passes any name as text", {
+  skip_on_cran()   # slow
   skip_if_not_installed("xml2")
   new_project(); on.exit(qda_close(), add = TRUE)
   file <- tempfile(fileext = ".txt"); writeLines("hello", file); qda_import(file)

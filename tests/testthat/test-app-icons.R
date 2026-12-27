@@ -5,6 +5,7 @@
 # as the memo icon in the code tree was before this test existed.
 
 test_that("every icon used in server-rendered HTML is in the icon registry", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny")
   new_project()
   on.exit(qda_close(), add = TRUE)

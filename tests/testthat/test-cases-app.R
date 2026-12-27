@@ -5,6 +5,7 @@
 html_of <- function(x) htmltools::renderTags(x)$html
 
 test_that("cases dialog: create, assign document and passage, variables, delete", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny")
   new_project(); on.exit(qda_close(), add = TRUE)
   qda_import(ext(c("interview_01.txt", "interview_02.md")))
@@ -53,6 +54,7 @@ test_that("code matrix: columns by case and by case variable", {
 })
 
 test_that("merge dialog: preview, then merge", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny")
   d <- tempfile("mapp-"); dir.create(d)
   lead <- file.path(d, "lead.jellyqda")
@@ -73,6 +75,7 @@ test_that("merge dialog: preview, then merge", {
 })
 
 test_that("pseudonymisation dialog: key list, preview, import with pseudonyms", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny")
   p <- new_project(); on.exit(qda_close(), add = TRUE)
   f <- file.path(tempfile(), "0.txt"); dir.create(dirname(f))
@@ -96,6 +99,7 @@ test_that("pseudonymisation dialog: key list, preview, import with pseudonyms", 
 })
 
 test_that("cases dialog: only the fields an action has used are emptied (F-26)", {
+  skip_on_cran()   # slow
   skip_if_not_installed("shiny")
   new_project(); on.exit(qda_close(), add = TRUE)
   qda_import(ext("interview_01.txt")); qda_case_add("Person A")

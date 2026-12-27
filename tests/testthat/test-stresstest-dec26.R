@@ -11,6 +11,7 @@ lock_project <- function(path) {
 unlock_project <- function(other) { DBI::dbExecute(other, "ROLLBACK"); DBI::dbDisconnect(other) }
 
 test_that("the memo being written stays visible, whatever the filters say (ST-61)", {
+  skip_on_cran()   # slow
   new_project(); on.exit(qda_close(), add = TRUE)
   shiny::testServer(jellyqda:::.jellyqda_server, {
     session$setInputs(memo_filter = "document", memo_only_doc = TRUE, new_memo = list(kind = "project"))

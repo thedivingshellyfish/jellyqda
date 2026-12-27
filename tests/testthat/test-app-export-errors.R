@@ -2,6 +2,7 @@
 
 for (button in c("export_codebook_btn", "export_report_btn", "export_btn")) {
   test_that(paste("an export that cannot write does not end the session (F-22):", button), {
+    skip_on_cran()   # slow
     path <- new_project(); on.exit(qda_close(), add = TRUE)
     qda_import(ext("interview_01.txt")); qda_code_add("A")
     writeLines("no folder", file.path(dirname(path), "exports"))   # a file where the folder belongs
