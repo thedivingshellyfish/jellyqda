@@ -20,47 +20,29 @@ Example to copy below this comment (only the text between the lines):
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**New version 0.12.0 (27 December 2026). Please update.** The most important fixes
-since 0.11.0:
+**New version 0.12.0 (27 December 2026). Please update.**
 
-- **Other websites:** with shiny before 1.16.0, a page in another tab could read the
-  running app. jellyqda now refuses this itself. In RStudio Server, only shiny
-  1.16.1 or newer helps.
-- **Files from others:** a prepared project file can no longer run code or open a
-  web address.
-- **Cases:** a case variable called `id` made jellyqda count codings for the wrong
-  case. If you have one (also `name`, `description`, `documents`, `passages` or
-  `sources`), please make case comparisons, reports and QDPX exports again.
-- **Pseudonymising:** names that run over a line break or stand in the file name no
-  longer remain. The list no longer switches itself off when you click EN/DE or
-  "Reset layout", and the dialog keeps its ticks when you open it again. If you
-  replaced names at import, please search existing projects and the folder
-  `originals/` for names and parts of names (only "Schmidt").
-- **Saving:** text you have started in summaries, memos, comments and the coding
-  guideline is no longer lost. Ctrl+S saves it, and now the red X does, too.
-- **Backups:** projects with the same file name in neighbouring folders no longer
-  delete each other's backups, and no unfinished one replaces a good one.
-- **R scripts, please adjust them:** `qda_export()`, `qda_export_qdpx()`, `qda_backup()`
-  and `qda_rescue()` now need to be told where to write, e.g. `qda_export("all", "exports")`.
-  Automatic backups in scripts, and those before `qda_merge()`, need a folder:
-  `qda_open("study.jellyqda", backup_dir = "../backups")`. CRAN requires this. New: if
-  this folder cannot be written to, jellyqda stops instead of quietly taking another
-  one. The app makes its backups as before.
-- **The same words:** what you write on a coding is called a comment everywhere; a memo
-  is a text of its own.
-- **Finding places:** a click on a coding or a memo shows the place at once, also in
-  another document.
-- **Umlauts:** codes, cases and variables that look the same count as one. If a name
-  is listed twice in yours, please run kappa and case comparisons again.
+- Safer app and project files
+- More reliable pseudonymising
+- Typed text and backups stay safe
+- Correct case comparisons
+- Fits narrow windows, works with the keyboard
+- Rescue for lost projects
 
-jellyqda now needs R 4.2 or newer. It is not on CRAN yet: 0.12.0 has the changes
-CRAN asked for and is submitted again.
-To update, restart R (RStudio: *Session → Restart R*) and run
+<details>
+<summary>How to update</summary>
 
-    install.packages(c("shiny", "jellyqda"),
-      repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
+Restart R (RStudio: *Session → Restart R*), then run:
 
-Afterwards `packageVersion("jellyqda")` shows 0.12.0 or higher. If it still
-shows an older number, try again a few hours later.
+```r
+install.packages(c("shiny", "jellyqda"),
+  repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
+```
 
-What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
+jellyqda needs R 4.2 or newer. If `packageVersion("jellyqda")` still shows an older
+number, try again a few hours later.
+
+</details>
+
+Names replaced at import, a case variable called `id`, or your own R scripts? Then please
+read [what to check after the update](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
