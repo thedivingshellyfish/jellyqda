@@ -37,6 +37,28 @@ The most important changes since 0.11.0. **Please update**, also from 0.10.0.
     app works as before.
   * **R 4.2 or newer is needed**, and shiny 1.9.0 or newer (better 1.16.1).
 
+## Jumps that arrive, exports that stay (0.12.0)
+
+  * A click on a coding in the list, on the reference of a memo or on a line of "words in
+    context" shows the place at once, also in another document. Before, that document
+    opened at its top, and often only a second click went to the place (EN-65).
+  * If two projects are exported into the same folder within one second, each keeps its
+    files. Before, the second export replaced those of the first without a word (EN-62).
+  * `qda_plot_network()` and `qda_plot_cooccurrence()` say if `x` is not the result of
+    `qda_cooccurrence()`. Before, they drew "Too few codes", also in a project full of
+    codings. `file` in a folder that does not exist creates the folder, as `qda_export()`
+    does (ST-91, A-21, EN-63).
+  * What you write on a coding is now called a comment in the last two places, too: in the
+    list "All codings" and in the window for several codings at one place (F-30, EN-10).
+  * If an automatic backup fails, the message also asks whether the folder is
+    write-protected, not only whether the disk is full (OF-13).
+  * Website: the privacy statement lists everything the live demo, the assistant and drift &
+    play keep in your browser. Nothing of it leaves the browser (C-20).
+  * For contributors: the tests need testthat 3.2.1 or newer, as `DESCRIPTION` now says
+    (OF-12). The browser test clicks on codings and memos in other documents, looks at the
+    window for several codings and finds three faults it missed before (EN-64). `AGENTS.md`
+    says when to run it (EN-66), `MAINTAINING.md` names win-builder before CRAN (OF-9).
+
 ## Backups only where you said, and clearer words (0.11.0.9036)
 
   * **Backups in R go only into the folder you name.** If it cannot be written to,

@@ -239,7 +239,7 @@
     total <- nrow(codings); max_rows <- 300L
     codings <- utils::head(codings, max_rows)
     snippet <- ifelse(nchar(codings$text) > 80, paste0(substr(codings$text, 1, 80), "..."), codings$text)
-    memo <- ifelse(nzchar(codings$memo), sprintf(.t('<span class="memo">Memo: %s</span>'), esc(codings$memo)), "")
+    memo <- ifelse(nzchar(codings$memo), sprintf(.t('<span class="memo">Kommentar: %s</span>'), esc(codings$memo)), "")
     rows <- sprintf(.t('<div class="segrow" data-goto="%d" title="Im Dokument-Browser zeigen">
                <span class="snippet keyrow" role="button" tabindex="0">#%d <b>%s</b> &rarr; <b>%s</b> (%d-%d) %s%s</span>
                <button class="mini" data-delcoding="%d" title="Coding l\u00f6schen (Strg+Z macht es r\u00fcckg\u00e4ngig)"><i class="fa-solid fa-trash"></i> L\u00f6schen</button></div>'),

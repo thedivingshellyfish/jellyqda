@@ -259,7 +259,7 @@ qda_backup <- function(path, keep = 10, quiet = FALSE) {
 #' The message about a failed automatic backup. In: `reason` (error message).
 #' @noRd
 .backup_problem_text <- function(reason) {
-  sprintf(.t("Das automatische Backup ist fehlgeschlagen: %s. Dein Projekt ist gespeichert, aber ohne neues Backup. Ist die Festplatte voll?"),
+  sprintf(.t("Das automatische Backup ist fehlgeschlagen: %s. Dein Projekt ist gespeichert, aber ohne neues Backup. Ist die Festplatte voll oder der Ordner schreibgesch\u00fctzt?"),
           reason)
 }
 

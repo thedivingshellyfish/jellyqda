@@ -54,7 +54,7 @@ qda_export <- function(what = "all", path, report_documents = TRUE) {
   }
   dir <- path
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
-  timestamp <- format(Sys.time(), "%Y%m%d-%H%M%S", tz = "UTC")
+  timestamp <- .free_export_time(dir)
   written <- list()
   add_file <- function(file, kind, rows) {
     written[[length(written) + 1]] <<- tibble::tibble(file = file, what = kind, rows = rows)
@@ -116,6 +116,20 @@ qda_export <- function(what = "all", path, report_documents = TRUE) {
   files <- vapply(written, function(entry) entry$file, character(1))
   log_event("export", list(what = what, files = files))
   invisible(do.call(rbind, written))
+}
+
+#' The time in the file names of one export. The names do not hold the project: if two
+#' projects are exported into one folder within a second, the second one replaced the
+#' files of the first without a word (EN-62). If the time is taken, the next free second.
+#' In: `dir` (the folder). Out: text such as "20260131-120000" (UTC).
+#' @noRd
+.free_export_time <- function(dir) {
+  time <- Sys.time()
+  repeat {
+    stamp <- format(time, "%Y%m%d-%H%M%S", tz = "UTC")
+    if (!length(list.files(dir, pattern = paste0("_", stamp, "\\.")))) return(stamp)
+    time <- time + 1
+  }
 }
 
 #' Shorten texts that do not fit into an Excel cell (32,767 characters):

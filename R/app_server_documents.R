@@ -135,7 +135,7 @@
     rv$src <- input$goto_pos$src
     rv$sel <- NULL; rv$clicked <- NULL; rv$caret <- NULL
     bump()
-    session$sendCustomMessage("jellyqdaScroll", list(pos = input$goto_pos$pos))
+    .scroll_when_drawn(session, pos = input$goto_pos$pos)
   })
 }
 

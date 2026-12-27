@@ -115,6 +115,16 @@
   list(svg = paste(marks, collapse = ""), height = y_pos - y0 + 18)
 }
 
+#' Stop if `x` is not the result of qda_cooccurrence(): anything else gave a graphic
+#' that says "too few codes", even in a project full of codings (ST-91).
+#' In: `x`, `example` (the call for one document, shown in the message).
+#' @noRd
+.check_cooccurrence <- function(x, example) {
+  if (!is.data.frame(x) || !all(c("code_a", "code_b", "n") %in% names(x)) || is.null(attr(x, "codes"))) {
+    stop("`x` must be the result of qda_cooccurrence(); for one document: ", example, ".", call. = FALSE)
+  }
+}
+
 #' Return value of the qda_plot_*() functions: the SVG, shown in the RStudio
 #' Viewer when printed, or written to `file`.
 #' @param svg SVG string
@@ -124,6 +134,8 @@
 #' @noRd
 .svg_out <- function(svg, file = NULL, data = NULL) {
   if (!is.null(file)) {
+    # a missing folder is created, as in qda_export() (ST-91)
+    dir.create(dirname(file), recursive = TRUE, showWarnings = FALSE)
     writeLines(enc2utf8(svg), file, useBytes = TRUE)
     return(invisible(file))
   }

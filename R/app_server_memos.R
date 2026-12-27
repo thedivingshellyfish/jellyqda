@@ -276,7 +276,7 @@
       if (nrow(row) == 0) return()
       rv$src <- row$source_id; rv$sel <- NULL; rv$clicked <- row$id; rv$caret <- NULL
       bump()
-      session$sendCustomMessage("jellyqdaScroll", list(cid = row$id))
+      .scroll_when_drawn(session, cid = row$id)
       return()
     }
     memo <- qda_memos(); memo <- memo[memo$id == id, , drop = FALSE]
@@ -285,7 +285,7 @@
       rv$src <- memo$source_id; rv$sel <- NULL; rv$caret <- NULL
       rv$sel_memo <- if (memo$kind == "passage") memo$id else NULL
       bump()
-      if (memo$kind == "passage") session$sendCustomMessage("jellyqdaScroll", list(mid = memo$id))
+      if (memo$kind == "passage") .scroll_when_drawn(session, mid = memo$id)
     } else if (memo$kind == "code") {
       rv$sel_code <- memo$code_id
       bump()

@@ -35,6 +35,7 @@ qda_plot_cooccurrence <- function(x = NULL, measure = c("n", "jaccard"), max_cod
   .check_path(file, null_ok = TRUE, argument = "file")
   measure <- match.arg(measure)
   if (is.null(x)) x <- qda_cooccurrence(...)
+  .check_cooccurrence(x, "qda_plot_cooccurrence(source = 1)")
   codes <- attr(x, "codes"); info <- attr(x, "info")
   if (measure == "jaccard" && identical(info$unit, "overlap")) measure <- "n"
   if (!is.null(codes) && nrow(codes) > max_codes) {

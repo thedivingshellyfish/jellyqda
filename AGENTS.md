@@ -30,6 +30,8 @@ Rules for AI assistants, and a short overview for everybody else. More on each p
   the app are German in `.t("...")` (R) or `jqT('...')` (JavaScript), with the English
   text in `R/i18n_catalog_*.R`.
 - A new file in `R/` needs a header comment and an entry in `dev/depmap/groups.json`.
+- A function that writes files takes the place from its caller (`.need_path()`) and stops if
+  it cannot write there. Only the app chooses a folder itself.
 - Whatever a mouse can click in the app also needs a way with the keyboard.
 
 ## Before you finish
@@ -44,8 +46,8 @@ Rules for AI assistants, and a short overview for everybody else. More on each p
   python3 dev/ui-map/ui_actions.py . --check
   ```
 
-- After a change to `inst/app/www/js/08-display.js`, `13-memo-panel.js`, `17-language.js`,
-  `21-drafts.js` or to code in `R/app_server_*.R` that saves text or opens a dialog, also run
+- After a change to a file in `inst/app/www/` or to code in `R/app_server_*.R` that saves
+  text, opens a dialog or sends the browser a message, also run
   `node dev/browser-test/typing.js` ([what it needs](dev/browser-test/README.md)). GitHub
   runs it on the pull request. If you cannot run it yourself, say so.
 - A test looks at what comes out, not for a wording in the source. What only a browser

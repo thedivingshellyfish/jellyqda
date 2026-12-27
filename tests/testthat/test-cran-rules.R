@@ -127,3 +127,13 @@ test_that("the backup entry of the RStudio menu asks for a folder (EN-59)", {
   local_mocked_bindings(isAvailable = function(...) FALSE, .package = "rstudioapi")
   expect_message(expect_null(jellyqda:::qda_addin_backup()), "no folder chosen")
 })
+
+test_that("an automatic backup that has no folder to write to says so once (OF-13)", {
+  home <- user_project(); on.exit(qda_close(), add = TRUE)
+  lock <- file.path(home, "lock"); file.create(lock)
+  qda_close()
+  # opening is an event, too: the backup is due at once
+  expect_warning(qda_open(file.path(home, "study", "a.jellyqda"), auto_snapshot = 1, backup_dir = lock), "schreibgesch\u00fctzt")
+  expect_no_warning(qda_code_add("A"))
+  expect_equal(nrow(qda_codes()), 1L)
+})

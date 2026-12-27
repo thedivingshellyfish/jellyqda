@@ -102,7 +102,7 @@
     shiny::removeModal()
     rv$src <- as.integer(input$kwic_goto$src); rv$sel <- NULL; rv$clicked <- NULL
     bump()
-    session$sendCustomMessage("jellyqdaScroll", list(pos = as.integer(input$kwic_goto$pos)))
+    .scroll_when_drawn(session, pos = as.integer(input$kwic_goto$pos))
   })
   # in: the Mayring filters (input$may_code, input$may_src); out: the codings
   # to show, with path, color and depth of their code added

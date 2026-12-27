@@ -139,3 +139,15 @@
   shiny::div(id = "jq-icons", style = "display:none",
     lapply(.jq_icon_names(), function(icon) shiny::span(`data-faicon` = icon, fontawesome::fa(icon))))
 }
+
+#' Scroll the document to a place, once the server has sent the document. Sent at once,
+#' the message came before the text: with another document open, the browser found
+#' nothing there and stayed at the top (EN-65).
+#' In: `session`; `...` one of `pos` (character), `cid` (coding), `mid` (memo).
+#' Out: invisible NULL. The browser side is in js/10-server-messages.js.
+#' @noRd
+.scroll_when_drawn <- function(session, ...) {
+  place <- list(...)
+  session$onFlushed(function() session$sendCustomMessage("jellyqdaScroll", place), once = TRUE)
+  invisible(NULL)
+}

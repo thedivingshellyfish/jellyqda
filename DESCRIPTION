@@ -64,7 +64,7 @@ Suggests:
     knitr,
     rmarkdown,
     rstudioapi,
-    testthat (>= 3.0.0),
+    testthat (>= 3.2.1),
     xml2
 Roxygen: list(markdown = TRUE)
 VignetteBuilder: knitr
