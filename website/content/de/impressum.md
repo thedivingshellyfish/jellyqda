@@ -54,14 +54,22 @@ USA übermittelt werden. Mehr dazu in der
 
 ### Was in deinem Browser gespeichert wird
 
-Nur deine Wahl zwischen hellem und dunklem Design (im lokalen Speicher deines
-Browsers), und nur, wenn du den Quallen-Knopf drückst. Diese Information verlässt
-deinen Browser nicht; du kannst sie jederzeit über die Browser-Einstellungen
-löschen. Live-Demo, Converter und Assistenz arbeiten ebenfalls vollständig in
-deinem Browser: Was du dort eingibst oder öffnest, wird nicht hochgeladen. Die
-Assistenz und drift & play speichern deinen Fortschritt nur lokal in deinem
-Browser. Die Live-Demo lädt beim ersten Start R und die nötigen Pakete (etwa
-40–60 MB) herunter – von GitHub Pages, wie die übrigen Seiten auch.
+Diese Website und der Converter speichern nur deine Wahl zwischen hellem und
+dunklem Design, und nur, wenn du den Quallen-Knopf drückst. Die Live-Demo merkt
+sich, was du an der Oberfläche einstellst: Sprache, Design, Zoom, Anordnung der
+Fenster, eingeklappte Codes und welches Dokument zuletzt offen war. All das liegt
+im lokalen Speicher deines Browsers und verlässt ihn nicht; du kannst es jederzeit
+über die Browser-Einstellungen löschen. Lädt sich die Live-Demo selbst neu, legt
+sie dafür kurz eine Zufallsnummer in deinem Browser ab.
+
+Die Assistenz und drift & play speichern deinen Fortschritt und dein Design nur
+lokal in deinem Browser, die Assistenz auch deine Antworten aus der
+Forschungs-Werkstatt.
+
+Live-Demo, Converter und Assistenz arbeiten vollständig in deinem Browser: Was du
+dort eingibst oder öffnest, wird nicht hochgeladen. Die Live-Demo lädt beim ersten
+Start R und die nötigen Pakete (etwa 40–60 MB) herunter – von GitHub Pages, wie die
+übrigen Seiten auch.
 
 ### drift & play: R-Konsole und SQL-Labor ohne fremde Server {#fremde-server}
 

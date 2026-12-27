@@ -55,14 +55,22 @@ legitimate interest in providing the pages reliably and free of charge
 
 ### What is stored in your browser
 
-Only your choice between the light and the dark theme (in your browser’s local
-storage), and only when you press the jellyfish button. It never leaves your
-browser; you can delete it at any time in your browser settings. The live demo,
-the converter and the assistant also work entirely in your browser: nothing you
-enter or open there is uploaded. The assistant and drift & play keep your
-progress only locally in your browser. On its first start, the live demo downloads
-R and the packages it needs (about 40–60 MB) – from GitHub Pages, like the other
-pages.
+This website and the converter store only your choice between the light and the
+dark theme, and only when you press the jellyfish button. The live demo remembers
+what you set in its interface: language, theme, zoom, the arrangement of the panels,
+collapsed codes and which document was open last. All of this is in your browser’s
+local storage and never leaves it; you can delete it at any time in your browser
+settings. When the live demo reloads itself, it briefly stores a random number in
+your browser.
+
+The assistant and drift & play keep your progress and your choice of theme only
+locally in your browser, the assistant also your answers from the research
+workshop.
+
+The live demo, the converter and the assistant work entirely in your browser:
+nothing you enter or open there is uploaded. On its first start, the live demo
+downloads R and the packages it needs (about 40–60 MB) – from GitHub Pages, like the
+other pages.
 
 ### drift & play: R console and SQL lab without other servers {#third-party}
 
