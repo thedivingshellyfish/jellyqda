@@ -1,4 +1,4 @@
-# jellyqda (development version)
+# jellyqda 0.12.0
 
 ## In short
 

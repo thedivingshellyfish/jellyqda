@@ -19,8 +19,8 @@ R neu starten (RStudio: *Session → Restart R*) und dann
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**Neue Entwicklungsversion 0.11.0.9037 (27. Dezember 2026). Bitte aktualisieren,
-auch von 0.11.0 und 0.10.0.** Die wichtigsten Korrekturen seit 0.11.0:
+**Neue Version 0.12.0 (27. Dezember 2026). Bitte aktualisieren.** Die wichtigsten
+Korrekturen seit 0.11.0:
 
 - **Andere Webseiten:** Mit einem Shiny vor 1.16.0 konnte eine Webseite in einem
   anderen Tab die laufende App mitlesen. jellyqda weist das jetzt selbst ab. Mit
@@ -53,14 +53,14 @@ auch von 0.11.0 und 0.10.0.** Die wichtigsten Korrekturen seit 0.11.0:
 - **Umlaute:** Gleich aussehende Codes, Fälle und Variablen zählen als eins. Steht
   bei dir ein Name doppelt, rechne Kappa und Fallvergleiche bitte neu.
 
-jellyqda braucht jetzt R 4.2 oder neuer. CRAN hat Änderungen an 0.11.0
-verlangt; sie stecken in dieser Version und gehen mit 0.12.0 an CRAN.
+jellyqda braucht jetzt R 4.2 oder neuer. Auf CRAN ist es noch nicht: 0.12.0 enthält
+die Änderungen, die CRAN verlangt hat, und wird neu eingereicht.
 So geht das Update: R neu starten (RStudio: *Session → Restart R*) und dann
 
     install.packages(c("shiny", "jellyqda"),
       repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 
-Danach zeigt `packageVersion("jellyqda")` 0.11.0.9037 oder höher. Steht dort noch
+Danach zeigt `packageVersion("jellyqda")` 0.12.0 oder höher. Steht dort noch
 eine ältere Nummer, versuch es ein paar Stunden später noch einmal.
 
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).

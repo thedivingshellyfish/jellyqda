@@ -52,28 +52,19 @@ browser, with an **English and a German** user interface.
 - 🌐 **English and German:** user interface and report in both languages, switchable with one click (**DE/EN**).
 - 🪼 **Dark mode**, easy to read (checked contrast): the little jellyfish at the top right dives in.
 
-> 🆕 **New in version 0.11.0:** **cases** independent of documents (several
-> interviews per person, the participants of a group interview, case
-> variables, comparing cases), **merging projects** for team work and
-> **pseudonymising while importing**. All earlier versions: [NEWS.md](https://github.com/thedivingshellyfish/jellyqda/blob/main/NEWS.md).
-
+> 🆕 **New in version 0.12.0:** safer pseudonymising, backups and project files; typed
+> text is no longer lost; the app fits narrow windows and works with the keyboard;
+> `qda_rescue()` saves a project whose file has disappeared. In R scripts, functions that
+> write files now need to be told where. What changed: [NEWS.md](https://github.com/thedivingshellyfish/jellyqda/blob/main/NEWS.md).
 
 > 📦 Which version is which? (As of December 27, 2026)
-> 0.11.0 is the latest release on 04.12.2026: published on GitHub, not on CRAN: CRAN asked for changes, they come with 0.12.0.
-> You can install the development version 0.11.0.90xx of the “main” branch via r-universe or the installation script. It includes all fixes since 0.11.0.
-> They will be released as version 0.12.0, planned for early January 2027 on GitHub, and then go to CRAN again (0.12.0, not 0.11.1: besides fixes the development version has new functions such as `qda_rescue()`). r-universe will continue to provide the latest development version of the “main” branch.
+> 0.12.0 is the latest release, published on GitHub. It is not on CRAN yet: it has the changes CRAN asked for after 0.11.0 and is submitted again.
+> The development version 0.12.0.90xx of the “main” branch comes with r-universe or the installation script. It has every fix since the release.
 >
-> ⚠️ **Pseudonymising in 0.10.0 and 0.11.0:** names that run over a line break (often in PDFs) or stand in the file name are not replaced. A click on EN/DE or “Reset layout” switches the list off without a word, and if you open the dialog again, it forgets its ticks. Please use the development version from 0.11.0.9034 on and search existing projects and the folder `originals/` for names and parts of names. What to do then: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
+> ⚠️ **Do you use 0.11.0 or older? Please update.** These versions have known security problems (prepared project files; with shiny before 1.16.0, web pages in the same browser can read the running app), can lose text you are typing and can delete backups of other projects. Please also update shiny, if you can, to 1.16.1. After the update:
 >
-> ⚠️ **Project files from others:** up to 0.11.0.9019 a prepared project file could run code in the app and the report, and up to 0.11.0.9023 it could make jellyqda open a web address. Open only files from people you trust, or update to 0.11.0.9024 or later.
->
-> ⚠️ **Ctrl+S and the red X in 0.10.0 and 0.11.0:** text you have started in the summary grid, in memos and in comments can be lost. Save it with the button at the field, or update to 0.11.0.9034 or later.
->
-> ⚠️ **Case variables in 0.10.0 and 0.11.0:** a case variable called `id` mixes up cases in the code matrix, reports and exports, and “Delete case” deletes another case. Give it another name, or update to 0.11.0.9034 or later and make them again.
->
-> ⚠️ **Old shiny:** with shiny before 1.16.0, a web page in the same browser can read the running app. Update jellyqda to 0.11.0.9031 or later and, if you can, shiny to 1.16.1. Until then, do not open other websites while the app is running.
->
-> ⚠️ **Known bug in 0.11.0:** code matrix, summary grid and “All Codings” stay empty when you open them. Open the panel, then reload the page (browser reload, in RStudio the refresh button of the viewer): the panel stays open and is filled. Fixed in the development version and in 0.12.0.
+> - **Names replaced at import?** Names that ran over a line break (often in PDFs) or stood in the file name were not replaced, and the list could switch itself off. Please search existing projects and the folder `originals/` for names and parts of names. What to do then: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
+> - **A case variable called `id`?** It mixed up cases in the code matrix, reports and exports. Please make them again.
 
 
 **Detailed guide with screenshots for every function:**
@@ -424,9 +415,9 @@ GitHub shows a ready-made reference under "Cite this repository" (from
 [CITATION.cff](https://github.com/thedivingshellyfish/jellyqda/blob/main/CITATION.cff)).
 
 > Pröhl, S. (2026). *jellyqda: RStudio-Native, Fully Offline Coding of Interview
-> Transcripts* (Version 0.11.0) [R package]. Zenodo.
+> Transcripts* (Version 0.12.0) [R package]. Zenodo.
 > https://doi.org/10.5281/zenodo.24657122
 
 Working with the development version? Then give the version that
-`packageVersion("jellyqda")` shows (e.g. 0.11.0.9037); `citation("jellyqda")`
+`packageVersion("jellyqda")` shows (e.g. 0.12.0.9000); `citation("jellyqda")`
 does this for you.
