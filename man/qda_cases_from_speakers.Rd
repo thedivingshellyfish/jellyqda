@@ -26,7 +26,10 @@ Invisibly, the touched cases (see \code{\link[=qda_cases]{qda_cases()}}).
 \description{
 For group interviews and focus groups: every speaker label found at the
 start of a segment (\code{"B1: ..."}, \code{"[00:03:10] Anna: ..."}) becomes a case
-that contains all turns of this speaker. Segment the document by speaker
+that contains all turns of this speaker. Paragraphs without a label belong
+to the speaker before them, until the next label. A label is one word:
+paragraphs after e.g. \code{"Mr Smith: ..."} or \code{"B1 (laughs): ..."} are left
+out with a warning, as it is not clear who speaks. Segment the document by speaker
 turns first (\code{\link[=qda_segments_set]{qda_segments_set()}} with \code{"speaker"}, or import with
 \code{segments = "speaker"}). Interviewer labels are left out. The case variable
 \code{document} records where the speaker comes from.

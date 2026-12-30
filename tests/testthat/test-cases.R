@@ -111,3 +111,75 @@ test_that("cases go into the export, the report and the REFI-QDA file", {
   expect_match(xml, '<Case guid="[^"]+" name="Whole"><SourceRef targetGUID=')
   expect_true(regexpr("<Cases>", xml) < regexpr("<Sources>", xml))   # order of the schema
 })
+
+test_that("paragraphs without a label belong to the case of the speaker before them (A-22)", {
+  new_project()
+  on.exit(qda_close(), add = TRUE)
+  f <- tempfile(fileext = ".txt")
+  writeLines(c("Focus group, room 2", "", "I: How do you plan?", "", "B1: Together.", "", "And we swap a lot.", "",
+               "B2: The manager does it.", "", "I: Thank you.", "", "That was all."), f)
+  qda_import(f, segments = "speaker")
+  qda_code_add("Swapping")
+  qda_code(1, "Swapping", segment = 4)
+  cases <- qda_cases_from_speakers(1, prefix = FALSE)
+  expect_equal(cases$passages[match(c("B1", "B2"), cases$name)], c(2L, 1L))
+  expect_equal(nrow(cases), 2)
+  expect_equal(nrow(qda_query(all = "Swapping", case = "B1")), 1)
+})
+
+# In: lines of a group interview. Out: list(cases = text per case, warned = warnings)
+cases_of <- function(lines) {
+  f <- tempfile(fileext = ".txt"); writeLines(enc2utf8(lines), f, useBytes = TRUE)
+  id <- suppressMessages(qda_import(f, segments = "speaker"))$id
+  warned <- character()
+  cases <- withCallingHandlers(qda_cases_from_speakers(id, prefix = FALSE),
+    jellyqda_unknown_speaker = function(w) { warned <<- c(warned, conditionMessage(w)); invokeRestart("muffleWarning") })
+  texts <- lapply(stats::setNames(cases$name, cases$name), function(name) qda_case_members(name)$text)
+  list(cases = texts, warned = warned)
+}
+
+test_that("a paragraph after an unclear speaker goes to nobody, with a warning (A-22)", {
+  for (who in c("Herr M\u00fcller", "Dr. Smith", "B 2", "B2 (laughs)", "B2 [unclear]", "B1/B2", "B1 and B2", "B2 ")) {
+    new_project()
+    found <- cases_of(c("B1: One.", "", "Two.", "", paste0(who, ": Not B1."), "", "Still not B1.", "", "B3: Three."))
+    expect_equal(found$cases, list(B1 = c("B1: One.", "Two."), B3 = "B3: Three."), info = who)
+    expect_length(found$warned, 1)
+    expect_match(found$warned, trimws(who), fixed = TRUE)
+    expect_match(found$warned, " 2 ", fixed = TRUE)
+    qda_close()
+  }
+})
+
+test_that("an ordinary sentence with a colon stays with its speaker, and the interviewer's text with nobody (A-22)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  found <- cases_of(c("I: A question.", "", "And another one.", "", "B1: One.", "", "And then he said: no.", "",
+                      "[00:01:10] At 10:30 we start.", "", "I: Thanks."))
+  expect_equal(found$cases, list(B1 = c("B1: One.", "And then he said: no.", "[00:01:10] At 10:30 we start.")))
+  expect_length(found$warned, 0)
+})
+
+test_that("a second click completes cases made before the fix, as one undo step (A-22)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  f <- tempfile(fileext = ".txt"); writeLines(c("B1: One.", "", "Two.", "", "B2: Three."), f)
+  qda_import(f, segments = "speaker")
+  qda_case_add("B1"); qda_case_assign("B1", 1, segment = 1)   # what 0.12.0 made
+  qda_cases_from_speakers(1, prefix = FALSE)
+  expect_equal(qda_case_members("B1")$text, c("B1: One.", "Two."))
+  qda_undo()
+  expect_equal(qda_case_members("B1")$text, "B1: One.")
+  expect_equal(qda_cases()$name, "B1")
+})
+
+test_that("the app says which paragraphs are in no case (A-22)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  f <- tempfile(fileext = ".txt"); writeLines(c("B1: One.", "", "Mr Smith: Two."), f)
+  qda_import(f, segments = "speaker")
+  said <- character()
+  local_mocked_bindings(showNotification = function(ui, ...) said <<- c(said, as.character(ui)), .package = "shiny")
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    rv$src <- 1L
+    session$setInputs(case_speakers_btn = 1)
+  })
+  expect_length(grep("Mr Smith", said, fixed = TRUE), 1)
+  expect_equal(qda_cases()$passages, 1L)
+})

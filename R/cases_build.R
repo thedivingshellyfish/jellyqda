@@ -20,6 +20,51 @@
   vapply(matches, function(match) if (length(match)) match[5] else NA_character_, character(1))
 }
 
+#' What stands before the colon at the start of a segment and looks like a speaker, but is
+#' no label of one word: "Mr Smith: ...", "B 1: ...", "B2 (laughs): ...", "B1/B2: ...".
+#' @param texts character vector of segment texts
+#' @return character vector of the same length: these words, or NA if none
+#' @noRd
+.unknown_speaker_of <- function(texts) {
+  word <- "(?:\\p{Lu}[\\p{L}\\p{N}_-]{0,24}[.]?|\\p{L}?\\p{N}{1,3})"
+  between <- "(?:[ \t]*[/&+,][ \t]*|[ \t]+(?:und|and)[ \t]+|[ \t]+)"
+  matches <- regmatches(texts, regexec(
+    paste0("^[ \t\r\n]*(?:\\[?[0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?(?:[.,][0-9]+)?\\]?[ \t]*)?",
+           "(", word, "(?:", between, word, "){0,3}(?:[ \t]*[(\\[][^()\\[\\]\n]{0,40}[)\\]])?)[ \t]*:(?:[ \t]|$)"),
+    texts, perl = TRUE))
+  found <- vapply(matches, function(match) if (length(match)) match[2] else NA_character_, character(1))
+  ifelse(is.na(.speaker_of(texts)), found, NA_character_)
+}
+
+#' Who speaks in each segment? A turn can have several paragraphs, and only the first one
+#' has the label: the ones after it belong to the same speaker, until the next label (A-22).
+#' Words that look like a speaker but are no label end the turn, too: what somebody else
+#' says must not go to the speaker before.
+#' @param texts character vector of segment texts, in the order of the document
+#' @return data.frame, one row per text: `speaker` (label) and `unknown` (the words that are
+#'   no label); both NA before the first turn
+#' @noRd
+.turns_of <- function(texts) {
+  speaker <- .speaker_of(texts)
+  unknown <- .unknown_speaker_of(texts)
+  opens_turn <- !is.na(speaker) | !is.na(unknown)
+  turn <- cumsum(opens_turn) + 1L
+  data.frame(speaker = c(NA_character_, speaker[opens_turn])[turn],
+             unknown = c(NA_character_, unknown[opens_turn])[turn])
+}
+
+#' Say which paragraphs are in no case because their speaker is not clear. The warning has a
+#' class of its own: the app shows it (R/app_server_cases.R).
+#' @param unknown the words before the colon, one per paragraph
+#' @noRd
+.warn_unknown_speakers <- function(unknown) {
+  words <- unique(unknown)
+  shown <- paste0(paste(utils::head(words, 5), collapse = "; "), if (length(words) > 5) " \u2026")
+  warning(warningCondition(
+    sprintf(.t("In keinem Fall: %d Absatz/Abs\u00e4tze nach \u201e%s\u201c. Ein K\u00fcrzel ist ein einzelnes Wort vor dem Doppelpunkt, z. B. \u201eB1:\u201c. Ordne diese Stellen bitte selbst zu."),
+            length(unknown), shown), class = "jellyqda_unknown_speaker"))
+}
+
 #' Write a set of new members (and missing cases) as one undo step.
 #' @param plan data.frame: case (name), source_id, start, end (NA = whole document)
 #' @param vars named list: case name -> named character of case variables to set
@@ -88,7 +133,10 @@
 #'
 #' For group interviews and focus groups: every speaker label found at the
 #' start of a segment (`"B1: ..."`, `"[00:03:10] Anna: ..."`) becomes a case
-#' that contains all turns of this speaker. Segment the document by speaker
+#' that contains all turns of this speaker. Paragraphs without a label belong
+#' to the speaker before them, until the next label. A label is one word:
+#' paragraphs after e.g. `"Mr Smith: ..."` or `"B1 (laughs): ..."` are left
+#' out with a warning, as it is not clear who speaks. Segment the document by speaker
 #' turns first ([qda_segments_set()] with `"speaker"`, or import with
 #' `segments = "speaker"`). Interviewer labels are left out. The case variable
 #' `document` records where the speaker comes from.
@@ -113,12 +161,14 @@
 qda_cases_from_speakers <- function(source,
                                     exclude = c("I", "Int", "Interviewer", "Interviewerin", "Moderation", "Mod", "M"),
                                     prefix = TRUE) {
-  plan <- list()
+  plan <- list(); unknown <- character()
   for (source_arg in source) {
     source_row <- .resolve_source(source_arg)
     segments <- .segments_for(source_row)
     if (nrow(segments) == 0) next
-    speakers <- .speaker_of(.substring_or_empty(source_row$frozen_text, segments$start, segments$end))
+    turns <- .turns_of(.substring_or_empty(source_row$frozen_text, segments$start, segments$end))
+    speakers <- turns$speaker
+    unknown <- c(unknown, turns$unknown[!is.na(turns$unknown)])
     keep <- !is.na(speakers) & !tolower(speakers) %in% tolower(exclude)
     if (!any(keep)) next
     doc_name <- sub("\\.[A-Za-z0-9]+$", "", .mark_utf8(source_row$name))
@@ -136,8 +186,10 @@ qda_cases_from_speakers <- function(source,
   # where each speaker comes from (a variable, so it can be compared)
   vars <- lapply(stats::setNames(unique(plan$case), unique(plan$case)),
                  function(case_name) c(document = paste(unique(plan$doc[plan$case == case_name]), collapse = ", ")))
-  .cases_build(plan[, c("case", "source_id", "start", "end")], vars = vars,
-               desc = sprintf(.t("F\u00e4lle aus Sprecher*innen: %d"), length(unique(plan$case))))
+  cases <- .cases_build(plan[, c("case", "source_id", "start", "end")], vars = vars,
+                        desc = sprintf(.t("F\u00e4lle aus Sprecher*innen: %d"), length(unique(plan$case))))
+  if (length(unknown)) .warn_unknown_speakers(unknown)
+  invisible(cases)
 }
 
 #' One case per value of a document variable
