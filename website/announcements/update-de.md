@@ -19,12 +19,15 @@ R neu starten (RStudio: *Session → Restart R*) und dann
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**Neue Entwicklungsversion 0.12.0.9001 (30. Dezember 2026). Bitte aktualisieren, wenn du
+**Neue Entwicklungsversion 0.12.0.9002 (30. Dezember 2026). Bitte aktualisieren, wenn du
 Personen aus Gruppeninterviews vergleichst.**
 
-- **Ein Fall je Sprecher\*in, mit 0.12.0.9000 angelegt?** Absätze nach Kürzeln wie
-  „Interviewer\*in:“ oder „[Person B]:“ konnten dort bei der falschen Person landen. Lösch
-  diese Fälle nach dem Update, leg sie neu an und mach Vergleiche nach Fall neu.
+- **Ein Fall je Sprecher\*in, mit 0.12.0.9000 oder 0.12.0.9001 angelegt?** Absätze nach
+  „??:“, „int.:“ oder „Stimme aus dem Off:“ konnten bei der falschen Person landen, mit
+  0.12.0.9000 auch nach „Interviewer\*in:“ oder „[Person B]:“. Kommt so etwas bei dir vor,
+  lösch diese Fälle nach dem Update, leg sie neu an und mach Vergleiche nach Fall neu.
+- **Haben die Fälle eigene Variablen oder eine Beschreibung?** Dann lösch sie nicht, sonst
+  sind die weg: Nimm die falschen Stellen mit × heraus. Das fehlte hier bisher.
 - **Mit 0.12.0 oder älter angelegt?** Absätze ohne Kürzel fehlten. Klick nach dem Update noch
   einmal auf den Knopf und mach die Vergleiche neu.
 - Deine Codings und Texte sind nicht betroffen. jellyqda sagt jetzt, welche Absätze in keinem
@@ -45,7 +48,7 @@ install.packages(c("shiny", "jellyqda"),
   repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 ```
 
-jellyqda braucht R 4.2 oder neuer. Danach zeigt `packageVersion("jellyqda")` 0.12.0.9001.
+jellyqda braucht R 4.2 oder neuer. Danach zeigt `packageVersion("jellyqda")` 0.12.0.9002.
 Ist es noch eine ältere Nummer, versuch es ein paar Stunden später noch einmal.
 
 </details>
