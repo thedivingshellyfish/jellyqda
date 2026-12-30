@@ -8,7 +8,7 @@
 # DOI), not the development version on main. Status 27 December 2026:
 #   released: 0.12.0
 #   CRAN:     0.11.0 not accepted; 0.12.0 has the changes CRAN asked for and is submitted again
-#   main:     0.12.0, then 0.12.0.9000 (development version, also on r-universe)
+#   main:     0.12.0.9000 (development version, also on r-universe)
 cff-version: 1.2.0
 message: "If you use jellyqda in your research, please cite it as below."
 type: software

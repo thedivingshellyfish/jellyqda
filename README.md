@@ -40,7 +40,7 @@ Please also update shiny, if you can, to 1.16.1.
 - **Names replaced at import?** Names that ran over a line break (often in PDFs) or
   stood in the file name were not replaced, and the list could switch itself off. Please
   search existing projects and the folder `originals/` for names and parts of names.
-  What to do then: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
+  What to do then: [wiki](https://thedivingshellyfish.github.io/jellyqda/wiki/Importing-documents.html#pseudonymising-while-importing).
 - **A case variable called `id`?** It mixed up cases in the code matrix, reports and
   exports. Please make them again.
 - **R scripts:** functions that write files now need to be told where, e.g.
@@ -204,8 +204,9 @@ On the Mac use **Cmd** instead of Ctrl.
   (`qda_export("audit", "exports")`), handy for the methods section.
 - jellyqda makes **no network connection**; the app only runs on
   `127.0.0.1` (your own computer). The tests check this.
-- **Interview data do not belong in git:** the `.gitignore` excludes
-  `*.jellyqda`, `originals/`, `exports/` and backups.
+- **Interview data do not belong in git:** jellyqda does not create a
+  `.gitignore`. Add `*.jellyqda`, `originals/`, `exports/`, `jellyqda-backups/`
+  and your transcripts to it yourself.
 
 More: [Undo & data safety](https://github.com/thedivingshellyfish/jellyqda/blob/main/docs/wiki/Undo-and-data-safety.md)
 
@@ -230,6 +231,7 @@ qda_code(source = 1, start = 120, end = 340, code = "Career path")          # ch
 qda_coding_recode(2, "SME")                      # re-code (e.g. to a subcode)
 qda_code_set_color("Career path", "#E69F00")     # colour of the whole code family
 qda_code_guide("SME", definition = "...", rule = "...")   # coding guideline
+qda_code_add("Team climate")
 qda_autocode("colleague", code = "Team climate", scope = "segment")
 qda_words(n = 30); qda_kwic("family"); qda_case_matrix("role")
 qda_memo_add("Only code explicit statements", code = "SME", title = "Coding rule")
@@ -346,7 +348,7 @@ Fictional example interviews (10, 30, 60 and 120 minutes, with time stamps)
 are in `demo/`, good for trying out import, segments and coding.
 
 `R CMD check --as-cran` runs on every push (GitHub Actions). R code must stay
-ASCII (umlauts as `ä` etc.); code comments are in English. See
+ASCII (umlauts as `\u00e4` etc.); code comments are in English. See
 `CONTRIBUTING.md`.
 
 **How do we know that it is right, and what are the known limits?** See
@@ -426,8 +428,9 @@ academic work, please cite it (`citation("jellyqda")` in R):
 
 - The DOI [10.5281/zenodo.24657122](https://doi.org/10.5281/zenodo.24657122) always points
   to the latest version. Each release since 0.10.0 also has its own DOI on Zenodo.
-- **Development version:** name this DOI and the version that `packageVersion("jellyqda")`
-  shows (e.g. 0.12.0.9000); `citation("jellyqda")` does this for you.
+- **Development version:** name this DOI and the version that
+  `packageVersion("jellyqda")` shows (e.g. 0.12.0.9000); `citation("jellyqda")` does this
+  for you.
 - GitHub shows a ready-made reference under "Cite this repository" (from
   [CITATION.cff](https://github.com/thedivingshellyfish/jellyqda/blob/main/CITATION.cff)).
 - `LICENSE` holds the full MIT text so that GitHub shows the licence. CRAN wants a

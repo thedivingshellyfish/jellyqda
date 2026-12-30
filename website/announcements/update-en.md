@@ -20,14 +20,17 @@ Example to copy below this comment (only the text between the lines):
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**New version 0.12.0 (27 December 2026). Please update.**
+**New development version 0.12.0.9000 (30 December 2026). Please update if you compare the
+speakers of group interviews.**
 
-- Safer app and project files
-- More reliable pseudonymising
-- Typed text and backups stay safe
-- Correct case comparisons
-- Fits narrow windows, works with the keyboard
-- Rescue for lost projects
+- **One case per speaker** left out paragraphs without a label, so comparisons by case could
+  count too little. After the update, click the button again and make the comparisons again.
+  Your codings are not affected.
+- Summary grid, code matrix and "words in context" work with the keyboard
+- A new blind copy is no longer damaged after a crash
+- Importing a survey says if the original file is missing
+
+Coming from 0.11.0 or older? 0.12.0 also made the app, pseudonymising and backups safer.
 
 <details>
 <summary>How to update</summary>
@@ -39,8 +42,8 @@ install.packages(c("shiny", "jellyqda"),
   repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 ```
 
-jellyqda needs R 4.2 or newer. If `packageVersion("jellyqda")` still shows an older
-number, try again a few hours later.
+jellyqda needs R 4.2 or newer. Afterwards `packageVersion("jellyqda")` shows 0.12.0.9000.
+If it is still an older number, try again a few hours later.
 
 </details>
 

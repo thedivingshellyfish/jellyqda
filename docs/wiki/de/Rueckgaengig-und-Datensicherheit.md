@@ -105,5 +105,6 @@ Die Beschreibungen stehen in der Sprache, in der die Oberfläche bei der Aktion 
   siehe [Pseudonymisieren beim Import](Dokumente-importieren.md#pseudonymisieren-beim-import).
 - Das Zusammenführen mit dem Projekt eines Teammitglieds ([Teamarbeit](Teamarbeit.md))
   wird nicht mit Strg+Z rückgängig gemacht; jellyqda legt direkt davor ein Backup an.
-- Interviewdaten **nicht in Git** einchecken: Die `.gitignore` des Projekts
-  schließt `*.jellyqda`, `originals/`, `exports/` und Backups aus.
+- Interviewdaten **nicht in Git** einchecken: jellyqda legt keine `.gitignore`
+  an. Trag dort selbst `*.jellyqda`, `originals/`, `exports/`, `jellyqda-backups/` und
+  deine Transkripte ein.

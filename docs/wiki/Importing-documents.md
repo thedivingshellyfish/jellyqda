@@ -115,7 +115,8 @@ a line ("Schmi-dt") or holds a no-break space, and in file names forms such as
 example "Annas" or a misspelling, and so does a name glued to another word
 ("InterviewAnnaSchmidt"). Read the text after the import. If a name was left,
 import the file into a new project: the same project skips a file it already
-knows, and jellyqda warns you.
+knows, and jellyqda warns you. The old project, its backups and exports still hold
+the name: delete them once the new project is complete.
 Save the list in Excel as `.xlsx` or "CSV UTF-8". Other CSV files are read as
 Windows-1252; jellyqda then asks you to check the special letters.
 

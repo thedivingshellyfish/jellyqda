@@ -1,3 +1,44 @@
+# jellyqda (development version)
+
+## In short
+
+  * **One case per speaker:** paragraphs without a label were missing in the case, so
+    comparisons, queries and reports by case could count too little. If you have used it,
+    please click the button again and make these results again.
+  * The summary grid, the code matrix and "words in context" can be used with the keyboard.
+
+## Cases that hold every paragraph (0.12.0.9000)
+
+  * **One case per speaker** (`qda_cases_from_speakers()`): paragraphs without a label belong
+    to the speaker before them, until the next label. They were missing in the case without
+    a word, in Word files almost always when a turn had several paragraphs, and comparisons,
+    queries and reports by case counted too little. Codings and texts were not affected.
+    **In existing projects,** open the document, click the button again (or call the function
+    again) and make the comparisons again: missing passages are added, nothing is doubled
+    (A-22).
+  * If it is not clear who speaks, because more than one word stands before the colon
+    ("Mr Smith:", "B1 (laughs):", "B1/B2:"), the paragraphs up to the next label go to nobody,
+    and jellyqda says so, in R and in the app. Please assign them yourself (A-22).
+  * **Keyboard:** the cells of the summary grid and the code matrix and the lines of "words
+    in context" can be used without a mouse: Tab, arrow keys, Enter (OT-12).
+  * **Blind copy:** if R had crashed while the older copy was open,
+    `qda_intercoder_copy(..., overwrite = TRUE)` could write a damaged copy with the old
+    codes. New in 0.12.0 (EN-67).
+  * Importing a survey says if the original file was not copied to `originals/`, and no
+    document names an original that is not there (ST-104, EN-68).
+  * Numbers given as text count as numbers: `qda_open(auto_snapshot = "25")` never made a
+    backup, `qda_words(min_chars = "10")` and `qda_plot_cooccurrence(max_codes = "9")` compared
+    them as text, `qda_kwic()` and the other graphics stopped with an R error (ST-105, EN-69).
+  * README and wiki say that jellyqda does not create a `.gitignore`. Before, they said that
+    interview data were excluded from git (C-24).
+  * The message about a failed automatic backup has one full stop (F-31). The R example in
+    the README runs (C-21, EN-70), its link about names that were left leads to the answer
+    (C-22), and it shows umlauts in R files as `\u00e4` (C-23).
+  * For contributors: three checks of the browser test no longer fail by chance (EN-71), and
+    there are tests for three things none looked at, e.g. that the blind copy holds no
+    summaries of the first coder (EN-72). The browser test also writes a summary without a
+    mouse and makes cases from speakers.
+
 # jellyqda 0.12.0
 
 ## In short

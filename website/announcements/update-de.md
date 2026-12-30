@@ -19,14 +19,18 @@ R neu starten (RStudio: *Session → Restart R*) und dann
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**Neue Version 0.12.0 (27. Dezember 2026). Bitte aktualisieren.**
+**Neue Entwicklungsversion 0.12.0.9000 (30. Dezember 2026). Bitte aktualisieren, wenn du
+Personen aus Gruppeninterviews vergleichst.**
 
-- App und Projektdateien sicherer
-- Pseudonymisieren zuverlässiger
-- Getippter Text und Backups bleiben erhalten
-- Fallvergleiche korrigiert
-- Passt in schmale Fenster, mit der Tastatur bedienbar
-- Rettung für verschwundene Projekte
+- **Ein Fall je Sprecher\*in** ließ Absätze ohne Kürzel weg, Vergleiche nach Fall konnten
+  deshalb zu wenig zählen. Klick nach dem Update noch einmal auf den Knopf und mach die
+  Vergleiche neu. Deine Codings sind nicht betroffen.
+- Summary-Grid, Code-Matrix und „Wörter im Kontext“ gehen mit der Tastatur
+- Eine neue Blind-Kopie ist nach einem Absturz nicht mehr beschädigt
+- Der Umfrage-Import sagt, wenn das Original fehlt
+
+Du kommst von 0.11.0 oder älter? Mit 0.12.0 wurden auch App, Pseudonymisieren und Backups
+sicherer.
 
 <details>
 <summary>So aktualisierst du</summary>
@@ -38,8 +42,8 @@ install.packages(c("shiny", "jellyqda"),
   repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 ```
 
-jellyqda braucht R 4.2 oder neuer. Zeigt `packageVersion("jellyqda")` noch eine ältere
-Nummer, versuch es ein paar Stunden später noch einmal.
+jellyqda braucht R 4.2 oder neuer. Danach zeigt `packageVersion("jellyqda")` 0.12.0.9000.
+Ist es noch eine ältere Nummer, versuch es ein paar Stunden später noch einmal.
 
 </details>
 

@@ -41,7 +41,7 @@ Aktualisiere möglichst auch Shiny auf 1.16.1.
 - **Namen beim Import ersetzt?** Namen, die über einen Zeilenumbruch liefen (oft in PDFs)
   oder im Dateinamen standen, wurden nicht ersetzt, und die Liste konnte sich selbst
   ausschalten. Such bitte in vorhandenen Projekten und im Ordner `originals/` nach Namen
-  und Namensteilen. Was dann zu tun ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
+  und Namensteilen. Was dann zu tun ist: [Wiki](https://thedivingshellyfish.github.io/jellyqda/wiki/de/Dokumente-importieren.html#pseudonymisieren-beim-import).
 - **Eine Fallvariable namens `id`?** Sie hat Fälle in Code-Matrix, Bericht und Export
   vertauscht. Bitte erstelle sie neu.
 - **R-Skripte:** Funktionen, die Dateien schreiben, wollen jetzt wissen, wohin, z. B.
@@ -205,8 +205,9 @@ Auf dem Mac jeweils **Cmd** statt Strg.
   (`qda_export("audit", "exports")`), praktisch für den Methodenteil.
 - jellyqda baut **keine Netzwerkverbindung** auf; die App läuft nur auf
   `127.0.0.1` (dein eigener Rechner). Das wird in den Tests geprüft.
-- **Interviewdaten gehören nicht in Git:** Die `.gitignore` schließt
-  `*.jellyqda`, `originals/`, `exports/` und Backups aus.
+- **Interviewdaten gehören nicht in Git:** jellyqda legt keine
+  `.gitignore` an. Trag dort selbst `*.jellyqda`, `originals/`, `exports/`,
+  `jellyqda-backups/` und deine Transkripte ein.
 
 Mehr: [Rückgängig & Sicherheit](docs/wiki/de/Rueckgaengig-und-Datensicherheit.md)
 
@@ -230,6 +231,7 @@ qda_code(source = 1, start = 120, end = 340, code = "Berufsweg")      # Zeichenb
 qda_coding_recode(2, "KMU")   # Coding umkodieren (z. B. auf einen Subcode)
 qda_code_set_color("Berufsweg", "#E69F00")   # Farbe der ganzen Code-Familie
 qda_code_guide("KMU", definition = "...", rule = "...")   # Kodierleitfaden
+qda_code_add("Teamklima")
 qda_autocode("Kollegen", code = "Teamklima", scope = "segment")
 qda_words(n = 30); qda_kwic("Familie"); qda_case_matrix("Rolle")
 qda_memo_add("Nur explizite Aussagen codieren", code = "KMU", title = "Kodierregel")
