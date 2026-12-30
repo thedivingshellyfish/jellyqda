@@ -134,7 +134,11 @@
   shiny::observeEvent(input$survey_go, {
     survey <- rv$survey
     if (is.null(survey) || !is.null(survey$error)) { shiny::showNotification(.t("Bitte zuerst eine Datei w\u00e4hlen."), type = "warning"); return() }
-    result <- tryCatch(
+    show_no_original <- function(warning) {   # the original could not be copied (ST-104)
+      shiny::showNotification(conditionMessage(warning), type = "warning", duration = NULL)
+      invokeRestart("muffleWarning")
+    }
+    result <- tryCatch(withCallingHandlers(
       shiny::withProgress(message = .t("Umfrage wird importiert"), value = 0.3,
         qda_import_survey(survey$path, sheet = survey$sheet %||% 1, text = input$survey_text,
                           vars = input$survey_vars %||% character(),
@@ -146,6 +150,7 @@
                           },
                           skip_known_ids = isTRUE(input$survey_skip_known) && nzchar(input$survey_id %||% ""),
                           name = survey$name, pseudonyms = rv$pseudo)),   # R/app_server_pseudonyms.R
+      jellyqda_no_original = show_no_original),
       error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
     if (is.null(result)) return()
     shiny::removeModal(); rv$survey <- NULL; bump()

@@ -34,6 +34,7 @@
 #' qda_close()
 qda_plot_portrait <- function(x = NULL, width = 760, interactive = TRUE, file = NULL, ...) {
   .check_path(file, null_ok = TRUE, argument = "file"); .check_number(width, "width")
+  width <- as.numeric(width)   # a number, also as text ("760", ST-105)
   if (is.null(x)) x <- qda_portrait(...)
   needed <- c("source_id", "source", "segment", "code", "color", "pos", "width", "start")
   if (!is.data.frame(x) || !all(needed %in% names(x))) {

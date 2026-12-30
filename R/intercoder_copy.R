@@ -74,6 +74,9 @@ qda_intercoder_copy <- function(path, keep_memos = "code", overwrite = FALSE) {
   DBI::dbExecute(copy_con, "VACUUM")   # removed rows must not be recoverable from the file
   DBI::dbDisconnect(copy_con)
   if (!file.rename(unfinished, path)) stop("The copy could not be written: ", path, call. = FALSE)
+  # if R crashed while the older copy was open, its journal is still there: SQLite would
+  # write old pages from it into the new copy and damage it (EN-67)
+  unlink(paste0(path, "-journal"), expand = FALSE)
   log_event("intercoder_copy", list(file = basename(path),
                                     desc = sprintf(.t("Blind-Kopie f\u00fcr Intercoder-Pr\u00fcfung: %s"),
                                                    basename(path))))

@@ -446,9 +446,14 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
   # original survey file, once
   originals_dir <- file.path(project_dir(), "originals")
   dir.create(originals_dir, recursive = TRUE, showWarnings = FALSE)
-  original_name <- .unique_name(file_name, list.files(originals_dir))
-  original_copied <- !length(key) && !any(grepl(sha256, known_respondents, fixed = TRUE)) &&
-    .copy_file(file, file.path(originals_dir, original_name))
+  # the same file was imported before: its original, if that is still there
+  original_path <- if (!length(key)) .survey_original(sha256)
+  original_copied <- FALSE
+  if (!length(key) && is.null(original_path)) {
+    original_name <- .unique_name(file_name, list.files(originals_dir))
+    original_copied <- .copy_file(file, file.path(originals_dir, original_name))
+    if (original_copied) original_path <- file.path("originals", original_name)
+  }
   taken_names <- DBI::dbGetQuery(con, "SELECT name FROM sources")$name
   rows <- list(); skipped <- 0L; known <- 0L; answer_blocks <- list()
   # documents, codes and codings are one step: importing again would skip
@@ -480,7 +485,7 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
       else list()
       doc_vars <- lapply(doc_vars, .survey_blank, missing)
       doc_vars <- lapply(doc_vars[nzchar(unlist(doc_vars))], pseudonymise)
-      meta <- list(file = doc_name, original = if (length(key)) NULL else file.path("originals", original_name),
+      meta <- list(file = doc_name, original = original_path,
                    survey = file_name, survey_sha256 = sha256, respondent = shown_ids[row], format = "survey",
                    imported_at = .now(), variables = doc_vars,
                    pseudonymised = if (length(key)) TRUE else NULL)
@@ -536,6 +541,7 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
     stop(error)
   })
   if (original_copied && nrow(result) == 0) unlink(file.path(originals_dir, original_name), expand = FALSE)
+  if (!length(key) && is.null(original_path) && nrow(result) > 0) .warn_no_original(file_name)   # R/import.R
   if (skipped > 0) {
     message(sprintf(.t("%d Zeile(n) \u00fcbersprungen: ohne Antwort oder schon importiert (deren Text bleibt, wie er ist)."),
                     skipped))
@@ -551,6 +557,19 @@ qda_import_survey <- function(file, text = NULL, vars = NULL, id = NULL, sheet =
   attr(result, "again") <- again
   attr(result, "repeated") <- if (again == 0) repeated else 0L
   invisible(result)
+}
+
+#' The original of a survey file that is in the project already. In: `sha256` (of the
+#' file). Out: its path relative to the project folder, NULL if there is none:
+#' not imported yet, imported with a key list, not copied or deleted (ST-104).
+#' @noRd
+.survey_original <- function(sha256) {
+  details <- lapply(DBI::dbGetQuery(qda_con(), "SELECT meta_json FROM sources")$meta_json, .read_details)
+  same_file <- Filter(function(detail) identical(as.list(detail)$survey_sha256, sha256), details)
+  originals <- unlist(lapply(same_file, function(detail) detail$original))
+  originals <- file.path("originals", basename(as.character(originals[!is.na(originals)])))
+  originals <- originals[file.exists(file.path(project_dir(), originals))]
+  if (length(originals)) originals[1] else NULL
 }
 
 #' The message when a survey file that is in the project already adds documents

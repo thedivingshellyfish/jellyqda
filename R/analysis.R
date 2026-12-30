@@ -415,6 +415,7 @@ qda_coding_set_summary <- function(coding, paraphrase = NULL, generalization = N
 #' qda_close()
 qda_words <- function(source = NULL, code = NULL, n = 50, min_chars = 3, stopwords = TRUE) {
   .check_number(n, "n"); .check_number(min_chars, "min_chars")
+  n <- as.numeric(n); min_chars <- as.numeric(min_chars)   # "10" as text: 9 letters counted as longer (EN-69)
   if (!is.null(code)) {
     codes <- qda_codes()
     code_ids <- .code_descendants(codes, .resolve_code(code)$id)
@@ -491,6 +492,7 @@ qda_words <- function(source = NULL, code = NULL, n = 50, min_chars = 3, stopwor
 #' qda_close()
 qda_kwic <- function(pattern, source = NULL, width = 50, ignore_case = TRUE, whole_word = TRUE) {
   .check_string(pattern, "pattern"); .check_number(width, "width")
+  width <- as.numeric(width)   # "30" as text (EN-69)
   sources <- qda_sources()
   if (!is.null(source)) sources <- sources[sources$id == .resolve_source(source)$id, , drop = FALSE]
   out <- list()
