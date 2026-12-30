@@ -117,8 +117,8 @@
     tooltips <- ifelse(rep(code_tree$has_children, times = ncol(total_counts)),
                   sprintf(.t("eigene %d \u00b7 mit Subcodes %d"), as.vector(own_counts), as.vector(total_counts)),
                   sprintf(.t("%d Codings"), as.vector(total_counts)))
-    cell_matrix <- matrix(sprintf('<td class="mxcell" data-mxcode="%d" data-mxsrc="%d"%s title="%s">%s</td>',
-                                  rep(code_tree$id, times = ncol(total_counts)),
+    cell_matrix <- matrix(sprintf('<td class="mxcell" tabindex="%d" data-mxcode="%d" data-mxsrc="%d"%s title="%s">%s</td>',
+                                  .cell_tab_stops(length(total_counts)), rep(code_tree$id, times = ncol(total_counts)),
                                   rep(sources$id, each = nrow(total_counts)),
                                   cell_styles, tooltips,
                                   ifelse(total_counts > 0, total_counts, "")), nrow = nrow(total_counts))
@@ -138,7 +138,7 @@
     colsums <- vapply(seq_len(nrow(sources)), function(j) as.integer(sum(total_counts[is_top, j])), integer(1))
     footer_html <- sprintf('<tr class="sumrow"><td>SUM</td>%s<td>%d</td></tr>',
                     paste0("<td>", colsums, "</td>", collapse = ""), as.integer(sum(total_counts[is_top, ])))
-    shiny::HTML(paste0(columns_select, '<table class="mx">', header_html, paste0(body_rows, collapse = ""), footer_html, "</table>",
+    shiny::HTML(paste0(columns_select, '<table class="mx" role="grid">', header_html, paste0(body_rows, collapse = ""), footer_html, "</table>",
                        .t('<p class="jq-sub mxnote">Zahl = Codings je Dokument; \u03a3 = der Code z\u00e4hlt seine Subcodes mit (Tooltip: eigene \u00b7 mit Subcodes, wie im Code-System). In R: <code>qda_matrix(subcodes = TRUE)</code>.</p>')))
   })
   shiny::observeEvent(input$mx_by, { rv$mx_by <- input$mx_by %||% "" })
@@ -150,6 +150,12 @@
     shiny::showNotification(.t("Zelle gew\u00e4hlt: Code im Browser ge\u00f6ffnet."), type = "message")
   })
 }
+
+#' The tab stops of a table whose cells can be clicked: Tab reaches one cell, the arrow
+#' keys go on from there (js/09-tables.js). With 40 codes and 150 documents a stop per
+#' cell would be 6,000 (OT-12). In: `n` (number of cells). Out: 0 for the first, else -1.
+#' @noRd
+.cell_tab_stops <- function(n) rep(c(0L, -1L), times = c(min(n, 1L), max(n - 1L, 0L)))
 
 # summary grid
 #' @noRd
@@ -193,8 +199,9 @@
     cell_counts <- as.vector(counts)
     count_tips <- sprintf(.t("%d direkte Codings (ohne Subcodes)"), cell_counts)
     tooltips <- ifelse(has_summary, paste0("\u270e ", summary_text, " \u00b7 ", count_tips), count_tips)
-    cell_matrix <- matrix(sprintf('<td class="%s" data-sumcode="%d" data-sumsrc="%d" title="%s">%s%s</td>',
-                                  ifelse(has_summary, "sumcell has", "sumcell"), cell_code_ids, cell_source_ids,
+    cell_matrix <- matrix(sprintf('<td class="%s" tabindex="%d" data-sumcode="%d" data-sumsrc="%d" title="%s">%s%s</td>',
+                                  ifelse(has_summary, "sumcell has", "sumcell"),
+                                  .cell_tab_stops(length(cell_code_ids)), cell_code_ids, cell_source_ids,
                                   html_escape(tooltips, attribute = TRUE),
                                   ifelse(has_summary, sprintf('<span class="sumpen" aria-label="%s">\u270e</span>', html_escape(.t("Zusammenfassung geschrieben"), attribute = TRUE)), ""),
                                   ifelse(cell_counts > 0, sprintf('<span class="sumn">%d</span>', cell_counts), "")),
@@ -206,7 +213,7 @@
               codes$id[i], 0.3 + 0.9 * (codes$depth[i] - 1L), if (codes$depth[i] > 1L) " sub" else "",
               html_escape(codes$root_color[i]), html_escape(codes$label[i]), paste0(cells, collapse = ""))
     }, character(1))
-    shiny::HTML(paste0('<table class="mx sumgrid">', header_html, paste0(body_rows, collapse = ""), "</table>",
+    shiny::HTML(paste0('<table class="mx sumgrid" role="grid">', header_html, paste0(body_rows, collapse = ""), "</table>",
                        .t('<p class="jq-sub mxnote">\u270e = Zusammenfassung geschrieben (Text beim Dar\u00fcberfahren) \u00b7 kleine Zahl = direkte Codings dieses Codes, ohne Subcodes. Zum Z\u00e4hlen: Code-Matrix.</p>')))
   })
   shiny::observeEvent(input$sum_cell, {

@@ -91,7 +91,7 @@
                   width = 60, whole_word = isTRUE(input$kwic_whole))
     if (nrow(hits) == 0) return(shiny::div(class = "jq-hint", sprintf(.t("Keine Treffer f\u00fcr \u201e%s\u201c."), query_text)))
     shown <- utils::head(hits, 300)
-    rows <- sprintf(.t('<tr class="kwicrow" data-kwicsrc="%d" data-kwicpos="%d" title="Im Dokument zeigen"><td class="kref">%s<br><span class="jq-sub">Seg %s</span></td><td class="kl">%s</td><td class="km">%s</td><td class="kr">%s</td></tr>'),
+    rows <- sprintf(.t('<tr class="kwicrow" data-kwicsrc="%d" data-kwicpos="%d" title="Im Dokument zeigen"><td class="kref">%s<br><span class="jq-sub">Seg %s</span></td><td class="kl">%s</td><td class="km"><span class="keyrow" role="button" tabindex="0">%s</span></td><td class="kr">%s</td></tr>'),
                     shown$source_id, shown$start, esc(shown$source), ifelse(is.na(shown$segment), "-", shown$segment),
                     esc(shown$left), esc(shown$match), esc(shown$right))
     shiny::HTML(paste0(sprintf(.t('<p class="jq-sub">%d Treffer in %d Dokument(en)%s. Zeile anklicken = im Dokument zeigen.</p>'),

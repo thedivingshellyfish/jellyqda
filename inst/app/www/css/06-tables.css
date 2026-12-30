@@ -16,6 +16,8 @@ td.mxcell { cursor:pointer; min-width:2.2rem; color:#0b1622; font-weight:700; }
 td.mxcell:hover { outline:2px solid #2c6fbb; }
 td.sumcell { cursor:pointer; min-width:2.2rem; background:#fbfcfe; }
 td.sumcell:hover { outline:2px solid #b58900; }
+td.mxcell:focus-visible, td.sumcell:focus-visible { outline:3px solid #1d2630; outline-offset:-1px; }
+[data-bs-theme="dark"] td.mxcell:focus-visible, [data-bs-theme="dark"] td.sumcell:focus-visible { outline-color:#fff; }
 td.sumcell.has { background:#fff8e1; }   /* cell already has a summary */
 /* summary grid: the pencil says "summary written"; the number of direct
    codings stays small and grey (counting is the code matrix's job) */

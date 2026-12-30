@@ -65,6 +65,11 @@ $(document).on('keydown', '.keyrow', function(e) {
 // focus is another element. Remember which one it was and give it the focus back.
 var jqFocusRow = null;   // attribute selector of the row, null if the focus is elsewhere
 function jqRowSelector(el) {
+  var cell = el.closest('.sumcell, .mxcell');   // a cell of a table (section 9)
+  if (cell) {
+    return ['data-sumcode', 'data-sumsrc', 'data-mxcode', 'data-mxsrc'].filter(function(key) { return cell.hasAttribute(key); })
+      .map(function(key) { return '[' + key + '="' + cell.getAttribute(key) + '"]'; }).join('');
+  }
   var row = el.closest('.keyrow') && el.closest('#doc_tree [data-src], #code_tree [data-selcode]');
   if (!row) return null;
   var key = row.hasAttribute('data-selcode') ? 'data-selcode' : 'data-src';
@@ -78,7 +83,7 @@ $(function() {
     var row = document.querySelector(jqFocusRow);
     if (row) row.focus({preventScroll: true});
   });
-  ['doc_tree', 'code_tree'].forEach(function(id) {
+  ['doc_tree', 'code_tree', 'sum_matrix', 'matrix_panel'].forEach(function(id) {
     var list = document.getElementById(id);
     if (list) lists.observe(list, {childList: true, subtree: true});
   });

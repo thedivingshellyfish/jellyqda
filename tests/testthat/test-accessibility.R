@@ -67,3 +67,21 @@ test_that("the two lists in the document panel are plain ones with a name (OT-8)
     expect_length(xml2::xml_find_all(page, sprintf("//label[@for='%s']", id)), 1)
   }
 })
+
+test_that("each table with clickable cells has one tab stop, hits in context have one each (OT-12)", {
+  skip_on_cran()   # slow
+  skip_if_not_installed("shiny")
+  new_project(); on.exit(qda_close(), add = TRUE)
+  qda_import(ext("interview_01.txt")); qda_code_add("Team"); qda_code_add("Work"); qda_code(1, "Team", segment = 3)
+  as_page <- function(x) xml2::read_html(paste0("<div>", htmltools::renderTags(x)$html, "</div>"))
+  stops <- function(x, class) xml2::xml_attr(xml2::xml_find_all(as_page(x), sprintf("//td[starts-with(@class, '%s')]", class)), "tabindex")
+  shiny::testServer(jellyqda:::.jellyqda_server, {
+    expect_equal(stops(output$sum_matrix, "sumcell"), c("0", "-1"))
+    expect_equal(stops(output$matrix_panel, "mxcell"), c("0", "-1"))
+    session$setInputs(kwic_q = "small", kwic_src = "", kwic_whole = FALSE)
+    page <- as_page(output$kwic_table)
+    rows <- length(xml2::xml_find_all(page, "//tr[@data-kwicsrc]"))
+    expect_gt(rows, 0)
+    expect_length(xml2::xml_find_all(page, "//tr[@data-kwicsrc]//span[@class='keyrow' and @tabindex='0']"), rows)
+  })
+})
