@@ -262,6 +262,8 @@
     "%d part(s) taken out of case %s",
   "In keinem Fall: %d Absatz/Abs\u00e4tze nach \u201e%s\u201c. Ein K\u00fcrzel ist ein einzelnes Wort vor dem Doppelpunkt, z. B. \u201eB1:\u201c. Ordne diese Stellen bitte selbst zu.",
     "In no case: %d paragraph(s) after \u201c%s\u201d. A label is one word before the colon, e.g. \u201cB1:\u201d. Please assign these passages yourself.",
+  "Mehrere Personen in einem Segment, %d-mal: %s. Nur das K\u00fcrzel am Anfang z\u00e4hlt, das ganze Segment geht an diese Person. Nimm den Schritt mit Strg+Z zur\u00fcck, teil diese Segmente und leg die F\u00e4lle dann neu an.",
+    "Several speakers in one segment, %d time(s): %s. Only the label at the start counts, the whole segment goes to this person. Undo the step with Ctrl+Z, split these segments and make the cases again.",
   "F\u00e4lle aus Sprecher*innen: %d",
     "Cases from speakers: %d",
   "F\u00e4lle aus Variable %s: %d",

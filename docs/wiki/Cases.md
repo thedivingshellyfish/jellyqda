@@ -36,11 +36,24 @@ In the documents panel: **Cases …**. The dialog has three parts:
      turns first ([Segments](Segments.md)). Paragraphs without a label belong
      to the speaker before them (*new in 0.12.0.9000*), also a note of the
      transcriber: take it out with **×** if it does not belong there. A label is
-     **one word**: after "Mr Smith:" or "B1 (laughs):" jellyqda does not know who
-     speaks, leaves these paragraphs out and says so. Mark them and
-     assign them yourself.
+     **one word**: after "Mr Smith:", "[Person B]:" or "B1 (laughs):" jellyqda
+     does not know who speaks, leaves these paragraphs out and says so
+     (*more ways to write a speaker since 0.12.0.9001*). Mark them and assign them
+     yourself. Labels such as `B1` or `PersonB` are the easiest.
+     **Only the start of a segment counts:** if somebody else speaks in it, too,
+     jellyqda names the segment (*new in 0.12.0.9001*). Undo the click with
+     **Ctrl+Z**, segment the document by speaker turns or split the segment by
+     hand, and click again.
+     **Look through the new cases:** a paragraph that begins with one word and a
+     colon ("Important: …") counts as a person of its own, unless it is a heading
+     above the first time stamp. And a name in small letters that is used only once
+     ("the guest:") looks like the beginning of a sentence and stays with the
+     speaker before.
      **Cases made before 0.12.0.9000:** click the button again. It adds the
      missing paragraphs; then make your comparisons and reports again.
+     **Cases made with 0.12.0.9000:** delete them and make them again. In that
+     version paragraphs could go to the wrong person, and another click takes
+     nothing out.
    - **One case per value** of a document variable: give the documents a
      variable that names the case (e.g. `person = P07` on both interviews of
      P07), choose the variable, click – one case per value, with the
