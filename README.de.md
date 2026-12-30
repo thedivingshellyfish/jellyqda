@@ -130,7 +130,7 @@ options(jellyqda.install.ref = "main")
 options(jellyqda.install.start_app = TRUE)
 
 # ganz ohne Skript, aus einem entpackten Ordner:
-install.packages(c("DBI", "RSQLite", "digest", "htmltools", "jsonlite", "officer", "pdftools",
+install.packages(c("DBI", "RSQLite", "digest", "fs", "htmltools", "jsonlite", "officer", "pdftools",
                    "readr", "stringi", "tibble", "zip", "shiny", "bslib", "fontawesome",
                    "readxl", "writexl"))
 install.packages("pfad/zu/jellyqda", repos = NULL, type = "source")
@@ -431,7 +431,7 @@ wissenschaftlichen Arbeit verwendest, zitiere es bitte (`citation("jellyqda")` i
   auf die neueste Version. Jedes Release seit 0.10.0 hat auf Zenodo zusätzlich eine
   eigene DOI.
 - **Entwicklungsversion:** Gib diese DOI und die Version an, die
-  `packageVersion("jellyqda")` zeigt (z. B. 0.12.0.9001); `citation("jellyqda")` macht das
+  `packageVersion("jellyqda")` zeigt (z. B. 0.12.0.9002); `citation("jellyqda")` macht das
   automatisch.
 - GitHub zeigt unter „Cite this repository“ eine fertige Angabe (aus
   [CITATION.cff](CITATION.cff)).
