@@ -59,6 +59,10 @@ async function untilClosed(page) {
   await page.waitForFunction(() => !Shiny.shinyapp.isConnected(), null, { timeout: 40000 }).catch(() => {});
   await wait(500);
 }
+// the backup of a large project can take longer than any fixed time on a busy computer (EN-71)
+async function untilProject(db, sql, wanted) {
+  for (let i = 0; i < 40 && !wanted(read(db, sql)); i++) await wait(500);
+}
 async function save(page) { await page.keyboard.press('Control+s'); }
 async function newMemo(page, kind = 'project') {
   await page.click(`[data-newmemo="${kind}"]`);
@@ -111,9 +115,10 @@ const inView = (page, selector) => page.$eval(selector, (el) => {
 const notes = (page) => page.$$eval('.shiny-notification', (n) => n.map((x) => x.innerText).join(' | '));
 
 // the project file disappears while something is typed, "Projekt retten" is clicked
-async function rescue({ page, db }) {
+async function rescue({ page, db }, others = []) {
   fs.unlinkSync(db);
-  await page.waitForSelector('#rescue_btn', { timeout: 15000 });
+  // every window looks every 2 s: rescued sooner, the others would never ask (EN-71)
+  for (const window of [page, ...others]) await window.waitForSelector('#rescue_btn', { timeout: 15000 });
   await wait(600);
   await Promise.all([page.waitForEvent('load'), page.click('#rescue_btn')]);
   await wait(2500);
@@ -131,6 +136,7 @@ const CHECKS = [
     for (const delay of [2, 15, 35, 60]) {
       await newMemo(page); await type(page, 'eins', delay); await save(page); await type(page, ' zwei', delay);
       await save(page); await type(page, ' drei', delay); await wait(4000);
+      await untilProject(db, NEWEST_MEMO, (text) => String(text).startsWith('eins zwei'));
       equal(`project, ${delay} ms`, read(db, NEWEST_MEMO).slice(0, 9), 'eins zwei');
       const id = read(db, 'SELECT max(id) FROM memos');
       equal(`field, ${delay} ms`, await page.$eval('#memo_edit_memo_' + id, (f) => f.value).catch(() => null), 'eins zwei drei');
@@ -254,8 +260,7 @@ const CHECKS = [
     const second = await page.context().browser().newPage({ viewport: { width: 1600, height: 1000 } });
     await second.goto(page.url()); await second.waitForSelector('[data-newmemo="project"]'); await wait(1500);
     await newMemo(page); await type(page, 'im ersten'); await newMemo(second); await type(second, 'im zweiten');
-    const rescued = await rescue(app);
-    await second.waitForSelector('#rescue_btn');
+    const rescued = await rescue(app, [second]);
     await Promise.all([second.waitForEvent('load'), second.click('#rescue_btn')]); await wait(2500);
     equal('project files', fs.readdirSync(path.dirname(db)).filter((f) => /[.]jellyqda$/.test(f)).join(), path.basename(rescued));
     equal('memos', read(rescued, "SELECT group_concat(text_) FROM (SELECT text_ FROM memos ORDER BY id)"), 'alt,im ersten,im zweiten');
@@ -438,11 +443,48 @@ const CHECKS = [
     await page.click('#cases_btn'); await page.waitForSelector('#case_new'); await wait(600);
     const field = () => page.$eval('#case_new', (f) => f.value);
     await page.click('#case_new'); await type(page, 'Person A'); await wait(500); await page.click('#case_add_btn'); await wait(1500);
+    await page.waitForFunction(() => !document.querySelector('#case_new').value, null, { timeout: 20000 }).catch(() => {});   // EN-71
     equal('project', read(db, 'SELECT group_concat(name) FROM cases'), 'Person A');
     equal('emptied', await field(), '');
     await page.click('#case_new'); await type(page, 'Person A'); await wait(500); await page.click('#case_add_btn'); await wait(1500);
     equal('the name exists: stays', await field(), 'Person A');
     equal('cases', read(db, 'SELECT count(*) FROM cases'), 1);
+  }, 1],
+  ['OT-12 a summary is written without a mouse', async ({ page, db }, equal) => {
+    await importName(page, db);   // a second document: a second cell in the row
+    await page.evaluate(() => jqSetPanel('panel-summary', false)); await page.waitForSelector('#sum_matrix .sumcell'); await wait(800);
+    const inCell = () => page.evaluate(() => document.activeElement.classList.contains('sumcell'));
+    await page.focus('#panel-summary .panelhead [tabindex], #panel-summary .panelhead button');
+    let tabs = 0;
+    while (tabs < 20 && !(await inCell())) { await page.keyboard.press('Tab'); tabs++; }
+    equal('Tab reaches a cell', await inCell(), true);
+    await page.keyboard.press('ArrowRight');
+    equal('arrow key: the second document', await page.evaluate(() => document.activeElement.dataset.sumsrc), '2');
+    await page.keyboard.press('Enter'); await page.waitForSelector('#sum_text'); await wait(600);
+    for (tabs = 0; tabs < 20 && (await page.evaluate(() => document.activeElement.id)) !== 'sum_text'; tabs++) await page.keyboard.press('Tab');
+    await type(page, 'ohne Maus'); await save(page);
+    await untilProject(db, 'SELECT count(*) FROM summaries', (n) => n > 0);
+    equal('project', read(db, "SELECT source_id || ' ' || text_ FROM summaries"), '2 ohne Maus');
+  }, 1],
+  ['A-22 one case per speaker holds all paragraphs of a turn and says what is in no case', async ({ page, db }, equal) => {
+    const file = path.join(path.dirname(db), 'Gruppe.txt');
+    fs.writeFileSync(file, 'B1: Eins.\n\nZwei.\n\nHerr Schmidt: Drei.\n\nB2: Vier.\n');
+    await page.setInputFiles('#import_files', file); await wait(1500); await page.click('#import_btn'); await wait(2500);
+    await page.evaluate(() => Shiny.setInputValue('open_source', 2, { priority: 'event' })); await wait(1000);
+    await page.click('#cases_btn'); await page.waitForSelector('#case_speakers_btn'); await wait(600);
+    await page.focus('#case_speakers_btn'); await page.keyboard.press('Enter');
+    await untilProject(db, 'SELECT count(*) FROM cases', (n) => n > 0); await wait(1000);
+    const passages = "SELECT group_concat(name || ' ' || n) FROM (SELECT c.name, count(*) AS n FROM cases c JOIN case_members m ON m.case_id = c.id GROUP BY c.id ORDER BY c.name)";
+    equal('project', read(db, passages), 'Gruppe - B1 2,Gruppe - B2 1');
+    equal('message', (await notes(page)).includes('Herr Schmidt'), true);
+    // the message stays: in a narrow window the view bar can be used all the same
+    await page.click('.modal-footer button'); await page.setViewportSize({ width: 600, height: 900 }); await wait(1000);
+    for (const view of ['panel-codes', 'panel-docs']) {
+      await page.click(`.viewbar [data-view="${view}"]`, { timeout: 5000 }); await wait(1000);
+      equal('view bar: ' + view, await page.getAttribute(`.viewbar [data-view="${view}"]`, 'aria-current'), 'true');
+    }
+    await page.click('.shiny-notification-warning .shiny-notification-close'); await wait(500);
+    equal('message closed', (await notes(page)).includes('Herr Schmidt'), false);
   }, 1],
   ['EN-11 narrow window: the panel with the result comes into view', async ({ page }, equal) => {
     const layout = () => page.$$eval('.panel', (panels) => panels.map((p) => [p.id, ...['x', 'y', 'width', 'height'].map((k) => Math.round(p.getBoundingClientRect()[k]))].join()).join(' '));

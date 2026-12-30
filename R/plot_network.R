@@ -76,6 +76,7 @@ qda_plot_network <- function(x = NULL, min_n = 1L, layout = c("circle", "force")
                              file = NULL, ...) {
   .check_path(file, null_ok = TRUE, argument = "file")
   .check_number(min_n, "min_n"); .check_number(size, "size")
+  min_n <- as.numeric(min_n); size <- as.numeric(size)   # numbers, also as text ("560", ST-105)
   layout <- match.arg(layout)
   if (is.null(x)) x <- qda_cooccurrence(...)
   .check_cooccurrence(x, "qda_plot_network(source = 1)")

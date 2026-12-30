@@ -15,6 +15,7 @@ Auf dem Mac jeweils **Cmd** statt **Strg**.
 | **Enter** oder **Leertaste** | Dokument, Code, Treffer oder Coding mit Rahmen | wie ein Klick: öffnen, Stellen zeigen, hinspringen (ist Text markiert: mit dem Code kodieren) |
 | **←** / **→** | Code mit Rahmen | Subcodes ein- / ausklappen |
 | **↑** / **↓** | Griff zwischen zwei Panels | Höhe ändern |
+| **← ↑ → ↓** | Zelle in Summary-Grid oder Code-Matrix mit Rahmen | zur nächsten Zelle; **Enter** öffnet sie |
 | **F2** | Code im Baum mit Rahmen oder ausgewählt | umbenennen |
 | **Strg+S** | überall | Speichern + Backup, auch für Text, den du gerade in Summary-Grid, Memo oder Coding schreibst |
 | **Strg+M** | Text markiert, auch im Memo-Feld der Kodier-Leiste | Textstellen-Memo (mit Text im Feld: sofort; sonst Formular) |
@@ -23,8 +24,7 @@ Auf dem Mac jeweils **Cmd** statt **Strg**.
 | **Strg+Enter** | im Memo-Feld | Memo speichern |
 | **Esc** | Überlappungs-Liste offen / Eingabefeld im Baum | schließen / abbrechen |
 
-Text markieren geht bisher nur mit der Maus, ebenso das Umhängen von Codes und
-der Klick auf eine Zelle der Code-Matrix.
+Text markieren geht bisher nur mit der Maus, ebenso das Umhängen von Codes.
 
 ## Maus
 

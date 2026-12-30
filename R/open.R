@@ -32,7 +32,10 @@ qda_open <- function(path, auto_snapshot = 25, backup_dir = NULL) {
   }
   .check_path(path)   # before the open project is closed
   .check_path(backup_dir, null_ok = TRUE, argument = "backup_dir")
-  if (!is.logical(auto_snapshot) || anyNA(auto_snapshot)) .check_number(auto_snapshot, "auto_snapshot")
+  if (!is.logical(auto_snapshot) || anyNA(auto_snapshot)) {
+    .check_number(auto_snapshot, "auto_snapshot")
+    auto_snapshot <- as.numeric(auto_snapshot)   # "25" as text made no backup at all (ST-105)
+  }
   path <- normalizePath(as.character(path), mustWork = FALSE)
   if (!grepl("\\.jellyqda$", path, ignore.case = TRUE)) path <- paste0(path, ".jellyqda")
   if (qda_is_open()) qda_close()

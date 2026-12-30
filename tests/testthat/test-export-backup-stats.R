@@ -204,3 +204,9 @@ test_that("two projects exported into one folder within a second keep their file
   codes_in <- function(files) readr::read_csv(grep("codebook.*csv$", files, value = TRUE), show_col_types = FALSE)$label
   expect_equal(vapply(written, codes_in, character(1)), c("anna", "ben"))
 })
+
+test_that("the message about a failed automatic backup has one full stop after the reason (F-31)", {
+  text <- jellyqda:::.backup_problem_text("No space left on the disk: x.zip was not written.")
+  expect_match(text, "not written. ", fixed = TRUE)
+  expect_no_match(text, "..", fixed = TRUE)
+})

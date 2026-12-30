@@ -99,5 +99,6 @@ of the action.
   [Pseudonymising while importing](Importing-documents.md#pseudonymising-while-importing).
 - Merging a team member's project ([Team work](Team-work.md)) is not undone
   with Ctrl+Z; jellyqda writes a backup right before it.
-- Do **not** commit interview data to git: the project's `.gitignore`
-  excludes `*.jellyqda`, `originals/`, `exports/` and backups.
+- Do **not** commit interview data to git: jellyqda does not create a
+  `.gitignore`. Add `*.jellyqda`, `originals/`, `exports/`, `jellyqda-backups/` and your
+  transcripts to it yourself.

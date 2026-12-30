@@ -33,7 +33,14 @@ In the documents panel: **Cases …**. The dialog has three parts:
      speaker label at the start of a segment (`B1:`, `[00:03:10] Anna:`)
      becomes a case with all turns of that person; interviewer labels (`I`,
      `Interviewer`, `Mod` …) are left out. Segment the document by speaker
-     turns first ([Segments](Segments.md)).
+     turns first ([Segments](Segments.md)). Paragraphs without a label belong
+     to the speaker before them (*new in 0.12.0.9000*), also a note of the
+     transcriber: take it out with **×** if it does not belong there. A label is
+     **one word**: after "Mr Smith:" or "B1 (laughs):" jellyqda does not know who
+     speaks, leaves these paragraphs out and says so. Mark them and
+     assign them yourself.
+     **Cases made before 0.12.0.9000:** click the button again. It adds the
+     missing paragraphs; then make your comparisons and reports again.
    - **One case per value** of a document variable: give the documents a
      variable that names the case (e.g. `person = P07` on both interviews of
      P07), choose the variable, click – one case per value, with the

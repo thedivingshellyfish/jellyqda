@@ -34,7 +34,13 @@ Im Dokumente-Bereich: **Fälle …**. Der Dialog hat drei Teile:
      `[00:03:10] Anna:`) wird ein Fall mit allen Beiträgen dieser Person;
      Kürzel der Interviewenden (`I`, `Interviewer`, `Mod` …) werden
      ausgelassen. Teil das Dokument vorher nach Sprecherwechseln ein
-     ([Segmente](Segmente.md)).
+     ([Segmente](Segmente.md)). Absätze ohne Kürzel gehören zur Person davor
+     (*neu in 0.12.0.9000*), auch eine Notiz der Transkription: Nimm sie mit **×**
+     heraus, wenn sie nicht dazugehört. Ein Kürzel ist **ein einzelnes Wort**: Nach
+     „Herr Schmidt:“ oder „B1 (lacht):“ weiß jellyqda nicht, wer spricht, lässt
+     diese Absätze aus und sagt es dir. Markier sie und ordne sie selbst zu.
+     **Fälle von vor 0.12.0.9000:** Klick noch einmal auf den Knopf. Das ergänzt
+     die fehlenden Absätze; mach danach Vergleiche und Berichte neu.
    - **Ein Fall je Wert** einer Dokument-Variable: Gib den Dokumenten eine
      Variable, die den Fall benennt (z. B. `Person = P07` an beiden
      Interviews von P07), wähl die Variable, klick – ein Fall je Wert, mit

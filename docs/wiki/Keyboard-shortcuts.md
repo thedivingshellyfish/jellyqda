@@ -15,6 +15,7 @@ On the Mac use **Cmd** instead of **Ctrl**.
 | **Enter** or **space** | document, code, hit or coding with the frame | like a click: open, show the passages, jump there (if text is marked: code it) |
 | **←** / **→** | code with the frame | fold / unfold its subcodes |
 | **↑** / **↓** | handle between two panels | change the height |
+| **← ↑ → ↓** | cell of the summary grid or the code matrix with the frame | to the next cell; **Enter** opens it |
 | **F2** | code in the tree with the frame or selected | rename |
 | **Ctrl+S** | everywhere | save + backup, also the text you are typing in the summary grid, a memo or a coding |
 | **Ctrl+M** | text marked, also in the memo field of the coding bar | passage memo (with text in the field: at once; otherwise the form) |
@@ -26,8 +27,7 @@ On the Mac use **Cmd** instead of **Ctrl**.
 Note: some browsers use Ctrl+1…9 themselves to switch tabs; clicking the
 codes and the search field always work.
 
-Marking text still needs a mouse, and so do moving codes and a click on a cell of
-the code matrix.
+Marking text still needs a mouse, and so does moving codes.
 
 ## Mouse
 

@@ -128,9 +128,7 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
       if (.copy_file(file, file.path(originals_dir, display_name))) {
         original_path <- file.path("originals", display_name)
       } else {
-        # with a class of its own: the app shows this warning (R/app_server_documents.R)
-        warning(warningCondition(sprintf(.t("Das Original konnte nicht nach originals/ kopiert werden: %s. Ist die Festplatte voll oder der Ordner schreibgesch\u00fctzt?"),
-                                         display_name), class = "jellyqda_no_original"))
+        .warn_no_original(display_name)
       }
     }
     meta <- list(
@@ -175,6 +173,15 @@ qda_import <- function(files, copy_originals = TRUE, names = NULL,
     for (source_id in result$id[!is.na(result$id)]) qda_segments_set(source_id, segments)
   }
   result
+}
+
+#' Say that an original is not in originals/, and so not in the backups (ST-100, ST-104).
+#' The warning has a class of its own: the app shows it (R/app_server_documents.R,
+#' R/app_server_survey.R). In: `name` (of the file).
+#' @noRd
+.warn_no_original <- function(name) {
+  warning(warningCondition(sprintf(.t("Das Original konnte nicht nach originals/ kopiert werden: %s. Ist die Festplatte voll oder der Ordner schreibgesch\u00fctzt?"),
+                                   name), class = "jellyqda_no_original"))
 }
 
 #' `name`, or "stem (2).ext", "stem (3).ext", ... if `name` is in `taken`

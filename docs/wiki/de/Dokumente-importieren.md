@@ -121,7 +121,9 @@ und in Dateinamen Formen wie `Anna_Schmidt` oder `anna-schmidt`. **Andere Formen
 brauchen eine eigene Zeile**, zum Beispiel „Annas“, ein Tippfehler oder
 ein angehängter Name („InterviewAnnaSchmidt“). Lies den Text nach dem Import. Ist
 ein Name stehen geblieben, importiere die Datei in ein neues Projekt: Dasselbe
-Projekt überspringt eine Datei, die es schon kennt, und jellyqda warnt dich.
+Projekt überspringt eine Datei, die es schon kennt, und jellyqda warnt dich. Im alten
+Projekt, seinen Backups und Exporten steht der Name weiterhin: Lösch sie, sobald das neue
+Projekt vollständig ist.
 Speichere die Liste in Excel als `.xlsx` oder „CSV UTF-8“. Andere CSV-Dateien
 werden als Windows-1252 gelesen; jellyqda bittet dich dann, die Umlaute zu prüfen.
 

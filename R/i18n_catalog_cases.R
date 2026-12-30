@@ -260,6 +260,8 @@
     "%d passage(s) from %s added to case %s",
   "%d Teil(e) aus dem Fall %s entfernt",
     "%d part(s) taken out of case %s",
+  "In keinem Fall: %d Absatz/Abs\u00e4tze nach \u201e%s\u201c. Ein K\u00fcrzel ist ein einzelnes Wort vor dem Doppelpunkt, z. B. \u201eB1:\u201c. Ordne diese Stellen bitte selbst zu.",
+    "In no case: %d paragraph(s) after \u201c%s\u201d. A label is one word before the colon, e.g. \u201cB1:\u201d. Please assign these passages yourself.",
   "F\u00e4lle aus Sprecher*innen: %d",
     "Cases from speakers: %d",
   "F\u00e4lle aus Variable %s: %d",
