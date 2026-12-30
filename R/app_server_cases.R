@@ -126,11 +126,13 @@
   })
   shiny::observeEvent(input$case_speakers_btn, {
     if (is.null(rv$src)) { shiny::showNotification(.t("Erst ein Dokument \u00f6ffnen."), type = "warning"); return() }
-    show_unknown <- function(warning) {   # paragraphs in no case, as their speaker is not clear (A-22)
+    # paragraphs in no case, as their speaker is not clear (A-22); segments with several speakers (EN-77)
+    show <- function(warning) {
       shiny::showNotification(conditionMessage(warning), type = "warning", duration = NULL)
       invokeRestart("muffleWarning")
     }
-    run_action(withCallingHandlers(qda_cases_from_speakers(rv$src), jellyqda_unknown_speaker = show_unknown),
+    run_action(withCallingHandlers(qda_cases_from_speakers(rv$src),
+                                   jellyqda_unknown_speaker = show, jellyqda_speakers_within = show),
                .t("F\u00e4lle aus den Sprecher*innen angelegt"))
   })
   shiny::observeEvent(input$case_fromvar_btn, {

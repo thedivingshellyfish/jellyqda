@@ -37,10 +37,24 @@ Im Dokumente-Bereich: **Fälle …**. Der Dialog hat drei Teile:
      ([Segmente](Segmente.md)). Absätze ohne Kürzel gehören zur Person davor
      (*neu in 0.12.0.9000*), auch eine Notiz der Transkription: Nimm sie mit **×**
      heraus, wenn sie nicht dazugehört. Ein Kürzel ist **ein einzelnes Wort**: Nach
-     „Herr Schmidt:“ oder „B1 (lacht):“ weiß jellyqda nicht, wer spricht, lässt
-     diese Absätze aus und sagt es dir. Markier sie und ordne sie selbst zu.
+     „Herr Schmidt:“, „Interviewer*in:“, „[Person B]:“ oder „B1 (lacht):“ weiß
+     jellyqda nicht, wer spricht, lässt diese Absätze aus und sagt es dir
+     (*mehr Schreibweisen seit 0.12.0.9001*). Markier sie und ordne sie selbst zu.
+     Am einfachsten sind Kürzel wie `B1` oder `PersonB`.
+     **Nur der Anfang eines Segments zählt:** Spricht darin noch jemand, nennt
+     jellyqda das Segment (*neu in 0.12.0.9001*). Mach den Klick dann mit
+     **Strg+Z** rückgängig, teil das Dokument nach Sprecherwechseln ein oder das
+     Segment von Hand und klick noch einmal.
+     **Schau die neuen Fälle durch:** Ein Absatz, der mit einem Wort und Doppelpunkt
+     beginnt („Wichtig: …“), zählt als eigene Person, außer er steht als
+     Kopfzeile über der ersten Zeitmarke. Und ein klein geschriebener Name, der nur
+     einmal vorkommt („der gast:“), sieht aus wie ein Satzanfang und bleibt bei der
+     Person davor.
      **Fälle von vor 0.12.0.9000:** Klick noch einmal auf den Knopf. Das ergänzt
      die fehlenden Absätze; mach danach Vergleiche und Berichte neu.
+     **Fälle aus 0.12.0.9000:** Lösch sie und leg sie neu an. In dieser Version
+     konnten Absätze bei der falschen Person landen, und ein neuer Klick nimmt
+     nichts heraus.
    - **Ein Fall je Wert** einer Dokument-Variable: Gib den Dokumenten eine
      Variable, die den Fall benennt (z. B. `Person = P07` an beiden
      Interviews von P07), wähl die Variable, klick – ein Fall je Wert, mit

@@ -139,7 +139,9 @@ cases_of <- function(lines) {
 }
 
 test_that("a paragraph after an unclear speaker goes to nobody, with a warning (A-22)", {
-  for (who in c("Herr M\u00fcller", "Dr. Smith", "B 2", "B2 (laughs)", "B2 [unclear]", "B1/B2", "B1 and B2", "B2 ")) {
+  for (who in c("Herr M\u00fcller", "Dr. Smith", "B 2", "B2 (laughs)", "B2 [unclear]", "B1/B2", "B1 and B2", "B2 ",
+                "Interviewer*in", "Interviewer:in", "Frau von Berg", "O'Brien", "B2*", "[B2]", "(00:01:10) B2",
+                "#00:01:10-5# B2", "B2 00:01:10", "1. Person", "B1 & B2 & B3 & B4 & B5")) {   # EN-73
     new_project()
     found <- cases_of(c("B1: One.", "", "Two.", "", paste0(who, ": Not B1."), "", "Still not B1.", "", "B3: Three."))
     expect_equal(found$cases, list(B1 = c("B1: One.", "Two."), B3 = "B3: Three."), info = who)
@@ -148,6 +150,14 @@ test_that("a paragraph after an unclear speaker goes to nobody, with a warning (
     expect_match(found$warned, " 2 ", fixed = TRUE)
     qda_close()
   }
+})
+
+test_that("a label in bold and one that comes again end the turn before them, too (EN-73)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  found <- cases_of(c("B1: One.", "", "**B2:** Not B1.", "", "B1: Two.", "", "person with hat: Not B1.", "",
+                      "B1: Three.", "", "person with hat: Not B1 again."))
+  expect_equal(found$cases, list(B1 = c("B1: One.", "B1: Two.", "B1: Three.")))
+  expect_length(found$warned, 1)
 })
 
 test_that("an ordinary sentence with a colon stays with its speaker, and the interviewer's text with nobody (A-22)", {
@@ -182,4 +192,42 @@ test_that("the app says which paragraphs are in no case (A-22)", {
   })
   expect_length(grep("Mr Smith", said, fixed = TRUE), 1)
   expect_equal(qda_cases()$passages, 1L)
+})
+
+test_that("other ways to write a speaker end the turn, too (A-23)", {
+  for (who in c("Interviewer*in:", "Teilnehmer:in 2:", "Frau von Berg:", "O'Brien:", "S.K.:", "[Person B]:", "**B2**:",
+                "**B2:**", "(B2):", "B2:\u00a0", "B2:Yes,")) {
+    new_project()
+    found <- cases_of(c("B1: One.", "", "Two.", "", paste(who, "Not B1."), "", "Still not B1.", "", "B3: Three."))
+    expect_equal(found$cases, list(B1 = c("B1: One.", "Two."), B3 = "B3: Three."), info = who)
+    expect_length(found$warned, 1)
+    qda_close()
+  }
+})
+
+test_that("with time stamps, a heading with a colon is no speaker (A-24)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  found <- cases_of(c("Project: Care", "", "[00:00:01] I: A question?", "", "[00:00:05] B1: One.", "", "B1: Two."))
+  expect_equal(found$cases, list(B1 = c("[00:00:05] B1: One.", "B1: Two.")))
+  expect_match(found$warned, "Project", fixed = TRUE)
+})
+
+test_that("if no speaker has a label of one word, jellyqda names what it found (A-25)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  f <- tempfile(fileext = ".txt"); writeLines(c("Mr Smith: One.", "", "Mr Brown: Two."), f)
+  qda_import(f, segments = "speaker")
+  expect_warning(expect_error(qda_cases_from_speakers(1), "No speaker labels found"),
+                 "Mr Smith; Mr Brown", class = "jellyqda_unknown_speaker")
+})
+
+test_that("a time in another form, a title or a no-break space hides no speaker (ST-106)", {
+  others <- c("Interviewer/in:", "I, 00:03:10:", "I 00:03:10:", "(00:03:10) I:", "#00:03:10-5# I:", "[00:03:10-00:03:12] I:",
+              "Dr. med. A. Schmidt:", "Frau\u00a0M\u00fcller:", "I\u00a0:", "I:\u00a0", "B2 oder B3:")
+  for (who in others) {
+    new_project()
+    found <- cases_of(c("B1: One.", "", paste(who, "Not B1."), "", "Still not B1.", "", "B3: Three."))
+    expect_equal(found$cases, list(B1 = "B1: One.", B3 = "B3: Three."), info = who)
+    expect_length(found$warned, 1)
+    qda_close()
+  }
 })

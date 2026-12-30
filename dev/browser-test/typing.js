@@ -466,6 +466,16 @@ const CHECKS = [
     await untilProject(db, 'SELECT count(*) FROM summaries', (n) => n > 0);
     equal('project', read(db, "SELECT source_id || ' ' || text_ FROM summaries"), '2 ohne Maus');
   }, 1],
+  ['EN-74 Tab reaches the code matrix after the subcodes with the last cell were folded', async ({ page, db }, equal) => {
+    await page.evaluate(() => jqSetPanel('panel-matrix', false));
+    await page.$eval('[data-addsub]', (button) => button.click()); await wait(600); await type(page, 'Unter'); await page.keyboard.press('Enter');
+    await untilProject(db, 'SELECT count(*) FROM codes', (n) => n > 1);
+    const subcode = '#matrix_panel tr[data-anc="1"]';
+    await page.waitForSelector(subcode + ' .mxcell'); await wait(800);
+    await page.focus(subcode + ' .mxcell'); await page.focus('.ctree .codelabel'); await page.keyboard.press('ArrowLeft'); await wait(500);
+    equal('folded', await page.$eval(subcode, (row) => row.hidden), true);
+    equal('cells for Tab', await page.$$eval('#matrix_panel tr:not([hidden]) td[tabindex="0"]', (cells) => cells.length), 1);
+  }, 1],
   ['A-22 one case per speaker holds all paragraphs of a turn and says what is in no case', async ({ page, db }, equal) => {
     const file = path.join(path.dirname(db), 'Gruppe.txt');
     fs.writeFileSync(file, 'B1: Eins.\n\nZwei.\n\nHerr Schmidt: Drei.\n\nB2: Vier.\n');
@@ -485,6 +495,22 @@ const CHECKS = [
     }
     await page.click('.shiny-notification-warning .shiny-notification-close'); await wait(500);
     equal('message closed', (await notes(page)).includes('Herr Schmidt'), false);
+  }, 1],
+  ['EN-73 EN-77 one case per speaker gives nobody the words of somebody else, and undo works', async ({ page, db }, equal) => {
+    const file = path.join(path.dirname(db), 'Gruppe.txt');
+    fs.writeFileSync(file, 'B1: Eins.\n\nInterviewer*in: Frage?\n\n[B3]: Drei.\n\nB2:\nZwei.\n\nB1: Vier.\nFrau Berg: F\u00fcnf.\n');
+    await page.setInputFiles('#import_files', file); await wait(1500); await page.click('#import_btn'); await wait(2500);
+    await page.evaluate(() => Shiny.setInputValue('open_source', 2, { priority: 'event' })); await wait(1000);
+    await page.click('#cases_btn'); await page.waitForSelector('#case_speakers_btn'); await wait(600);
+    await page.click('#case_speakers_btn');
+    await untilProject(db, 'SELECT count(*) FROM cases', (n) => n > 0); await wait(1000);
+    const starts = "SELECT group_concat(name || ' ' || start) FROM (SELECT c.name, m.start FROM cases c JOIN case_members m ON m.case_id = c.id ORDER BY m.start)";
+    equal('project', read(db, starts), 'Gruppe - B1 1,Gruppe - B2 49,Gruppe - B1 60');
+    const said = await notes(page);
+    for (const part of ['Interviewer*in', '[B3]', 'Seg 5 (B1, Frau Berg)']) equal('message: ' + part, said.includes(part), true);
+    await page.click('.modal-footer button'); await wait(800);
+    await page.keyboard.press('Control+z'); await untilProject(db, 'SELECT count(*) FROM cases', (n) => n === 0);
+    equal('cases after undo', read(db, 'SELECT count(*) FROM cases'), 0);
   }, 1],
   ['EN-11 narrow window: the panel with the result comes into view', async ({ page }, equal) => {
     const layout = () => page.$$eval('.panel', (panels) => panels.map((p) => [p.id, ...['x', 'y', 'width', 'height'].map((k) => Math.round(p.getBoundingClientRect()[k]))].join()).join(' '));
