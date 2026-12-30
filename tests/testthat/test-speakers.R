@@ -17,6 +17,14 @@ test_that("no way to write a speaker sends the paragraph to the speaker before (
   }
 })
 
+test_that("question marks instead of a label send the paragraph to nobody (A-27)", {
+  for (who in c("?:", "??:", "(?):", "[?]:", "**?**:", "[00:01:02] ??:", "(00:01:02) ?:", "??:\n")) {
+    expect_equal(who_speaks("B1: One.", "Two.", paste(who, "Not B1."), "Still not B1.", "B3: Three."),
+                 c("B1", "B1", "?", "?", "B3"), info = who)
+  }
+  expect_equal(who_speaks("B1: One.", "Really? Yes: so.", "What?", "(?)"), rep("B1", 4))
+})
+
 test_that("a label alone in its line, or below a time, is a label", {
   expect_equal(who_speaks("B1: One.", "B2:\nTwo.", "Three.", "[00:00:05]\nB3: Four."), c("B1", "B2", "B2", "B3"))
   new_project(); on.exit(qda_close(), add = TRUE)
@@ -73,6 +81,58 @@ test_that("a segment with several speakers goes to the first one, with a warning
   expect_equal(qda_case_members("B1")$text, "B1: One.")
 })
 
+test_that("who leads the interview is no case, however the role is written (EN-79)", {
+  for (who in c("Interviewende", "Interviewer_in", "Moderator", "Moderatorin", "moderatorin")) {
+    new_project()
+    f <- tempfile(fileext = ".txt"); writeLines(c(paste0(who, ": A question?"), "B1: One."), f)
+    qda_import(f, segments = "speaker")
+    qda_cases_from_speakers(1, prefix = FALSE)
+    expect_equal(qda_cases()$name, "B1", info = who)
+    qda_close()
+  }
+})
+
+test_that("the warning does not say that the interviewer gets a case (EN-80)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  said <- within_of(c("I: A question?", "B1: One.", "", "B1: Two."), "blankline")
+  expect_match(said, "Seg 1 (I, B1)", fixed = TRUE)
+  expect_match(said, "oder an niemanden", fixed = TRUE)
+  expect_equal(qda_case_members("B1")$text, "B1: Two.")
+})
+
+test_that("labels of the interviewer count in small and capital letters (EN-81)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  f <- tempfile(fileext = ".txt"); writeLines(c("INT: A question?", "B1: One.", "i: Another one?"), f)
+  qda_import(f, segments = "speaker")
+  qda_cases_from_speakers(1, prefix = FALSE)
+  expect_equal(qda_cases()$name, "B1")
+})
+
+test_that("a long name with titles ends the turn before it (EN-81)", {
+  expect_equal(who_speaks("B1: One.", "Prorektorin Prof. Dr. Anna Maria von Berg: Not B1.", "Still not B1."), c("B1", "?", "?"))
+})
+
+test_that("a sentence stays with its speaker, also if its first word was taken for a label (EN-81)", {
+  expect_equal(who_speaks("Und: so.", "B1: One.", "Und dann sagte er: nein."), c("Und", "B1", "B1"))
+})
+
+test_that("with several documents, the warning names the document of the segment (EN-81)", {
+  new_project(); on.exit(qda_close(), add = TRUE)
+  files <- file.path(tempfile(), c("group_a.txt", "group_b.txt")); dir.create(dirname(files[1]))
+  writeLines("B1: One.", files[1]); writeLines(c("B2: Two.", "Mr Smith: Three."), files[2])
+  qda_import(files, segments = "speaker")
+  expect_warning(qda_cases_from_speakers(1:2), "group_b.txt, Seg 1 (B2, Mr Smith)", fixed = TRUE,
+                 class = "jellyqda_speakers_within")
+})
+
+test_that("an abbreviation in small letters is a speaker, too (EN-78)", {
+  for (who in c("int.:", "befr.:", "[unv.]:")) {
+    expect_equal(who_speaks("B1: One.", paste(who, "Not B1."), "Still not B1.", "B3: Three."), c("B1", "?", "?", "B3"), info = who)
+  }
+  expect_equal(who_speaks("B1: One.", "anna m.: No.", "B1: Two.", "anna m.: No."), c("B1", "?", "B1", "?"))
+  expect_equal(who_speaks("B1: One.", "usw.: so.", "z. B.: so.", "usw.: so."), rep("B1", 4))
+})
+
 test_that("segments by empty lines hold several speakers more often (EN-77)", {
   new_project(); on.exit(qda_close(), add = TRUE)
   said <- within_of(c("B1: One.", "B2: Two.", "", "I: Three?", "B2: Four."), "blankline")
@@ -104,4 +164,32 @@ test_that("the app shows both warnings and still makes the cases (EN-77)", {
   expect_length(grep("Seg 1 (B1, Mr Smith)", said, fixed = TRUE), 1)
   expect_length(grep("[B2]", said, fixed = TRUE), 1)
   expect_equal(qda_cases()$passages, 1L)
+})
+
+test_that("somebody who was not recognised does not speak for the speaker before (ST-107)", {
+  others <- c("?:", "???:", "(?):", "[?]:", "[00:03:10] ?:", "?:\n", "(unverst.):", "[unverst.]:", "unv.:", "int.:",
+              "Stimme aus dem Off:", "Unbekannte Stimme aus Reihe 2:", "unknown voice:")
+  for (who in others) {
+    expect_equal(who_speaks("B1: One.", "Two.", paste(who, "Not B1."), "Still not B1.", "B3: Three."),
+                 c("B1", "B1", "?", "?", "B3"), info = who)
+  }
+  expect_equal(who_speaks("B1: One.", "Really? 3: yes.", "(?)\nB2: Two.", "... and then: no.", "1990?"),
+               c("B1", "B1", "B2", "B2", "B2"))
+})
+
+test_that("a label below a heading in the first segment is named, as it is in no case (ST-108)", {
+  said_for <- function(lines) {
+    new_project(); on.exit(qda_close(), add = TRUE)
+    f <- tempfile(fileext = ".txt"); writeLines(lines, f); qda_import(f, segments = "blankline")
+    said <- character()
+    withCallingHandlers(qda_cases_from_speakers(1, prefix = FALSE),
+      warning = function(w) { said <<- c(said, conditionMessage(w)); invokeRestart("muffleWarning") })
+    said
+  }
+  said <- said_for(c("Interview, May 3", "B1: One.", "", "B2: Two."))
+  expect_length(said, 1); expect_match(said, "Seg 1 (B1)", fixed = TRUE)
+  said <- said_for(c("Group", "Anna: One.", "B3: Yes.", "", "Anna: Two."))
+  expect_length(said, 1); expect_match(said, "Seg 1 (Anna, B3)", fixed = TRUE)
+  expect_length(said_for(c("Interview", "Date: May 3", "Place: Bonn", "", "B1: One.")), 0)
+  expect_length(said_for(c("Interview", "I: Question?", "", "I: Well?", "", "B1: One.")), 0)
 })
