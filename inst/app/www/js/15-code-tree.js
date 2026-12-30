@@ -46,6 +46,11 @@ function jqApplyTree() {
     var anc = (tr.getAttribute('data-anc') || '').split(' ').filter(Boolean).map(Number);
     tr.hidden = anc.some(function(a) { return col.indexOf(a) >= 0; });
   });
+  // Tab reaches one cell of a table (section 9): not one that is hidden now (EN-74)
+  document.querySelectorAll('tr[hidden] td[tabindex="0"]').forEach(function(cell) {
+    var shown = cell.closest('table').querySelector('tr:not([hidden]) td[tabindex="-1"]');
+    if (shown) { cell.tabIndex = -1; shown.tabIndex = 0; }
+  });
   document.querySelectorAll('tr[data-mxrow]').forEach(function(tr) {
     tr.classList.toggle('mxcollapsed', col.indexOf(parseInt(tr.getAttribute('data-mxrow'), 10)) >= 0);
   });

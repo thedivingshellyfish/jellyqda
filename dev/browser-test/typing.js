@@ -466,6 +466,16 @@ const CHECKS = [
     await untilProject(db, 'SELECT count(*) FROM summaries', (n) => n > 0);
     equal('project', read(db, "SELECT source_id || ' ' || text_ FROM summaries"), '2 ohne Maus');
   }, 1],
+  ['EN-74 Tab reaches the code matrix after the subcodes with the last cell were folded', async ({ page, db }, equal) => {
+    await page.evaluate(() => jqSetPanel('panel-matrix', false));
+    await page.$eval('[data-addsub]', (button) => button.click()); await wait(600); await type(page, 'Unter'); await page.keyboard.press('Enter');
+    await untilProject(db, 'SELECT count(*) FROM codes', (n) => n > 1);
+    const subcode = '#matrix_panel tr[data-anc="1"]';
+    await page.waitForSelector(subcode + ' .mxcell'); await wait(800);
+    await page.focus(subcode + ' .mxcell'); await page.focus('.ctree .codelabel'); await page.keyboard.press('ArrowLeft'); await wait(500);
+    equal('folded', await page.$eval(subcode, (row) => row.hidden), true);
+    equal('cells for Tab', await page.$$eval('#matrix_panel tr:not([hidden]) td[tabindex="0"]', (cells) => cells.length), 1);
+  }, 1],
   ['A-22 one case per speaker holds all paragraphs of a turn and says what is in no case', async ({ page, db }, equal) => {
     const file = path.join(path.dirname(db), 'Gruppe.txt');
     fs.writeFileSync(file, 'B1: Eins.\n\nZwei.\n\nHerr Schmidt: Drei.\n\nB2: Vier.\n');
