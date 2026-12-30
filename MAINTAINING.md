@@ -78,8 +78,8 @@ Example: 0.12.0.
      the tag.
    - `README.md` and `README.de.md`: "Which version is which?" and the citation
      (version and year). `inst/CITATION` takes the year from the built package.
-   - `SECURITY.md`: take out the two notes that 0.10.0 and 0.11.0 have known problems (in the
-     German box and under "Supported versions"), once the release has all fixes
+   - `cran-comments.md`, if the release goes to CRAN: the version in the first paragraph and
+     what was changed since the last submission
    - `website/data/project.yaml` (`cite.version`), `website/data/home/en.yaml`
      and `de.yaml` (`eyebrow`)
 3. **Browser test** on the release branch: `node dev/browser-test/typing.js`.
