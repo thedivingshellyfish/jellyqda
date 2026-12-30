@@ -19,15 +19,18 @@ R neu starten (RStudio: *Session → Restart R*) und dann
 Was neu ist: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**Neue Entwicklungsversion 0.12.0.9000 (30. Dezember 2026). Bitte aktualisieren, wenn du
+**Neue Entwicklungsversion 0.12.0.9001 (30. Dezember 2026). Bitte aktualisieren, wenn du
 Personen aus Gruppeninterviews vergleichst.**
 
-- **Ein Fall je Sprecher\*in** ließ Absätze ohne Kürzel weg, Vergleiche nach Fall konnten
-  deshalb zu wenig zählen. Klick nach dem Update noch einmal auf den Knopf und mach die
-  Vergleiche neu. Deine Codings sind nicht betroffen.
+- **Ein Fall je Sprecher\*in, mit 0.12.0.9000 angelegt?** Absätze nach Kürzeln wie
+  „Interviewer\*in:“ oder „[Person B]:“ konnten dort bei der falschen Person landen. Lösch
+  diese Fälle nach dem Update, leg sie neu an und mach Vergleiche nach Fall neu.
+- **Mit 0.12.0 oder älter angelegt?** Absätze ohne Kürzel fehlten. Klick nach dem Update noch
+  einmal auf den Knopf und mach die Vergleiche neu.
+- Deine Codings und Texte sind nicht betroffen. jellyqda sagt jetzt, welche Absätze in keinem
+  Fall sind und in welchen Segmenten mehrere Personen sprechen.
 - Summary-Grid, Code-Matrix und „Wörter im Kontext“ gehen mit der Tastatur
 - Eine neue Blind-Kopie ist nach einem Absturz nicht mehr beschädigt
-- Der Umfrage-Import sagt, wenn das Original fehlt
 
 Du kommst von 0.11.0 oder älter? Mit 0.12.0 wurden auch App, Pseudonymisieren und Backups
 sicherer.
@@ -42,7 +45,7 @@ install.packages(c("shiny", "jellyqda"),
   repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 ```
 
-jellyqda braucht R 4.2 oder neuer. Danach zeigt `packageVersion("jellyqda")` 0.12.0.9000.
+jellyqda braucht R 4.2 oder neuer. Danach zeigt `packageVersion("jellyqda")` 0.12.0.9001.
 Ist es noch eine ältere Nummer, versuch es ein paar Stunden später noch einmal.
 
 </details>

@@ -4,8 +4,35 @@
 
   * **One case per speaker:** paragraphs without a label were missing in the case, so
     comparisons, queries and reports by case could count too little. If you have used it,
-    please click the button again and make these results again.
+    please click the button again and make these results again. If you clicked it with
+    0.12.0.9000, delete the cases first: some paragraphs went to the wrong person.
   * The summary grid, the code matrix and "words in context" can be used with the keyboard.
+
+## Nobody gets the words of somebody else (0.12.0.9001)
+
+  * **One case per speaker, wrong person:** in 0.12.0.9000, what somebody with an unusual label
+    said went to the speaker before without a word, e.g. after "Interviewer*in:", "[Person B]:",
+    "Frau von Berg:", "(00:03:10) I:" or "B2:Yes". Now these paragraphs go to nobody, and jellyqda
+    says so, in R and in the app. **If you clicked the button with 0.12.0.9000,** delete these
+    cases, make them again and repeat comparisons, queries and reports by case: nothing is taken
+    out of a case by itself. Codings and texts were not affected (A-23, EN-73, ST-106).
+  * A label that stands alone in its line ("B2:", the text below it) counts as a label. These
+    turns were missing before 0.12.0.9000 and went to the speaker before in that version.
+  * What still cannot be told apart: a name in small letters that is used only once ("the guest:")
+    looks like the beginning of a sentence and stays with the speaker before. Please look through
+    the new cases.
+  * **Several speakers in one segment:** without an empty line between them, two speakers can be
+    in one segment, and all of it goes to the first one. This stays, but jellyqda now names
+    these segments and says what to do (EN-77).
+  * In a transcript with time stamps, a heading such as "Project: ..." above the first one no
+    longer becomes a case (A-24).
+  * If no speaker has a label of one word, jellyqda names what it found (A-25, EN-75).
+  * Tab reaches the code matrix again after the subcodes with the last cell were folded. New in
+    0.12.0.9000 (EN-74).
+  * The installation script installs `fs`, too. So far it came along with shiny (OC-9).
+  * For contributors: what a speaker is stands in one file, `R/speakers.R` (A-26). Tests for two
+    things about the original of a survey (EN-76). Checks on GitHub that hang stop after an hour
+    at most (OC-10). MAINTAINING.md no longer says that 0.12.0 was submitted to CRAN (OF-14).
 
 ## Cases that hold every paragraph (0.12.0.9000)
 

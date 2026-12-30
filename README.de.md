@@ -431,7 +431,7 @@ wissenschaftlichen Arbeit verwendest, zitiere es bitte (`citation("jellyqda")` i
   auf die neueste Version. Jedes Release seit 0.10.0 hat auf Zenodo zusätzlich eine
   eigene DOI.
 - **Entwicklungsversion:** Gib diese DOI und die Version an, die
-  `packageVersion("jellyqda")` zeigt (z. B. 0.12.0.9000); `citation("jellyqda")` macht das
+  `packageVersion("jellyqda")` zeigt (z. B. 0.12.0.9001); `citation("jellyqda")` macht das
   automatisch.
 - GitHub zeigt unter „Cite this repository“ eine fertige Angabe (aus
   [CITATION.cff](CITATION.cff)).

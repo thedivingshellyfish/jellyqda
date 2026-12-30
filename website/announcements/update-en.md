@@ -20,15 +20,18 @@ Example to copy below this comment (only the text between the lines):
 What changed: [NEWS](https://thedivingshellyfish.github.io/jellyqda/dev/news/).
 -----
 -->
-**New development version 0.12.0.9000 (30 December 2026). Please update if you compare the
+**New development version 0.12.0.9001 (30 December 2026). Please update if you compare the
 speakers of group interviews.**
 
-- **One case per speaker** left out paragraphs without a label, so comparisons by case could
-  count too little. After the update, click the button again and make the comparisons again.
-  Your codings are not affected.
+- **One case per speaker, made with 0.12.0.9000?** Paragraphs after labels such as
+  "Interviewer\*in:" or "[Person B]:" could go to the wrong person there. After the update,
+  delete these cases, make them again and repeat comparisons by case.
+- **Made with 0.12.0 or older?** Paragraphs without a label were missing. After the update,
+  click the button again and repeat the comparisons.
+- Your codings and texts are not affected. jellyqda now says which paragraphs are in no case
+  and in which segments several people speak.
 - Summary grid, code matrix and "words in context" work with the keyboard
 - A new blind copy is no longer damaged after a crash
-- Importing a survey says if the original file is missing
 
 Coming from 0.11.0 or older? 0.12.0 also made the app, pseudonymising and backups safer.
 
@@ -42,7 +45,7 @@ install.packages(c("shiny", "jellyqda"),
   repos = c("https://thedivingshellyfish.r-universe.dev", "https://cloud.r-project.org"))
 ```
 
-jellyqda needs R 4.2 or newer. Afterwards `packageVersion("jellyqda")` shows 0.12.0.9000.
+jellyqda needs R 4.2 or newer. Afterwards `packageVersion("jellyqda")` shows 0.12.0.9001.
 If it is still an older number, try again a few hours later.
 
 </details>
