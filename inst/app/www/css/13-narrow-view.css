@@ -130,6 +130,9 @@ body.jq-narrow > .container-fluid { padding:0; }
 
 /* messages at the top, off the buttons of the view bar and of dialogs */
 .jq-narrow #shiny-notification-panel { top:3.6rem; bottom:auto; left:.5rem; right:.5rem; width:auto; }
+/* the empty part of the panel lies over the view bar: only the messages take clicks (A-22) */
+.jq-narrow #shiny-notification-panel { pointer-events:none; }
+.jq-narrow #shiny-notification-panel > * { pointer-events:auto; }
 .jq-narrow .jq-busy-pill { bottom:5rem; }
 
 /* ---- dark mode (colours: css/07-dark-mode.css) ---- */

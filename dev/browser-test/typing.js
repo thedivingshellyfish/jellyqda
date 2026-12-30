@@ -477,6 +477,14 @@ const CHECKS = [
     const passages = "SELECT group_concat(name || ' ' || n) FROM (SELECT c.name, count(*) AS n FROM cases c JOIN case_members m ON m.case_id = c.id GROUP BY c.id ORDER BY c.name)";
     equal('project', read(db, passages), 'Gruppe - B1 2,Gruppe - B2 1');
     equal('message', (await notes(page)).includes('Herr Schmidt'), true);
+    // the message stays: in a narrow window the view bar can be used all the same
+    await page.click('.modal-footer button'); await page.setViewportSize({ width: 600, height: 900 }); await wait(1000);
+    for (const view of ['panel-codes', 'panel-docs']) {
+      await page.click(`.viewbar [data-view="${view}"]`, { timeout: 5000 }); await wait(1000);
+      equal('view bar: ' + view, await page.getAttribute(`.viewbar [data-view="${view}"]`, 'aria-current'), 'true');
+    }
+    await page.click('.shiny-notification-warning .shiny-notification-close'); await wait(500);
+    equal('message closed', (await notes(page)).includes('Herr Schmidt'), false);
   }, 1],
   ['EN-11 narrow window: the panel with the result comes into view', async ({ page }, equal) => {
     const layout = () => page.$$eval('.panel', (panels) => panels.map((p) => [p.id, ...['x', 'y', 'width', 'height'].map((k) => Math.round(p.getBoundingClientRect()[k]))].join()).join(' '));

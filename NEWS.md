@@ -19,6 +19,7 @@
   * If it is not clear who speaks, because more than one word stands before the colon
     ("Mr Smith:", "B1 (laughs):", "B1/B2:"), the paragraphs up to the next label go to nobody,
     and jellyqda says so, in R and in the app. Please assign them yourself (A-22).
+  * In a narrow window, a message no longer covers buttons beside it with its empty edge.
   * **Keyboard:** the cells of the summary grid and the code matrix and the lines of "words
     in context" can be used without a mouse: Tab, arrow keys, Enter (OT-12).
   * **Blind copy:** if R had crashed while the older copy was open,
