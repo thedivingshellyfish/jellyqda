@@ -32,29 +32,35 @@ Im Dokumente-Bereich: **Fälle …**. Der Dialog hat drei Teile:
    - **Ein Fall je Sprecher*in (offenes Dokument)**: für Gruppeninterviews.
      Jedes Sprecherkürzel am Anfang eines Segments (`B1:`,
      `[00:03:10] Anna:`) wird ein Fall mit allen Beiträgen dieser Person;
-     Kürzel der Interviewenden (`I`, `Interviewer`, `Mod` …) werden
+     Kürzel der Interviewenden (`I`, `Interviewer`, `Moderatorin`, `Mod` …) werden
      ausgelassen. Teil das Dokument vorher nach Sprecherwechseln ein
      ([Segmente](Segmente.md)). Absätze ohne Kürzel gehören zur Person davor
      (*neu in 0.12.0.9000*), auch eine Notiz der Transkription: Nimm sie mit **×**
      heraus, wenn sie nicht dazugehört. Ein Kürzel ist **ein einzelnes Wort**: Nach
-     „Herr Schmidt:“, „Interviewer*in:“, „[Person B]:“ oder „B1 (lacht):“ weiß
+     „Herr Schmidt:“, „Interviewer*in:“, „[Person B]:“, „??:“ oder „B1 (lacht):“ weiß
      jellyqda nicht, wer spricht, lässt diese Absätze aus und sagt es dir
-     (*mehr Schreibweisen seit 0.12.0.9001*). Markier sie und ordne sie selbst zu.
+     (*mehr Schreibweisen seit 0.12.0.9001*, *„??:“, „int.:“ und „Stimme aus dem Off:“
+     seit 0.12.0.9002*). Markier sie und ordne sie selbst zu.
      Am einfachsten sind Kürzel wie `B1` oder `PersonB`.
      **Nur der Anfang eines Segments zählt:** Spricht darin noch jemand, nennt
      jellyqda das Segment (*neu in 0.12.0.9001*). Mach den Klick dann mit
      **Strg+Z** rückgängig, teil das Dokument nach Sprecherwechseln ein oder das
      Segment von Hand und klick noch einmal.
+     Steht das Kürzel im ersten Segment erst unter einer Überschrift, ist es in keinem
+     Fall, und jellyqda sagt es dir (*neu in 0.12.0.9002*): Teil es dann vor dem
+     Kürzel. Einen Namen wie „Anna:“ erkennt es dort nur, wenn er noch einmal vorkommt.
      **Schau die neuen Fälle durch:** Ein Absatz, der mit einem Wort und Doppelpunkt
      beginnt („Wichtig: …“), zählt als eigene Person, außer er steht als
-     Kopfzeile über der ersten Zeitmarke. Und ein klein geschriebener Name, der nur
-     einmal vorkommt („der gast:“), sieht aus wie ein Satzanfang und bleibt bei der
-     Person davor.
+     Kopfzeile über der ersten Zeitmarke. Und mehrere Wörter, die nur einmal vorkommen
+     und nicht alle wie ein Name geschrieben sind („der gast:“, „Alle durcheinander:“),
+     sehen aus wie ein Satzanfang und bleiben bei der Person davor.
      **Fälle von vor 0.12.0.9000:** Klick noch einmal auf den Knopf. Das ergänzt
      die fehlenden Absätze; mach danach Vergleiche und Berichte neu.
-     **Fälle aus 0.12.0.9000:** Lösch sie und leg sie neu an. In dieser Version
-     konnten Absätze bei der falschen Person landen, und ein neuer Klick nimmt
-     nichts heraus.
+     **Fälle aus 0.12.0.9000 und 0.12.0.9001:** Lösch sie und leg sie neu an, wenn
+     solche Schreibweisen vorkommen. In diesen Versionen konnten Absätze bei der
+     falschen Person landen, und ein neuer Klick nimmt nichts heraus. **Mit dem Fall
+     löschst du auch seine Variablen und seine Beschreibung.** Hast du welche
+     eingetragen, behalte den Fall und nimm die falschen Stellen mit **×** heraus.
    - **Ein Fall je Wert** einer Dokument-Variable: Gib den Dokumenten eine
      Variable, die den Fall benennt (z. B. `Person = P07` an beiden
      Interviews von P07), wähl die Variable, klick – ein Fall je Wert, mit

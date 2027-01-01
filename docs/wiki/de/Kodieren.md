@@ -40,6 +40,8 @@ dem „Faden“. So erkennt man auf einen Blick, was zu welcher Code-Familie geh
   Subcodes (siehe [Auswerten](Auswerten-und-Export.md)).
 - Das **Notizzettel-Symbol** neben einem Code bedeutet: Es gibt ein
   [Code-Memo](Memos.md) (z. B. Definition oder Kodierregel).
+- **Buch-** und **Pfeil-Symbol:** [Kodierleitfaden](Analysieren.md#kodierleitfaden)
+  und [Codes zusammenführen](Analysieren.md#codes-zusammenführen).
 
 Deduktiv und induktiv lassen sich frei mischen: Codes aus dem Leitfaden
 vorab anlegen, neue während des Lesens ergänzen.
@@ -68,9 +70,9 @@ Weitere Wege:
 - **Zuletzt:** die zuletzt vergebenen Codes stehen unten in der Leiste.
 - **In vivo:** der markierte Text selbst wird zum Code (siehe [Analysieren](Analysieren.md)).
 
-Beim Überfahren eines Codes zeigt die Leiste seine **Definition**: die
-Beschreibung oder das neueste [Code-Memo](Memos.md). So bleibt die
-Kodierregel beim Kodieren im Blick.
+Beim Überfahren eines Codes zeigt die Leiste seine **Definition** und Kodierregel
+(aus dem [Kodierleitfaden](Analysieren.md#kodierleitfaden), ohne Definition dort das neueste
+[Code-Memo](Memos.md)). So bleibt die Kodierregel beim Kodieren im Blick.
 
 Optional vor dem Klick einen **Kommentar zum Coding** ins Textfeld schreiben.
 Er erscheint in der Codings-Liste, im Memo-Panel und im Bericht.

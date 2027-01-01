@@ -8,6 +8,9 @@
 #
 # In doubt it is an unknown speaker: a paragraph that is in no case, with a warning, can be
 # assigned by hand; one in the wrong case would not be noticed (VALIDITY.md, Settled decisions).
+#
+# A little longer than the 120 lines of code we aim at (READABILITY.md, RC-3): the word lists and
+# the rules that use them are read together.
 
 # a time in a transcript: "00:03:10", "1:02.5", "00:03:10-5"
 .CLOCK <- "[0-9]{1,3}:[0-9]{2}(?::[0-9]{2})?(?:[.,-][0-9]+)?"
@@ -15,7 +18,8 @@
 # "Person with hat:", "mr smith:": after these words somebody speaks, however the rest is written
 .SPEAKER_ROLES <- paste0(
   "^(?:person|sprecher|speaker|interviewer|interviewende|interviewee|befragte|teilnehmer|participant|respondent|",
-  "moderator|moderation|proband|herr|frau|hr|fr|mr|mrs|ms|miss|dr|prof)(?:in|r|n)?[.]?$")
+  "moderator|moderation|proband|stimme|voice|unbekannte?|unknown|gast|guest|",
+  "herr|frau|hr|fr|mr|mrs|ms|miss|dr|prof)(?:in|r|n)?[.]?$")
 
 # small words inside a name or between two speakers: "Frau von Berg", "Dr. med. Wolf", "B1 and B2"
 .WORDS_IN_NAMES <- c("von", "vom", "van", "zu", "zum", "zur", "der", "den", "de", "del", "della", "di", "da", "dos",
@@ -28,15 +32,18 @@
                       "du", "er", "es", "sie", "wir", "ihr", "man", "and", "or", "but", "then", "because", "if", "when",
                       "that", "what", "how", "why", "yes", "no", "i", "you", "he", "she", "it", "we", "they", "for",
                       "to", "on", "at", "my", "this")
-.NO_SPEAKERS <- c("zum beispiel", "das hei\u00dft", "z.b.", "z. b.", "d.h.", "d. h.", "u.a.", "p.s.", "e.g.", "i.e.")
+.NO_SPEAKERS <- c("zum beispiel", "das hei\u00dft", "z.b.", "z. b.", "d.h.", "d. h.", "u.a.", "p.s.", "e.g.", "i.e.",
+                  "usw.", "etc.", "bzw.", "bspw.", "vgl.", "ggf.", "evtl.", "ca.", "sog.", "vs.", "cf.")
 
-#' The line of a segment that can hold the label: the first one with a letter in it
+#' The line of a segment that can hold the label: the first one with a letter in it, or "?:"
 #' ("[00:00:05]" can stand alone in the line above).
 #' @param texts character vector of segment texts
 #' @return character vector of the same length, without spaces at the start
 #' @noRd
 .label_line <- function(texts) {
-  texts <- sub("^(?:[^\\p{L}\r\n]*[\r\n]+)+", "", texts, perl = TRUE)
+  # "?:" alone in its line is a speaker, "(?)" is not (ST-107)
+  nobody_knows <- "(?![^\\p{L}\r\n]*[?][^\\p{L}\r\n]*:[ \t]*[\r\n])"
+  texts <- sub(paste0("^(?:", nobody_knows, "[^\\p{L}\r\n]*[\r\n]+)+"), "", texts, perl = TRUE)
   sub("^[ \t]+", "", sub("(?s)[\r\n].*$", "", texts, perl = TRUE))
 }
 
@@ -86,9 +93,10 @@
 
 #' What stands before the colon at the start of a segment and looks like a speaker, but is
 #' no label of one word (A-23, EN-73, ST-106). It does if
-#'   * it is one word written in another way: "[B2]:", "Interviewer*in:", "B2:Yes",
+#'   * it is one word written in another way: "[B2]:", "Interviewer*in:", "B2:Yes", "int.:" (EN-78),
 #'   * all words are written like a name: "Mr Smith:", "Frau von Berg:", "B1/B2:",
-#'   * it begins with a label or a role: "B2 laughs:", "person with hat:", or
+#'   * it begins with a label or a role: "B2 laughs:", "person with hat:",
+#'   * it is only question marks: "??:", nobody knows who speaks (A-27), or
 #'   * the same few words open two segments or more: a label comes again, the beginning of
 #'     a sentence hardly ever does.
 #' @param texts character vector of segment texts, all of the document
@@ -113,12 +121,14 @@
       (first %in% labels || grepl("^\\p{L}{1,3}\\p{N}{1,3}$", first, perl = TRUE) ||
          grepl(.SPEAKER_ROLES, first, perl = TRUE))
   }, logical(1))
-  one_word <- grepl("^[\\p{L}\\p{M}\\p{N}_-]+$", words, perl = TRUE)
+  one_word <- grepl("^[\\p{L}\\p{M}\\p{N}_-]+[.]?$", words, perl = TRUE)
   sentence <- grepl("[!?\"\u201e\u201c\u201d\u00bb\u00ab]", words, perl = TRUE) | small %in% .NO_SPEAKERS
   first_word <- sub("[ \t].*$", "", small)
-  comes_again <- nchar(words) %in% 1:40 & !grepl(".", words, fixed = TRUE) & !first_word %in% .SENTENCE_STARTS &
+  comes_again <- nchar(words) %in% 1:40 & !first_word %in% .SENTENCE_STARTS &
     small %in% small[duplicated(small)]
-  unclear <- !sentence & (one_word | like_a_name | known_start | comes_again)
+  # without the time only brackets, asterisks and at least one question mark are left
+  nobody_knows <- grepl("^[][(){}<>*_# \t]*[?][][(){}<>*_#? \t]*$", gsub(.CLOCK, "", before[open], perl = TRUE))
+  unclear <- nobody_knows | !sentence & (one_word | like_a_name | known_start | comes_again)
   before[open[!unclear]] <- NA_character_
   before
 }
@@ -154,7 +164,8 @@
 #' @param texts character vector of segment texts, in the order of the document
 #' @param turns from .turns_of(texts)
 #' @return character vector of the same length: everybody who speaks there ("B1, Mr Smith"),
-#'   NA if it is one person or the segment is in no case anyway
+#'   NA if it is one person or the segment is in no case anyway. Before the first turn nobody
+#'   has the segment: there one label counts, too, if it is surely one (ST-108)
 #' @noRd
 .speakers_within <- function(texts, turns) {
   lines <- strsplit(texts, "[\r\n]+", perl = TRUE)
@@ -171,6 +182,10 @@
   who_by_segment <- unname(split(who, factor(segment, levels = seq_along(texts))))
   vapply(seq_along(texts), function(k) {
     found <- unique(stats::na.omit(c(turns$speaker[k], who_by_segment[[k]])))
+    if (is.na(turns$speaker[k])) {   # "Date: ..." in a heading is no speaker
+      found <- found[found %in% turns$speaker | grepl("^\\p{L}{1,3}[0-9]{1,3}$", found, perl = TRUE)]
+      return(if (length(found) && is.na(turns$unknown[k])) paste(found, collapse = ", ") else NA_character_)
+    }
     if (length(found) > 1 && is.na(turns$unknown[k])) paste(found, collapse = ", ") else NA_character_
   }, character(1))
 }
@@ -193,6 +208,17 @@
 .warn_speakers_within <- function(within) {
   shown <- paste0(paste(utils::head(within, 5), collapse = "; "), if (length(within) > 5) " \u2026")
   warning(warningCondition(
-    sprintf(.t("Mehrere Personen in einem Segment, %d-mal: %s. Nur das K\u00fcrzel am Anfang z\u00e4hlt, das ganze Segment geht an diese Person. Nimm den Schritt mit Strg+Z zur\u00fcck, teil diese Segmente und leg die F\u00e4lle dann neu an."),
+    sprintf(.t("Mehrere Personen in einem Segment, %d-mal: %s. Nur das K\u00fcrzel am Anfang z\u00e4hlt, das ganze Segment geht an diese Person, oder an niemanden, wenn sie das Interview f\u00fchrt. Nimm den Schritt mit Strg+Z zur\u00fcck, teil diese Segmente und leg die F\u00e4lle dann neu an."),
             length(within), shown), class = "jellyqda_speakers_within"))
+}
+
+#' Say which segments before the first turn hold a speaker, but not at their start, so that
+#' they are in no case (ST-108). The app shows it like the paragraphs of unknown speakers.
+#' @param within one text per segment, e.g. "Seg 1 (B1)"
+#' @noRd
+.warn_label_not_first <- function(within) {
+  shown <- paste0(paste(utils::head(within, 5), collapse = "; "), if (length(within) > 5) " \u2026")
+  warning(warningCondition(
+    sprintf(.t("In keinem Fall: %s. Das K\u00fcrzel steht dort nicht am Anfang des Segments. Nimm den Schritt mit Strg+Z zur\u00fcck, teil diese Segmente vor dem K\u00fcrzel und leg die F\u00e4lle dann neu an."),
+            shown), class = "jellyqda_unknown_speaker"))
 }

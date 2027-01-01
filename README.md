@@ -129,7 +129,7 @@ options(jellyqda.install.ref = "main")
 options(jellyqda.install.start_app = TRUE)
 
 # without the script, from an unpacked folder:
-install.packages(c("DBI", "RSQLite", "digest", "htmltools", "jsonlite", "officer", "pdftools",
+install.packages(c("DBI", "RSQLite", "digest", "fs", "htmltools", "jsonlite", "officer", "pdftools",
                    "readr", "stringi", "tibble", "zip", "shiny", "bslib", "fontawesome",
                    "readxl", "writexl"))
 install.packages("path/to/jellyqda", repos = NULL, type = "source")
@@ -429,7 +429,7 @@ academic work, please cite it (`citation("jellyqda")` in R):
 - The DOI [10.5281/zenodo.24657122](https://doi.org/10.5281/zenodo.24657122) always points
   to the latest version. Each release since 0.10.0 also has its own DOI on Zenodo.
 - **Development version:** name this DOI and the version that
-  `packageVersion("jellyqda")` shows (e.g. 0.12.0.9001); `citation("jellyqda")` does this
+  `packageVersion("jellyqda")` shows (e.g. 0.12.0.9002); `citation("jellyqda")` does this
   for you.
 - GitHub shows a ready-made reference under "Cite this repository" (from
   [CITATION.cff](https://github.com/thedivingshellyfish/jellyqda/blob/main/CITATION.cff)).

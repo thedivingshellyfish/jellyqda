@@ -5,8 +5,37 @@
   * **One case per speaker:** paragraphs without a label were missing in the case, so
     comparisons, queries and reports by case could count too little. If you have used it,
     please click the button again and make these results again. If you clicked it with
-    0.12.0.9000, delete the cases first: some paragraphs went to the wrong person.
+    0.12.0.9000 or 0.12.0.9001, some paragraphs may have gone to the wrong person: delete these
+    cases first, or take the wrong passages out if the cases have variables or a description.
   * The summary grid, the code matrix and "words in context" can be used with the keyboard.
+
+## Voices nobody recognised (0.12.0.9002)
+
+  * **One case per speaker, still the wrong person:** in 0.12.0.9000 and 0.12.0.9001, paragraphs
+    after "??:" or "(?):" (A-27), after abbreviations in small letters such as "int.:" or "befr.:"
+    (EN-78) and after words such as "Voice from the back:" (ST-107) went to the speaker before
+    without a word. Now they go to nobody, with a warning. **If your transcript has such labels
+    and you made the cases with one of these versions,** delete the cases, make them again and
+    repeat comparisons, queries and reports by case. Codings and texts were not affected.
+  * **Before you delete a case:** its variables and its description go with it. The advice for
+    0.12.0.9000 did not say so. If you have added some, keep the case and take the wrong passages
+    out with "×", or all passages of a document in R, and make the cases again (A-28):
+    `qda_case_unassign("group - B1", "group.txt")`, then `qda_cases_from_speakers("group.txt")`.
+  * **A label below a heading:** if the first segment begins with a heading and "B1:" stands
+    below it, the segment was left out without a word. It is still in no case, but jellyqda now
+    names it and says what to do (ST-108).
+  * "Moderator:", "Moderatorin:", "Interviewende:" and "Interviewer_in:" no longer become a case,
+    as "Interviewer:" never did. Delete such a case if you have one (EN-79).
+  * If a segment begins with the interviewer, the message about several speakers says that it goes
+    to nobody (EN-80).
+  * What still cannot be told apart: several words that are not all written like a name and are
+    used only once ("the guest:", "Everybody at once:") look like the beginning of a sentence and
+    stay with the speaker before. Please look through the new cases.
+  * The German wiki says that the coding bar shows the coding rule, too (C-25). The lists of
+    packages for an installation by hand and for NixOS name `fs` (C-26).
+  * For contributors: tests for four things about speakers that none looked at (EN-81). The tests
+    run on every pull request, so that they can be a required check (OC-11). The release steps
+    in MAINTAINING.md name `cran-comments.md` (OG-5).
 
 ## Nobody gets the words of somebody else (0.12.0.9001)
 
@@ -16,6 +45,8 @@
     says so, in R and in the app. **If you clicked the button with 0.12.0.9000,** delete these
     cases, make them again and repeat comparisons, queries and reports by case: nothing is taken
     out of a case by itself. Codings and texts were not affected (A-23, EN-73, ST-106).
+    Deleting a case also deletes its variables and its description: if you have added some, keep
+    the case and take the wrong passages out with "×" (A-28).
   * A label that stands alone in its line ("B2:", the text below it) counts as a label. These
     turns were missing before 0.12.0.9000 and went to the speaker before in that version.
   * What still cannot be told apart: a name in small letters that is used only once ("the guest:")

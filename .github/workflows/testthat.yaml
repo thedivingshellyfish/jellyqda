@@ -5,7 +5,7 @@ name: testthat
 on:
   push:
     branches: [main]
-    paths-ignore:                  # the same list as in R-CMD-check.yaml
+    paths-ignore:                  # the list of R-CMD-check.yaml without install_jellyqda.R, which has a test (OC-11)
       - "website/**"
       - "docs/**"
       - "dev/**"
@@ -17,26 +17,10 @@ on:
       - "MAINTAINING.md"
       - "CITATION.cff"
       - "_pkgdown.yml"
-      - "install_jellyqda.R"
       - ".github/workflows/website*.yml"
       - ".github/workflows/depmap.yml"
-  pull_request:
+  pull_request:                    # every one: a required check that is left out blocks the merge (OC-11)
     branches: [main]
-    paths-ignore:                  # the same list as above
-      - "website/**"
-      - "docs/**"
-      - "dev/**"
-      - "README.de.md"
-      - "CONTRIBUTING.md"
-      - "CODE_OF_CONDUCT.md"
-      - "SECURITY.md"
-      - "VALIDITY.md"
-      - "MAINTAINING.md"
-      - "CITATION.cff"
-      - "_pkgdown.yml"
-      - "install_jellyqda.R"
-      - ".github/workflows/website*.yml"
-      - ".github/workflows/depmap.yml"
   workflow_dispatch:
 
 permissions:

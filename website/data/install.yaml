@@ -39,7 +39,7 @@ nixos_config: |-
   environment.systemPackages = with pkgs; [
     (rstudioWrapper.override {
       packages = with rPackages; [
-        DBI RSQLite digest htmltools jsonlite
+        DBI RSQLite digest fs htmltools jsonlite
         officer pdftools readr stringi tibble
         zip shiny bslib fontawesome writexl readxl
       ];

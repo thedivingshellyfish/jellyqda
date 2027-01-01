@@ -79,12 +79,13 @@
 #' start of a segment (`"B1: ..."`, `"[00:03:10] Anna: ..."`) becomes a case
 #' that contains all turns of this speaker. Paragraphs without a label belong
 #' to the speaker before them, until the next label. A label is one word:
-#' paragraphs after e.g. `"Mr Smith: ..."`, `"[B1]: ..."` or `"B1 (laughs): ..."` are
+#' paragraphs after e.g. `"Mr Smith: ..."`, `"[B1]: ..."`, `"??: ..."` or `"B1 (laughs): ..."` are
 #' left out with a warning, as it is not clear who speaks. In a transcript with time
 #' stamps, the same holds for a heading such as `"Project: ..."` above the first one.
 #' Segment the document by speaker turns first ([qda_segments_set()] with `"speaker"`,
 #' or import with `segments = "speaker"`): only the start of a segment counts, and a
-#' warning names segments in which somebody else speaks, too. Interviewer labels are
+#' warning names segments in which somebody else speaks, too, and a first segment in which
+#' the label stands below a heading. Interviewer labels are
 #' left out. The case variable
 #' `document` records where the speaker comes from.
 #'
@@ -106,9 +107,11 @@
 #' qda_cases()
 #' qda_close()
 qda_cases_from_speakers <- function(source,
-                                    exclude = c("I", "Int", "Interviewer", "Interviewerin", "Moderation", "Mod", "M"),
+                                    exclude = c("I", "Int", "Interviewer", "Interviewerin", "Interviewer_in",
+                                                "Interviewende", "Interviewender", "Moderation", "Moderator",
+                                                "Moderatorin", "Moderator_in", "Mod", "M"),
                                     prefix = TRUE) {
-  plan <- list(); unknown <- character(); within <- character()
+  plan <- list(); unknown <- character(); within <- character(); not_first <- character()
   for (source_arg in source) {
     source_row <- .resolve_source(source_arg)
     segments <- .segments_for(source_row)
@@ -119,8 +122,13 @@ qda_cases_from_speakers <- function(source,
     unknown <- c(unknown, turns$unknown[!is.na(turns$unknown)])
     keep <- !is.na(speakers) & !tolower(speakers) %in% tolower(exclude)
     several <- .speakers_within(texts, turns)
-    within <- c(within, sprintf("%sSeg %d (%s)", if (length(source) > 1) paste0(.mark_utf8(source_row$name), ", ") else "",
-                                which(!is.na(several)), several[!is.na(several)]))
+    only_excluded <- vapply(strsplit(tolower(several), ", ", fixed = TRUE),
+                            function(who) all(who %in% tolower(exclude)), logical(1))
+    several[is.na(speakers) & only_excluded] <- NA   # the interviewer gets no case anyway
+    named <- sprintf("%sSeg %d (%s)", if (length(source) > 1) paste0(.mark_utf8(source_row$name), ", ") else "",
+                     seq_along(several), several)
+    within <- c(within, named[!is.na(several) & !is.na(speakers)])
+    not_first <- c(not_first, named[!is.na(several) & is.na(speakers)])
     if (!any(keep)) next
     doc_name <- sub("\\.[A-Za-z0-9]+$", "", .mark_utf8(source_row$name))
     plan[[length(plan) + 1]] <- data.frame(case = if (isTRUE(prefix)) paste(doc_name, "-", speakers[keep])
@@ -142,6 +150,7 @@ qda_cases_from_speakers <- function(source,
                         desc = sprintf(.t("F\u00e4lle aus Sprecher*innen: %d"), length(unique(plan$case))))
   if (length(unknown)) .warn_unknown_speakers(unknown)
   if (length(within)) .warn_speakers_within(within)
+  if (length(not_first)) .warn_label_not_first(not_first)
   invisible(cases)
 }
 
