@@ -5,15 +5,48 @@
   * **One case per speaker:** paragraphs without a label were missing in the case, so
     comparisons, queries and reports by case could count too little. If you have used it,
     please click the button again and make these results again. If you clicked it with a
-    version from 0.12.0.9000 to 0.12.0.9002, some paragraphs may have gone to the wrong person:
+    version from 0.12.0.9000 to 0.12.0.9003, some paragraphs may have gone to the wrong person:
     delete these cases first, or take the wrong passages out if the cases have variables or a
     description. If you have split segments after making cases, click the button again, too:
     jellyqda then names passages that still hold the words of somebody else.
-  * **Searching and counting words:** texts from a PDF or a website can hold invisible hyphens.
-    Search, "keyword in context" and automatic coding missed such words without a hint. Please
-    search again if your texts come from there.
+  * **Searching and counting words:** search, "keyword in context" and automatic coding missed
+    words and phrases that run over the end of a line, as in PDFs, and words with invisible
+    hyphens, without a hint. Please search, code and count again if your texts come from a PDF or a
+    website, even if you did so with 0.12.0.9003. "Maße" no longer finds "Masse".
   * **Code query, filter by variable:** a variable with " = " in its name gave no hits in the app.
   * The summary grid, the code matrix and "words in context" can be used with the keyboard.
+
+## Words at the end of a line (0.12.0.9004)
+
+  * **Words and phrases that run over the end of a line:** the search, "keyword in context" and
+    automatic coding missed words such as "Arbeits-" / "belastung" and phrases such as "social" /
+    "work", as in most PDFs, and the word count took one word for two (also in 0.11.0 and
+    0.12.0). Now they are found, also if an empty line stands between, as in PDFs with wide
+    spacing. **If your texts come from a PDF, please search, code and count again,** even if you
+    did so with 0.12.0.9003. No coding went to the wrong place, but some are missing (A-31, EN-84).
+  * The price: a heading without a full stop and the paragraph below it can give a hit together.
+    Look through the hits before you code them. The word count makes "longterm" of "long-" / "term".
+  * **"Maße" is not "Masse":** in 0.12.0.9003, the search of the app and automatic coding took "ß"
+    for "ss" in documents with invisible characters: "Maße" (measures) also found "Masse" (mass), and
+    "Code" coded both. "Keyword in context" did so with "whole words only" in every document (also
+    in 0.11.0 and 0.12.0), and so did `qda_autocode(whole_word = TRUE)`. Now both are words of
+    their own, as in the word count. If your texts spell a word in both ways ("Straße", "Strasse"),
+    search for both. **If you have coded hits for such a word,** please look through them (A-33, ST-111).
+  * **"fi" as one sign:** PDFs can write "fi", "fl" or "ff" as one sign. The search, "keyword in
+    context" and the word count now take it for the single letters, so "finden" is found in every
+    way. Words with the hyphen that Word does not break ("E-Mail") are found, too (EN-84).
+  * **One case per speaker, still the wrong person:** from 0.12.0.9000 to 0.12.0.9003, paragraphs
+    after "female respondent 2:", "männliche Person 2:" or "weibliche Stimme B:" went to the speaker
+    before without a word if the label was used only once. Now they go to nobody, with a warning.
+    **If your transcript has such labels,** delete the cases, make them again and repeat comparisons,
+    queries and reports by case. If the cases have variables or a description, keep them and take
+    the wrong passages out with "×" (A-32).
+  * **Dragging codes:** after a code was dropped beside the code tree, the next thing dragged onto a
+    code, such as a panel, moved the first code there (also in 0.11.0 and 0.12.0). Ctrl+Z takes
+    such a move back (OF-15).
+  * `qda_export(c("all", "qdpx"), ...)` writes the .qdpx, too (F-38). The wiki page about the export
+    names the cases (C-28).
+  * For contributors: tests for five things of 0.12.0.9003 that none looked at (EN-85).
 
 ## Words nobody could find (0.12.0.9003)
 

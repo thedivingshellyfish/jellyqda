@@ -434,7 +434,7 @@ academic work, please cite it (`citation("jellyqda")` in R):
 - The DOI [10.5281/zenodo.24657122](https://doi.org/10.5281/zenodo.24657122) always points
   to the latest version. Each release since 0.10.0 also has its own DOI on Zenodo.
 - **Development version:** name this DOI and the version that
-  `packageVersion("jellyqda")` shows (e.g. 0.12.0.9003); `citation("jellyqda")` does this
+  `packageVersion("jellyqda")` shows (e.g. 0.12.0.9004); `citation("jellyqda")` does this
   for you.
 - GitHub shows a ready-made reference under "Cite this repository" (from
   [CITATION.cff](https://github.com/thedivingshellyfish/jellyqda/blob/main/CITATION.cff)).
