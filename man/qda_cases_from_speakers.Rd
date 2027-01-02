@@ -30,13 +30,16 @@ For group interviews and focus groups: every speaker label found at the
 start of a segment (\code{"B1: ..."}, \code{"[00:03:10] Anna: ..."}) becomes a case
 that contains all turns of this speaker. Paragraphs without a label belong
 to the speaker before them, until the next label. A label is one word:
-paragraphs after e.g. \code{"Mr Smith: ..."}, \code{"[B1]: ..."}, \code{"??: ..."} or \code{"B1 (laughs): ..."} are
+paragraphs after e.g. \code{"Mr Smith: ..."}, \code{"[B1]: ..."}, \code{"??: ..."}, \code{"female voice: ..."} or
+\code{"B1 (laughs): ..."} are
 left out with a warning, as it is not clear who speaks. In a transcript with time
 stamps, the same holds for a heading such as \code{"Project: ..."} above the first one.
 Segment the document by speaker turns first (\code{\link[=qda_segments_set]{qda_segments_set()}} with \code{"speaker"},
 or import with \code{segments = "speaker"}): only the start of a segment counts, and a
 warning names segments in which somebody else speaks, too, and a first segment in which
-the label stands below a heading. Interviewer labels are
+the label stands below a heading. Nothing is taken out of a case that is there already: if
+you have split segments since, a warning names passages that still hold the words of
+somebody else, see \code{\link[=qda_case_unassign]{qda_case_unassign()}}. Interviewer labels are
 left out. The case variable
 \code{document} records where the speaker comes from.
 }

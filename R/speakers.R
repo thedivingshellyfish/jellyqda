@@ -18,8 +18,8 @@
 # "Person with hat:", "mr smith:": after these words somebody speaks, however the rest is written
 .SPEAKER_ROLES <- paste0(
   "^(?:person|sprecher|speaker|interviewer|interviewende|interviewee|befragte|teilnehmer|participant|respondent|",
-  "moderator|moderation|proband|stimme|voice|unbekannte?|unknown|gast|guest|",
-  "herr|frau|hr|fr|mr|mrs|ms|miss|dr|prof)(?:in|r|n)?[.]?$")
+  "moderator|moderation|proband|stimme|voice|unbekannte?|unknown|gast|guest|publikum|audience|zwischenruf|",
+  "herr|frau|mann|woman|hr|fr|mr|mrs|ms|miss|dr|prof)(?:in|r|n)?[.]?$")
 
 # small words inside a name or between two speakers: "Frau von Berg", "Dr. med. Wolf", "B1 and B2"
 .WORDS_IN_NAMES <- c("von", "vom", "van", "zu", "zum", "zur", "der", "den", "de", "del", "della", "di", "da", "dos",
@@ -33,7 +33,8 @@
                       "that", "what", "how", "why", "yes", "no", "i", "you", "he", "she", "it", "we", "they", "for",
                       "to", "on", "at", "my", "this")
 .NO_SPEAKERS <- c("zum beispiel", "das hei\u00dft", "z.b.", "z. b.", "d.h.", "d. h.", "u.a.", "p.s.", "e.g.", "i.e.",
-                  "usw.", "etc.", "bzw.", "bspw.", "vgl.", "ggf.", "evtl.", "ca.", "sog.", "vs.", "cf.")
+                  "v.a.", "u.u.", "m.e.", "s.o.", "s.u.", "i.d.r.", "u.s.w.", "a.m.", "p.m.", "usw.", "etc.",
+                  "bzw.", "bspw.", "vgl.", "ggf.", "evtl.", "ca.", "sog.", "vs.", "cf.")
 
 #' The line of a segment that can hold the label: the first one with a letter in it, or "?:"
 #' ("[00:00:05]" can stand alone in the line above).
@@ -70,9 +71,9 @@
   lines <- gsub("\uff1a", ":", gsub("[\u200b\u2060\ufeff]", "", lines, perl = TRUE), fixed = TRUE)
   first_group <- function(pattern) stringi::stri_match_first_regex(lines, pattern)[, 2]
   before <- first_group("^[ \\t]*(.{1,80}?)[ \\t]*:(?![\\p{Ll}\\p{N}/:])")
-  # no space after the colon: "B2:yes", "B2:20 years", "I:yes"
+  # no space after the colon: "B2:yes", "B2:20 years", "I:yes", "B2?:yes", "??:yes" (ST-110)
   short <- first_group(paste0("^[ \\t]*([^\\p{L}\"\u201e\u201c\u201d\u00bb\u00ab]{0,40}",
-                              "(?:\\p{L}{1,3}\\p{N}{1,3}|\\p{Lu}(?=:\\p{L}))):"))
+                              "(?:\\p{L}{1,3}\\p{N}{1,3}[?)\\]]{0,3}|[?][?)\\]]{0,3}|\\p{Lu}(?=:\\p{L}))):"))
   ifelse(is.na(short), before, short)
 }
 
@@ -96,6 +97,7 @@
 #'   * it is one word written in another way: "[B2]:", "Interviewer*in:", "B2:Yes", "int.:" (EN-78),
 #'   * all words are written like a name: "Mr Smith:", "Frau von Berg:", "B1/B2:",
 #'   * it begins with a label or a role: "B2 laughs:", "person with hat:",
+#'   * it ends with a role or is a short word with a number: "female voice:", "tn 3:" (A-29),
 #'   * it is only question marks: "??:", nobody knows who speaks (A-27), or
 #'   * the same few words open two segments or more: a label comes again, the beginning of
 #'     a sentence hardly ever does.
@@ -107,7 +109,7 @@
   before <- .before_colon(.label_line(texts))
   before[!is.na(label)] <- NA_character_
   open <- which(!is.na(before))
-  words <- .bare_words(before[open])
+  words <- gsub("(?<=\\p{N})[?]+(?=[ \t/&+,;])", "", .bare_words(before[open]), perl = TRUE)   # "B1? B2" (ST-110)
   small <- tolower(words)
   labels <- setdiff(tolower(label[!is.na(label)]), .SENTENCE_STARTS)
   tokens <- strsplit(words, "[ \t/&+,;]+", perl = TRUE)
@@ -115,20 +117,32 @@
     capital <- grepl("^(?:\\p{L}['\u2019])?\\p{Lu}|^\\p{L}?\\p{N}{1,3}[.]?$", token, perl = TRUE)
     length(token) > 0 && length(token) <= 8 && capital[1] && all(capital | token %in% .WORDS_IN_NAMES)
   }, logical(1))
+  like_a_name <- like_a_name | vapply(tokens, function(token) {   # "? or B2": the question mark is gone here
+    label <- grepl("^\\p{L}{1,3}\\p{N}{1,3}$", token, perl = TRUE)
+    any(label) && all(label | token %in% .WORDS_IN_NAMES)
+  }, logical(1))
   known_start <- vapply(tokens, function(token) {
     first <- tolower(token[1])
     length(token) > 0 && length(token) <= 5 &&
       (first %in% labels || grepl("^\\p{L}{1,3}\\p{N}{1,3}$", first, perl = TRUE) ||
          grepl(.SPEAKER_ROLES, first, perl = TRUE))
   }, logical(1))
-  one_word <- grepl("^[\\p{L}\\p{M}\\p{N}_-]+[.]?$", words, perl = TRUE)
+  known_end <- vapply(tokens, function(token) {
+    first <- tolower(token[1]); last <- tolower(token[length(token)])
+    length(token) %in% 2:4 && !first %in% .SENTENCE_STARTS &&
+      (grepl(.SPEAKER_ROLES, last, perl = TRUE) ||
+         last == "man" && first %in% c("a", "another", "one", "the") ||   # not the German "sagt man:"
+         length(token) == 2 && grepl("^\\p{L}{1,3}$", token[1], perl = TRUE) && grepl("^[0-9]{1,3}$", last))
+  }, logical(1))
+  # "int.", "n.n."
+  one_word <- grepl("^(?:[\\p{L}\\p{M}\\p{N}_-]+[.]?|(?:\\p{L}{1,3}[.]){2,4})$", words, perl = TRUE)
   sentence <- grepl("[!?\"\u201e\u201c\u201d\u00bb\u00ab]", words, perl = TRUE) | small %in% .NO_SPEAKERS
   first_word <- sub("[ \t].*$", "", small)
   comes_again <- nchar(words) %in% 1:40 & !first_word %in% .SENTENCE_STARTS &
     small %in% small[duplicated(small)]
   # without the time only brackets, asterisks and at least one question mark are left
   nobody_knows <- grepl("^[][(){}<>*_# \t]*[?][][(){}<>*_#? \t]*$", gsub(.CLOCK, "", before[open], perl = TRUE))
-  unclear <- nobody_knows | !sentence & (one_word | like_a_name | known_start | comes_again)
+  unclear <- nobody_knows | !sentence & (one_word | like_a_name | known_start | known_end | comes_again)
   before[open[!unclear]] <- NA_character_
   before
 }
@@ -165,7 +179,8 @@
 #' @param turns from .turns_of(texts)
 #' @return character vector of the same length: everybody who speaks there ("B1, Mr Smith"),
 #'   NA if it is one person or the segment is in no case anyway. Before the first turn nobody
-#'   has the segment: there one label counts, too, if it is surely one (ST-108)
+#'   has the segment: there one label counts, too, if it is surely one (ST-108), and with it
+#'   every label below it (ST-109)
 #' @noRd
 .speakers_within <- function(texts, turns) {
   lines <- strsplit(texts, "[\r\n]+", perl = TRUE)
@@ -183,7 +198,9 @@
   vapply(seq_along(texts), function(k) {
     found <- unique(stats::na.omit(c(turns$speaker[k], who_by_segment[[k]])))
     if (is.na(turns$speaker[k])) {   # "Date: ..." in a heading is no speaker
-      found <- found[found %in% turns$speaker | grepl("^\\p{L}{1,3}[0-9]{1,3}$", found, perl = TRUE)]
+      sure <- found %in% turns$speaker |
+        grepl("^(?:\\p{L}{1,3}[0-9]{1,3}\\b.*|\\p{Lu})$", .bare_words(found), perl = TRUE)
+      found <- found[cumsum(sure) > 0]
       return(if (length(found) && is.na(turns$unknown[k])) paste(found, collapse = ", ") else NA_character_)
     }
     if (length(found) > 1 && is.na(turns$unknown[k])) paste(found, collapse = ", ") else NA_character_
@@ -208,7 +225,7 @@
 .warn_speakers_within <- function(within) {
   shown <- paste0(paste(utils::head(within, 5), collapse = "; "), if (length(within) > 5) " \u2026")
   warning(warningCondition(
-    sprintf(.t("Mehrere Personen in einem Segment, %d-mal: %s. Nur das K\u00fcrzel am Anfang z\u00e4hlt, das ganze Segment geht an diese Person, oder an niemanden, wenn sie das Interview f\u00fchrt. Nimm den Schritt mit Strg+Z zur\u00fcck, teil diese Segmente und leg die F\u00e4lle dann neu an."),
+    sprintf(.t("Mehrere Personen in einem Segment, %d-mal: %s. Nur das K\u00fcrzel am Anfang z\u00e4hlt, das ganze Segment geht an diese Person, oder an niemanden, wenn sie das Interview f\u00fchrt. Teil diese Segmente und leg die F\u00e4lle dann noch einmal an: jellyqda nennt dann, was noch im falschen Fall steht."),
             length(within), shown), class = "jellyqda_speakers_within"))
 }
 
@@ -219,6 +236,36 @@
 .warn_label_not_first <- function(within) {
   shown <- paste0(paste(utils::head(within, 5), collapse = "; "), if (length(within) > 5) " \u2026")
   warning(warningCondition(
-    sprintf(.t("In keinem Fall: %s. Das K\u00fcrzel steht dort nicht am Anfang des Segments. Nimm den Schritt mit Strg+Z zur\u00fcck, teil diese Segmente vor dem K\u00fcrzel und leg die F\u00e4lle dann neu an."),
+    sprintf(.t("In keinem Fall: %s. Das K\u00fcrzel steht dort nicht am Anfang des Segments. Teil diese Segmente vor dem K\u00fcrzel und leg die F\u00e4lle dann noch einmal an."),
             shown), class = "jellyqda_unknown_speaker"))
+}
+
+#' Which passages were in a case before and hold words of somebody else, e.g. as the segment was
+#' split since? Nothing is taken out of a case by itself, so this is worth a warning (EN-82).
+#' A passage that is exactly the paragraph of an unknown speaker was assigned by hand: not named.
+#' @param members data.frame: case (name), source_id, start, end, text
+#' @param spoken data.frame, one row per segment: source_id, start, end, case (the case that
+#'   gets it; "" for the interviewer, NA if it is not clear who speaks)
+#' @return character vector, one text per passage, e.g. "B1 (\u201eB1: Yes. B2: No.\u201c)"
+#' @noRd
+.left_from_before <- function(members, spoken) {
+  wrong <- vapply(seq_len(nrow(members)), function(row) {
+    member <- members[row, ]
+    inside <- which(spoken$source_id == member$source_id & spoken$start <= member$end & spoken$end >= member$start)
+    own <- spoken$case[inside] %in% member$case
+    # a segment with several speakers that is not split yet has a warning of its own (EN-77)
+    any(!own & !is.na(spoken$case[inside])) || (any(own) && !all(own))
+  }, logical(1))
+  sprintf("%s (\u201e%s\u201c)", members$case[wrong], .shorten(members$text[wrong], 60, squish = TRUE))
+}
+
+#' Say which passages hold words of somebody else (EN-82). The app shows it like several
+#' speakers in one segment.
+#' @param left from .left_from_before()
+#' @noRd
+.warn_left_from_before <- function(left) {
+  shown <- paste0(paste(utils::head(left, 5), collapse = "; "), if (length(left) > 5) " \u2026")
+  warning(warningCondition(
+    sprintf(.t("Im Fall sind noch Worte von jemand anderem, %d-mal: %s. Diese Stellen waren schon vorher zugeordnet, ein neuer Klick nimmt nichts heraus. Nimm sie mit \u00d7 aus dem Fall (in R: qda_case_unassign()), wenn sie nicht dazugeh\u00f6ren."),
+            length(left), shown), class = "jellyqda_speakers_within"))
 }

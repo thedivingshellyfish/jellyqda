@@ -39,23 +39,26 @@ In the documents panel: **Cases …**. The dialog has three parts:
      **one word**: after "Mr Smith:", "[Person B]:", "??:" or "B1 (laughs):" jellyqda
      does not know who speaks, leaves these paragraphs out and says so
      (*more ways to write a speaker since 0.12.0.9001*, *"??:", "int.:" and "Voice from
-     the back:" since 0.12.0.9002*). Mark them and assign them yourself. Labels
+     the back:" since 0.12.0.9002*, *"female voice:", "tn 3:" and "B2?:yes" since
+     0.12.0.9003*). Mark them and assign them yourself. Labels
      such as `B1` or `PersonB` are the easiest.
      **Only the start of a segment counts:** if somebody else speaks in it, too,
-     jellyqda names the segment (*new in 0.12.0.9001*). Undo the click with
-     **Ctrl+Z**, segment the document by speaker turns or split the segment by
-     hand, and click again.
+     jellyqda names the segment (*new in 0.12.0.9001*). Segment the document by
+     speaker turns or split the segment by hand, and click again. Another click
+     takes nothing out of a case: jellyqda then names the passages that still hold
+     words of somebody else (*new in 0.12.0.9003*). Take them out with **×**.
      If the label in the first segment stands below a heading, the segment is in no
      case, and jellyqda says so (*new in 0.12.0.9002*): split it before the label.
-     There, it knows a name such as "Anna:" only if it comes again.
+     There, it knows a name such as "Anna:" only if it comes again or a label such
+     as "I:" stands above it.
      **Look through the new cases:** a paragraph that begins with one word and a
      colon ("Important: …") counts as a person of its own, unless it is a heading
      above the first time stamp. And several words that are used only once and are not
-     all written like a name ("the guest:", "Everybody at once:") look like the
+     all written like a name ("the mother:", "Everybody at once:") look like the
      beginning of a sentence and stay with the speaker before.
      **Cases made before 0.12.0.9000:** click the button again. It adds the
      missing paragraphs; then make your comparisons and reports again.
-     **Cases made with 0.12.0.9000 or 0.12.0.9001:** delete them and make them again
+     **Cases made with 0.12.0.9000 to 0.12.0.9002:** delete them and make them again
      if the transcript has such labels. In these versions paragraphs could go to the
      wrong person, and another click takes nothing out. **Deleting a case also
      deletes its variables and its description.** If you have added some, keep the

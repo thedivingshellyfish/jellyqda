@@ -1,5 +1,19 @@
 # Findings of the audit of 2 January 2027: speakers, words with invisible characters
 
+test_that("a voice described in two or more words goes to nobody (A-29)", {
+  speakers_with <- function(who) {
+    jellyqda:::.turns_of(c("B1: One.", paste(who, "Not B1."), "Still not B1.", "B3: Three."))$speaker
+  }
+  for (who in c("weibliche Stimme:", "eine Frau:", "zweiter Interviewer:", "aus dem Publikum:",
+                "Zwischenruf aus dem Publikum:", "male voice:", "Unidentified speaker:", "tn 3:", "n.n.:",
+                "ein Mann:", "mann 2:", "a man:", "another man:", "a woman:", "woman at the back:")) {
+    expect_equal(speakers_with(who), c("B1", NA, NA, "B3"), info = who)
+  }
+  for (start in c("Und dann sagte meine Frau:", "z.B.:", "v.a.:", "Ich dachte nur:", "Hier sagt man:")) {
+    expect_equal(speakers_with(start), c("B1", "B1", "B1", "B3"), info = start)
+  }
+})
+
 test_that("a soft hyphen does not hide a word from search and word count (A-30)", {
   new_project(); on.exit(qda_close(), add = TRUE)
   file <- tempfile(fileext = ".txt")
