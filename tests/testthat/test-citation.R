@@ -7,5 +7,5 @@ test_that("the citation names the year of the installed version, not always 2026
   expect_identical(year(Packaged = "2027-01-08 10:00:00 UTC; runner"), "2027")
   expect_identical(year(Packaged = "2027-12-30 10:00:00 UTC; runner",
                         `Date/Publication` = "2028-01-02 10:00:00 UTC"), "2028")
-  expect_identical(year(), "2026")   # installed from the source folder
+  expect_identical(year(), "2027")   # installed from the source folder: change it every January (B-30)
 })

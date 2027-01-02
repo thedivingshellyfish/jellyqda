@@ -45,6 +45,7 @@ Imports:
     digest,
     fontawesome,
     fs,
+    grDevices,
     htmltools,
     jsonlite,
     officer,
