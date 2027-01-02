@@ -97,7 +97,8 @@
 #'   * it is one word written in another way: "[B2]:", "Interviewer*in:", "B2:Yes", "int.:" (EN-78),
 #'   * all words are written like a name: "Mr Smith:", "Frau von Berg:", "B1/B2:",
 #'   * it begins with a label or a role: "B2 laughs:", "person with hat:",
-#'   * it ends with a role or is a short word with a number: "female voice:", "tn 3:" (A-29),
+#'   * it ends with a role, also with a number behind it, or is a short word with a number:
+#'     "female voice:", "female voice 2:", "tn 3:" (A-29, A-32),
 #'   * it is only question marks: "??:", nobody knows who speaks (A-27), or
 #'   * the same few words open two segments or more: a label comes again, the beginning of
 #'     a sentence hardly ever does.
@@ -128,6 +129,9 @@
          grepl(.SPEAKER_ROLES, first, perl = TRUE))
   }, logical(1))
   known_end <- vapply(tokens, function(token) {
+    if (length(token) > 2 && grepl("^(?:[0-9]{1,3}|\\p{Lu})$", token[length(token)], perl = TRUE)) {
+      token <- token[-length(token)]   # "female respondent 2", "erste Person B" (A-32)
+    }
     first <- tolower(token[1]); last <- tolower(token[length(token)])
     length(token) %in% 2:4 && !first %in% .SENTENCE_STARTS &&
       (grepl(.SPEAKER_ROLES, last, perl = TRUE) ||

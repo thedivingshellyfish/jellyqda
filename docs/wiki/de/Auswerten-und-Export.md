@@ -63,6 +63,7 @@ Ohne Ordner bricht die Funktion ab und sagt das (*neu in 0.11.0.9035*).
 | `codings` | CSV | Codings-Tabelle (Positionen) |
 | `codebook` | CSV + Word (`.docx`) | das Code-System in Baum-Reihenfolge, mit Ebene, Definition, Ankerbeispiel, Kodierregel und Code-Memos |
 | `audit` | CSV | das vollständige Protokoll aller Aktionen |
+| `cases` | CSV | die Fälle mit ihren Dokumenten, Stellen und Variablen; nur, wenn es welche gibt |
 | `report` | HTML | Bericht (A4): Häufigkeiten mit Anteil in %, Fallvergleich, Codebuch, Memos, codierte Textstellen, Mayring-Tabelle, Grafiken, alle Dokumente mit Markierungen und Randspalte |
 
 ```r
@@ -151,7 +152,7 @@ mit echten Dateien getestet – Rückmeldungen sind sehr willkommen.
 
 | Enthalten | Nicht enthalten (im Format nicht vorgesehen) |
 |---|---|
-| Dokumente (Text), Code-System mit Farben, Kodierleitfaden (in der Code-Beschreibung), Codings mit Kommentar und Mayring-Feldern, alle Memos, Dokument-Variablen | Segmente, Summary-Grid, Audit-Trail |
+| Dokumente (Text), Code-System mit Farben, Kodierleitfaden (in der Code-Beschreibung), Codings mit Kommentar und Mayring-Feldern, alle Memos, Dokument-Variablen, [Fälle](Faelle.md) mit ihren Variablen | Segmente, Summary-Grid, Audit-Trail |
 
 **Memos im Beschreibungsfeld:** Dokument-, Code- und Projekt-Memos werden
 doppelt geschrieben – als Notiz, die mit dem Dokument, dem Code oder dem
@@ -181,6 +182,7 @@ sie nach `exports/` neben der Projektdatei.
 ```r
 qda_stats()          # Quellen, Codes, Codings, Memos, % codiert (gesamt + je Dokument)
 qda_matrix()         # Codes × Dokumente als Tabelle
+qda_case_matrix("Rolle")  # Codes × Werte einer Dokument-Variable
 qda_segments("KMU")  # alle Stellen eines Codes als Tabelle
 qda_summaries()      # alle Zusammenfassungen
 qda_view(1)          # Dokument mit Markierungen im RStudio-Viewer
