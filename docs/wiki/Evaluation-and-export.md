@@ -62,6 +62,7 @@ Without a folder the function stops and says so (*new in 0.11.0.9035*).
 | `codings` | CSV | codings table (positions) |
 | `codebook` | CSV + Word (`.docx`) | the code system in tree order with level, definition, anchor example, coding rule and code memos |
 | `audit` | CSV | the complete log of all actions |
+| `cases` | CSV | the cases with their documents, passages and variables; only if there are any |
 | `report` | HTML | report (A4): frequencies with share in %, case comparison, codebook, memos, coded passages, Mayring table, graphics, all documents with marks and margin column |
 
 ```r
@@ -149,7 +150,7 @@ or to archive the project in an open format.
 
 | Included | Not included (no place in the format) |
 |---|---|
-| documents (text), code system with colours, coding guideline (in the code description), codings with comments and Mayring fields, all memos, document variables | segments, summary grid, audit trail |
+| documents (text), code system with colours, coding guideline (in the code description), codings with comments and Mayring fields, all memos, document variables, [cases](Cases.md) with their variables | segments, summary grid, audit trail |
 
 **Memos in the description fields:** document, code and project memos are
 written twice – as notes linked to the document, code or project (the

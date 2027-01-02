@@ -20,7 +20,8 @@ qda_autocode(
 \item{code}{Code id or unique label.}
 
 \item{scope}{\code{"match"} (only the found words) or \code{"segment"} (the whole
-segment, e.g. the speaker turn, around each match).}
+segment, e.g. the speaker turn, around each match; the first one if a
+match runs over two).}
 
 \item{source}{Optional source(s) (ids or names); default all.}
 
@@ -40,7 +41,7 @@ it. Places already coded with this code (same range) are skipped. All new
 codings form one action: one undo removes them all again. Useful for
 deductive codes that are tied to clear terms -- and for a first pass that
 is then checked by hand. Words with a soft hyphen or another invisible
-character inside are found, too.
+character inside are found, too, and terms that run over the end of a line.
 }
 \examples{
 qda_open(file.path(tempfile(), "example.jellyqda"))

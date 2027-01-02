@@ -12,6 +12,7 @@ $(document).on('dragstart', '.coderow', function(e) {
   document.body.classList.add('jq-dragcode');
 });
 $(document).on('dragend', '.coderow', function() {
+  dragCode = null;   // after every drop; else the next thing dragged onto a code moved this one (OF-15)
   document.body.classList.remove('jq-dragcode');
 });
 // bottom of the tree: "Drop here = top level" (a subcode becomes a code again)
@@ -27,7 +28,7 @@ $(document).on('drop', '.ctree-topdrop', function(e) {
   document.body.classList.remove('jq-dragcode');
 });
 $(document).on('dragover', '.coderow', function(e) {
-  if (dragCode !== null) e.preventDefault();   // preventDefault = "Drop hier erlaubt"
+  if (dragCode !== null) e.preventDefault();   // preventDefault = "a drop is allowed here"
 });
 $(document).on('drop', '.coderow', function(e) {
   if (dragCode === null) return;

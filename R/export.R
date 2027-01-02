@@ -49,8 +49,9 @@ qda_export <- function(what = "all", path, report_documents = TRUE) {
                     several.ok = TRUE)
   .check_path(path)
   if ("all" %in% what) {
-    what <- c("segments", "codings", "codebook", "audit", "report",
-              if (DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM cases")$n > 0) "cases")
+    # what is named next to "all" is written, too: c("all", "qdpx") left the .qdpx out (F-38)
+    what <- unique(c("segments", "codings", "codebook", "audit", "report",
+                     if (DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM cases")$n > 0) "cases", setdiff(what, "all")))
   }
   dir <- path
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)

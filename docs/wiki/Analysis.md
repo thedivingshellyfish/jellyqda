@@ -66,7 +66,8 @@ segment]"*.
 <img src="../screenshots/28-auto-codieren.png" alt="Code all search hits" width="798">
 
 - **hits only:** codes exactly the word found.
-- **whole segment:** codes the whole speaker turn or paragraph around every hit.
+- **whole segment:** codes the whole speaker turn or paragraph around every hit. If a hit runs
+  over two segments, the first one is coded (*new in 0.12.0.9004*).
 
 Places that already have this code are skipped. All new codings form **one**
 step: one Ctrl+Z takes them all back. Tip: afterwards check the passages via
@@ -95,7 +96,8 @@ e.g. "Which words do the interviewees use when it is about motivation?"
 Subcodes are included; a passage coded several times (e.g. by two subcodes)
 counts once. "don't" with a straight or a curved apostrophe (as Word writes it) is the same
 word (*new in 0.11.0.9034*), and so is a word with an invisible hyphen, as PDFs and websites
-often hold them (*new in 0.12.0.9003*).
+often hold them (*new in 0.12.0.9003*), or divided at the end of a line: "Arbeits-" / "belastung"
+is one word (*new in 0.12.0.9004*).
 
 <img src="../screenshots/30-worthaeufigkeiten.png" alt="Word frequencies" width="900">
 
@@ -108,6 +110,11 @@ with the text to its left and right, across all interviews. You quickly see
 in which contexts a term is used. **Whole words only** does not find
 "project" inside "projects". Words with an invisible hyphen are found, too, here and in the
 [search](#code-all-search-hits) (*new in 0.12.0.9003*).
+German "ß" and "ss" are different: "Maße" does not find "Masse". If your texts spell a word
+in both ways ("Straße", "Strasse"), search for both. A term is also found if it runs over the
+end of a line, as in PDFs, even with an empty line in between (*new in 0.12.0.9004*). So a
+heading and the paragraph below it can give a hit together: look through the hits before you
+code them.
 
 <img src="../screenshots/31-stichwort-im-kontext.png" alt="Keyword in context" width="900">
 

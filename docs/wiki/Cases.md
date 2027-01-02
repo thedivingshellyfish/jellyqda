@@ -40,7 +40,7 @@ In the documents panel: **Cases …**. The dialog has three parts:
      does not know who speaks, leaves these paragraphs out and says so
      (*more ways to write a speaker since 0.12.0.9001*, *"??:", "int.:" and "Voice from
      the back:" since 0.12.0.9002*, *"female voice:", "tn 3:" and "B2?:yes" since
-     0.12.0.9003*). Mark them and assign them yourself. Labels
+     0.12.0.9003*, *"female respondent 2:" since 0.12.0.9004*). Mark them and assign them yourself. Labels
      such as `B1` or `PersonB` are the easiest.
      **Only the start of a segment counts:** if somebody else speaks in it, too,
      jellyqda names the segment (*new in 0.12.0.9001*). Segment the document by
@@ -58,7 +58,7 @@ In the documents panel: **Cases …**. The dialog has three parts:
      beginning of a sentence and stay with the speaker before.
      **Cases made before 0.12.0.9000:** click the button again. It adds the
      missing paragraphs; then make your comparisons and reports again.
-     **Cases made with 0.12.0.9000 to 0.12.0.9002:** delete them and make them again
+     **Cases made with 0.12.0.9000 to 0.12.0.9003:** delete them and make them again
      if the transcript has such labels. In these versions paragraphs could go to the
      wrong person, and another click takes nothing out. **Deleting a case also
      deletes its variables and its description.** If you have added some, keep the

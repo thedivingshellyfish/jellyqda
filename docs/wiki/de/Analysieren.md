@@ -67,7 +67,8 @@ ganzes Segment]“*.
 <img src="../../screenshots/de/28-auto-codieren.png" alt="Alle Suchtreffer codieren" width="798">
 
 - **nur Treffer:** codiert genau das gefundene Wort.
-- **ganzes Segment:** codiert den ganzen Redebeitrag bzw. Absatz um jeden Treffer.
+- **ganzes Segment:** codiert den ganzen Redebeitrag bzw. Absatz um jeden Treffer. Läuft ein
+  Treffer über zwei Segmente, codiert es das erste (*neu in 0.12.0.9004*).
 
 Stellen, die diesen Code schon haben, werden übersprungen. Alle neuen Codings
 bilden **einen** Schritt: ein Strg+Z nimmt sie alle zurück. Tipp: danach die
@@ -96,7 +97,8 @@ sich auf ein Dokument oder auf den Text in den Codings eines Codes, z. B.
 Subcodes zählen mit; eine mehrfach codierte Stelle (z. B. von zwei Subcodes)
 zählt einmal. „don't“ mit geradem oder geschwungenem Apostroph (wie Word ihn schreibt)
 ist dasselbe Wort (*neu in 0.11.0.9034*), ebenso ein Wort mit unsichtbarem Trennzeichen, wie
-es in PDFs und auf Webseiten oft vorkommt (*neu in 0.12.0.9003*).
+es in PDFs und auf Webseiten oft vorkommt (*neu in 0.12.0.9003*), oder eines, das am Zeilenende
+getrennt ist: „Arbeits-“ / „belastung“ ist ein Wort (*neu in 0.12.0.9004*).
 
 <img src="../../screenshots/de/30-worthaeufigkeiten.png" alt="Worthäufigkeiten" width="900">
 
@@ -110,6 +112,11 @@ So sieht man schnell, in welchen Zusammenhängen ein Begriff verwendet wird.
 **Nur ganze Wörter** findet „Projekt“ nicht in „Projektleitung“. Auch Wörter mit unsichtbarem
 Trennzeichen werden gefunden, hier und in der [Suche](#alle-suchtreffer-codieren)
 (*neu in 0.12.0.9003*).
+„ß“ und „ss“ sind verschieden: „Maße“ findet nicht „Masse“. Kommt ein Wort in beiden
+Schreibweisen vor („Straße“, „Strasse“), such nach beiden. Ein Begriff wird auch gefunden, wenn er
+über das Zeilenende läuft, wie in PDFs, selbst mit einer Leerzeile dazwischen (*neu in 0.12.0.9004*).
+Eine Überschrift und der Absatz darunter können deshalb zusammen einen Treffer ergeben: Sieh die
+Treffer durch, bevor du sie codierst.
 
 <img src="../../screenshots/de/31-stichwort-im-kontext.png" alt="Stichwort im Kontext" width="900">
 

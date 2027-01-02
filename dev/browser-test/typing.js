@@ -660,6 +660,19 @@ const CHECKS = [
       equal(`${lang}: window`, await page.$eval('#jq-popover .jqp-memo', (e) => e.innerText), comment);
     }
   }, 1],
+  ['OF-15 a code dropped beside the code tree is not moved by dragging something else later', async ({ page, db }, equal) => {
+    await page.evaluate(() => Shiny.setInputValue('add_code', { label: 'B', parent: null }, { priority: 'event' }));
+    await page.waitForSelector('.coderow[data-codeid="2"]');
+    await page.evaluate(() => Shiny.setInputValue('open_source', 1, { priority: 'event' })); await wait(1000);
+    const parents = () => read(db, 'SELECT count(parent_id) FROM codes');
+    await page.dragAndDrop('.coderow[data-codeid="2"]', '#doc .segtext'); await wait(500);
+    equal('dropped beside the tree', parents(), 0);
+    await page.dragAndDrop('#panel-memos .panelhead .hlabel', '.coderow[data-codeid="1"]'); await wait(1200);
+    equal('a panel dropped on a code', parents(), 0);
+    // moving a code still works
+    await page.dragAndDrop('.coderow[data-codeid="2"]', '.coderow[data-codeid="1"]'); await wait(1200);
+    equal('a code dropped on a code', parents(), 1);
+  }, 1],
 ];
 
 async function check(browser, port, [name, act, megabytes]) {
