@@ -95,7 +95,8 @@ sich auf ein Dokument oder auf den Text in den Codings eines Codes, z. B.
 „Welche Wörter benutzen die Befragten, wenn es um Motivation geht?“
 Subcodes zählen mit; eine mehrfach codierte Stelle (z. B. von zwei Subcodes)
 zählt einmal. „don't“ mit geradem oder geschwungenem Apostroph (wie Word ihn schreibt)
-ist dasselbe Wort (*neu in 0.11.0.9034*).
+ist dasselbe Wort (*neu in 0.11.0.9034*), ebenso ein Wort mit unsichtbarem Trennzeichen, wie
+es in PDFs und auf Webseiten oft vorkommt (*neu in 0.12.0.9003*).
 
 <img src="../../screenshots/de/30-worthaeufigkeiten.png" alt="Worthäufigkeiten" width="900">
 
@@ -106,7 +107,9 @@ Ein Klick auf ein Wort öffnet es im **Stichwort im Kontext**.
 Reiter **Stichwort im Kontext** (auch „KWIC“): jedes Vorkommen eines Wortes
 oder einer Phrase mit dem Text links und rechts davon, über alle Interviews.
 So sieht man schnell, in welchen Zusammenhängen ein Begriff verwendet wird.
-**Nur ganze Wörter** findet „Projekt“ nicht in „Projektleitung“.
+**Nur ganze Wörter** findet „Projekt“ nicht in „Projektleitung“. Auch Wörter mit unsichtbarem
+Trennzeichen werden gefunden, hier und in der [Suche](#alle-suchtreffer-codieren)
+(*neu in 0.12.0.9003*).
 
 <img src="../../screenshots/de/31-stichwort-im-kontext.png" alt="Stichwort im Kontext" width="900">
 

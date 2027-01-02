@@ -157,6 +157,8 @@
     "Segments %d and %d merged (%s)",
   "Die Auswahl enth\u00e4lt keinen Text.",
     "The selection contains no text.",
+  "%s, Zeichen %d-%d",
+    "%s, characters %d-%d",
   "Segment festgelegt: Zeichen %d-%d (%s)",
     "Segment defined: characters %d-%d (%s)",
   "Coding hinzugef\u00fcgt: '%s' in %s (Zeichen %d-%d)",

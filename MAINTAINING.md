@@ -82,6 +82,8 @@ Example: 0.12.0.
      what was changed since the last submission
    - `website/data/project.yaml` (`cite.version`), `website/data/home/en.yaml`
      and `de.yaml` (`eyebrow`)
+   - `website/announcements/update-en.md` and `update-de.md` (box on the start page): version
+     and date. Both change with every development version, too
 3. **Browser test** on the release branch: `node dev/browser-test/typing.js`.
    **Pull request**, wait until all checks are green, merge.
 4. **Tag the merged commit on `main`** and push the tag:
@@ -118,6 +120,8 @@ corrected later without rewriting the history, so `f168e1a` stays as it is.
 
 ## Regular work
 
+- **Every January:** the new year in `inst/CITATION` and `test-citation.R`. An installation with
+  the script takes the year from there.
 - **Every week:** Dependabot suggests new versions of the GitHub Actions
   (once a month also of fast-check for the fuzzing and Playwright for the browser test).
 - **Once a month** the workflow `coverage` measures which lines the tests run; the numbers

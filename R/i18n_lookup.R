@@ -1,5 +1,5 @@
 # jellyqda :: i18n_lookup.R -- the English translation table .I18N_EN
-# The English translations of the German UI texts live in four files,
+# The English translations of the German UI texts live in five files,
 # R/i18n_catalog_{app,analysis,report,features,cases}.R; this file joins them.
 # Keys are the German originals as used in .t("...") calls (R/*.R) and
 # jqT('...') calls (inst/app/www/js/*.js). A test checks that every key used

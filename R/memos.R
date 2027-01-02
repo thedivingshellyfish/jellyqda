@@ -74,7 +74,7 @@ qda_memo_add <- function(text_, source = NULL, start = NULL, end = NULL, code = 
       stop(sprintf("Invalid offsets start=%s, end=%s for source '%s' (%d chars).",
                    format(start), format(end), source_row$name, text_length), call. = FALSE)
     }
-    reference <- sprintf("%s, Zeichen %d-%d", source_row$name, memo_start, memo_end)
+    reference <- sprintf(.t("%s, Zeichen %d-%d"), source_row$name, memo_start, memo_end)
   }
   if (kind == "code") {
     if (is.null(code)) stop("A code memo needs `code`.", call. = FALSE)

@@ -49,10 +49,17 @@
   # out: that list, or NULL without chips
   vars_of <- function(chip_values) {
     if (!length(chip_values)) return(NULL)
+    # looked up, not split at the first " = ": the name can hold it, too, e.g. a
+    # survey question with its scale, "Stress (1 = low, 5 = high)" (F-33)
+    source_vars <- .all_source_vars()
+    all_names <- unlist(lapply(source_vars, names), use.names = FALSE)
+    all_values <- unlist(source_vars, use.names = FALSE)
+    row <- match(chip_values, paste0(all_names, " = ", all_values))
+    # a value that is gone by now: split, so that the filter finds nothing
     key_value <- strsplit(chip_values, " = ", fixed = TRUE)
-    var_names <- vapply(key_value, `[`, character(1), 1)
-    var_values <- vapply(key_value, function(pair) paste(pair[-1], collapse = " = "), character(1))
-    split(var_values, var_names)
+    first <- vapply(key_value, `[`, character(1), 1)
+    rest <- vapply(key_value, function(pair) paste(pair[-1], collapse = " = "), character(1))
+    split(ifelse(is.na(row), rest, all_values[row]), ifelse(is.na(row), first, all_names[row]))
   }
   # the hits of the query (qda_query()), NULL without AND/OR codes, or an
   # empty list with attribute "error"
@@ -77,7 +84,8 @@
     shown <- utils::head(hit_table, 200)
     where <- ifelse(is.na(shown$segment), esc(shown$source),
                     sprintf('%s<br><span class="jq-sub">Seg %s</span>', esc(shown$source), shown$segment))
-    chips <- vapply(strsplit(shown$codes, ", ", fixed = TRUE), function(code_list)
+    # from the list, not from the text in `codes`: a code name can hold ", " (F-35)
+    chips <- vapply(utils::head(info$present, 200), function(code_list)
       paste(sprintf('<span class="qchip">%s</span>', esc(gsub(" / ", " \u203a ", code_list, fixed = TRUE))), collapse = " "), character(1))
     rows <- sprintf('<tr><td class="kref">%s</td><td class="mtext">%s<div class="qchips">%s</div></td><td class="icbtns"><button class="btn btn-sm btn-outline-secondary" data-jump="1" data-src="%d" data-pos="%d">%s</button></td></tr>',
                     where, esc(.shorten(shown$text, 260, squish = TRUE)), chips, shown$source_id, shown$start, .t("Zeigen"))
@@ -94,6 +102,10 @@
                        error = function(e) { shiny::showNotification(conditionMessage(e), type = "error"); NULL })
     if (is.null(result)) return()
     bump()
+    if (nrow(result) == 0) {   # no step, so no hint to Ctrl+Z: it would undo an older action (F-32)
+      shiny::showNotification(.t("Nichts Neues zu codieren (alle Stellen haben diesen Code schon)."), type = "message")
+      return()
+    }
     shiny::showNotification(sprintf(.t("%d Stelle(n) mit \u201e%s\u201c codiert (Strg+Z macht es r\u00fcckg\u00e4ngig)."), nrow(result), name), type = "message")
   })
   output$q_csv <- shiny::downloadHandler(

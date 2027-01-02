@@ -31,6 +31,11 @@ your computer**, in RStudio or in the browser, in **English or German**.
 >
 > ⚠️ **Do you use 0.11.0 or older? Please update.** These versions have known security
 > problems and can lose text and backups.
+>
+> ⚠️ **Do you compare people from a group interview?** In 0.12.0 and older, "One case per
+> speaker" leaves out paragraphs without a label, and comparisons by case can count too
+> little. Please use the development version (r-universe) and click the button there once more:
+> it adds what is missing. Do not delete the cases, or their variables are gone.
 
 <details>
 <summary><b>After the update: please check</b></summary>
@@ -429,7 +434,7 @@ academic work, please cite it (`citation("jellyqda")` in R):
 - The DOI [10.5281/zenodo.24657122](https://doi.org/10.5281/zenodo.24657122) always points
   to the latest version. Each release since 0.10.0 also has its own DOI on Zenodo.
 - **Development version:** name this DOI and the version that
-  `packageVersion("jellyqda")` shows (e.g. 0.12.0.9002); `citation("jellyqda")` does this
+  `packageVersion("jellyqda")` shows (e.g. 0.12.0.9003); `citation("jellyqda")` does this
   for you.
 - GitHub shows a ready-made reference under "Cite this repository" (from
   [CITATION.cff](https://github.com/thedivingshellyfish/jellyqda/blob/main/CITATION.cff)).

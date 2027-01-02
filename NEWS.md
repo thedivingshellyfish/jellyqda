@@ -4,10 +4,52 @@
 
   * **One case per speaker:** paragraphs without a label were missing in the case, so
     comparisons, queries and reports by case could count too little. If you have used it,
-    please click the button again and make these results again. If you clicked it with
-    0.12.0.9000 or 0.12.0.9001, some paragraphs may have gone to the wrong person: delete these
-    cases first, or take the wrong passages out if the cases have variables or a description.
+    please click the button again and make these results again. If you clicked it with a
+    version from 0.12.0.9000 to 0.12.0.9002, some paragraphs may have gone to the wrong person:
+    delete these cases first, or take the wrong passages out if the cases have variables or a
+    description. If you have split segments after making cases, click the button again, too:
+    jellyqda then names passages that still hold the words of somebody else.
+  * **Searching and counting words:** texts from a PDF or a website can hold invisible hyphens.
+    Search, "keyword in context" and automatic coding missed such words without a hint. Please
+    search again if your texts come from there.
+  * **Code query, filter by variable:** a variable with " = " in its name gave no hits in the app.
   * The summary grid, the code matrix and "words in context" can be used with the keyboard.
+
+## Words nobody could find (0.12.0.9003)
+
+  * **Words with invisible hyphens:** texts from a PDF or a website can hold soft hyphens that
+    nobody sees. The search, "keyword in context" and automatic coding missed such words without
+    a hint, and the word count took one word for two (also in 0.11.0 and 0.12.0). If your texts come
+    from there, please search, code and count again (A-30).
+  * **One case per speaker, still the wrong person:** from 0.12.0.9000 to 0.12.0.9002, paragraphs
+    after "female voice:", "ein Mann:", "tn 3:" or "n.n.:" (A-29) and after "B2?:yes" or "?:yes"
+    without a space, "B1? B2?:" and "? or B2:" (ST-110) went to the speaker before without a word.
+    Now they go to nobody, with a warning. **If your transcript has such labels,** delete the cases,
+    make them again and repeat comparisons, queries and reports by case. If the cases have
+    variables or a description, keep them and take the wrong passages out with "×".
+  * The price: the short beginning of a sentence that ends like a role, such as "Meine Frau:" ("my
+    wife:") or "Das war der Moderator:", now goes to nobody, too. The warning names it.
+  * **Several speakers in one segment:** the message said to undo the step with Ctrl+Z. If the
+    cases were there before, the click had made no step, and Ctrl+Z undid something else, e.g.
+    your last coding. And after splitting the segment and clicking again, the words of the second
+    speaker stayed in the case of the first one, too, without a word (also in 0.11.0 and 0.12.0).
+    Now jellyqda names these passages: take them out with "×". **If you have split segments after
+    making cases,** click the button again and repeat comparisons by case (EN-82).
+  * **A label below a heading** in the first segment is also named if it is written as "[B1]:",
+    "B1 (laughs):" or "A:", or if a name that is used only once stands below "I:". 0.12.0.9001 named
+    the last one, 0.12.0.9002 did not (ST-109).
+  * **Code query, filter by variable:** a variable whose name holds " = ", such as the survey
+    question "Stress (1 = low / 5 = high)", gave no hits in the app. `qda_query()` in R was
+    right. If you have filtered by such a variable, please run the query again (F-33).
+  * Saving the same hits as a code twice no longer says that Ctrl+Z undoes it: it would have
+    undone an older action (F-32). A code name with a comma is one label in the hits (F-35).
+  * The number above the list of codings follows the variable filter (F-36), and the entry of
+    a passage memo in the audit trail is in English if the app is (F-34).
+  * The README warns that 0.12.0 leaves out paragraphs in "One case per speaker" (B-31).
+  * `citation("jellyqda")` names 2027 after an installation with the script, too (B-30).
+  * For contributors: tests for three more things about speakers (EN-83), `grDevices` stands in
+    `Imports` (B-29), a comment names the right number of files (F-37). MAINTAINING.md names the
+    update box, which had the wrong date (OG-6, C-27), and the year for every January.
 
 ## Voices nobody recognised (0.12.0.9002)
 

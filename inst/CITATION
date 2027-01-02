@@ -1,6 +1,7 @@
 # the year of this version: when CRAN published it or the package was built;
-# an installation straight from the source folder has neither (OL-3)
-dates <- c(meta$`Date/Publication`, meta$Packaged, "2026")
+# an installation straight from the source folder (installation script) has neither:
+# it gets the year written here. Change it every January (OL-3, B-30; MAINTAINING.md)
+dates <- c(meta$`Date/Publication`, meta$Packaged, "2027")
 
 bibentry(
   bibtype = "Manual",

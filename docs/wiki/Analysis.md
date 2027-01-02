@@ -94,7 +94,8 @@ can restrict it to one document or to the text inside the codings of a code,
 e.g. "Which words do the interviewees use when it is about motivation?"
 Subcodes are included; a passage coded several times (e.g. by two subcodes)
 counts once. "don't" with a straight or a curved apostrophe (as Word writes it) is the same
-word (*new in 0.11.0.9034*).
+word (*new in 0.11.0.9034*), and so is a word with an invisible hyphen, as PDFs and websites
+often hold them (*new in 0.12.0.9003*).
 
 <img src="../screenshots/30-worthaeufigkeiten.png" alt="Word frequencies" width="900">
 
@@ -105,7 +106,8 @@ A click on a word opens it in **keyword in context**.
 Tab **Keyword in context** ("KWIC"): every occurrence of a word or phrase
 with the text to its left and right, across all interviews. You quickly see
 in which contexts a term is used. **Whole words only** does not find
-"project" inside "projects".
+"project" inside "projects". Words with an invisible hyphen are found, too, here and in the
+[search](#code-all-search-hits) (*new in 0.12.0.9003*).
 
 <img src="../screenshots/31-stichwort-im-kontext.png" alt="Keyword in context" width="900">
 

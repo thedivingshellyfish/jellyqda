@@ -32,6 +32,11 @@ Englisch**.
 >
 > ⚠️ **Du nutzt 0.11.0 oder älter? Bitte aktualisieren.** Diese Versionen haben bekannte
 > Sicherheitsprobleme und können Text und Backups verlieren.
+>
+> ⚠️ **Du vergleichst Personen aus einem Gruppeninterview?** In 0.12.0 und älter lässt „Ein
+> Fall je Sprecher\*in“ Absätze ohne Kürzel aus, und Vergleiche nach Fall können zu wenig
+> zählen. Nimm bitte die Entwicklungsversion (r-universe) und klick dort noch einmal auf den
+> Knopf: Das ergänzt, was fehlt. Lösch die Fälle nicht, sonst sind ihre Variablen weg.
 
 <details>
 <summary><b>Nach dem Update: bitte prüfen</b></summary>
@@ -431,7 +436,7 @@ wissenschaftlichen Arbeit verwendest, zitiere es bitte (`citation("jellyqda")` i
   auf die neueste Version. Jedes Release seit 0.10.0 hat auf Zenodo zusätzlich eine
   eigene DOI.
 - **Entwicklungsversion:** Gib diese DOI und die Version an, die
-  `packageVersion("jellyqda")` zeigt (z. B. 0.12.0.9002); `citation("jellyqda")` macht das
+  `packageVersion("jellyqda")` zeigt (z. B. 0.12.0.9003); `citation("jellyqda")` macht das
   automatisch.
 - GitHub zeigt unter „Cite this repository“ eine fertige Angabe (aus
   [CITATION.cff](CITATION.cff)).

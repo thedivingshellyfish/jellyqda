@@ -200,6 +200,20 @@
 .srv_retrieved_segments <- function(input, output, session, rv, shared) {
   esc <- shared$esc
 
+  filter_is_on <- function() !is.null(rv$var_filter) && nzchar(rv$var_filter)
+  # the optional filter of the list: only documents having a certain variable value.
+  # In and out: rows of qda_codings()
+  with_variable <- function(codings) {
+    if (!filter_is_on()) return(codings)
+    filter_pair <- jsonlite::fromJSON(rv$var_filter)   # name, value (.var_filter_choices())
+    source_vars <- .all_source_vars()
+    keep <- vapply(source_vars,
+                   function(vars_of_source) !is.na(vars_of_source[filter_pair[1]]) &&
+                     vars_of_source[[filter_pair[1]]] == filter_pair[2],
+                   logical(1))
+    codings[codings$source_id %in% as.integer(names(source_vars))[keep], , drop = FALSE]
+  }
+
   # coded passages / all codings (center bottom) -----------------------------------------
   output$seg_head <- shiny::renderUI({
     rv$tick
@@ -209,10 +223,11 @@
       if (length(code_label) == 0) code_label <- "?"
       ids <- .code_descendants(codes, rv$sel_code)
       shiny::span(sprintf(.t("Codierte Stellen: %s%s (%d)"), code_label, if (length(ids) > 1) .t(" + Subcodes") else "",
-                          sum(qda_codings()$code_id %in% ids)))
+                          sum(with_variable(qda_codings())$code_id %in% ids)))   # as many as the list shows (F-36)
     } else {
       shiny::span(sprintf(.t("Alle Codings (%d)"),
-                          DBI::dbGetQuery(qda_con(), "SELECT COUNT(*) AS n FROM codings")$n))
+                          if (filter_is_on()) nrow(with_variable(qda_codings()))
+                          else DBI::dbGetQuery(qda_con(), "SELECT COUNT(*) AS n FROM codings")$n))
     }
   })
   output$seg_panel <- shiny::renderUI({
@@ -223,15 +238,9 @@
     } else {
       qda_codings()
     }
-    # optional filter: only documents having a certain variable value
-    if (!is.null(rv$var_filter) && nzchar(rv$var_filter)) {
-      filter_pair <- jsonlite::fromJSON(rv$var_filter)   # name, value (.var_filter_choices())
-      source_vars <- .all_source_vars()
-      keep <- vapply(source_vars,
-                     function(vars_of_source) !is.na(vars_of_source[filter_pair[1]]) &&
-                       vars_of_source[[filter_pair[1]]] == filter_pair[2],
-                     logical(1))
-      codings <- codings[codings$source_id %in% as.integer(names(source_vars))[keep], , drop = FALSE]
+    codings <- with_variable(codings)
+    if (nrow(codings) == 0 && filter_is_on()) {
+      return(shiny::tags$div(class = "jq-hint", .t("Keine Codings f\u00fcr diese Auswahl.")))
     }
     if (nrow(codings) == 0) return(shiny::tags$div(class = "jq-hint", .t("Noch keine Codings.")))
     # large projects: show the first rows only (thousands of rows made the
