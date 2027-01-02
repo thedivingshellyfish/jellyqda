@@ -125,15 +125,16 @@ qda_query <- function(all = NULL, any = NULL, none = NULL, vars = NULL,
     is_hit <- is_hit & .in_cases(units$source_id, units$start, units$end, case_ids)
   }
   hit_rows <- which(is_hit)
-  present <- vapply(hit_rows, function(row) paste(terms[unit_marks[row, ] & terms %in% c(all, any)], collapse = ", "),
-                    character(1))
+  present <- lapply(hit_rows, function(row) terms[unit_marks[row, ] & terms %in% c(all, any)])
   hit_units <- units[hit_rows, , drop = FALSE]
   result <- tibble::tibble(source_id = as.integer(hit_units$source_id), source = hit_units$source,
                            segment = as.integer(hit_units$segment),
-                           start = as.integer(hit_units$start), end = as.integer(hit_units$end), codes = present,
+                           start = as.integer(hit_units$start), end = as.integer(hit_units$end),
+                           codes = vapply(present, paste, character(1), collapse = ", "),
                            text = .passages(hit_units$source_id, hit_units$start, hit_units$end))
   attr(result, "info") <- list(all = all, any = any, none = none, vars = vars, unit = unit, case = case,
-                               subcodes = subcodes, units = nrow(units), documents = nrow(sources))
+                               subcodes = subcodes, units = nrow(units), documents = nrow(sources),
+                               present = present)   # the codes of each hit, one by one
   result
 }
 
