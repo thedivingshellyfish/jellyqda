@@ -213,24 +213,43 @@ qda_code_merge <- function(from, into) {
 #' @noRd
 .straight_apostrophes <- function(texts) gsub("\u2019", "'", texts, fixed = TRUE)
 
-#' .find_all() for a text with characters nobody sees, e.g. soft hyphens from a PDF or a
-#' website: "Arbeits<soft hyphen>belastung" is found as "Arbeitsbelastung", and "Arbeits" is no
-#' whole word in it (A-30). The text stays as it is, so the positions are right.
-#' In and out as .find_all(); `text` and `pattern` with straight apostrophes.
+#' PDFs can write "fi" or "ffl" as one sign (a ligature). Out: `texts` with the single letters.
 #' @noRd
-.find_across_invisible <- function(text, pattern, ignore_case, whole_word) {
-  invisible <- sprintf("[%s]", .INVISIBLE_CHARACTERS)   # R/pseudonymise_apply.R
-  visible <- stringi::stri_replace_all_regex(pattern, invisible, "")
-  if (!nzchar(visible)) return(matrix(integer(), ncol = 2))
+.without_ligatures <- function(texts) {
+  stringi::stri_replace_all_fixed(texts, c("\ufb00", "\ufb01", "\ufb02", "\ufb03", "\ufb04", "\ufb05", "\ufb06"),
+                                  c("ff", "fi", "fl", "ffi", "ffl", "st", "st"), vectorize_all = FALSE)
+}
+
+#' The regular expression that finds a search term in the ways a text can write it. The text
+#' stays as it is, so the positions are right. Between two letters there can be
+#'   * characters nobody sees, e.g. soft hyphens from a PDF or a website (A-30),
+#'   * a hyphen at the end of a line: "Arbeits-<line break>belastung" (A-31).
+#' A space is also a no-break space or the end of a line. Empty lines may follow, as a PDF with
+#' wide spacing gets them after every line (EN-84), but no label: "Team", empty line, "Leitung: ..."
+#' is somebody else. The same idea for names: .name_pattern().
+#' @param pattern the term, with straight apostrophes
+#' @return one pattern for stringi, "" if nothing visible is left
+#' @noRd
+.term_pattern <- function(pattern) {
+  invisible <- .INVISIBLE_CHARACTERS   # R/pseudonymise_apply.R
+  visible <- stringi::stri_replace_all_regex(pattern, sprintf("[%s]", invisible), "")
+  if (!nzchar(visible)) return("")
+  visible <- stringi::stri_replace_all_regex(visible, "[ \\t\\p{Zs}]+", " ")
   characters <- stringi::stri_sub(visible, seq_len(nchar(visible)), length = 1)
-  escaped <- stringi::stri_replace_all_regex(characters, "([^\\p{L}\\p{N}\\p{M}\\s])", "\\\\$1")
-  regex <- paste(escaped, collapse = paste0(invisible, "*"))
-  if (isTRUE(whole_word)) {
-    regex <- paste0("(?<![\\p{L}\\p{N}_]", invisible, "{0,3})", regex, "(?!", invisible, "*[\\p{L}\\p{N}_])")
-  }
-  positions <- stringi::stri_locate_all_regex(text, regex,
-    opts_regex = stringi::stri_opts_regex(case_insensitive = isTRUE(ignore_case)))[[1]]
-  positions[!is.na(positions[, 1]), , drop = FALSE]
+  pieces <- stringi::stri_replace_all_regex(characters, "([^\\p{L}\\p{N}\\p{M}\\s])", "\\\\$1")
+  blank <- sprintf("[ \\t\\p{Zs}%s]", invisible)
+  line_end <- sprintf("\\n%s*(?:(?:\\n%s*)+(?!\\p{L}[\\p{L}\\p{N}_-]{0,24}:))?", blank, blank)
+  pieces[characters == " "] <- sprintf("(?:%s+(?:%s)?|%s)", blank, line_end, line_end)
+  pieces[characters == "-"] <- sprintf("[\\-\u2010\u2011](?:[ \\t]*\\n(?:%s|\\n)*)?", blank)   # \u2011: Word
+  pieces[characters %in% c("\u00df", "\u1e9e")] <- "(?-i:[\u00df\u1e9e])"   # "Ma\u00dfe" is not "Masse"
+  is_letter <- stringi::stri_detect_regex(characters, "[\\p{L}\\p{M}]")
+  before_letter <- is_letter & c(is_letter[-1], FALSE)
+  # no soft hyphen in the spaces after the line break: with two ways to match it, 30 lines that
+  # hold nothing else took minutes
+  between <- ifelse(before_letter, sprintf("(?:[\\-\u2010\\u00AD][ \\t]*\\n[ \\t\\n\\p{Zs}]*|[%s])*", invisible),
+                    sprintf("[%s]*", invisible))
+  between[length(between)] <- ""
+  paste0(pieces, between, collapse = "")
 }
 
 #' All places of a search term in a text.
@@ -247,23 +266,29 @@ qda_code_merge <- function(from, into) {
   # a curved and a straight apostrophe are the same one: qda_words() counts them
   # together, and a click on the word must find both (A-20). Positions stay.
   text <- .straight_apostrophes(text); pattern <- .straight_apostrophes(pattern)
-  invisible <- sprintf("[%s]", .INVISIBLE_CHARACTERS)
-  if (stringi::stri_detect_regex(text, invisible)) {
-    return(.find_across_invisible(text, pattern, ignore_case, whole_word))
+  regex <- .term_pattern(.without_ligatures(pattern))
+  if (!nzchar(regex)) return(matrix(integer(), ncol = 2))
+  # search "finden" in place of the sign for "fi"; `origin`: the place of each letter in the frozen text
+  origin <- NULL
+  signs <- stringi::stri_locate_all_regex(text, "[\\uFB00-\\uFB06]", omit_no_match = TRUE)[[1]][, 1]
+  if (length(signs)) {
+    letters_at <- rep(1L, stringi::stri_length(text))
+    letters_at[signs] <- stringi::stri_length(.without_ligatures(stringi::stri_sub(text, signs, length = 1)))
+    origin <- rep(seq_along(letters_at), letters_at)
+    text <- .without_ligatures(text)
   }
   if (isTRUE(whole_word)) {
-    # a whole word: no letter, digit or _ directly before or after the term.
-    # The term's special characters are escaped so that it is matched as plain text.
-    whole_word_regex <- paste0("(?<![\\p{L}\\p{N}_])",
-                               gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", pattern),
-                               "(?![\\p{L}\\p{N}_])")
-    positions <- stringi::stri_locate_all_regex(text, whole_word_regex,
-      opts_regex = stringi::stri_opts_regex(case_insensitive = isTRUE(ignore_case)))[[1]]
-  } else {
-    positions <- stringi::stri_locate_all_fixed(text, pattern,
-      opts_fixed = stringi::stri_opts_fixed(case_insensitive = isTRUE(ignore_case)))[[1]]
+    # a whole word: no letter, digit or _ directly before or after the term, also not behind
+    # characters nobody sees
+    invisible <- sprintf("[%s]", .INVISIBLE_CHARACTERS)
+    regex <- paste0("(?<![\\p{L}\\p{N}_]", invisible, "{0,3})", regex, "(?!", invisible, "*[\\p{L}\\p{N}_])")
   }
-  positions[!is.na(positions[, 1]), , drop = FALSE]
+  positions <- stringi::stri_locate_all_regex(text, regex,
+    opts_regex = stringi::stri_opts_regex(case_insensitive = isTRUE(ignore_case)))[[1]]
+  positions <- positions[!is.na(positions[, 1]), , drop = FALSE]
+  if (is.null(origin)) return(positions)
+  positions[] <- origin[positions]
+  unique(positions)   # "f" is twice in the sign for "ff"
 }
 
 #' Code every occurrence of a search term
@@ -274,12 +299,13 @@ qda_code_merge <- function(from, into) {
 #' codings form one action: one undo removes them all again. Useful for
 #' deductive codes that are tied to clear terms -- and for a first pass that
 #' is then checked by hand. Words with a soft hyphen or another invisible
-#' character inside are found, too.
+#' character inside are found, too, and terms that run over the end of a line.
 #'
 #' @param pattern Search term (plain text).
 #' @param code Code id or unique label.
 #' @param scope `"match"` (only the found words) or `"segment"` (the whole
-#'   segment, e.g. the speaker turn, around each match).
+#'   segment, e.g. the speaker turn, around each match; the first one if a
+#'   match runs over two).
 #' @param source Optional source(s) (ids or names); default all.
 #' @param ignore_case Logical.
 #' @param whole_word Logical; only whole words (default: also inside words).
@@ -415,7 +441,8 @@ qda_coding_set_summary <- function(coding, paraphrase = NULL, generalization = N
 #' Counts the words of all documents, one document, or only of the passages
 #' coded with a code (incl. its subcodes) -- an entry point for inductive
 #' work. Words are lower-cased; numbers, time stamps and stop words are left
-#' out. A soft hyphen or another invisible character does not split a word.
+#' out. A soft hyphen or another invisible character does not split a word, nor
+#' does a hyphen at the end of a line, as in PDFs.
 #'
 #' @param source Optional source id or name.
 #' @param code Optional code id or label: only words inside its codings
@@ -465,9 +492,15 @@ qda_words <- function(source = NULL, code = NULL, n = 50, min_chars = 3, stopwor
   empty <- tibble::tibble(word = character(), n = integer(), sources = integer())
   if (length(texts) == 0) return(empty)
   # Word writes "don\u2019t" with a curved apostrophe: the same word as "don't" (A-20)
-  texts <- .straight_apostrophes(texts)
+  texts <- .without_ligatures(.straight_apostrophes(texts))
   # a soft hyphen or another character nobody sees does not end a word (A-30)
+  # nor does a hyphen at the end of a line (A-31): "Arbeits-<line break>belastung" is one word,
+  # "E-<line break>Mail" keeps its hyphen, "Vor-<line break>und Nachteile" are two words
+  texts <- stringi::stri_replace_all_regex(texts, "(?<=\\p{L})\\u00AD[ \\t]*\\n[ \\t\\n\\p{Zs}]*(?=\\p{L})", "")
   texts <- stringi::stri_replace_all_regex(texts, sprintf("[%s]", .INVISIBLE_CHARACTERS), "")
+  texts <- stringi::stri_replace_all_regex(texts,
+    "(?<=\\p{L})[-\u2010][ \\t]*\\n[ \\t\\n\\p{Zs}]*(?=\\p{Ll})(?!(?:und|oder|bzw|and|or)\\b)", "")
+  texts <- stringi::stri_replace_all_regex(texts, "(?<=\\p{L}-)[ \\t]*\\n[ \\t\\n\\p{Zs}]*(?=\\p{Lu})", "")
   # a word: letters, inside also - and ' (e.g. "e-mail", "don't"); digits are no words
   words_per_text <- stringi::stri_extract_all_regex(stringi::stri_trans_tolower(texts),
                                                     "\\p{L}[\\p{L}\\-']*\\p{L}|\\p{L}")
@@ -502,7 +535,8 @@ qda_words <- function(source = NULL, code = NULL, n = 50, min_chars = 3, stopwor
 #'
 #' Every occurrence of a word or phrase with the text to its left and right
 #' -- to see how a term is used across all interviews. Words with a soft hyphen
-#' or another invisible character inside are found, too; `match` keeps it.
+#' or another invisible character inside are found, too, and terms that run over
+#' the end of a line; `match` keeps both.
 #'
 #' @param pattern Word or phrase (plain text).
 #' @param source Optional source id or name.

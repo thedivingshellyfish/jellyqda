@@ -30,7 +30,8 @@ A tibble: \code{source_id}, \code{source}, \code{segment}, \code{start}, \code{e
 \description{
 Every occurrence of a word or phrase with the text to its left and right
 -- to see how a term is used across all interviews. Words with a soft hyphen
-or another invisible character inside are found, too; \code{match} keeps it.
+or another invisible character inside are found, too, and terms that run over
+the end of a line; \code{match} keeps both.
 }
 \examples{
 qda_open(file.path(tempfile(), "example.jellyqda"))
