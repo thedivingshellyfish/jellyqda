@@ -213,6 +213,26 @@ qda_code_merge <- function(from, into) {
 #' @noRd
 .straight_apostrophes <- function(texts) gsub("\u2019", "'", texts, fixed = TRUE)
 
+#' .find_all() for a text with characters nobody sees, e.g. soft hyphens from a PDF or a
+#' website: "Arbeits<soft hyphen>belastung" is found as "Arbeitsbelastung", and "Arbeits" is no
+#' whole word in it (A-30). The text stays as it is, so the positions are right.
+#' In and out as .find_all(); `text` and `pattern` with straight apostrophes.
+#' @noRd
+.find_across_invisible <- function(text, pattern, ignore_case, whole_word) {
+  invisible <- sprintf("[%s]", .INVISIBLE_CHARACTERS)   # R/pseudonymise_apply.R
+  visible <- stringi::stri_replace_all_regex(pattern, invisible, "")
+  if (!nzchar(visible)) return(matrix(integer(), ncol = 2))
+  characters <- stringi::stri_sub(visible, seq_len(nchar(visible)), length = 1)
+  escaped <- stringi::stri_replace_all_regex(characters, "([^\\p{L}\\p{N}\\p{M}\\s])", "\\\\$1")
+  regex <- paste(escaped, collapse = paste0(invisible, "*"))
+  if (isTRUE(whole_word)) {
+    regex <- paste0("(?<![\\p{L}\\p{N}_]", invisible, "{0,3})", regex, "(?!", invisible, "*[\\p{L}\\p{N}_])")
+  }
+  positions <- stringi::stri_locate_all_regex(text, regex,
+    opts_regex = stringi::stri_opts_regex(case_insensitive = isTRUE(ignore_case)))[[1]]
+  positions[!is.na(positions[, 1]), , drop = FALSE]
+}
+
 #' All places of a search term in a text.
 #' In: `text` and `pattern` (one string each, plain text, not a regular
 #' expression); `ignore_case`, `whole_word` (TRUE / FALSE).
@@ -227,6 +247,10 @@ qda_code_merge <- function(from, into) {
   # a curved and a straight apostrophe are the same one: qda_words() counts them
   # together, and a click on the word must find both (A-20). Positions stay.
   text <- .straight_apostrophes(text); pattern <- .straight_apostrophes(pattern)
+  invisible <- sprintf("[%s]", .INVISIBLE_CHARACTERS)
+  if (stringi::stri_detect_regex(text, invisible)) {
+    return(.find_across_invisible(text, pattern, ignore_case, whole_word))
+  }
   if (isTRUE(whole_word)) {
     # a whole word: no letter, digit or _ directly before or after the term.
     # The term's special characters are escaped so that it is matched as plain text.
@@ -249,7 +273,8 @@ qda_code_merge <- function(from, into) {
 #' it. Places already coded with this code (same range) are skipped. All new
 #' codings form one action: one undo removes them all again. Useful for
 #' deductive codes that are tied to clear terms -- and for a first pass that
-#' is then checked by hand.
+#' is then checked by hand. Words with a soft hyphen or another invisible
+#' character inside are found, too.
 #'
 #' @param pattern Search term (plain text).
 #' @param code Code id or unique label.
@@ -390,7 +415,7 @@ qda_coding_set_summary <- function(coding, paraphrase = NULL, generalization = N
 #' Counts the words of all documents, one document, or only of the passages
 #' coded with a code (incl. its subcodes) -- an entry point for inductive
 #' work. Words are lower-cased; numbers, time stamps and stop words are left
-#' out.
+#' out. A soft hyphen or another invisible character does not split a word.
 #'
 #' @param source Optional source id or name.
 #' @param code Optional code id or label: only words inside its codings
@@ -441,6 +466,8 @@ qda_words <- function(source = NULL, code = NULL, n = 50, min_chars = 3, stopwor
   if (length(texts) == 0) return(empty)
   # Word writes "don\u2019t" with a curved apostrophe: the same word as "don't" (A-20)
   texts <- .straight_apostrophes(texts)
+  # a soft hyphen or another character nobody sees does not end a word (A-30)
+  texts <- stringi::stri_replace_all_regex(texts, sprintf("[%s]", .INVISIBLE_CHARACTERS), "")
   # a word: letters, inside also - and ' (e.g. "e-mail", "don't"); digits are no words
   words_per_text <- stringi::stri_extract_all_regex(stringi::stri_trans_tolower(texts),
                                                     "\\p{L}[\\p{L}\\-']*\\p{L}|\\p{L}")
@@ -474,7 +501,8 @@ qda_words <- function(source = NULL, code = NULL, n = 50, min_chars = 3, stopwor
 #' Keyword in context (KWIC)
 #'
 #' Every occurrence of a word or phrase with the text to its left and right
-#' -- to see how a term is used across all interviews.
+#' -- to see how a term is used across all interviews. Words with a soft hyphen
+#' or another invisible character inside are found, too; `match` keeps it.
 #'
 #' @param pattern Word or phrase (plain text).
 #' @param source Optional source id or name.

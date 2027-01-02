@@ -29,7 +29,7 @@ documents). Equally frequent words are sorted by their characters
 Counts the words of all documents, one document, or only of the passages
 coded with a code (incl. its subcodes) -- an entry point for inductive
 work. Words are lower-cased; numbers, time stamps and stop words are left
-out.
+out. A soft hyphen or another invisible character does not split a word.
 }
 \examples{
 qda_open(file.path(tempfile(), "example.jellyqda"))
